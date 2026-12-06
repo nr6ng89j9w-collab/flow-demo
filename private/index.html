@@ -379,6 +379,8 @@ function briefingSection(title,body,items=[]){
 function renderManagement(d,saved=false){
  $('managementResults').replaceChildren();
  const s=d.schedule,w=d.weekly,k=d.kpis;
+ if(d.booking_measurement?.status==='checked')briefingSection('Booking measurements',d.booking_measurement.updated+' tracked session observations updated. Review the decision for baseline and latest counts.');
+ else if(d.booking_measurement?.status==='unavailable')briefingSection('Booking measurements','Automatic observation unavailable; prior measurements are preserved.');
  if(Number.isInteger(d.due_followups)&&d.due_followups>0)briefingSection('Follow-ups due',d.due_followups+' scheduled decisions need a recorded outcome or correction. Review them in the management journal.');
  else if(d.due_followups===null)briefingSection('Follow-ups','Review count unavailable.');
  if(Array.isArray(d.priorities)&&d.priorities.length)renderPriorities(d.priorities);
@@ -547,6 +549,49 @@ async function saveFollowup(d,field,button){
  finally{if(g===generation){opsBusy=false;button.disabled=false;$('opsLoad').disabled=false;$('opsSave').disabled=false;}}
 }
 
+function measurementPanel(d){
+ const panel=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Measure bookings';panel.append(summary);
+ const info=document.createElement('p');info.className='caption';info.textContent='Choose a specific upcoming session to capture a live baseline. Flo checks it during enabled morning briefings. These are reservations, not attendance or proven marketing results.';panel.append(info);
+ const status=document.createElement('p');status.setAttribute('role','status');status.className='caption';
+ const results=document.createElement('div'),select=document.createElement('select');select.hidden=true;select.setAttribute('aria-label','Session to measure');
+ const load=document.createElement('button'),start=document.createElement('button'),refresh=document.createElement('button');
+ for(const b of [load,start,refresh]){b.type='button';b.className='secondary';}
+ load.textContent='Choose session';start.textContent='Capture baseline';start.hidden=true;refresh.textContent='Check bookings now';refresh.hidden=true;
+ let options=[],busy=false,loaded=false;
+ const fmt=s=>new Date(s).toLocaleString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' OKC';
+ function draw(rows){
+  results.replaceChildren();refresh.hidden=!rows.length;
+  for(const m of rows){
+   const p=document.createElement('p'),delta=m.booked-m.baseline_booked;
+   p.textContent=fmt(m.start_time)+' · '+m.baseline_booked+'/'+m.baseline_capacity+' → '+m.booked+'/'+m.capacity+' booked ('+(delta>0?'+':'')+delta+'). Baseline '+fmt(m.baseline_at)+'; last checked '+fmt(m.observed_at)+'.'+(m.capacity!==m.baseline_capacity?' Capacity changed.':'')+(Date.parse(m.start_time)<=Date.now()?' Session started; last pre-class observation, not final attendance.':'');
+   results.append(p);
+  }
+ }
+ async function run(action,extra={}){
+  if(busy||!accessToken||opsBusy)return;const g=generation;busy=true;[load,start,refresh].forEach(b=>b.disabled=true);status.textContent='Checking…';
+  try{
+   const {response,data}=await opsRequest({action,decision_id:d.id,...extra});
+   if(g!==generation)return;
+   if(response.status===401||response.status===403){clearSession('Please sign in again.');return;}
+   if(!response.ok||!Array.isArray(data.monitors))throw Error(data.error||'Measurement unavailable.');
+   draw(data.monitors);loaded=true;
+   if(action==='measurement_options'){
+    options=(Array.isArray(data.options)?data.options:[]).filter(x=>!data.monitors.some(m=>m.session_key===x.session_key));
+    select.replaceChildren();for(const [i,o] of options.entries()){const el=document.createElement('option');el.value=String(i);el.textContent=fmt(o.start_time)+' · '+o.booked+'/'+o.capacity+' booked';select.append(el);}
+    select.hidden=start.hidden=!options.length;status.textContent=options.length?'Choose a session. Same-time sessions are excluded; first API page only.':'No identifiable untracked sessions returned.';
+   }else if(action==='measurement_start'){select.hidden=start.hidden=true;status.textContent='Baseline saved. No promotion or message has been sent.';}
+   else if(action==='measurement_refresh'){status.textContent=data.observation?.status==='checked'?'Source checked. Missing or started sessions retain their last valid observation.':'No upcoming monitored sessions to check.';}
+   else status.textContent=data.monitors.length?'Saved observations.':'No sessions monitored for this decision.';
+  }catch(e){if(g===generation)status.textContent=e.message||'Measurement unavailable.';}
+  finally{if(g===generation){busy=false;[load,start,refresh].forEach(b=>b.disabled=false);}}
+ }
+ panel.addEventListener('toggle',()=>{if(panel.open&&!loaded)void run('measurement_list');});
+ load.addEventListener('click',()=>void run('measurement_options'));
+ start.addEventListener('click',()=>{const o=options[Number(select.value)];if(o)void run('measurement_start',{session_key:o.session_key,start_time:o.start_time});});
+ refresh.addEventListener('click',()=>void run('measurement_refresh'));
+ panel.append(status,results,load,select,start,refresh);return panel;
+}
+
 function drawFollowups(){
  const target=$('followupRows');target.replaceChildren();
  if(!opsLoaded){target.textContent='Load the recent journal to review decisions.';return;}
@@ -562,7 +607,7 @@ function drawFollowups(){
    const review=document.createElement('p');review.textContent=d.follow_up_on?(d.follow_up_on<=okcDay()?'Review due · ':'Review scheduled · ')+d.follow_up_on:'No review date set';item.append(review);
    const edit=document.createElement('details');const label=document.createElement('summary');label.textContent=d.follow_up_on?'Change review date':'Schedule review';
    const field=document.createElement('input');field.type='date';field.min=okcDay();field.max=okcDay(90);field.value=d.follow_up_on&&d.follow_up_on>=okcDay()?d.follow_up_on:okcDay(1);field.setAttribute('aria-label','Review date for '+d.topic);
-   const save=document.createElement('button');save.type='button';save.className='secondary';save.textContent='Save review date';save.addEventListener('click',()=>void saveFollowup(d,field,save));edit.append(label,field,save);item.append(edit);
+   const save=document.createElement('button');save.type='button';save.className='secondary';save.textContent='Save review date';save.addEventListener('click',()=>void saveFollowup(d,field,save));edit.append(label,field,save);item.append(edit);item.append(measurementPanel(d));
    const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent='Record outcome';b.addEventListener('click',()=>{
     if(opsBusy)return;
     $('opsPanel').open=true;
