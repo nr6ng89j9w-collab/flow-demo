@@ -422,6 +422,11 @@ function briefingSection(title,body,items=[]){
 function renderManagement(d,saved=false){renderFloBrief(d,saved);
  $('managementResults').replaceChildren();
  const s=d.schedule,w=d.weekly,k=d.kpis;
+ const change=d.booking_change;
+ if(change?.status==='compared')briefingSection('Booking movement',change.matched+' matching sessions within 48 hours · '+change.gained+' reservations gained, '+change.lost+' lost. Changes are not attendance or campaign attribution.',(change.largest_losses||[]).map(x=>new Date(x.start_time).toLocaleString('en-US',{timeZone:'America/Chicago',weekday:'short',hour:'numeric',minute:'2-digit'})+' · '+x.previous+' → '+x.current+' booked'));
+ else if(change?.status==='baseline_needed')briefingSection('Booking movement','Collecting comparable snapshots; no trend yet.');
+ else if(change?.status==='no_comparable_sessions')briefingSection('Booking movement','No matching upcoming sessions with comparable counts.');
+ else if(change?.status==='history_unavailable')briefingSection('Booking movement','Previous snapshot unavailable.');
  if(d.booking_measurement?.status==='checked')briefingSection('Booking measurements',d.booking_measurement.updated+' tracked session observations updated. Review the decision for baseline and latest counts.');
  else if(d.booking_measurement?.status==='unavailable')briefingSection('Booking measurements','Automatic observation unavailable; prior measurements are preserved.');
  if(Number.isInteger(d.due_followups)&&d.due_followups>0)briefingSection('Follow-ups due',d.due_followups+' scheduled decisions need a recorded outcome or correction. Review them in the management journal.');
@@ -760,7 +765,7 @@ function renderFloBrief(d,saved){
  const priorities=list.filter(x=>x.level==='Today'||x.level==='This week'||x.level==='Data check');
  const date=Date.parse(d.generated_at);
  const stamp=Number.isFinite(date)?new Date(date).toLocaleString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Date unavailable';
- $('todayBriefTitle').textContent=priorities.length?priorities.length+' things worth a look.':'Your studio briefing.';
+ $('todayBriefTitle').textContent=priorities.length?Math.min(priorities.length,3)+' priorities for your day.':'Your studio briefing.';
  $('todayBriefText').textContent=(priorities[0]?.title||'Review the available studio data')+'. '+(saved?'Saved briefing: ':'Generated: ')+stamp+' OKC.';
  $('todayPriorities').replaceChildren();
  if(!priorities.length)$('todayPriorities').textContent='No configured priority was flagged in this report. Coverage may be incomplete.';
