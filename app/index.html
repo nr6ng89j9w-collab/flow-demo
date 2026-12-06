@@ -731,7 +731,8 @@ function openFloTab(tab){
 }
 let autoConsentSkipped=false;
 function askFromToday(q){openFloTab('ask');if($('chatInput').value.trim())return;$('chatInput').value=q;$('chatInput').focus();}
-function resetFloHome(){agendaLoadSeq++;$('todayPersonalAgenda').textContent='Checking your personal agenda…';$('personalAgendaRows').textContent='Loading…';$('personalAgendaStatus').textContent='';capabilityBusy=false;$('capabilityRun').disabled=false;$('capabilityStatus').textContent='';$('capabilityOutput').textContent='';reviewLoadSeq++;$('todayDueReviews').hidden=true;$('todayDueReviews').replaceChildren();
+function resetFloHome(){
+ if($('appleCalendarStatus')){$('appleCalendarStatus').textContent='Check your private iCloud connection.';$('appleCalendarList').replaceChildren();$('appleCalendarCheck').disabled=false;}agendaLoadSeq++;$('todayPersonalAgenda').textContent='Checking your personal agenda…';$('personalAgendaRows').textContent='Loading…';$('personalAgendaStatus').textContent='';capabilityBusy=false;$('capabilityRun').disabled=false;$('capabilityStatus').textContent='';$('capabilityOutput').textContent='';reviewLoadSeq++;$('todayDueReviews').hidden=true;$('todayDueReviews').replaceChildren();
  latestSchedule=null;dashboardInitialized=false;autoConsentSkipped=false;currentFloTab='today';
  $('profileButton').hidden=true;$('devMount').hidden=true;
  $('todayGreeting').textContent='Welcome back.';$('todayDate').textContent='';
@@ -895,7 +896,30 @@ function setupPrivateAgenda(){
  });
 }
 
+function setupAppleCalendar(){
+ const panel=document.createElement('section');panel.className='management-block';
+ const title=document.createElement('h3');title.textContent='Apple Calendar';
+ const status=document.createElement('p');status.id='appleCalendarStatus';status.className='caption';status.setAttribute('role','status');status.textContent='Check your private iCloud connection.';
+ const list=document.createElement('div');list.id='appleCalendarList';
+ const button=document.createElement('button');button.id='appleCalendarCheck';button.type='button';button.textContent='Check connection';
+ panel.append(title,status,button,list);$('prefsMount').append(panel);
+ button.addEventListener('click',async()=>{
+  if(!accessToken||button.disabled)return;
+  const g=generation;button.disabled=true;status.textContent='Checking Apple Calendar…';list.replaceChildren();
+  try{
+   const {response,data}=await request('/functions/v1/flo-calendar',{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},body:JSON.stringify({action:'discover'})});
+   if(g!==generation)return;
+   if(!response.ok)throw Error('Connection check failed');
+   if(data.status==='not_configured'){status.textContent='Not connected yet. Apple Calendar must be authorized before Flo can read it.';return;}
+   if(data.status!=='discovered'||!Array.isArray(data.calendars))throw Error('Invalid connection result');
+   status.textContent='Connection verified. '+data.calendars.length+' calendar'+(data.calendars.length===1?'':'s')+' found. Events are not synchronized yet.';
+   for(const c of data.calendars){if(typeof c.name!=='string')continue;const p=document.createElement('p');p.textContent=c.name;list.append(p);}
+  }catch{if(g===generation)status.textContent='Apple Calendar could not be checked. No events have been changed.';}
+  finally{if(g===generation)button.disabled=false;}
+ });
+}
 function setupFloShell(){
+ setupAppleCalendar();
  setupPrivateAgenda();$('agendaAsk').addEventListener('click',()=>askFromToday('Remind me to '));
  $('capabilityRun').addEventListener('click',runCapabilityAudit);
  floMove('schedule','scheduleMount');floMove('kpiPanel','studioMount');floMove('chat','chatMount');
