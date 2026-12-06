@@ -128,6 +128,22 @@ function renderAnswer(parent,value){
     const p=document.createElement(heading?'h3':'p');inlineText(p,heading?heading[1]:line);parent.append(p);
   }
 }
+function showPrivateReview(report){
+ if(!report||!Array.isArray(report.clients))return;
+ const card=document.createElement('section');card.className='flo-paper private-review';const heading=document.createElement('h3');heading.textContent='Clients to check in with';card.append(heading);
+ for(const row of report.clients.slice(0,5)){
+  if(typeof row.name!=='string')continue;
+  const item=document.createElement('div');item.className='flo-priority';const body=document.createElement('div'),title=document.createElement('h3'),detail=document.createElement('p');
+  title.textContent=row.name;
+  const labels=Array.isArray(row.reasons)?row.reasons.filter(x=>typeof x==='string'):[];
+  detail.textContent=labels.length?labels.join(' · ')+(row.unclassified?' · Additional reason not classified':''):'Arketa flagged for review · reason not classified';
+  body.append(title,detail);item.append(body);card.append(item);
+ }
+ const note=document.createElement('p');note.className='caption';
+ note.textContent='Arketa reported '+(Number.isSafeInteger(report.reported_total)?report.reported_total:'an unverified total')+'; displaying '+report.clients.length+' validated names. '+(report.data_as_of?'Data as of '+report.data_as_of+'. ':'')+'Coverage not verified. Names shown privately and excluded from automatic AI context. Do not type client names or confidential details into chat.';
+ card.append(note);$('chatlog').append(card);card.scrollIntoView({block:'nearest'});
+}
+
 function addBubble(role,content){
   const b=document.createElement('div');b.className='bubble '+role;
   const label=document.createElement('strong');label.textContent=role==='user'?'You':'Flo';
@@ -148,10 +164,11 @@ $('chatForm').addEventListener('submit',async e=>{
   $('chatSend').disabled=true;$('chatInput').value='';$('chatError').textContent='One moment…';$('chatUsage').textContent='';
   addBubble('user',input);
   try{
-    const {response,data}=await request('/functions/v1/flo-connection',{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},body:JSON.stringify({action:'chat',messages,include_studio:$('studioContext').checked,auto_reports:automatic,allow_operation_draft:$('studioContext').checked,include_kpis:includeKpis,include_operations:includeOps,kpi_month:includeKpis?$('kpiMonth').value:'',include_memory:$('memoryContext').checked,suggest_memory:$('memoryContext').checked&&$('suggestLearning').checked})});
+    const {response,data}=await request('/functions/v1/flo-connection',{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},body:JSON.stringify({action:'chat',messages,private_client_preview:true,include_studio:$('studioContext').checked,auto_reports:automatic,allow_operation_draft:$('studioContext').checked,include_kpis:includeKpis,include_operations:includeOps,kpi_month:includeKpis?$('kpiMonth').value:'',include_memory:$('memoryContext').checked,suggest_memory:$('memoryContext').checked&&$('suggestLearning').checked})});
     if(g!==generation||cg!==chatGeneration)return;
     if(response.status===401||response.status===403){clearSession('Please sign in again.');return;}
     if(!response.ok||data.chat!=='ok'||typeof data.answer!=='string')throw new Error(data.chat_error||'Chat is not deployed or configured yet.');
+    if(Object.prototype.hasOwnProperty.call(data,'private_review')){addBubble('assistant',data.answer);showPrivateReview(data.private_review);$('chatSource').textContent='Private Arketa client review · no AI request';$('chatError').textContent='';return;}
     addBubble('assistant',data.answer);showOpDraft(data.operation_draft);showSuggestion(data.memory_suggestion);if(data.memory_saved&&typeof data.memory_saved.content==='string'){$('suggestionStatus').textContent='Remembered: '+data.memory_saved.content;memoryLoaded=false;void loadMemories();}const src=data.studio_context; $('chatSource').textContent=src?.status==='available'?'Arketa booking snapshot · '+new Date(src.checked_at).toLocaleString('en-US',{timeZone:'America/Chicago'})+' OKC time':src?.status==='unavailable'?'Live booking data was unavailable for this answer.':src?.status==='not_requested'?'Live booking data not requested.':'Live studio context not confirmed.';if($('memoryContext').checked){const m=data.memory_context;$('chatSource').textContent+=' · '+(m?.status==='available'?m.count+' saved memories available':m?.status==='unavailable'?'Memory unavailable':'Memory context not confirmed');}if(includeKpis||data.report_selection?.kpis===true){$('chatSource').textContent+=' · '+(data.kpi_context?.status==='available'?'Arketa KPI report included':'KPI report unavailable');}if(data.report_selection?.retention===true)$('chatSource').textContent+=' · '+(data.retention_context?.status==='available'?'Arketa weekly findings included':'Weekly findings unavailable');if(automatic)$('chatSource').textContent+=' · '+(data.report_selection?.automatic===true?'Automatic report selection':'Automatic selector not confirmed');if(includeOps||data.report_selection?.journal===true)$('chatSource').textContent+=' · '+(data.operations_context?.status==='available'?'Management journal included':'Journal unavailable');chatMessages=[...messages,{role:'assistant',content:data.answer.slice(0,3000)}].slice(-6);
     $('chatError').textContent=data.incomplete?'Response reached its output limit.':'';
     if(Number.isInteger(data.usage?.input_tokens)&&Number.isInteger(data.usage?.output_tokens))$('chatUsage').textContent='Last request: '+data.usage.input_tokens+' input / '+data.usage.output_tokens+' output tokens.';
