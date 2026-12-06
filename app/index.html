@@ -909,7 +909,11 @@ function setupAppleCalendar(){
   try{
    const {response,data}=await request('/functions/v1/flo-calendar',{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},body:JSON.stringify({action:'discover'})});
    if(g!==generation)return;
-   if(!response.ok)throw Error('Connection check failed');
+   if(!response.ok){
+    const messages={invalid_secret_format:'The Supabase secret is not valid JSON or has missing fields.',invalid_credential_format:'Check your Apple Account email and the 16-character app-specific password.',authorization_rejected:'Apple rejected the connection. Check your Apple Account email and app-specific password.',unexpected_provider_address:'Apple returned an unexpected calendar server address. The connection was stopped for security.',discovery_incomplete:'Apple accepted the request but did not return the expected calendar information.',invalid_xml:'Apple returned calendar information in an unexpected format.',provider_unavailable:'Apple Calendar did not return a successful response.',connection_unavailable:'Flo could not complete the Apple Calendar connection.',too_many_redirects:'Apple returned too many calendar server redirects.'};
+    status.textContent=response.status===401?'Please sign out and sign back in, then try again.':(Object.hasOwn(messages,data.error)?messages[data.error]:'Apple Calendar could not be checked.')+' No events have been changed.';
+    return;
+   }
    if(data.status==='not_configured'){status.textContent='Not connected yet. Apple Calendar must be authorized before Flo can read it.';return;}
    if(data.status!=='discovered'||!Array.isArray(data.calendars))throw Error('Invalid connection result');
    status.textContent='Connection verified. '+data.calendars.length+' calendar'+(data.calendars.length===1?'':'s')+' found. Events are not synchronized yet.';
