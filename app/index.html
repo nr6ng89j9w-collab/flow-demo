@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://smogvhihlxcdnmhbttqx.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#FFC2F9"><title>flo. | The Pilates Collective</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff7fd;color:#171717;font:16px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;min-height:100dvh}header{background:#ffc2f9;padding:calc(30px + env(safe-area-inset-top)) 25px 22px;text-align:center}header .mark{font:italic 64px Georgia,serif;line-height:1}header small{display:block;letter-spacing:.19em;font-size:10px;margin-top:10px}main{max-width:460px;margin:0 auto;padding:26px 20px calc(24px + env(safe-area-inset-bottom))}.card{background:white;border:1px solid #eddfeb;border-radius:22px;padding:24px;box-shadow:0 8px 24px #51123c08}h1{font-size:27px;letter-spacing:-.035em;margin:0 0 10px}p{line-height:1.5;color:#695e66}label{display:block;font-size:13px;font-weight:600;margin:20px 0 8px}input{width:100%;font:inherit;color:#171717;padding:14px;border:1px solid #dccfd9;border-radius:12px;background:white}button{width:100%;min-height:48px;border:0;border-radius:12px;background:#171717;color:#fff;font:600 15px system-ui;margin-top:18px;cursor:pointer}button.secondary{background:#f8e8f4;color:#171717}button:disabled{opacity:.55}#error{color:#9b245d;min-height:24px;font-size:14px;margin-bottom:0}small,.caption{font-size:12px;color:#776a74}.eyebrow{font-size:11px;letter-spacing:.12em;color:#776a74;text-transform:uppercase}.result{background:#fff2fc;border-radius:14px;padding:16px;margin:20px 0}.number{font-size:38px;font-weight:650;margin:8px 0}.foot{text-align:center;font-size:12px;color:#776a74;margin:20px 0} [hidden]{display:none!important}
+.schedule{border-top:1px solid #eddfeb;margin:22px 0 0;padding-top:18px}.schedule h2{font-size:21px;margin:0 0 10px}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.metric{background:#fff2fc;border-radius:12px;padding:12px}.metric strong{display:block;font-size:24px}.class-row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #eddfeb;padding:12px 0;font-size:14px}.class-row span:last-child{text-align:right;color:#695e66}.class-row time{font-weight:600} .briefing{background:#fff2fc;border:1px solid #f0deeb;border-radius:14px;padding:15px;margin:15px 0}.briefing h3{font-size:17px;margin:0 0 8px}.briefing p{font-size:14px;margin:8px 0}.briefing ul{font-size:14px;padding-left:20px;margin:8px 0}.briefing li{margin:7px 0}.day{border-bottom:1px solid #eddfeb;padding:13px 0}.day summary{cursor:pointer;font-weight:600;line-height:1.5}.day summary small{display:block;font-weight:400;padding-left:17px}.day .class-row:last-child{border-bottom:0}.tech{margin:20px 0 0;font-size:13px;color:#695e66}.tech summary{cursor:pointer}.tech .result{margin:8px 0}.class-row time{white-space:normal}.class-row span:last-child{flex-shrink:0}.briefing .caption{font-size:12px} .chat{margin:20px 0;border-top:1px solid #eddfeb;padding-top:18px}.chat h2{font-size:22px;margin:0 0 8px}.chat textarea{width:100%;resize:vertical;min-height:85px;border:1px solid #dccfd9;border-radius:12px;padding:12px;font:inherit;background:white;color:#171717}.chatlog{display:flex;flex-direction:column;gap:12px;min-height:0}.bubble{padding:12px 14px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.5;background:#fff2fc}.bubble.user{background:#f2f0f2;align-self:flex-end;max-width:90%}.bubble strong{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}.chat button{margin-top:8px}.chat-error{font-size:13px;color:#9b245d}.chat-actions{display:grid;grid-template-columns:2fr 1fr;gap:8px}.studio-toggle{display:flex;align-items:flex-start;gap:9px;font-weight:500;font-size:13px;line-height:1.4;margin:12px 0}.studio-toggle input{width:19px;height:19px;flex:0 0 19px;margin:0;accent-color:#b94e92}.chat-source{display:block;margin:8px 0;color:#695e66;font-size:12px;line-height:1.5}.bubble{scroll-margin-top:24px}.bubble .message-content{white-space:pre-wrap}.bubble.assistant .message-content{white-space:normal}.message-content p{margin:0 0 10px;color:inherit;line-height:1.55;white-space:pre-wrap}.message-content p:last-child,.message-content ul:last-child,.message-content ol:last-child{margin-bottom:0}.message-content h3{font-size:16px;margin:12px 0 8px}.message-content ol,.message-content ul{padding-left:22px;margin:8px 0 12px}.message-content li{margin:6px 0}.message-content code{overflow-wrap:anywhere;font-size:.9em}.chat textarea{font-size:16px}.memory-panel{margin:22px 0;border-top:1px solid #eddfeb;padding-top:16px}.memory-panel summary{font-weight:600;cursor:pointer}.memory-panel select,.memory-panel textarea{width:100%;padding:12px;font:inherit;background:white;color:#171717;border:1px solid #dccfd9;border-radius:12px}.memory-panel textarea{min-height:85px}.memory-item{border-bottom:1px solid #eddfeb;padding:12px 0}.memory-item p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}.memory-actions{display:flex;gap:8px}.memory-actions button{width:auto;min-height:36px;padding:0 14px;font-size:13px;margin:0}.memory-panel summary small{font-weight:400}.suggestion{background:#fff2fa;border:1px solid #e9cce0;border-radius:14px;padding:14px;margin:14px 0}.suggestion h3{margin:0 0 6px;font-size:16px}.suggestion textarea{width:100%;min-height:74px;margin:6px 0}.suggestion details{font-size:13px;margin:6px 0}.suggestion details p{white-space:pre-wrap;overflow-wrap:anywhere}.suggestion .chat-actions{margin-top:8px}.suggestion[hidden]{display:none}.kpi-row{display:grid;grid-template-columns:1fr auto;gap:5px 12px;padding:12px 0;border-bottom:1px solid #eddfeb}.kpi-row strong{text-align:right}.kpi-row small{grid-column:1/-1;color:#695e66}.kpi-row span,.kpi-row strong{overflow-wrap:anywhere}.management-block{padding:14px;margin:12px 0;background:#fff2fa;border:1px solid #eddfeb;border-radius:14px}.management-block h3{font-size:17px;margin:0 0 8px}.management-block p{margin:0;font-size:14px;line-height:1.5}.management-block ul{padding-left:20px;margin:8px 0 0;font-size:14px}.management-block li{margin:5px 0}.followup-item{padding:12px 0;border-top:1px solid #eddfeb;margin-top:10px}.followup-item p{margin:6px 0}.followup-item button{margin-top:8px;font-size:14px}
+:root{--flo-pink:#f0a3d0;--flo-ink:#171717;--flo-muted:#70666e;--flo-line:#e5e0e4;--flo-paper:#f7f7f7;--flo-sage:#f9e1f0}
+body{background:#f1edf0;color:var(--flo-ink);max-width:560px;margin:auto;min-height:100dvh;box-shadow:0 0 45px #353b2510}
+header{position:relative;display:flex;align-items:center;justify-content:space-between;background:#171717;color:var(--flo-pink);text-align:left;padding:calc(15px + env(safe-area-inset-top)) 24px 14px;min-height:94px}
+header .brand svg{display:block;width:88px;height:52px}header .brand small{color:var(--flo-pink);font-size:9px;letter-spacing:1.3px;margin:0;text-transform:uppercase}
+#profileButton{background:var(--flo-pink);color:#171717;border:0;border-radius:50%;width:41px;min-height:41px;height:41px;margin:0;font-weight:700}
+main{max-width:560px;background:white;min-height:calc(100dvh - 94px);padding:18px 22px calc(90px + env(safe-area-inset-bottom))}
+#dashboard.card{padding:0;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none}
+.flo-view h1{font-size:30px;letter-spacing:-.9px;margin:5px 0 8px;font-weight:650}.flo-view h2{font-size:20px;letter-spacing:-.45px;font-weight:650;margin:0}.flo-view h3{font-size:15px;margin:0 0 5px}.flo-view p{font-size:14px;margin:7px 0;line-height:1.5}.flo-view .caption,.flo-view small{font-size:12px}.flo-subtitle{color:var(--flo-muted)}
+.flo-brief{background:var(--flo-sage);border-radius:18px;padding:19px;margin:22px 0 0}.flo-brief h2{margin:6px 0 0}.flo-brief p{color:#382b34}.flo-sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:26px 0 12px}
+.flo-link{display:inline-block;width:auto;min-height:36px;padding:5px 0;margin:0;background:transparent;color:#8d356e;border:0;font-size:13px;font-weight:650;text-decoration:none;text-align:left}
+.flo-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.flo-metric{background:#171717;color:var(--flo-pink);border-radius:18px;padding:15px;min-width:0}.flo-metric strong{display:block;font-size:25px;font-weight:650;line-height:1.25;margin:8px 0;overflow-wrap:anywhere}.flo-metric small{color:#e4dce2;display:block;font-size:11px;line-height:1.45}
+.flo-paper{background:var(--flo-paper);border:1px solid var(--flo-line);border-radius:18px;padding:16px;margin:10px 0}.flo-paper p:last-child{margin-bottom:0}.flo-paper h3{margin-top:0}
+.flo-priority,.flo-event{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--flo-line)}.flo-priority:first-child,.flo-event:first-child{padding-top:0}.flo-priority:last-child,.flo-event:last-child{border-bottom:0;padding-bottom:0}.flo-priority>div,.flo-event>div{flex:1;min-width:0}.flo-priority p,.flo-event p{font-size:12px;margin:3px 0}.flo-event time{font-size:12px;color:var(--flo-muted);width:72px;flex:none}.flo-priority .flo-link{flex:none}
+.flo-details{border-top:1px solid var(--flo-line);padding:16px 0;margin:18px 0}.flo-details summary{cursor:pointer;font-weight:600;font-size:14px;color:#8d356e}
+#floNav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);max-width:560px;width:100%;display:flex;background:#171717;border-top:1px solid #171717;padding:9px 12px calc(10px + env(safe-area-inset-bottom));z-index:8}
+#floNav button{flex:1;background:transparent;border:0;color:#d0cdd0;font-size:11px;min-height:49px;padding:6px 2px;display:grid;justify-items:center;gap:5px;width:auto;margin:0;line-height:1.2}
+#floNav svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round}#floNav button.active{color:var(--flo-pink);font-weight:650}#floNav button.active svg{background:#352831;border-radius:9px;box-sizing:content-box;padding:5px;margin:-5px}
+#chat,#schedule,#kpiPanel,#managementPanel{border:0;padding:0;margin:12px 0}#chat>h2,#chat>.eyebrow,#schedule>.eyebrow,#kpiPanel>.eyebrow,#managementPanel>.eyebrow{display:none}
+#chat>h2{display:none}#chatForm label[for=chatInput]{font-size:12px}#chatInput{min-height:66px}#chat .bubble.assistant{background:#f7f7f7;border:1px solid var(--flo-line)}#chat .bubble.user{background:var(--flo-sage)}
+#prefsMount .memory-panel{margin-top:12px}#prefsMount #floSettings{border-top:0;padding-top:0}#prefsMount #floSettings>summary{display:none}
+#accountMount #status{font-size:13px}#accountMount #accountRole{margin-top:16px}#todayCoverage{margin-top:14px}
+#viewAsk #chatSource{font-size:11px}#viewAsk #chatSource:empty{display:none}#viewAsk .chat-source{color:#776a74}
+#viewSettings input[type=checkbox]{accent-color:#8d356e}#viewSettings .studio-toggle input{flex:none}
+#login{margin-top:12px}.foot{display:none}
+@media(max-width:360px){main,header{padding-left:15px;padding-right:15px}.flo-metric strong{font-size:21px}.flo-priority{gap:7px}}
+</style></head><body><header><div class="brand"><svg viewBox="0 0 104 70" width="104" height="60" role="img" aria-label="Flo"><path d="M 8,42 C 18,36 36,19 38,10 C 40,3 34,3 29,12 C 22,23 21,42 16,55 C 12,65 5,65 7,57 C 9,49 25,42 36,43 M 13,32 Q 24,30 36,32 M 36,43 C 45,34 57,16 56,10 C 54,2 46,13 42,25 C 37,38 35,50 42,50 Q 49,50 56,41 M 70,30 C 62,25 54,34 54,43 C 54,53 64,55 71,46 C 78,37 74,28 68,30 C 62,33 70,41 83,36" fill="none" stroke="#F0A3D0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="89" cy="49" r="2.2" fill="#F0A3D0"/></svg><small>The Pilates Collective</small></div><button id="profileButton" type="button" aria-label="Settings" hidden>•</button></header><main>
+<section class="card" id="login"><div class="eyebrow">Private preview</div><h1>Welcome to Flo.</h1><p>Sign in with the account you created in Supabase.</p><form id="loginForm"><label for="email">Email address</label><input id="email" type="email" required autocomplete="username" autocapitalize="none"><label for="password">Password</label><input id="password" type="password" required autocomplete="current-password"><button id="submit" type="submit">Sign in</button></form><p id="error" role="status" aria-live="polite"></p><small>Invitation only. This preview does not remember your session after closing or refreshing the page.</small></section>
+<section class="card" id="dashboard" hidden><div id="floShell"><section id="viewToday" class="flo-view"><div class="eyebrow" id="todayDate"></div><h1 id="todayGreeting">Welcome back.</h1><p class="flo-subtitle">Here's what needs your attention.</p><div class="flo-brief"><div class="eyebrow">Your morning brief</div><h2 id="todayBriefTitle">Loading your briefing…</h2><p id="todayBriefText">Checking the latest saved report.</p><button type="button" class="flo-link" id="openBrief">Read full briefing →</button></div><div class="flo-sectionhead"><h2>Studio at a glance</h2><button type="button" class="flo-link" data-flo-go="studio">View studio →</button></div><div class="flo-grid"><div class="flo-metric"><small>Remaining today's bookings</small><strong id="todayBookings">—</strong><small id="todayBookingNote">Live schedule</small></div><div class="flo-metric"><small>Gross revenue</small><strong id="todayRevenue">—</strong><small id="todayRevenueNote">Latest briefing period</small></div></div><div class="flo-sectionhead"><h2>Needs your attention</h2></div><div class="flo-paper" id="todayPriorities"><p>Checking priorities…</p></div><div class="flo-sectionhead"><h2>Your day</h2><button type="button" class="flo-link" data-flo-go="schedule">Schedule →</button></div><div class="flo-paper" id="todayEvents"><p>Checking studio schedule…</p></div><button type="button" data-flo-go="ask">Ask Flo anything</button><details id="fullBrief" class="flo-details"><summary>Full studio briefing</summary></details><p class="caption" id="todayCoverage"></p></section><section id="viewSchedule" class="flo-view" hidden><div class="eyebrow">Your schedule</div><h1>Coming up.</h1><p>Upcoming studio sessions from Arketa.</p><div id="scheduleMount"></div><div class="flo-paper"><h3>Personal calendar</h3><p>Not connected yet.</p></div></section><section id="viewStudio" class="flo-view" hidden><div class="eyebrow">Studio performance</div><h1>Your business.</h1><p>Understand how the studio is doing.</p><div id="studioMount"></div></section><section id="viewPayroll" class="flo-view" hidden><div class="eyebrow">Studio operations</div><h1>Payday.</h1><div class="flo-paper"><h2>Payroll is not connected yet.</h2><p>When available, review instructor compensation, approve the batch and prepare unsigned checks. No payments or printer connection are enabled.</p></div></section><section id="viewAsk" class="flo-view" hidden><div class="eyebrow">Your assistant</div><h1>Ask Flo.</h1><div id="autoConsent" class="flo-paper" hidden><h3>Let Flo find the right reports?</h3><p>Allow Flo to select aggregate studio financial and booking data when answering your questions. This sends those figures to OpenAI. No individual client records.</p><button type="button" id="enableAuto">Enable for this session</button><button type="button" class="secondary" id="skipAuto">Not now</button></div><div id="chatMount"></div></section><section id="viewSettings" class="flo-view" hidden><div class="eyebrow">Your preferences</div><h1>Settings.</h1><div class="flo-paper" id="prefsMount"></div><details id="advancedMount" class="flo-details"><summary>Advanced controls</summary><p class="caption">Optional manual tools and management records.</p></details><div id="devMount" hidden><div class="flo-paper"><h3>Development console</h3><p>Original live test interface, unchanged. Opening it requires signing in separately.</p><a href="../private/" class="flo-link">Open test console →</a></div></div><div id="accountMount"></div></section><nav class="nav" id="floNav" aria-label="Main navigation"><button data-flo-tab="today" class="active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v11H3z"></path><path d="M9 21v-8h6v8"></path></svg>Today</button><button data-flo-tab="schedule" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M7 3v4M17 3v4M3 10h18M8 14h2m4 0h2m-8 3h2"></path></svg>Schedule</button><button data-flo-tab="studio" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16V9m5 7V4m5 12v-6"></path></svg>Studio</button><button data-flo-tab="payroll" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4m4 0h2"/></svg>Payroll</button><button data-flo-tab="ask" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c0 5-3 8-8 8 5 0 8 3 8 8 0-5 3-8 8-8-5 0-8-3-8-8Z"></path><path d="M20 2v4m-2-2h4"></path></svg>Ask Flo</button></nav></div><div class="eyebrow" id="accountRole">Private preview · Live connection</div><h1 id="accountGreeting">Welcome back.</h1><p id="status" role="status" aria-live="polite">Checking your studio connection…</p><details class="tech" id="tech" hidden><summary>Technical connection status</summary><div class="result" id="result" hidden><div class="eyebrow">Arketa class-list test</div><div class="number" id="count"></div><p id="countLabel"></p><small id="checked"></small><details id="diagnostic" hidden style="margin-top:16px"><summary>Connection details</summary><p class="caption">Schema only. No client or class record values.</p><pre id="schema" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px"></pre></details></div></details><section id="managementPanel" class="memory-panel" hidden><div class="eyebrow">Flo · Management preview</div><h2>Studio briefing</h2><p class="caption">Review current booking opportunities, aggregate performance and Arketa's weekly management findings. Nothing is changed or sent to clients.</p><div class="management-block"><h3>Morning briefing</h3><p>Generate and save a read-only studio briefing daily at 7 a.m. Oklahoma City time. No OpenAI call or external business action. Shared studio setting.</p><label class="studio-toggle"><input type="checkbox" id="dailyEnabled" disabled><span>Enable automatic morning briefing</span></label><div class="chat-actions"><button type="button" id="dailySave" disabled>Save schedule</button><button type="button" id="dailyLoad" class="secondary">Load latest</button></div><p id="dailyStatus" class="caption" role="status"></p></div><button type="button" id="generateManagement">Generate briefing</button><p id="managementStatus" class="caption" role="status"></p><div id="managementResults"></div></section><details id="opsPanel" class="memory-panel" hidden><summary>Management journal</summary><p class="caption">Shared with authorized studio accounts. Record decisions, what was actually done and observed results. Do not include client names, private details or payment information. Entries remain in the journal; add corrections instead of overwriting them.</p><button type="button" id="opsLoad" class="secondary">Load journal</button><p id="opsStatus" role="status" class="caption"></p><form id="opsForm"><label for="opsKind">Entry type</label><select id="opsKind"><option value="decision">New decision or plan</option><option value="outcome">Record outcome</option><option value="correction">Correct a decision</option></select><div id="opsParentWrap" hidden><label for="opsParent">Related decision</label><select id="opsParent"></select></div><label for="opsTopic">Topic</label><input id="opsTopic" maxlength="100" required placeholder="Monday class bookings"><label for="opsNote">Decision or observed outcome</label><textarea id="opsNote" maxlength="800" required placeholder="What we plan to do, or what actually happened"></textarea><button type="submit" id="opsSave">Save journal entry</button></form><div class="management-block"><h3>Decisions to revisit</h3><p class="caption">Based on the latest 40 journal entries only. Older outcomes may be missing. A correction or outcome is not proof of resolution.</p><div id="followupRows"></div></div><div id="opsRows"></div></details><details id="reportingPanel" class="memory-panel" hidden><summary>Advanced Arketa reporting <small id="reportingMode">· Not tested</small></summary><p class="caption">Check whether Flo can discover Arketa's reporting tools using the existing server-side integration. This test reads tool metadata only; no reports, client data or financial records are retrieved.</p><button id="reportingTest" type="button">Test reporting connection</button><p id="reportingStatus" class="caption" role="status"></p><details id="reportingDetails" hidden><summary>Available reporting tools and parameters</summary><pre id="reportingOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px"></pre></details><div style="margin-top:18px;border-top:1px solid #eddfeb;padding-top:14px"><h3>Verify aggregate reports</h3><p class="caption">Test the studio KPI and sales reports individually. Only structural field names and types are displayed, not financial values or client records. The report period uses Arketa's default for this test.</p><button type="button" id="kpiSchema">Test studio KPIs</button><button type="button" class="secondary" id="salesSchema">Test sales summary</button><button type="button" id="briefSchema">Test studio brief schema</button><p id="reportSchemaStatus" role="status" class="caption"></p><pre id="reportSchemaOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px"></pre></div></details><section id="kpiPanel" class="memory-panel" hidden><div class="eyebrow">Live from Arketa</div><h2>Studio performance</h2><p class="caption">Read-only aggregate metrics from Arketa. Choose a completed month, or leave blank for Arketa's default period. No individual client records.</p><label for="kpiMonth">Reporting month</label><input type="month" id="kpiMonth" min="2020-01" style="width:100%;margin:6px 0 12px"><p class="caption">The selected month also applies when you include performance in a chat question.</p><button type="button" id="loadKpis">Load studio performance</button><p id="kpiStatus" role="status" class="caption"></p><div id="kpiRows"></div><p id="kpiNote" class="caption"></p></section><section class="chat" id="chat" hidden><div class="eyebrow">Your assistant</div><h2>Talk to Flo</h2><p class="caption">Ask a question or review your studio's upcoming bookings. Messages and enabled context (booking counts, saved notes, shared studio background and manually or automatically selected aggregate financial metrics or management journal entries) are sent to OpenAI. Asking to track a plan, outcome or correction may include recent shared journal entries in the request; nothing is saved without confirmation. Financial answers may remain in this chat until you start a new chat. Do not enter confidential client information. Chat history is not retained by Flo after sign-out or refresh.</p><div class="chatlog" id="chatlog" role="log" aria-live="polite"></div><section id="opDraft" class="suggestion" hidden aria-label="Proposed management entry"><h3 id="opDraftTitle">Track this?</h3><p id="opDraftNote" style="white-space:pre-wrap"></p><div id="opReviewWrap" hidden><label for="opReviewDate">Review on (optional)</label><input id="opReviewDate" type="date"><p class="caption">Choose when Flo should flag this plan in the morning briefing.</p></div><p class="caption">Shared management journal · no external action</p><div class="chat-actions"><button id="opDraftSave" type="button">Track it</button><button id="opDraftDismiss" type="button" class="secondary">Not now</button></div></section><p id="opDraftStatus" class="caption" role="status"></p><section id="memorySuggestion" class="suggestion" hidden aria-label="Suggested memory"><h3>Worth remembering?</h3><p id="suggestionCategory" class="caption"></p><label for="suggestionText">Review or edit this note before saving</label><textarea id="suggestionText" maxlength="400"></textarea><details><summary>Why this was suggested</summary><p id="suggestionEvidence" class="caption"></p></details><div class="chat-actions"><button id="suggestionSave" type="button">Remember this</button><button id="suggestionDismiss" type="button" class="secondary">Not now</button></div></section><p id="suggestionStatus" class="caption" role="status"></p><form id="chatForm"><label for="chatInput">Message Flo</label><textarea id="chatInput" maxlength="3000" required placeholder="What should I focus on this week?"></textarea><label class="studio-toggle"><input type="checkbox" id="autoReports"><span>Automatically choose relevant studio reports for this chat <small>(allows booking counts and aggregate financial metrics to be sent to OpenAI; no individual client records)</small></span></label><details class="tech"><summary>Manual report options</summary><label class="studio-toggle"><input type="checkbox" id="kpiContext"><span>Include studio performance in this question <small>(aggregate financial metrics)</small></span></label><label class="studio-toggle"><input type="checkbox" id="opsContext"><span>Include recent management journal entries in this question <small>(shared decisions and outcomes)</small></span></label><p class="caption">Choose a specific reporting month under Studio performance and manually include it for historical analysis. Automatic selection uses Arketa’s default reporting period.</p></details><div class="chat-actions"><button id="chatSend" type="submit">Send</button><button id="chatNew" class="secondary" type="button">New chat</button></div></form><p id="chatError" class="chat-error" role="status"></p><small class="chat-source" id="chatSource" aria-live="polite"></small><details class="tech"><summary>Chat diagnostics</summary><small id="chatUsage"></small></details><details id="floSettings" class="memory-panel"><summary>Settings <small id="settingsMode"></small></summary><p class="caption">These preferences follow your account across devices. Automatic learning is off until you choose it.</p><label class="studio-toggle"><input type="checkbox" id="studioContext" checked><span>Use studio bookings and shared background</span></label><label class="studio-toggle"><input type="checkbox" id="memoryContext"><span>Use my saved memories</span></label><input type="checkbox" id="suggestLearning" hidden disabled><label for="learningMode">Memory learning</label><select id="learningMode" disabled><option value="off">Off</option><option value="review">Ask before saving</option><option value="automatic">Automatic — ordinary communication preferences</option></select><p class="caption">Automatic mode saves a narrow set of clear, non-sensitive communication preferences. Other facts and changes still need review. No full chat history is saved by Flo.</p><button type="button" id="saveSettings">Save settings</button><button type="button" id="reloadSettings" class="secondary">Reload saved settings</button><p id="settingsStatus" role="status" class="caption"></p></details></section><details class="memory-panel" id="memoryPanel" hidden><summary>What Flo remembers <small id="memoryCount"></small></summary><p class="caption">Save a preference or useful fact about your work. Personal notes are private to this account and are shared with OpenAI only when saved-memory context is enabled. Shared studio background is separate and available when either context option is enabled. Don't store client records, secrets or someone else's private details.</p><div id="memoryList"></div><form id="memoryForm"><label for="memoryCategory">Category</label><select id="memoryCategory"><option value="preference">Preference</option><option value="identity">Background</option><option value="business">Business</option><option value="experience">Experience</option><option value="personality">Communication style</option></select><label for="memoryText">What should Flo remember?</label><textarea id="memoryText" maxlength="400" required placeholder="I prefer short, conversational updates."></textarea><div class="chat-actions"><button id="memorySave" type="submit">Save memory</button><button id="memoryCancel" type="button" class="secondary" hidden>Cancel edit</button></div></form><button id="memoryReload" type="button" class="secondary">Refresh memories</button><p id="memoryStatus" role="status" class="caption"></p></details><section class="schedule" id="schedule" hidden><div class="eyebrow">Live from Arketa</div><h2>Next seven days</h2><p class="caption" id="coverage"></p><div class="metrics"><div class="metric"><strong id="scheduled">—</strong><small>Sessions shown</small></div><div class="metric"><strong id="fill">—</strong><small>Booked capacity*</small></div></div><p class="caption" id="fillNote"></p><section class="briefing" id="briefing" hidden><h3>Worth a look</h3><p id="briefSummary"></p><ul id="briefItems"></ul><p class="caption">Preview rule: sessions with at least 5 spots, less than 40% booked and starting within 48 hours of the data check. This is a booking snapshot, not a cancellation recommendation.</p></section><div id="classRows"></div></section><button id="refresh" class="secondary">Refresh connection</button><button id="logout">Sign out</button><p class="caption">Revenue, actual attendance, memberships, payroll and automatic learning are not yet connected. Explicitly saved notes and read-only bookings can be used in chat when enabled. Session names and personal records are not displayed.</p></section><p class="foot">Flow · Logistics · Organization</p></main>
+<script>
+'use strict';
+const base='https://smogvhihlxcdnmhbttqx.supabase.co';
+const pub='sb_publishable_n83wqTfcBLTcu2a7GeTavg_7d9XfuLL';
+let accessToken=null, generation=0, chatGeneration=0, chatMessages=[];
+const $=id=>document.getElementById(id);
+function clearSession(message=''){resetFloHome();$('accountGreeting').textContent='Welcome back.';$('accountRole').textContent='Private preview · Live connection';resetChat();resetMemory();resetSettings();resetReporting();resetKpis();resetManagement();resetOps();$('chat').hidden=true;$('tech').hidden=true;$('tech').open=false;$('diagnostic').open=false;$('briefing').hidden=true;$('briefItems').replaceChildren();$('briefSummary').textContent='';$('schedule').hidden=true;$('classRows').replaceChildren();$('coverage').textContent='';$('fillNote').textContent='';$('scheduled').textContent='—';$('fill').textContent='—';generation++;accessToken=null;$('password').value='';$('dashboard').hidden=true;$('result').hidden=true;$('login').hidden=false;$('error').textContent=message;$('status').textContent='';$('count').textContent='';$('checked').textContent='';$('countLabel').textContent='';$('schema').textContent='';$('diagnostic').hidden=true;}
+async function request(path,options){const response=await fetch(base+path,{...options,cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(85000)});let data={};try{data=await response.json()}catch{}return {response,data};}
+async function check(token){const {response,data}=await request('/functions/v1/flo-connection',{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:'{}'});if(response.status===401)throw new Error('Your session was not accepted by the backend. Sign in again or check deployment.');if(response.status===403)throw new Error('This account is not authorized for Flo.');if(data.authenticated!==true)throw new Error('Private backend is not ready. Check the latest deployment.');return {response,data};}
+function renderSchedule(s){
+  $('schedule').hidden=true;$('classRows').replaceChildren();
+  if(!s||!Array.isArray(s.records))return;
+  $('schedule').hidden=false;
+  const format=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  const rows=s.records;
+  $('scheduled').textContent=String(rows.length);
+  $('fill').textContent=Number.isInteger(s.booking_fill_percent)?s.booking_fill_percent+'%':'—';
+  $('fillNote').textContent='*Reservations divided by reported capacity for '+s.measured_records+' of '+rows.length+' sessions shown. This is not attendance or studio-wide occupancy.';
+  let notes=['Oklahoma City time. Rolling seven-day window; first API page only.'];
+  if(s.has_more!==false)notes.push('Additional records may exist.');
+  if(s.invalid)notes.push(s.invalid+' records could not be mapped.');
+  if(s.outside)notes.push(s.outside+' records were outside the requested date window.');
+  if(s.canceled||s.deleted)notes.push((s.canceled+s.deleted)+' canceled or deleted records excluded.');
+  if(s.duplicates)notes.push(s.duplicates+' duplicate records excluded.');
+  if(!rows.length)notes.push('No matching sessions could be verified in this response; this does not establish an empty schedule.');
+  $('coverage').textContent=notes.join(' ');
+  const valid = row => Number.isInteger(row.booked) && row.booked >= 0 && Number.isInteger(row.capacity) && row.capacity > 0;
+  const anchor = Date.parse(s.start);
+  const gaps = Number.isFinite(anchor) ? rows.filter(row => {
+    const ms=Date.parse(row.start_time);
+    return valid(row) && row.capacity>=5 && row.booked/row.capacity<0.4 && ms>=anchor && ms<anchor+48*3600000;
+  }) : [];
+  $('briefing').hidden=!Number.isFinite(anchor)||!rows.length;
+  $('briefItems').replaceChildren();
+  $('briefSummary').textContent=gaps.length?gaps.length+' upcoming session'+(gaps.length===1?' has':'s have')+' low bookings in the next 48 hours. Consider a targeted reminder or a last-minute invitation.':'No sessions matched the low-booking rule in the records returned.';
+  for(const row of gaps.slice(0,4)){
+    const li=document.createElement('li');li.textContent=format.format(new Date(row.start_time))+' · '+row.booked+'/'+row.capacity+' booked';$('briefItems').append(li);
+  }
+  if(gaps.length>4){const li=document.createElement('li');li.textContent='+'+(gaps.length-4)+' more; see the schedule below.';$('briefItems').append(li);}
+  const dayFormat=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'long',month:'short',day:'numeric',year:'numeric'});
+  const timeFormat=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit'});
+  const grouped=new Map();
+  for(const row of rows){
+    const day=dayFormat.format(new Date(row.start_time));
+    if(!grouped.has(day))grouped.set(day,[]);
+    grouped.get(day).push(row);
+  }
+  for(const [day,dayRows] of grouped){
+    const details=document.createElement('details');details.className='day';
+    const summary=document.createElement('summary');summary.textContent=day;
+    const sub=document.createElement('small');
+    const measured=dayRows.filter(valid);
+    const seats=measured.reduce((sum,row)=>sum+row.capacity,0);
+    const booked=measured.reduce((sum,row)=>sum+row.booked,0);
+    sub.textContent=dayRows.length+' session'+(dayRows.length===1?'':'s')+(seats?' · '+Math.round(booked/seats*100)+'% booked across '+measured.length+' measured':' · booking data unavailable');
+    summary.append(sub);details.append(summary);
+    for(const row of dayRows){
+      const div=document.createElement('div');div.className='class-row';
+      const t=document.createElement('time');t.textContent=timeFormat.format(new Date(row.start_time));
+      const b=document.createElement('span');b.textContent=valid(row)?row.booked+' / '+row.capacity+' booked':'Booking count unavailable';
+      div.append(t,b);details.append(div);
+    }
+    $('classRows').append(details);
+  }
+}
+function display(result){renderFloSchedule(result.data?.schedule);$('tech').hidden=true;$('briefing').hidden=true;$('briefItems').replaceChildren();$('briefSummary').textContent='';$('schedule').hidden=true;$('classRows').replaceChildren();const {response,data}=result;const account=data.account;$('accountGreeting').textContent=account&&(account.name==='Chad'||account.name==='Devon')?'Welcome back, '+account.name+'.':'Welcome back.';$('accountRole').textContent=account?.role==='studio owner'?'Studio owner · Private preview':account?.role==='development collaborator'?'Development collaborator · Private preview':'Private preview · Live connection'; $('login').hidden=true;$('dashboard').hidden=false;renderFloIdentity(account);$('chat').hidden=false;$('reportingPanel').hidden=false;$('kpiPanel').hidden=false;$('managementPanel').hidden=false;$('opsPanel').hidden=false;$('memoryPanel').hidden=false;$('result').hidden=true;$('schema').textContent='';$('diagnostic').hidden=true;if(response.ok&&data.arketa==='connected'){$('status').textContent='Signed in and connected to Arketa.';$('tech').hidden=false;$('result').hidden=false;const count=Number.isInteger(data.sample_class_records)&&data.sample_class_records>=0?data.sample_class_records:null;$('count').textContent=count===null?'Connected':String(count);$('countLabel').textContent=count===null?'Arketa returned a valid response. Record format still needs verification.':'Class records returned in this limited API request (not total studio classes).';if(data.response_shape){$('diagnostic').hidden=false;$('schema').textContent=JSON.stringify(data.response_shape,null,2);}$('checked').textContent=data.checked_at?'Checked '+new Date(data.checked_at).toLocaleString():'';renderSchedule(data.schedule);}else{$('status').textContent='Your login is verified, but Arketa did not return a successful response. '+(Number.isInteger(data.upstream_status)?'Arketa HTTP '+data.upstream_status+'.':'');}}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('submit').disabled=true;$('error').textContent='Signing in…';const g=++generation;try{const email=$('email').value.trim(),password=$('password').value;$('password').value='';const {response,data}=await request('/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:pub,'Content-Type':'application/json'},body:JSON.stringify({email,password})});if(!response.ok||typeof data.access_token!=='string')throw new Error('Sign-in failed. Check your email, password and account confirmation.');const result=await check(data.access_token);if(g!==generation)return;accessToken=data.access_token;display(result);await fetchSettings();void loadDaily();}catch(e){if(g===generation)clearSession(e instanceof Error?e.message:'Connection failed. Try again.');}finally{$('submit').disabled=false;}});
+$('refresh').addEventListener('click',async()=>{if(!accessToken)return;const g=generation;$('refresh').disabled=true;$('status').textContent='Checking Arketa…';try{const result=await check(accessToken);if(g===generation)display(result);}catch(e){if(g===generation)clearSession(e instanceof Error?e.message:'Connection failed.');}finally{$('refresh').disabled=false;}});
+$('logout').addEventListener('click',async()=>{const token=accessToken;clearSession('Signed out on this device.');if(token){try{await request('/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+token}});}catch{}}});
+function resetChat(){clearOpDraft();$('autoReports').checked=false;$('kpiContext').checked=false;$('opsContext').checked=false;clearSuggestion();chatGeneration++;chatMessages=[];$('chatlog').replaceChildren();$('chatInput').value='';$('chatError').textContent='';$('chatUsage').textContent='';$('chatSource').textContent='';$('chatSend').disabled=false;}
+// Render a deliberately small Markdown subset as DOM text nodes, never HTML.
+function inlineText(parent,value){
+  for(const chunk of value.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/g)){
+    if(chunk.startsWith('**')&&chunk.endsWith('**')&&chunk.length>4){
+      const strong=document.createElement('b');strong.textContent=chunk.slice(2,-2);parent.append(strong);
+    }else if(chunk.charCodeAt(0)===96&&chunk.charCodeAt(chunk.length-1)===96&&chunk.length>2){
+      const code=document.createElement('code');code.textContent=chunk.slice(1,-1);parent.append(code);
+    }else parent.append(document.createTextNode(chunk));
+  }
+}
+function renderAnswer(parent,value){
+  let list=null,kind='';
+  for(const line of value.replace(/\r\n/g,'\n').split('\n')){
+    if(!line.trim()){list=null;kind='';continue;}
+    const match=line.match(/^\s*(?:(\d+)[.)]|([-*]))\s+(.+)$/);
+    if(match){
+      const type=match[1]?'ol':'ul';
+      if(!list||kind!==type){list=document.createElement(type);kind=type;if(type==='ol')list.start=Number(match[1]);parent.append(list);}
+      const li=document.createElement('li');inlineText(li,match[3]);list.append(li);continue;
+    }
+    list=null;kind='';
+    const heading=line.match(/^#{1,6}\s+(.+)$/);
+    const p=document.createElement(heading?'h3':'p');inlineText(p,heading?heading[1]:line);parent.append(p);
+  }
+}
+function addBubble(role,content){
+  const b=document.createElement('div');b.className='bubble '+role;
+  const label=document.createElement('strong');label.textContent=role==='user'?'You':'Flo';
+  const msg=document.createElement('div');msg.className='message-content';
+  if(role==='assistant')renderAnswer(msg,content);else msg.textContent=content;
+  b.append(label,msg);$('chatlog').append(b);
+  if(role==='assistant')b.scrollIntoView({block:'start',behavior:'auto'});
+}
+$('chatNew').addEventListener('click',resetChat);
+$('chatForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!accessToken||$('chatSend').disabled)return;
+  if(activeOpDraft){$('opDraftStatus').textContent='Track or dismiss this draft before sending another message.';return;}
+  if(!settingsReady||settingsDirty||settingsBusy){$('floSettings').open=true;openFloTab('settings');$('settingsStatus').textContent='Load or save your settings before chatting.';$('chatError').textContent='Load or save your settings before chatting.';return;}
+  const input=$('chatInput').value.trim();if(!input)return;
+  const current={role:'user',content:input};const history=chatMessages.slice(-6);
+  while(history.length&&history.reduce((sum,m)=>sum+m.content.length,0)+input.length>10000)history.shift();
+  const messages=[...history,current];const g=generation,cg=chatGeneration;clearSuggestion();const automatic=$('autoReports').checked&&$('studioContext').checked;const includeKpis=$('kpiContext').checked&&$('studioContext').checked;const includeOps=$('opsContext').checked&&$('studioContext').checked;$('kpiContext').checked=false;$('opsContext').checked=false;
+  $('chatSend').disabled=true;$('chatInput').value='';$('chatError').textContent='One moment…';$('chatUsage').textContent='';
+  addBubble('user',input);
+  try{
+    const {response,data}=await request('/functions/v1/flo-connection',{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},body:JSON.stringify({action:'chat',messages,include_studio:$('studioContext').checked,auto_reports:automatic,allow_operation_draft:$('studioContext').checked,include_kpis:includeKpis,include_operations:includeOps,kpi_month:includeKpis?$('kpiMonth').value:'',include_memory:$('memoryContext').checked,suggest_memory:$('memoryContext').checked&&$('suggestLearning').checked})});
+    if(g!==generation||cg!==chatGeneration)return;
+    if(response.status===401||response.status===403){clearSession('Please sign in again.');return;}
+    if(!response.ok||data.chat!=='ok'||typeof data.answer!=='string')throw new Error(data.chat_error||'Chat is not deployed or configured yet.');
+    addBubble('assistant',data.answer);showOpDraft(data.operation_draft);showSuggestion(data.memory_suggestion);if(data.memory_saved&&typeof data.memory_saved.content==='string'){$('suggestionStatus').textContent='Remembered: '+data.memory_saved.content;memoryLoaded=false;void loadMemories();}const src=data.studio_context; $('chatSource').textContent=src?.status==='available'?'Arketa booking snapshot · '+new Date(src.checked_at).toLocaleString('en-US',{timeZone:'America/Chicago'})+' OKC time':src?.status==='unavailable'?'Live booking data was unavailable for this answer.':src?.status==='not_requested'?'Live booking data not requested.':'Live studio context not confirmed.';if($('memoryContext').checked){const m=data.memory_context;$('chatSource').textContent+=' · '+(m?.status==='available'?m.count+' saved memories available':m?.status==='unavailable'?'Memory unavailable':'Memory context not confirmed');}if(includeKpis||data.report_selection?.kpis===true){$('chatSource').textContent+=' · '+(data.kpi_context?.status==='available'?'Arketa KPI report included':'KPI report unavailable');}if(automatic)$('chatSource').textContent+=' · '+(data.report_selection?.automatic===true?'Automatic report selection':'Automatic selector not confirmed; verify 0.22 deployment');if(includeOps||data.report_selection?.journal===true)$('chatSource').textContent+=' · '+(data.operations_context?.status==='available'?'Management journal included':'Journal unavailable');chatMessages=[...messages,{role:'assistant',content:data.answer.slice(0,3000)}].slice(-6);
+    $('chatError').textContent=data.incomplete?'Response reached its output limit.':'';
+    if(Number.isInteger(data.usage?.input_tokens)&&Number.isInteger(data.usage?.output_tokens))$('chatUsage').textContent='Last request: '+data.usage.input_tokens+' input / '+data.usage.output_tokens+' output tokens.';
+  }catch(err){if(g===generation&&cg===chatGeneration){$('chatError').textContent=err instanceof Error?err.message:'Connection failed';$('chatInput').value=input;}}
+  finally{if(g===generation&&cg===chatGeneration)$('chatSend').disabled=false;}
+});
+let savedMemories=[],memoryEditing=null,memoryBusy=false,memoryLoaded=false;
+function resetMemory(){
+  savedMemories=[];memoryEditing=null;memoryBusy=false;memoryLoaded=false;
+  $('memoryPanel').hidden=true;$('memoryPanel').open=false;$('memoryList').replaceChildren();
+  $('memoryText').value='';$('memoryCategory').value='preference';$('memoryStatus').textContent='';
+  $('memoryCount').textContent='';$('memoryContext').checked=false;$('suggestLearning').checked=false;$('suggestLearning').disabled=true;$('memorySave').textContent='Save memory';$('memoryCancel').hidden=true;
+  setMemoryBusy(false);
+}
+function setMemoryBusy(value){
+  memoryBusy=value;$('memorySave').disabled=value;$('memoryReload').disabled=value;
+  $('memoryCancel').disabled=value;$('memoryText').disabled=value;$('memoryCategory').disabled=value;
+  for(const b of $('memoryList').querySelectorAll('button'))b.disabled=value;
+}
+function finishMemoryEdit(){
+  memoryEditing=null;$('memoryText').value='';$('memoryCategory').value='preference';
+  $('memorySave').textContent='Save memory';$('memoryCancel').hidden=true;
+}
+function showMemories(){
+  $('memoryList').replaceChildren();$('memoryCount').textContent=memoryLoaded?'('+savedMemories.length+'/40)':'';
+  if(!memoryLoaded)return;
+  if(!savedMemories.length){const p=document.createElement('p');p.className='caption';p.textContent='No saved memories yet.';$('memoryList').append(p);return;}
+  for(const m of savedMemories){
+    const item=document.createElement('div');item.className='memory-item';
+    const tag=document.createElement('small');tag.textContent=m.category;
+    const p=document.createElement('p');p.textContent=m.content;
+    const actions=document.createElement('div');actions.className='memory-actions';
+    const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Edit';
+    edit.addEventListener('click',()=>{if(memoryBusy)return;memoryEditing=m.slot;$('memoryText').value=m.content;$('memoryCategory').value=m.category;$('memorySave').textContent='Save changes';$('memoryCancel').hidden=false;$('memoryText').focus();});
+    const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent='Delete';
+    del.addEventListener('click',()=>{if(!memoryBusy&&window.confirm('Delete this saved memory?'))void changeMemory('DELETE',m.slot);});
+    actions.append(edit,del);item.append(tag,p,actions);$('memoryList').append(item);
+  }
+}
+async function memoryRequest(method='GET',slot=null,payload=null){
+  if(!accessToken)throw new Error('Sign in first.');
+  const path='/rest/v1/flo_memories?'+(slot===null?'select=slot,category,content,updated_at&order=slot.asc&limit=40':'slot=eq.'+slot+'&select=slot,category,content,updated_at');
+  return request(path,{method,headers:{apikey:pub,Authorization:'Bearer '+accessToken,'Content-Type':'application/json',Prefer:'return=representation'},...(payload?{body:JSON.stringify(payload)}:{})});
+}
+async function readMemoryRows(){
+  const {response,data}=await memoryRequest();
+  if(!response.ok||!Array.isArray(data))throw new Error('Saved memories could not be loaded.');
+  return data;
+}
+async function loadMemories(){
+  if(!accessToken||memoryBusy)return;const g=generation;setMemoryBusy(true);$('memoryStatus').textContent='Loading…';
+  try{const rows=await readMemoryRows();if(g!==generation)return;savedMemories=rows;memoryLoaded=true;showMemories();$('memoryStatus').textContent='';}
+  catch(e){if(g===generation){memoryLoaded=false;savedMemories=[];showMemories();$('memoryStatus').textContent=e.message||'Memory unavailable.';}}
+  finally{if(g===generation)setMemoryBusy(false);}
+}
+async function changeMemory(method,slot,payload=null){
+  if(!accessToken||memoryBusy)return;const g=generation;setMemoryBusy(true);$('memoryStatus').textContent='Saving…';
+  try{
+    const {response,data}=await memoryRequest(method,method==='POST'?null:slot,payload);
+    if(g!==generation)return;
+    if(!response.ok||!Array.isArray(data)||data.length!==1)throw new Error('Change not confirmed. Refresh memories and try again.');
+    if(method!=='DELETE'||memoryEditing===slot)finishMemoryEdit();
+    $('memoryStatus').textContent=method==='DELETE'?'Memory deleted.':'Memory saved.';
+    if(method==='DELETE'){savedMemories=savedMemories.filter(m=>m.slot!==slot);}else{savedMemories=savedMemories.filter(m=>m.slot!==slot);savedMemories.push(data[0]);savedMemories.sort((a,b)=>a.slot-b.slot);}
+    memoryLoaded=true;showMemories();
+    // Previously sent content may remain in this chat, so clear local history on changes.
+    resetChat();
+    try{const rows=await readMemoryRows();if(g===generation){savedMemories=rows;showMemories();}}catch{}
+  }catch(e){if(g===generation)$('memoryStatus').textContent=e.message||'Memory change failed.';}
+  finally{if(g===generation)setMemoryBusy(false);}
+}
+$('memoryPanel').addEventListener('toggle',()=>{if($('memoryPanel').open&&!memoryLoaded)void loadMemories();});
+$('memoryReload').addEventListener('click',loadMemories);
+$('memoryCancel').addEventListener('click',finishMemoryEdit);
+$('memoryForm').addEventListener('submit',e=>{
+  e.preventDefault();if(memoryBusy||!memoryLoaded){$('memoryStatus').textContent='Load your memories first.';return;}
+  const content=$('memoryText').value.trim(),category=$('memoryCategory').value;if(!content)return;
+  if(memoryEditing!==null){void changeMemory('PATCH',memoryEditing,{category,content,updated_at:new Date().toISOString()});return;}
+  const slot=Array.from({length:40},(_,i)=>i+1).find(s=>!savedMemories.some(m=>m.slot===s));
+  if(!slot){$('memoryStatus').textContent='Memory is full. Edit or delete a note first.';return;}
+  void changeMemory('POST',slot,{slot,category,content});
+});
+
+let pendingSuggestion=null;
+function clearSuggestion(){
+  pendingSuggestion=null;$('memorySuggestion').hidden=true;
+  $('suggestionText').value='';$('suggestionCategory').textContent='';$('suggestionEvidence').textContent='';$('suggestionStatus').textContent='';
+  $('suggestionSave').disabled=false;$('suggestionDismiss').disabled=false;$('suggestionText').disabled=false;
+}
+function showSuggestion(s){
+  clearSuggestion();
+  if(!$('memoryContext').checked||!$('suggestLearning').checked||!s||!['preference','personality','business','experience','identity'].includes(s.category)||typeof s.content!=='string'||s.content.length>400||typeof s.evidence!=='string')return;
+  pendingSuggestion=s;
+  $('suggestionCategory').textContent=s.category==='personality'?'Communication style':s.category;
+  $('suggestionText').value=s.content;$('suggestionEvidence').textContent=s.evidence;
+  $('memorySuggestion').hidden=false;
+}
+$('suggestionDismiss').addEventListener('click',clearSuggestion);
+
+$('suggestionSave').addEventListener('click',async()=>{
+  if(!accessToken||!pendingSuggestion||memoryBusy)return;
+  const content=$('suggestionText').value.trim();if(!content||content.length>400)return;
+  const category=pendingSuggestion.category,g=generation,cg=chatGeneration;
+  setMemoryBusy(true);$('suggestionSave').disabled=true;$('suggestionDismiss').disabled=true;$('suggestionText').disabled=true;$('suggestionStatus').textContent='Saving…';
+  try{
+    const rows=await readMemoryRows();if(g!==generation||cg!==chatGeneration)return;
+    const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+    if(rows.some(m=>norm(m.content)===norm(content))){clearSuggestion();$('suggestionStatus').textContent='Already remembered.';return;}
+    const slot=Array.from({length:40},(_,i)=>i+1).find(i=>!rows.some(m=>m.slot===i));
+    if(!slot)throw new Error('Memory is full. Edit or delete a note first.');
+    const {response,data}=await memoryRequest('POST',null,{slot,category,content});
+    if(g!==generation)return;
+    if(!response.ok||!Array.isArray(data)||data.length!==1)throw new Error('Save not confirmed. Refresh and try again.');
+    savedMemories=[...rows,data[0]].sort((a,b)=>a.slot-b.slot);memoryLoaded=true;showMemories();
+    if(cg===chatGeneration){clearSuggestion();$('suggestionStatus').textContent='Remembered. You can edit or delete this in What Flo remembers.';}
+  }catch(e){if(g===generation&&cg===chatGeneration)$('suggestionStatus').textContent=e.message||'Could not save memory.';}
+  finally{if(g===generation){setMemoryBusy(false);$('suggestionSave').disabled=false;$('suggestionDismiss').disabled=false;$('suggestionText').disabled=false;}}
+});
+
+let settingsReady=false,settingsDirty=false,settingsBusy=false;
+function settingsControls(){
+ return {include_studio:$('studioContext').checked,include_memory:$('memoryContext').checked,learning_mode:$('memoryContext').checked?$('learningMode').value:'off'};
+}
+function syncLearning(){
+ $('learningMode').disabled=settingsBusy||!$('memoryContext').checked;
+ $('suggestLearning').checked=$('memoryContext').checked&&$('learningMode').value!=='off';
+}
+function settingsLock(b){
+ settingsBusy=b;$('autoReports').disabled=b||!$('studioContext').checked;$('studioContext').disabled=b;$('memoryContext').disabled=b;$('saveSettings').disabled=b;$('reloadSettings').disabled=b;syncLearning();
+}
+function applySettings(s){
+ $('studioContext').checked=s.include_studio===true;$('memoryContext').checked=s.include_memory===true;
+ $('autoReports').disabled=!s.include_studio;$('learningMode').value=['off','review','automatic'].includes(s.learning_mode)&&s.include_memory?s.learning_mode:'off';syncLearning();
+ $('settingsMode').textContent=s.learning_mode==='automatic'?'· Automatic learning':s.learning_mode==='review'?'· Review before saving':'· Learning off';
+ settingsReady=true;settingsDirty=false;$('floSettings').open=true;if(currentFloTab==='ask')$('autoConsent').hidden=$('autoReports').checked||!s.include_studio||autoConsentSkipped;
+}
+function resetSettings(){$('autoReports').checked=false;
+ settingsReady=false;settingsDirty=false;settingsBusy=false;$('floSettings').open=false;$('settingsMode').textContent='';$('settingsStatus').textContent='';
+ $('studioContext').checked=true;$('memoryContext').checked=false;$('learningMode').value='off';settingsLock(false);
+}
+async function fetchSettings(save=false){
+ if(!accessToken||settingsBusy)return;const g=generation;settingsLock(true);$('settingsStatus').textContent=save?'Saving…':'Loading…';
+ try{
+  const payload=save?{action:'save_settings',settings:settingsControls()}:{action:'settings'};
+  const {response,data}=await request('/functions/v1/flo-connection',{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  if(g!==generation)return;
+  if(response.status===401||response.status===403){clearSession('Please sign in again.');return;}
+  if(!response.ok||!data.settings||typeof data.settings.include_memory!=='boolean'||typeof data.settings.include_studio!=='boolean')throw new Error('Settings unavailable. Check that Flo 0.14 has been deployed.');
+  applySettings(data.settings);$('settingsStatus').textContent=save?'Settings saved.':'';
+ }catch(e){if(g===generation){settingsReady=false;$('settingsStatus').textContent=e.message||'Could not load settings.';$('floSettings').open=true;}}
+ finally{if(g===generation)settingsLock(false);}
+}
+function settingsChanged(){
+ if(!$('memoryContext').checked)$('learningMode').value='off';syncLearning();settingsDirty=true;
+ resetChat();$('settingsStatus').textContent='Save your changes before chatting.';
+}
+for(const id of ['studioContext','memoryContext','learningMode'])$(id).addEventListener('change',settingsChanged);
+$('saveSettings').addEventListener('click',()=>void fetchSettings(true));
+$('reloadSettings').addEventListener('click',()=>void fetchSettings());
+
+function resetReporting(){ $('reportSchemaStatus').textContent='';$('reportSchemaOutput').textContent='';$('kpiSchema').disabled=false;$('salesSchema').disabled=false;
+ $('reportingPanel').hidden=true;$('reportingPanel').open=false;$('reportingMode').textContent='· Not tested';$('reportingTest').disabled=false;$('reportingStatus').textContent='';$('reportingDetails').hidden=true;$('reportingDetails').open=false;$('reportingOutput').textContent='';
+}
+$('reportingTest').addEventListener('click',async()=>{
+ if(!accessToken||$('reportingTest').disabled)return;
+ const g=generation;$('reportingTest').disabled=true;$('kpiSchema').disabled=true;$('salesSchema').disabled=true;$('reportingStatus').textContent='Checking reporting access…';$('reportingDetails').hidden=true;$('reportingOutput').textContent='';
+ try{
+  const {response,data}=await request('/functions/v1/flo-connection',{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},body:JSON.stringify({action:'reporting_probe'})});
+  if(g!==generation)return;
+  if(response.status===401||response.status===403){clearSession('Please sign in again.');return;}
+  if(!response.ok||data.reporting!=='connected'||!Array.isArray(data.tools)){
+   const detail=typeof data.step==='string'?' · '+data.step:'';
+   const http=Number.isInteger(data.upstream_status)?' · HTTP '+data.upstream_status:'';
+   $('reportingMode').textContent='· Test not successful';$('reportingStatus').textContent='Reporting test not successful'+detail+http+'. Existing bookings and chat are unaffected.';return;
+  }
+  $('reportingMode').textContent='· Connected';
+  $('reportingStatus').textContent=data.tools.length+' tools discovered'+(data.complete?'':' (limited list)')+'. No reports executed. Protocol '+data.protocol+'.';
+  $('reportingOutput').textContent=data.tools.map(t=>t.name+(t.read_only?' [read-only annotation]':'')+'\n'+(Array.isArray(t.parameters)&&t.parameters.length?t.parameters.map(p=>'  '+p.name+': '+p.type+(p.required?' (required)':'')).join('\n'):'  No listed parameters')).join('\n\n');
+  $('reportingDetails').hidden=false;$('reportingDetails').open=true;
+ }catch(e){if(g===generation){$('reportingMode').textContent='· Test failed';$('reportingStatus').textContent='Reporting connection could not be checked. Try again.';}}
+ finally{if(g===generation){$('reportingTest').disabled=false;$('kpiSchema').disabled=false;$('salesSchema').disabled=false;}}
+});
+
+async function testReportSchema(report){
+ if(!accessToken||$('kpiSchema').disabled||$('reportingTest').disabled)return;
+ const g=generation;$('kpiSchema').disabled=true;$('salesSchema').disabled=true;$('briefSchema').disabled=true;$('reportingTest').disabled=true;$('reportSchemaStatus').textContent='Checking '+report+'…';$('reportSchemaOutput').textContent='';
+ try{
+  const {response,data}=await request('/functions/v1/flo-connection',{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},body:JSON.stringify({action:'reporting_schema',report})});
+  if(g!==generation)return;
+  if(response.status===401||response.status===403){clearSession('Please sign in again.');return;}
+  if(!response.ok||data.reporting!=='report_tested'){
+   $('reportSchemaStatus').textContent='Report test not successful'+(typeof data.step==='string'?' · '+data.step:'')+(Number.isInteger(data.upstream_status)?' · HTTP '+data.upstream_status:'')+'.';return;
+  }
+  $('reportSchemaStatus').textContent=data.report+' returned successfully · '+data.format+' · schema only';
+  $('reportSchemaOutput').textContent=JSON.stringify({envelope_fields:data.envelope_fields,period_fields:data.period_fields,shape:data.shape},null,2);
+ }catch{if(g===generation)$('reportSchemaStatus').textContent='Report test could not be completed.';}
+ finally{if(g===generation){$('kpiSchema').disabled=false;$('salesSchema').disabled=false;$('briefSchema').disabled=false;$('reportingTest').disabled=false;}}
+}
+$('kpiSchema').addEventListener('click',()=>void testReportSchema('studio_kpis'));
+$('salesSchema').addEventListener('click',()=>void testReportSchema('sales_summary'));
+$('briefSchema').addEventListener('click',()=>void testReportSchema('studio_brief'));
+
+function resetKpis(){
+ $('kpiMonth').value='';
+ $('kpiPanel').hidden=true;$('loadKpis').disabled=false;$('kpiStatus').textContent='';$('kpiRows').replaceChildren();$('kpiNote').textContent='';$('kpiContext').checked=false;
+}
+function metricValue(value,unit,currency){
+ if(typeof value!=='number'||!Number.isFinite(value))return 'Not available';
+ if(unit==='currency'&&currency){try{return new Intl.NumberFormat('en-US',{style:'currency',currency}).format(value);}catch{}}
+ return new Intl.NumberFormat('en-US',{maximumFractionDigits:4}).format(value)+(unit==='percent'?'%':unit==='ratio'?' (reported ratio)':unit==='unspecified'?' (unit unverified)':unit==='currency'?' (currency unverified)':'');
+}
+function renderKpis(k){
+ const rows=$('kpiRows');rows.replaceChildren();
+ for(const m of k.metrics||[]){
+  const row=document.createElement('div');row.className='kpi-row';
+  const label=document.createElement('span');label.textContent=m.label;
+  const val=document.createElement('strong');val.textContent=metricValue(m.value,m.unit,k.currency);
+  row.append(label,val);
+  if(typeof m.previous==='number'){const prev=document.createElement('small');prev.textContent='Previous: '+metricValue(m.previous,m.unit,k.currency);row.append(prev);}
+  rows.append(row);
+ }
+ for(const m of k.mrr||[]){
+  const row=document.createElement('div');row.className='kpi-row';const label=document.createElement('span');label.textContent='MRR · '+m.month;const val=document.createElement('strong');val.textContent=metricValue(m.value,'currency',k.currency);row.append(label,val);rows.append(row);
+ }
+ $('kpiStatus').textContent=(k.period?.start&&k.period?.end?k.period.start+' to '+k.period.end:'Arketa default period · dates not yet verified')+' · '+k.metrics.length+' of '+k.reported_metric_count+' metrics mapped';
+ $('kpiNote').textContent=(k.requested_range?'Requested '+k.requested_range.startDate+' to '+k.requested_range.endDate+'. ':'')+(k.comparison?.start&&k.comparison?.end?'Reported comparison: '+k.comparison.start+' to '+k.comparison.end+'. ':'Comparison dates not confirmed. ')+k.coverage_note+(k.has_role_omissions?' Some metrics are omitted by Arketa permissions.':'')+(k.has_coverage_notes?' Additional provider coverage notes exist.':'');
+}
+$('loadKpis').addEventListener('click',async()=>{
+ if(!accessToken||$('loadKpis').disabled)return;const g=generation;
+ $('loadKpis').disabled=true;$('kpiRows').replaceChildren();$('kpiNote').textContent='';$('kpiStatus').textContent='Loading studio performance…';
+ try{
+  const {response,data}=await request('/functions/v1/flo-connection',{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},body:JSON.stringify({action:'reporting_kpis',month:$('kpiMonth').value})});
+  if(g!==generation)return;
+  if(response.status===401||response.status===403){clearSession('Please sign in again.');return;}
+  if(!response.ok||data.reporting!=='kpi_available'||!Array.isArray(data.kpi?.metrics))throw new Error('Performance report unavailable'+(data.step?' · '+data.step:'')+'.');
+  renderKpis(data.kpi);
+ }catch(e){if(g===generation)$('kpiStatus').textContent=e.message||'Report unavailable.';}
+ finally{if(g===generation)$('loadKpis').disabled=false;}
+});
+
+function resetManagement(){
+ resetDaily();
+ $('managementPanel').hidden=true;$('generateManagement').disabled=false;$('managementStatus').textContent='';$('managementResults').replaceChildren();
+}
+function briefingSection(title,body,items=[]){
+ const block=document.createElement('section');block.className='management-block';
+ const h=document.createElement('h3');h.textContent=title;const p=document.createElement('p');p.textContent=body;block.append(h,p);
+ if(items.length){const ul=document.createElement('ul');for(const item of items){const li=document.createElement('li');li.textContent=item;ul.append(li);}block.append(ul);}
+ $('managementResults').append(block);
+}
+function renderManagement(d,saved=false){renderFloBrief(d,saved);
+ $('managementResults').replaceChildren();
+ const s=d.schedule,w=d.weekly,k=d.kpis;
+ if(d.booking_measurement?.status==='checked')briefingSection('Booking measurements',d.booking_measurement.updated+' tracked session observations updated. Review the decision for baseline and latest counts.');
+ else if(d.booking_measurement?.status==='unavailable')briefingSection('Booking measurements','Automatic observation unavailable; prior measurements are preserved.');
+ if(Number.isInteger(d.due_followups)&&d.due_followups>0)briefingSection('Follow-ups due',d.due_followups+' scheduled decisions need a recorded outcome or correction. Review them in the management journal.');
+ else if(d.due_followups===null)briefingSection('Follow-ups','Review count unavailable.');
+ if(Array.isArray(d.priorities)&&d.priorities.length)renderPriorities(d.priorities);
+ if(s){
+  briefingSection('Upcoming bookings',s.low_count+' measured sessions with at least 5 spots are below 40% booked and begin within 48 hours. '+(s.low_count?'Review targeted reminders before considering discounts or cancellations.':'No matching sessions in this snapshot; this does not establish full coverage.'),(s.low_sessions||[]).map(x=>x.time+' · '+x.booked+'/'+x.capacity+' booked'));
+  briefingSection('Booking coverage',s.source+' · '+(typeof s.booked_percent==='number'?s.booked_percent+'% booked capacity':'Fill unavailable')+'. This is not attendance.');
+ }else briefingSection('Upcoming bookings','Live booking data unavailable.');
+ if(w){
+  const recommendations={
+   'Failed payments':'Review payment failures in Arketa before sending any payment reminders.',
+   'Cancellations':'Review cancellation reasons and appropriate follow-up.',
+   'Expiring contracts':'Review upcoming contract endings and renewal options.',
+   'Lapsed regulars':'Review opportunities for respectful re-engagement.',
+   'Unused packs':'Review unused pack balances and expiration terms.',
+   'Intro follow-up':'Review intro-offer follow-up opportunities.',
+   'Declining attendance':'Compare historical class performance before changing the schedule.','ClassPass conversion':'Review opportunities for voluntary direct booking conversion without violating platform terms.','Churn risk':'Review retention patterns and contact preferences before outreach.'
+  };
+  const categories=(w.categories||[]).map(x=>x.label+' · '+x.findings+' finding(s). '+(recommendations[x.label]||'Review in Arketa.'));
+  briefingSection('Weekly management findings',w.finding_count+' findings returned by Arketa'+(w.week_start?' · week starting '+w.week_start:'')+'. '+w.unmapped_count+' findings have not been classified. These are findings, not unique client counts.',categories);
+  briefingSection('Retention coverage', 'Provider coverage notes: '+(w.coverage_note_count??'unknown')+' · role omissions: '+(w.role_omission_count??'unknown')+'. Data gate and coverage definitions not yet verified. No individual client details displayed; absence of a category is not proof of no risk.');
+ }else briefingSection('Weekly management findings','Report unavailable. Retention risk cannot be assessed from this briefing.');
+ if(k){
+  const lines=[];
+  for(const m of k.metrics||[]){
+   if(!['Gross revenue','Net revenue','New leads','New clients','New subscriptions','Attendance','Intro offer conversion'].includes(m.label))continue;
+   let line=m.label+': '+metricValue(m.value,m.unit,k.currency);
+   if(typeof m.previous==='number')line+=' · previous '+metricValue(m.previous,m.unit,k.currency);
+   lines.push(line);
+  }
+  for(const m of k.mrr||[])lines.push('MRR '+m.month+': '+metricValue(m.value,'currency',k.currency));
+  const period=k.period?.start&&k.period?.end?k.period.start+' to '+k.period.end:'Reporting dates unconfirmed';
+  const compare=k.comparison?.start&&k.comparison?.end?' · comparison '+k.comparison.start+' to '+k.comparison.end:' · comparison dates unconfirmed';
+  briefingSection('Business performance',period+compare+'. Investigate changes in acquisition, attendance and recurring revenue before making spending or schedule decisions. Net revenue is not profit; conversion denominators remain unverified.',lines);
+ }else briefingSection('Business performance','KPI report unavailable for this briefing.');
+ $('managementStatus').textContent='Generated '+new Date(d.generated_at).toLocaleString('en-US',{timeZone:'America/Chicago'})+' OKC time · '+(saved?'saved worker run':'on demand')+' · rule-based preview.';
+}
+$('generateManagement').addEventListener('click',async()=>{
+ if(!accessToken||$('generateManagement').disabled)return;const g=generation;$('generateManagement').disabled=true;$('managementResults').replaceChildren();$('managementStatus').textContent='Preparing your briefing…';
+ try{
+  const {response,data}=await request('/functions/v1/flo-connection',{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},body:JSON.stringify({action:'management_brief'})});
+  if(g!==generation)return;
+  if(response.status===401||response.status===403){clearSession('Please sign in again.');return;}
+  if(!response.ok||data.briefing!=='preview')throw new Error('Briefing unavailable. Verify Flo 0.19 is deployed.');
+  renderManagement(data);
+ }catch(e){if(g===generation)$('managementStatus').textContent=e.message||'Could not generate briefing.';}
+ finally{if(g===generation)$('generateManagement').disabled=false;}
+});
+
+let opsRows=[],opsBusy=false,opsLoaded=false;
+function resetOps(){
+ opsRows=[];opsBusy=false;opsLoaded=false;$('followupRows').replaceChildren();$('opsPanel').hidden=true;$('opsPanel').open=false;$('opsForm').reset();$('opsRows').replaceChildren();$('opsParent').replaceChildren();$('opsStatus').textContent='';$('opsLoad').disabled=false;$('opsSave').disabled=false;syncOps();
+}
+function syncOps(){
+ const linked=$('opsKind').value!=='decision';$('opsParentWrap').hidden=!linked;$('opsTopic').readOnly=linked;
+ if(linked){const p=opsRows.find(x=>x.id===$('opsParent').value&&x.kind==='decision');$('opsTopic').value=p?.topic||'';}
+}
+function drawOps(){
+ const target=$('opsRows'),parent=$('opsParent'),selected=parent.value;target.replaceChildren();parent.replaceChildren();
+ for(const row of opsRows){
+  if(row.kind==='decision'){const option=document.createElement('option');option.value=row.id;option.textContent=row.topic+' · '+new Date(row.created_at).toLocaleDateString();parent.append(option);}
+  const block=document.createElement('section');block.className='management-block';const title=document.createElement('h3');title.textContent=row.topic;
+  const meta=document.createElement('p');meta.textContent=row.kind+' · '+new Date(row.created_at).toLocaleString('en-US',{timeZone:'America/Chicago'})+' OKC';
+  const note=document.createElement('p');note.style.whiteSpace='pre-wrap';note.textContent=row.note;block.append(title,meta,note);target.append(block);
+ }
+ if(Array.from(parent.options).some(x=>x.value===selected))parent.value=selected;
+ syncOps();drawFollowups();
+}
+async function opsRequest(payload){
+ return await request('/functions/v1/flo-connection',{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},body:JSON.stringify(payload)});
+}
+async function loadOps(){
+ if(!accessToken||opsBusy)return;const g=generation;opsBusy=true;$('opsLoad').disabled=true;$('opsSave').disabled=true;$('opsStatus').textContent='Loading…';
+ try{const {response,data}=await opsRequest({action:'ops_list'});if(g!==generation)return;if(response.status===401||response.status===403){clearSession('Please sign in again.');return;}if(!response.ok||!Array.isArray(data.operations))throw Error('Journal unavailable. Verify deployment.');opsRows=data.operations;opsLoaded=true;drawOps();$('opsStatus').textContent=opsRows.length+' recent entries (up to 40).';}
+ catch(e){if(g===generation)$('opsStatus').textContent=e.message||'Journal unavailable.';}
+ finally{if(g===generation){opsBusy=false;$('opsLoad').disabled=false;$('opsSave').disabled=false;}}
+}
+$('opsKind').addEventListener('change',()=>{if($('opsKind').value==='decision')$('opsTopic').value='';syncOps();});
+$('opsParent').addEventListener('change',syncOps);
+$('opsLoad').addEventListener('click',loadOps);
+$('opsForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!accessToken||opsBusy)return;
+ const g=generation,kind=$('opsKind').value,topic=$('opsTopic').value.trim(),note=$('opsNote').value.trim(),parent_id=kind==='decision'?null:$('opsParent').value;
+ if(!topic||!note||(kind!=='decision'&&!parent_id)){$('opsStatus').textContent='Enter a topic and note, or load and choose an existing decision.';return;}
+ opsBusy=true;$('opsLoad').disabled=true;$('opsSave').disabled=true;$('opsStatus').textContent='Saving…';
+ try{const {response,data}=await opsRequest({action:'ops_add',kind,topic,note,parent_id});if(g!==generation)return;if(response.status===401||response.status===403){clearSession('Please sign in again.');return;}if(!response.ok||!data.entry)throw Error(data.error||'Save not confirmed. Load journal before retrying.');$('opsForm').reset();opsRows=[data.entry,...opsRows.filter(x=>x.id!==data.entry.id)].slice(0,40);drawOps();$('opsStatus').textContent='Journal entry saved.';}
+ catch(e){if(g===generation)$('opsStatus').textContent=e.message||'Save not confirmed.';}
+ finally{if(g===generation){opsBusy=false;$('opsLoad').disabled=false;$('opsSave').disabled=false;}}
+});
+
+let dailyBusy=false,dailyReady=false;
+function resetDaily(){
+ dailyBusy=false;dailyReady=false;$('dailyEnabled').checked=false;$('dailyEnabled').disabled=true;$('dailySave').disabled=true;$('dailyLoad').disabled=false;$('dailyStatus').textContent='';
+}
+async function loadDaily(save=false){
+ if(!accessToken||dailyBusy||(save&&!dailyReady))return;
+ const g=generation,enabled=$('dailyEnabled').checked;
+ dailyBusy=true;$('dailyEnabled').disabled=true;$('dailySave').disabled=true;$('dailyLoad').disabled=true;$('dailyStatus').textContent=save?'Saving schedule…':'Loading saved briefing…';
+ const call=async payload=>await request('/functions/v1/flo-connection',{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},body:JSON.stringify(payload)});
+ try{
+  if(save){
+   const {response,data}=await call({action:'daily_brief_settings',enabled});
+   if(g!==generation)return;
+   if(response.status===401||response.status===403){clearSession('Please sign in again.');return;}
+   if(!response.ok||data.enabled!==enabled)throw Error('Schedule save not confirmed.');
+  }
+  const {response,data}=await call({action:'daily_brief_status'});
+  if(g!==generation)return;
+  if(response.status===401||response.status===403){clearSession('Please sign in again.');return;}
+  if(!response.ok||typeof data.enabled!=='boolean')throw Error('Daily briefing status unavailable. Verify 0.21 is deployed.');
+  dailyReady=true;$('dailyEnabled').checked=data.enabled;
+  const last=data.latest;
+  $('dailyStatus').textContent=(data.enabled?'Daily schedule enabled':'Daily schedule off')+' · '+(last?'Latest saved run: '+last.day+' · '+last.status:'No saved run yet')+(save?' · Setting saved.':'');
+  if(last?.payload?.briefing==='preview'&&!$('generateManagement').disabled)renderManagement(last.payload,true);
+  else if(!last?.payload)floBriefUnavailable(last?'Latest run: '+last.status+'. Generate a fresh briefing if needed.':'No saved morning report is available.');
+  if(last&&['queued','running'].includes(last.status))$('dailyStatus').textContent+=' · Reload later to check status.';
+ }catch(e){if(g===generation){dailyReady=false;$('dailyStatus').textContent=e.message||'Daily briefing unavailable.';}}
+ finally{if(g===generation){dailyBusy=false;$('dailyEnabled').disabled=!dailyReady;$('dailySave').disabled=!dailyReady;$('dailyLoad').disabled=false;}}
+}
+$('dailySave').addEventListener('click',()=>void loadDaily(true));
+$('dailyLoad').addEventListener('click',()=>void loadDaily());
+
+function priorityDraft(p){if(currentFloTab!=='settings'){askFromToday('Let\'s track this priority: '+p.title+'. '+p.detail);return;}
+ if(opsBusy)return;
+ $('opsPanel').open=true;
+ if($('opsTopic').value.trim()||$('opsNote').value.trim()){
+  $('opsStatus').textContent='You already have an unsaved journal draft. Save or clear it before starting another.';
+ }else{
+  $('opsKind').value='decision';syncOps();
+  $('opsTopic').value=String(p.title).slice(0,100);
+  $('opsNote').value=('Proposed review: '+p.detail+'\nNext step: ').slice(0,800);
+  $('opsStatus').textContent='Draft only. Edit the plan and save it if you want to track this recommendation.';
+ }
+ $('opsPanel').scrollIntoView({block:'start'});
+}
+function renderPriorities(priorities){
+ const block=document.createElement('section');block.className='management-block';
+ const h=document.createElement('h3');h.textContent='What needs attention';block.append(h);
+ const info=document.createElement('p');info.textContent='Rule-based priorities. Track a recommendation to draft a journal entry; nothing is saved or executed automatically.';block.append(info);
+ for(const p of priorities){
+  const item=document.createElement('div');item.className='followup-item';
+  const title=document.createElement('strong');title.textContent=p.level+' · '+p.title;
+  const detail=document.createElement('p');detail.textContent=p.detail;item.append(title,detail);
+  if(p.level==='Today'||p.level==='This week'){
+   const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent='Track recommendation';b.addEventListener('click',()=>priorityDraft(p));item.append(b);
+  }
+  block.append(item);
+ }
+ $('managementResults').append(block);
+}
+function okcDay(offset=0){
+ const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+ const day=p.find(x=>x.type==='year').value+'-'+p.find(x=>x.type==='month').value+'-'+p.find(x=>x.type==='day').value;
+ return new Date(Date.parse(day+'T00:00:00Z')+offset*86400000).toISOString().slice(0,10);
+}
+async function saveFollowup(d,field,button){
+ if(!accessToken||opsBusy||opDraftBusy||!field.reportValidity())return;
+ const g=generation,value=field.value||null;opsBusy=true;button.disabled=true;$('opsLoad').disabled=true;$('opsSave').disabled=true;
+ $('opsStatus').textContent='Saving review date…';
+ try{
+  const {response,data}=await opsRequest({action:'ops_schedule',id:d.id,follow_up_on:value});
+  if(g!==generation)return;
+  if(response.status===401||response.status===403){clearSession('Please sign in again.');return;}
+  if(!response.ok||data.entry?.id!==d.id||data.entry.follow_up_on!==value)throw Error('Review date not confirmed.');
+  opsRows=opsRows.map(x=>x.id===d.id?data.entry:x);drawOps();
+  $('opsStatus').textContent=value?'Review scheduled for '+value+' (OKC).':'Review date cleared.';
+ }catch(e){if(g===generation)$('opsStatus').textContent='Review date not confirmed. Reload the journal.';}
+ finally{if(g===generation){opsBusy=false;button.disabled=false;$('opsLoad').disabled=false;$('opsSave').disabled=false;}}
+}
+
+function measurementPanel(d){
+ const panel=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Measure bookings';panel.append(summary);
+ const info=document.createElement('p');info.className='caption';info.textContent='Choose a specific upcoming session to capture a live baseline. Flo checks it during enabled morning briefings. These are reservations, not attendance or proven marketing results.';panel.append(info);
+ const status=document.createElement('p');status.setAttribute('role','status');status.className='caption';
+ const results=document.createElement('div'),select=document.createElement('select');select.hidden=true;select.setAttribute('aria-label','Session to measure');
+ const load=document.createElement('button'),start=document.createElement('button'),refresh=document.createElement('button');
+ for(const b of [load,start,refresh]){b.type='button';b.className='secondary';}
+ load.textContent='Choose session';start.textContent='Capture baseline';start.hidden=true;refresh.textContent='Check bookings now';refresh.hidden=true;
+ let options=[],busy=false,loaded=false;
+ const fmt=s=>new Date(s).toLocaleString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' OKC';
+ function draw(rows){
+  results.replaceChildren();refresh.hidden=!rows.length;
+  for(const m of rows){
+   const p=document.createElement('p'),delta=m.booked-m.baseline_booked;
+   p.textContent=fmt(m.start_time)+' · '+m.baseline_booked+'/'+m.baseline_capacity+' → '+m.booked+'/'+m.capacity+' booked ('+(delta>0?'+':'')+delta+'). Baseline '+fmt(m.baseline_at)+'; last checked '+fmt(m.observed_at)+'.'+(m.capacity!==m.baseline_capacity?' Capacity changed.':'')+(Date.parse(m.start_time)<=Date.now()?' Session started; last pre-class observation, not final attendance.':'');
+   results.append(p);
+  }
+ }
+ async function run(action,extra={}){
+  if(busy||!accessToken||opsBusy)return;const g=generation;busy=true;[load,start,refresh].forEach(b=>b.disabled=true);status.textContent='Checking…';
+  try{
+   const {response,data}=await opsRequest({action,decision_id:d.id,...extra});
+   if(g!==generation)return;
+   if(response.status===401||response.status===403){clearSession('Please sign in again.');return;}
+   if(!response.ok||!Array.isArray(data.monitors))throw Error(data.error||'Measurement unavailable.');
+   draw(data.monitors);loaded=true;
+   if(action==='measurement_options'){
+    options=(Array.isArray(data.options)?data.options:[]).filter(x=>!data.monitors.some(m=>m.session_key===x.session_key));
+    select.replaceChildren();for(const [i,o] of options.entries()){const el=document.createElement('option');el.value=String(i);el.textContent=fmt(o.start_time)+' · '+o.booked+'/'+o.capacity+' booked';select.append(el);}
+    select.hidden=start.hidden=!options.length;status.textContent=options.length?'Choose a session. Same-time sessions are excluded; first API page only.':'No identifiable untracked sessions returned.';
+   }else if(action==='measurement_start'){select.hidden=start.hidden=true;status.textContent='Baseline saved. No promotion or message has been sent.';}
+   else if(action==='measurement_refresh'){status.textContent=data.observation?.status==='checked'?'Source checked. Missing or started sessions retain their last valid observation.':'No upcoming monitored sessions to check.';}
+   else status.textContent=data.monitors.length?'Saved observations.':'No sessions monitored for this decision.';
+  }catch(e){if(g===generation)status.textContent=e.message||'Measurement unavailable.';}
+  finally{if(g===generation){busy=false;[load,start,refresh].forEach(b=>b.disabled=false);}}
+ }
+ panel.addEventListener('toggle',()=>{if(panel.open&&!loaded)void run('measurement_list');});
+ load.addEventListener('click',()=>void run('measurement_options'));
+ start.addEventListener('click',()=>{const o=options[Number(select.value)];if(o)void run('measurement_start',{session_key:o.session_key,start_time:o.start_time});});
+ refresh.addEventListener('click',()=>void run('measurement_refresh'));
+ panel.append(status,results,load,select,start,refresh);return panel;
+}
+
+function drawFollowups(){
+ const target=$('followupRows');target.replaceChildren();
+ if(!opsLoaded){target.textContent='Load the recent journal to review decisions.';return;}
+ const decisions=opsRows.filter(x=>x.kind==='decision');
+ if(!decisions.length){target.textContent='No decisions in the recent journal.';return;}
+ for(const d of decisions){
+  const links=opsRows.filter(x=>x.parent_id===d.id);
+  const outcomes=links.filter(x=>x.kind==='outcome'),corrections=links.filter(x=>x.kind==='correction');
+  const item=document.createElement('div');item.className='followup-item';
+  const title=document.createElement('strong');title.textContent=d.topic;item.append(title);
+  const status=document.createElement('p');status.textContent=corrections.length?'Correction recorded — review before acting':outcomes.length?'Outcome recorded — not necessarily resolved':'No outcome in the loaded entries';item.append(status);
+  if(!outcomes.length&&!corrections.length){
+   const review=document.createElement('p');review.textContent=d.follow_up_on?(d.follow_up_on<=okcDay()?'Review due · ':'Review scheduled · ')+d.follow_up_on:'No review date set';item.append(review);
+   const edit=document.createElement('details');const label=document.createElement('summary');label.textContent=d.follow_up_on?'Change review date':'Schedule review';
+   const field=document.createElement('input');field.type='date';field.min=okcDay();field.max=okcDay(90);field.value=d.follow_up_on&&d.follow_up_on>=okcDay()?d.follow_up_on:okcDay(1);field.setAttribute('aria-label','Review date for '+d.topic);
+   const save=document.createElement('button');save.type='button';save.className='secondary';save.textContent='Save review date';save.addEventListener('click',()=>void saveFollowup(d,field,save));edit.append(label,field,save);item.append(edit);item.append(measurementPanel(d));
+   const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent='Record outcome';b.addEventListener('click',()=>{
+    if(opsBusy)return;
+    $('opsPanel').open=true;
+    if($('opsTopic').value.trim()||$('opsNote').value.trim()){$('opsStatus').textContent='Save or clear your existing draft first.';}
+    else{$('opsKind').value='outcome';$('opsParent').value=d.id;syncOps();$('opsStatus').textContent='Enter what actually happened. Save to record the outcome.';}
+    $('opsForm').scrollIntoView({block:'start'});
+   });item.append(b);
+  }
+  target.append(item);
+ }
+}
+
+$('opsPanel').addEventListener('toggle',()=>{if($('opsPanel').open&&!opsLoaded&&!opsBusy)void loadOps();});
+let activeOpDraft=null,opDraftBusy=false;
+function clearOpDraft(){
+ activeOpDraft=null;opDraftBusy=false;$('opReviewWrap').hidden=true;$('opReviewDate').value='';$('opDraft').hidden=true;$('opDraftTitle').textContent='';$('opDraftNote').textContent='';$('opDraftStatus').textContent='';$('opDraftSave').disabled=false;$('opDraftDismiss').disabled=false;$('chatNew').disabled=false;
+}
+function showOpDraft(d){
+ clearOpDraft();
+ if(!d||!['decision','outcome','correction'].includes(d.kind)||typeof d.topic!=='string'||typeof d.note!=='string'||!d.topic.trim()||!d.note.trim()||d.topic.length>100||d.note.length>800)return;
+ if(d.kind==='decision'?d.parent_id!==null:typeof d.parent_id!=='string')return;
+ activeOpDraft={kind:d.kind,topic:d.topic,note:d.note,parent_id:d.parent_id};
+ $('opReviewWrap').hidden=d.kind!=='decision';$('opReviewDate').min=okcDay();$('opReviewDate').max=okcDay(90);$('opReviewDate').value='';
+ $('opDraftTitle').textContent=(d.kind==='decision'?'Track this plan?':d.kind==='outcome'?'Record this outcome?':'Record this correction?')+' · '+d.topic;
+ $('opDraftNote').textContent=d.note;$('opDraft').hidden=false;$('opDraftSave').textContent=d.kind==='decision'?'Track it':'Record it';
+ $('opDraft').scrollIntoView({block:'nearest'});
+}
+$('opDraftDismiss').addEventListener('click',()=>{if(!opDraftBusy){clearOpDraft();$('opDraftStatus').textContent='Draft dismissed. Nothing saved.';}});
+$('opDraftSave').addEventListener('click',async()=>{
+ if(!activeOpDraft||!accessToken||opDraftBusy||opsBusy)return;
+ if(activeOpDraft.kind==='decision'&&!$('opReviewDate').reportValidity())return;
+ const d={...activeOpDraft,follow_up_on:activeOpDraft.kind==='decision'?$('opReviewDate').value||null:null},g=generation,cg=chatGeneration;opDraftBusy=true;opsBusy=true;
+ $('opDraftSave').disabled=true;$('opDraftDismiss').disabled=true;$('chatNew').disabled=true;$('chatSend').disabled=true;$('opsLoad').disabled=true;$('opsSave').disabled=true;
+ $('opDraftStatus').textContent='Recording…';
+ try{
+  const {response,data}=await opsRequest({action:'ops_add',...d});
+  if(g!==generation||cg!==chatGeneration)return;
+  if(response.status===401||response.status===403){clearSession('Please sign in again.');return;}
+  if(!response.ok||!data.entry?.id)throw Error('Save not confirmed.');
+  const confirmation=d.kind==='decision'?'Tracked in the management journal: '+d.topic+'.'+(data.entry.follow_up_on?' Review scheduled for '+data.entry.follow_up_on+' (OKC).':''):d.kind==='outcome'?'Outcome recorded: '+d.topic+'.':'Correction recorded: '+d.topic+'.';
+  clearOpDraft();$('opDraftStatus').textContent=confirmation+' No external action taken.';
+  addBubble('assistant',confirmation+' No external action taken.');
+  chatMessages=[...chatMessages,{role:'assistant',content:confirmation}].slice(-6);
+  opsLoaded=false;opsRows=[];drawOps();
+ }catch(e){if(g===generation&&cg===chatGeneration){$('opDraftStatus').textContent='Save not confirmed. Check the management journal before trying again.';$('opDraftSave').disabled=true;}}
+ finally{if(g===generation&&cg===chatGeneration){opDraftBusy=false;opsBusy=false;$('opDraftDismiss').disabled=false;$('chatNew').disabled=false;$('chatSend').disabled=false;$('opsLoad').disabled=false;$('opsSave').disabled=false;}}
+});
+
+
+let currentFloTab='today',dashboardInitialized=false,latestSchedule=null;
+function floMove(id,target){$(target).append($(id));}
+function openFloTab(tab){
+ const views={today:'viewToday',schedule:'viewSchedule',studio:'viewStudio',payroll:'viewPayroll',ask:'viewAsk',settings:'viewSettings'};
+ if(!accessToken||!views[tab])return;
+ currentFloTab=tab;
+ for(const [key,id] of Object.entries(views))$(id).hidden=key!==tab;
+ for(const button of $('floNav').querySelectorAll('button')){
+  const active=button.dataset.floTab===tab;button.classList.toggle('active',active);
+  if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+ }
+ if(tab==='studio'&&!$('kpiRows').childElementCount&&!$('loadKpis').disabled) $('loadKpis').click();
+ if(tab==='ask')$('autoConsent').hidden=$('autoReports').checked||!settingsReady||!$('studioContext').checked||autoConsentSkipped;
+ window.scrollTo(0,0);
+}
+let autoConsentSkipped=false;
+function askFromToday(q){openFloTab('ask');if($('chatInput').value.trim())return;$('chatInput').value=q;$('chatInput').focus();}
+function resetFloHome(){
+ latestSchedule=null;dashboardInitialized=false;autoConsentSkipped=false;currentFloTab='today';
+ $('profileButton').hidden=true;$('devMount').hidden=true;
+ $('todayGreeting').textContent='Welcome back.';$('todayDate').textContent='';
+ $('todayBriefTitle').textContent='Loading your briefing…';$('todayBriefText').textContent='Checking the latest saved report.';
+ $('todayBookings').textContent='—';$('todayBookingNote').textContent='Live schedule';$('todayRevenue').textContent='—';$('todayRevenueNote').textContent='Latest briefing period';
+ $('todayPriorities').textContent='Checking priorities…';$('todayEvents').textContent='Checking studio schedule…';$('todayCoverage').textContent='';
+ $('fullBrief').open=false;$('autoConsent').hidden=true;$('advancedMount').open=false;
+}
+function renderFloIdentity(account){
+ const name=['Chad','Devon'].includes(account?.name)?account.name:'';
+ const now=new Date(),parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hour:'numeric',hourCycle:'h23'}).formatToParts(now),hour=Number(parts.find(p=>p.type==='hour')?.value);
+ $('todayDate').textContent=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'long',month:'long',day:'numeric'}).format(now);
+ $('todayGreeting').textContent=(hour<12?'Good morning':hour<18?'Good afternoon':'Good evening')+(name?', '+name+'.':'.');
+ $('profileButton').textContent=name?name[0]:'•';$('profileButton').hidden=false;
+ $('devMount').hidden=account?.role!=='development collaborator';
+ if(!dashboardInitialized){dashboardInitialized=true;openFloTab('today');}
+}
+function renderFloSchedule(s){
+ latestSchedule=s||null;
+ $('todayEvents').replaceChildren();$('todayBookings').textContent='—';$('todayBookingNote').textContent='No verified counts';
+ if(!Array.isArray(s?.records)){$('todayEvents').textContent='Studio schedule unavailable.';return;}
+ const today=okcDay(),fmtDay=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'});
+ const dayKey=t=>{const p=fmtDay.formatToParts(new Date(t));return p.find(x=>x.type==='year')?.value+'-'+p.find(x=>x.type==='month')?.value+'-'+p.find(x=>x.type==='day')?.value;};
+ const rows=s.records.filter(r=>Number.isFinite(Date.parse(r.start_time))&&dayKey(r.start_time)===today&&Date.parse(r.start_time)>Date.now());
+ const measured=rows.filter(r=>Number.isSafeInteger(r.booked)&&r.booked>=0&&Number.isSafeInteger(r.capacity)&&r.capacity>0);
+ const cap=measured.reduce((n,r)=>n+r.capacity,0),booked=measured.reduce((n,r)=>n+r.booked,0);
+ if(cap){$('todayBookings').textContent=booked+'/'+cap;$('todayBookingNote').textContent=Math.round(booked/cap*100)+'% · '+measured.length+' measured sessions';}
+ else $('todayBookingNote').textContent='No measured remaining sessions';
+ if(!rows.length)$('todayEvents').textContent='No remaining studio sessions in the returned schedule.';
+ const tf=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit'});
+ for(const r of rows.slice(0,4)){const item=document.createElement('div');item.className='flo-event';const time=document.createElement('time');time.textContent=tf.format(new Date(r.start_time));const body=document.createElement('div'),h=document.createElement('h3'),p=document.createElement('p');h.textContent='Studio session';p.textContent=measured.includes(r)?r.booked+'/'+r.capacity+' booked':'Booking count unavailable';body.append(h,p);item.append(time,body);$('todayEvents').append(item);}
+ if(rows.length>4){const p=document.createElement('p');p.textContent=(rows.length-4)+' more in Schedule.';$('todayEvents').append(p);}
+ const note=document.createElement('p');note.className='caption';note.textContent='Personal calendar not connected.';$('todayEvents').append(note);
+ $('todayCoverage').textContent='Bookings: upcoming sessions returned by Arketa, first page only. Not attendance or complete daily totals.';
+}
+function renderFloBrief(d,saved){
+ const list=Array.isArray(d?.priorities)?d.priorities.filter(x=>x&&typeof x.title==='string'&&typeof x.detail==='string'):[];
+ const priorities=list.filter(x=>x.level==='Today'||x.level==='This week'||x.level==='Data check');
+ const date=Date.parse(d.generated_at);
+ const stamp=Number.isFinite(date)?new Date(date).toLocaleString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Date unavailable';
+ $('todayBriefTitle').textContent=priorities.length?priorities.length+' things worth a look.':'Your studio briefing.';
+ $('todayBriefText').textContent=(priorities[0]?.title||'Review the available studio data')+'. '+(saved?'Saved briefing: ':'Generated: ')+stamp+' OKC.';
+ $('todayPriorities').replaceChildren();
+ if(!priorities.length)$('todayPriorities').textContent='No configured priority was flagged in this report. Coverage may be incomplete.';
+ for(const p of priorities.slice(0,3)){
+  const item=document.createElement('div');item.className='flo-priority';const body=document.createElement('div'),h=document.createElement('h3'),detail=document.createElement('p');
+  h.textContent=p.title;detail.textContent=p.level+' · '+p.detail;body.append(h,detail);
+  const button=document.createElement('button');button.type='button';button.className='flo-link';button.textContent='Ask Flo';button.addEventListener('click',()=>askFromToday('Help me with this studio priority: '+p.title+'. '+p.detail));
+  item.append(body,button);$('todayPriorities').append(item);
+ }
+ if(Number.isInteger(d.due_followups)&&d.due_followups>0){const p=document.createElement('p');p.textContent=d.due_followups+' management follow-ups due.';$('todayPriorities').append(p);}
+ const k=d.kpis,m=k?.metrics?.find(x=>x.label==='Gross revenue'||x.label==='Gross sales');
+ $('todayRevenue').textContent=m?metricValue(m.value,m.unit,k.currency):'—';
+ $('todayRevenueNote').textContent=k?.period?.start&&k?.period?.end?k.period.start.slice(0,10)+' – '+k.period.end.slice(0,10):'Report period unconfirmed';
+}
+function floBriefUnavailable(message){
+ $('todayBriefTitle').textContent='No saved briefing yet.';$('todayBriefText').textContent=message;$('todayPriorities').textContent='Open the full briefing to generate a fresh report.';
+}
+function setupFloShell(){
+ floMove('schedule','scheduleMount');floMove('kpiPanel','studioMount');floMove('chat','chatMount');
+ floMove('managementPanel','fullBrief');
+ const morning=$('dailyEnabled').closest('.management-block');$('prefsMount').append(morning);
+ const privacy=$('chat').querySelector('p.caption'),privacyDetails=document.createElement('details'),privacySummary=document.createElement('summary');privacySummary.textContent='Data and privacy';privacyDetails.className='flo-details';privacyDetails.append(privacySummary,privacy);$('prefsMount').append(privacyDetails);
+ floMove('floSettings','prefsMount');$('floSettings').open=true;
+ $('prefsMount').append($('autoReports').closest('label'));
+ const manual=$('kpiContext').closest('details');$('advancedMount').append(manual);
+ floMove('opsPanel','advancedMount');floMove('memoryPanel','advancedMount');
+ floMove('tech','devMount');floMove('reportingPanel','devMount');
+ const diagnostics=$('chatUsage').closest('details');$('devMount').append(diagnostics);
+ for(const id of ['accountRole','status','refresh','logout'])floMove(id,'accountMount');
+ $('accountGreeting').hidden=true;
+ for(const node of $('dashboard').querySelectorAll(':scope > p.caption'))node.hidden=true;
+ $('profileButton').addEventListener('click',()=>openFloTab('settings'));
+ for(const btn of $('floNav').querySelectorAll('button'))btn.addEventListener('click',()=>openFloTab(btn.dataset.floTab));
+ for(const btn of $('floShell').querySelectorAll('[data-flo-go]'))btn.addEventListener('click',()=>openFloTab(btn.dataset.floGo));
+ $('openBrief').addEventListener('click',()=>{$('fullBrief').open=true;$('fullBrief').scrollIntoView({block:'start'});});
+ $('enableAuto').addEventListener('click',()=>{if(settingsReady&&$('studioContext').checked&&!$('autoReports').disabled){$('autoReports').checked=true;$('autoConsent').hidden=true;}});
+ $('skipAuto').addEventListener('click',()=>{autoConsentSkipped=true;$('autoConsent').hidden=true;});
+ $('autoReports').addEventListener('change',()=>{$('autoConsent').hidden=$('autoReports').checked||autoConsentSkipped;});
+ resetFloHome();
+}
+setupFloShell();
+
+window.addEventListener('pagehide',()=>clearSession());
+</script></body></html>
