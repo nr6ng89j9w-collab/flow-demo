@@ -169,7 +169,7 @@ $('chatForm').addEventListener('submit',async e=>{
     if(g!==generation||cg!==chatGeneration)return;
     if(response.status===401||response.status===403){clearSession('Please sign in again.');return;}
     if(!response.ok||data.chat!=='ok'||typeof data.answer!=='string')throw new Error(data.chat_error||'Chat is not deployed or configured yet.');
-    if(data.organizer&&Array.isArray(data.organizer.rows)){renderOrganizerChat(data.organizer,data.answer);chatMessages=[...messages,{role:'assistant',content:data.answer.slice(0,3000)}].slice(-6);$('chatSource').textContent='Live schedule';$('chatError').textContent='';return;}
+    if(data.organizer&&Array.isArray(data.organizer.rows)){data.availability?renderAvailabilityChat(data.organizer,data.availability,data.answer):renderOrganizerChat(data.organizer,data.answer);chatMessages=[...messages,{role:'assistant',content:data.answer.slice(0,3000)}].slice(-6);$('chatSource').textContent='Live schedule';$('chatError').textContent='';return;}
     if(Object.prototype.hasOwnProperty.call(data,'agenda_draft')||Object.prototype.hasOwnProperty.call(data,'agenda_items')){addBubble('assistant',data.answer);chatMessages=[...messages,{role:'assistant',content:data.answer.slice(0,3000)}].slice(-6);if(data.agenda_draft)showAgendaDraft(data.agenda_draft,data.apple_requested===true);if(Array.isArray(data.agenda_items)&&!data.agenda_unavailable)showAgendaChatRows(data.agenda_items,data.agenda_more);$('chatSource').textContent='Private personal agenda';$('chatError').textContent='';return;}
     if(Object.prototype.hasOwnProperty.call(data,'private_review')){addBubble('assistant',data.answer);showPrivateReview(data.private_review);$('chatSource').textContent='Private Arketa client review · no AI request';$('chatError').textContent='';return;}
     addBubble('assistant',data.answer);showOpDraft(data.operation_draft);showSuggestion(data.memory_suggestion);if(data.memory_saved&&typeof data.memory_saved.content==='string'){$('suggestionStatus').textContent='Remembered: '+data.memory_saved.content;memoryLoaded=false;void loadMemories();}const src=data.studio_context; $('chatSource').textContent=src?.status==='available'?'Arketa booking snapshot · '+new Date(src.checked_at).toLocaleString('en-US',{timeZone:'America/Chicago'})+' OKC time':src?.status==='unavailable'?'Live booking data was unavailable for this answer.':src?.status==='not_requested'?'Live booking data not requested.':'Live studio context not confirmed.';if($('memoryContext').checked){const m=data.memory_context;$('chatSource').textContent+=' · '+(m?.status==='available'?m.count+' saved memories available':m?.status==='unavailable'?'Memory unavailable':'Memory context not confirmed');}if(includeKpis||data.report_selection?.kpis===true){$('chatSource').textContent+=' · '+(data.kpi_context?.status==='available'?'Arketa KPI report included':'KPI report unavailable');}if(data.report_selection?.retention===true)$('chatSource').textContent+=' · '+(data.retention_context?.status==='available'?'Arketa weekly findings included':'Weekly findings unavailable');if(automatic)$('chatSource').textContent+=' · '+(data.report_selection?.planner==='ai'?'AI report selection':data.report_selection?.planner==='fallback'?'Automatic reports · fallback':data.report_selection?.automatic===true?'Automatic report selection':'Automatic selector off');if(includeOps||data.report_selection?.journal===true)$('chatSource').textContent+=' · '+(data.operations_context?.status==='available'?'Management journal included':'Journal unavailable');chatMessages=[...messages,{role:'assistant',content:data.answer.slice(0,3000)}].slice(-6);
@@ -1022,6 +1022,21 @@ function organizerChatSummary(o,answer){
  const studioNote=studio.length?studio.length+" studio session"+(studio.length===1?"":"s")+" "+(single?"that day":"in this period")+". Your teaching assignments aren't verified yet.":o.coverage?.studio==="not_requested"?"":o.coverage?.studio==="unavailable"?"Studio schedule unavailable.":"No studio sessions returned.";
  const conflictNote=conflicts?conflicts+" possible scheduling overlap"+(conflicts===1?" needs":"s need")+" review.":o.personal_coverage_complete?"No timed personal conflicts found.":"I couldn't check all personal commitments.";
  return {personal,studio,days,lead,studioNote,conflictNote,conflicts};
+}
+function renderAvailabilityChat(o,a,answer){
+ const b=document.createElement('div');b.className='bubble assistant';orgText(b,'strong','Flo');
+ const body=document.createElement('div');body.className='message-content';b.append(body);
+ const rows=Array.isArray(a.slots)?a.slots.filter(x=>typeof x.day==='string'&&Number.isFinite(Date.parse(x.start))&&Number.isFinite(Date.parse(x.end))):[];
+ orgText(body,'p',answer);
+ for(const slot of rows.slice(0,6)){
+  const p=document.createElement('p'),strong=document.createElement('b');strong.textContent=agendaDate(slot.day);
+  p.append(strong,document.createTextNode(' · '+orgTimeLabel(slot.start)+' – '+orgTimeLabel(slot.end)));body.append(p);
+ }
+ if(a.status==='tentative')orgText(body,'p','These are personal-calendar openings, not confirmed availability. Studio teaching assignments and travel time still need checking.','caption');
+ if(Array.isArray(a.blocked_days)&&a.blocked_days.length)orgText(body,'p','I skipped days with all-day or uncertain-time commitments.','caption');
+ if(a.window_start&&a.window_end)orgText(body,'p','Search: '+a.minutes+' min · '+agendaTime(a.window_start)+'–'+agendaTime(a.window_end)+' OKC.','caption');
+ const details=document.createElement('details');details.className='flo-details';orgText(details,'summary','View schedule');const full=document.createElement('div');renderOrganizer(full,o,true);details.append(full);body.append(details);
+ $('chatlog').append(b);b.scrollIntoView({block:'start',behavior:'auto'});
 }
 function renderOrganizerChat(o,answer){
  const x=organizerChatSummary(o,answer),b=document.createElement('div');b.className='bubble assistant';
