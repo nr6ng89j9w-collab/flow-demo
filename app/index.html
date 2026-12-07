@@ -155,13 +155,19 @@ function addBubble(role,content){
 $('chatNew').addEventListener('click',resetChat);
 $('chatForm').addEventListener('submit',async e=>{
   e.preventDefault();if(!accessToken||$('chatSend').disabled)return;
-  if(privateAgendaDraft){$('agendaDraftStatus').textContent='Save or dismiss this item first.';return;}
+  if(privateAgendaDraft){const input=$('chatInput').value.trim(),intent=slotFollowup(input);if(privateAgendaDraft.slot_check&&intent?.kind==='approve'&&!agendaSaving){$('chatInput').value='';addBubble('user',input);if($('agendaAppleSelect').value&&!$('agendaAppleSave').disabled){void approveAppleDraft();}else{addBubble('assistant','Choose a calendar below. I’ll check the time again before adding it.');$('agendaDraft').scrollIntoView({block:'nearest'});}return;}$('agendaDraftStatus').textContent='Save or dismiss this item first.';return;}
   if(activeOpDraft){$('opDraftStatus').textContent='Track or dismiss this draft before sending another message.';return;}
   if(!settingsReady||settingsDirty||settingsBusy){$('floSettings').open=true;openFloTab('settings');$('settingsStatus').textContent='Load or save your settings before chatting.';$('chatError').textContent='Load or save your settings before chatting.';return;}
   const input=$('chatInput').value.trim();if(!input)return;
-  const ordinal=slotOrdinal(input);
-  if(ordinal>=0&&latestSlotOffer){
-   $('chatInput').value='';addBubble('user',input);chooseSlot(latestSlotOffer,ordinal);return;
+  const follow=slotFollowup(input);
+  if(follow&&latestSlotOffer){
+   $('chatInput').value='';addBubble('user',input);
+   const index=follow.kind==='select'?follow.index:bestSlotIndex(latestSlotOffer.rows,Date.now());
+   if(index<0){latestSlotOffer=null;addBubble('assistant','Those times have passed. Ask me to find a fresh opening.');return;}
+   chooseSlot(latestSlotOffer,index);return;
+  }
+  if(follow?.kind==='best'){
+   $('chatInput').value='';addBubble('user',input);addBubble('assistant','I need current calendar options first. Tell me how much time you need and when.');return;
   }
   latestSlotOffer=null;
   const current={role:'user',content:input};const history=chatMessages.slice(-6);
@@ -1044,19 +1050,29 @@ function slotOrdinal(q){
  if(!m)return -1;
  return ({first:0,second:1,third:2,fourth:3,fifth:4,sixth:5})[m[1]]??Number(m[1])-1;
 }
+function slotFollowup(q){
+ const t=q.toLowerCase().replace(/[’‘]/g,"'").trim().replace(/[.!?"]+$/,"").replace(/\s+/g," ").replace(/^please /,"").replace(/ please$/,"");
+ const ordinal=slotOrdinal(t);
+ if(ordinal>=0)return {kind:"select",index:ordinal};
+ if(/\b(?:don't|do not|never|cancel|delete|remove|move|reschedule|change|instead|not)\b/.test(t))return null;
+ if(/^(?:(?:you (?:can |just )?|just |go ahead and )?(?:pick|choose|select|find)(?: me)? (?:a|any|the best|the earliest|the first|whatever) (?:available |free |open )?(?:time|slot|opening|option)|(?:whatever works|any time works|any of those|you decide|your choice|pick one|choose one))(?: for me)?$/.test(t))return {kind:"best"};
+ if(/^(?:(?:(?:yes[, ]+)?(?:go ahead(?: and)?|please|just) )?(?:add|book|save|schedule|put) (?:it|that|this|one)(?: (?:to|on) my (?:apple )?calendar)?|go ahead|do it|yes|sounds good|that works)(?: if (?:it's|it is|its|that's|that is) (?:clear|free|available|open))?$/.test(t))return {kind:"approve"};
+ return null;
+}
+function bestSlotIndex(rows,now){let best=-1;for(let i=0;i<rows.length;i++){const a=Date.parse(rows[i].start),b=Date.parse(rows[i].end);if(Number.isFinite(a)&&Number.isFinite(b)&&a>now&&b>a&&(best<0||a<Date.parse(rows[best].start)))best=i;}return best;}
 function slotLocalTime(value){
  return new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(value));
 }
 function chooseSlot(offer,index){
  if(!accessToken||!applePilotUI||agendaSaving||privateAgendaDraft||activeOpDraft)return;
- if(offer!==latestSlotOffer||offer.g!==generation||offer.cg!==chatGeneration||Date.now()-offer.at>600000){addBubble('assistant','Those options have expired. Ask me to find a new time.');return;}
+ if(offer!==latestSlotOffer||offer.g!==generation||offer.cg!==chatGeneration||Date.now()-offer.at>600000){if(offer===latestSlotOffer)latestSlotOffer=null;addBubble('assistant','Those options have expired. Ask me to find a new time.');return;}
  const slot=offer.rows[index];
  if(!slot){addBubble('assistant','Choose one of the times shown above.');return;}
  if(Date.parse(slot.start)<=Date.now()){addBubble('assistant','That time has passed. Ask me to find a new opening.');return;}
  const item={kind:'appointment',title:offer.title,due_on:slot.day,due_time:slotLocalTime(slot.start),end_time:slotLocalTime(slot.end),slot_check:true};
  if(item.end_time<=item.due_time){addBubble('assistant','That time needs manual review.');return;}
  latestSlotOffer=null;
- addBubble('assistant','Review this time block and choose a calendar. I’ll check it again before saving.');
+ addBubble('assistant','I’d use '+agendaDate(item.due_on)+', '+agendaTime(item.due_time)+' – '+agendaTime(item.end_time)+'. Choose a calendar and I’ll recheck before saving.');
  showAgendaDraft(item,true);
  $('slotTitleField').hidden=false;$('slotEventTitle').value=item.title;
  $('agendaDraftPrivacy').textContent='I’ll recheck your personal calendars before saving. Studio teaching and travel time are not verified.';
@@ -1073,6 +1089,7 @@ function renderAvailabilityChat(o,a,answer,question){
   p.append(strong,document.createTextNode(' · '+orgTimeLabel(slot.start)+' – '+orgTimeLabel(slot.end)));body.append(p);
   if(latestSlotOffer===offer){const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent='Choose this time';button.addEventListener('click',()=>chooseSlot(offer,index));body.append(button);}
  }
+ if(latestSlotOffer===offer){const button=document.createElement('button');button.type='button';button.textContent='Pick a time for me';button.addEventListener('click',()=>{const i=bestSlotIndex(offer.rows,Date.now());if(i<0){addBubble('assistant','Those times have passed. Ask me for new openings.');return;}chooseSlot(offer,i);});body.append(button);}
  if(a.status==='tentative')orgText(body,'p','Personal calendar openings only. Teaching assignments and travel time still need checking.','caption');
  if(Array.isArray(a.blocked_days)&&a.blocked_days.length)orgText(body,'p','I skipped days with all-day or uncertain-time commitments.','caption');
  if(a.window_start&&a.window_end)orgText(body,'p','Search: '+a.minutes+' min · '+agendaTime(a.window_start)+'–'+agendaTime(a.window_end)+' OKC.','caption');
