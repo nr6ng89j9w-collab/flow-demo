@@ -4,7 +4,8 @@ self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
 self.addEventListener('push',event=>{
  let payload={};try{payload=event.data?.json()||{};}catch{}
  const test=payload.type==='test';
- event.waitUntil(self.registration.showNotification('Flo',{body:test?'Your Flo notifications are working.':'Flo has something for you to review.',tag:test?'flo-test':'flo-attention',data:{route:'today'}}));
+ const morning=payload.type==='morning';
+ event.waitUntil(self.registration.showNotification('Flo',{body:test?'Your Flo notifications are working.':morning?'Good morning, boss. Open Flo to see what’s on your plate today.':'Flo has something for you to review.',tag:test?'flo-test':morning?'flo-morning':'flo-attention',data:{route:'today'}}));
 });
 self.addEventListener('notificationclick',event=>{
  event.notification.close();
