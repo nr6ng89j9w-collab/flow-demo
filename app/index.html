@@ -37,7 +37,7 @@ main{max-width:560px;background:white;min-height:calc(100dvh - 94px);padding:18p
 'use strict';
 const base='https://smogvhihlxcdnmhbttqx.supabase.co';
 const pub='sb_publishable_n83wqTfcBLTcu2a7GeTavg_7d9XfuLL';
-let accessToken=null, generation=0, chatGeneration=0, chatMessages=[];
+let accessToken=null, generation=0, chatGeneration=0, chatMessages=[], lastCalendarAppointment=null, applePilotUI=false;
 const $=id=>document.getElementById(id);
 function clearSession(message=''){resetFloHome();$('accountGreeting').textContent='Welcome back.';$('accountRole').textContent='Private preview · Live connection';resetChat();resetMemory();resetSettings();resetReporting();resetKpis();resetManagement();resetOps();$('chat').hidden=true;$('tech').hidden=true;$('tech').open=false;$('diagnostic').open=false;$('briefing').hidden=true;$('briefItems').replaceChildren();$('briefSummary').textContent='';$('schedule').hidden=true;$('classRows').replaceChildren();$('coverage').textContent='';$('fillNote').textContent='';$('scheduled').textContent='—';$('fill').textContent='—';generation++;accessToken=null;$('password').value='';$('dashboard').hidden=true;$('result').hidden=true;$('login').hidden=false;$('error').textContent=message;$('status').textContent='';$('count').textContent='';$('checked').textContent='';$('countLabel').textContent='';$('schema').textContent='';$('diagnostic').hidden=true;}
 async function request(path,options){const response=await fetch(base+path,{...options,cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(100000)});let data={};try{data=await response.json()}catch{}return {response,data};}
@@ -102,7 +102,7 @@ function display(result){renderFloSchedule(result.data?.schedule);$('tech').hidd
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('submit').disabled=true;$('error').textContent='Signing in…';const g=++generation;try{const email=$('email').value.trim(),password=$('password').value;$('password').value='';const {response,data}=await request('/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:pub,'Content-Type':'application/json'},body:JSON.stringify({email,password})});if(!response.ok||typeof data.access_token!=='string')throw new Error('Sign-in failed. Check your email, password and account confirmation.');const result=await check(data.access_token);if(g!==generation)return;accessToken=data.access_token;display(result);await fetchSettings();void loadDaily();}catch(e){if(g===generation)clearSession(e instanceof Error?e.message:'Connection failed. Try again.');}finally{$('submit').disabled=false;}});
 $('refresh').addEventListener('click',async()=>{if(!accessToken)return;const g=generation;$('refresh').disabled=true;$('status').textContent='Checking Arketa…';try{const result=await check(accessToken);if(g===generation)display(result);}catch(e){if(g===generation)clearSession(e instanceof Error?e.message:'Connection failed.');}finally{$('refresh').disabled=false;}});
 $('logout').addEventListener('click',async()=>{const token=accessToken;clearSession('Signed out on this device.');if(token){try{await request('/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+token}});}catch{}}});
-function resetChat(){clearAgendaDraft();clearOpDraft();$('kpiContext').checked=false;$('opsContext').checked=false;clearSuggestion();chatGeneration++;chatMessages=[];$('chatlog').replaceChildren();$('chatInput').value='';$('chatError').textContent='';$('chatUsage').textContent='';$('chatSource').textContent='';$('chatSend').disabled=false;}
+function resetChat(){lastCalendarAppointment=null;clearAgendaDraft();clearOpDraft();$('kpiContext').checked=false;$('opsContext').checked=false;clearSuggestion();chatGeneration++;chatMessages=[];$('chatlog').replaceChildren();$('chatInput').value='';$('chatError').textContent='';$('chatUsage').textContent='';$('chatSource').textContent='';$('chatSend').disabled=false;}
 // Render a deliberately small Markdown subset as DOM text nodes, never HTML.
 function inlineText(parent,value){
   for(const chunk of value.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/g)){
@@ -165,11 +165,11 @@ $('chatForm').addEventListener('submit',async e=>{
   $('chatSend').disabled=true;$('chatInput').value='';$('chatError').textContent='One moment…';$('chatUsage').textContent='';
   addBubble('user',input);
   try{
-    const {response,data}=await request('/functions/v1/flo-connection',{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},body:JSON.stringify({action:'chat',messages,agenda_preview:true,private_client_preview:true,include_studio:$('studioContext').checked,auto_reports:automatic,allow_operation_draft:$('studioContext').checked,include_kpis:includeKpis,include_operations:includeOps,kpi_month:includeKpis?$('kpiMonth').value:'',include_memory:$('memoryContext').checked,suggest_memory:$('memoryContext').checked&&$('suggestLearning').checked})});
+    const {response,data}=await request('/functions/v1/flo-connection',{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},body:JSON.stringify({action:'chat',messages,agenda_preview:true,apple_calendar_preview:true,last_appointment:lastCalendarAppointment,private_client_preview:true,include_studio:$('studioContext').checked,auto_reports:automatic,allow_operation_draft:$('studioContext').checked,include_kpis:includeKpis,include_operations:includeOps,kpi_month:includeKpis?$('kpiMonth').value:'',include_memory:$('memoryContext').checked,suggest_memory:$('memoryContext').checked&&$('suggestLearning').checked})});
     if(g!==generation||cg!==chatGeneration)return;
     if(response.status===401||response.status===403){clearSession('Please sign in again.');return;}
     if(!response.ok||data.chat!=='ok'||typeof data.answer!=='string')throw new Error(data.chat_error||'Chat is not deployed or configured yet.');
-    if(Object.prototype.hasOwnProperty.call(data,'agenda_draft')||Object.prototype.hasOwnProperty.call(data,'agenda_items')){addBubble('assistant',data.answer);if(data.agenda_draft)showAgendaDraft(data.agenda_draft);if(Array.isArray(data.agenda_items)&&!data.agenda_unavailable)showAgendaChatRows(data.agenda_items,data.agenda_more);$('chatSource').textContent='Private personal agenda';$('chatError').textContent='';return;}
+    if(Object.prototype.hasOwnProperty.call(data,'agenda_draft')||Object.prototype.hasOwnProperty.call(data,'agenda_items')){addBubble('assistant',data.answer);chatMessages=[...messages,{role:'assistant',content:data.answer.slice(0,3000)}].slice(-6);if(data.agenda_draft)showAgendaDraft(data.agenda_draft,data.apple_requested===true);if(Array.isArray(data.agenda_items)&&!data.agenda_unavailable)showAgendaChatRows(data.agenda_items,data.agenda_more);$('chatSource').textContent='Private personal agenda';$('chatError').textContent='';return;}
     if(Object.prototype.hasOwnProperty.call(data,'private_review')){addBubble('assistant',data.answer);showPrivateReview(data.private_review);$('chatSource').textContent='Private Arketa client review · no AI request';$('chatError').textContent='';return;}
     addBubble('assistant',data.answer);showOpDraft(data.operation_draft);showSuggestion(data.memory_suggestion);if(data.memory_saved&&typeof data.memory_saved.content==='string'){$('suggestionStatus').textContent='Remembered: '+data.memory_saved.content;memoryLoaded=false;void loadMemories();}const src=data.studio_context; $('chatSource').textContent=src?.status==='available'?'Arketa booking snapshot · '+new Date(src.checked_at).toLocaleString('en-US',{timeZone:'America/Chicago'})+' OKC time':src?.status==='unavailable'?'Live booking data was unavailable for this answer.':src?.status==='not_requested'?'Live booking data not requested.':'Live studio context not confirmed.';if($('memoryContext').checked){const m=data.memory_context;$('chatSource').textContent+=' · '+(m?.status==='available'?m.count+' saved memories available':m?.status==='unavailable'?'Memory unavailable':'Memory context not confirmed');}if(includeKpis||data.report_selection?.kpis===true){$('chatSource').textContent+=' · '+(data.kpi_context?.status==='available'?'Arketa KPI report included':'KPI report unavailable');}if(data.report_selection?.retention===true)$('chatSource').textContent+=' · '+(data.retention_context?.status==='available'?'Arketa weekly findings included':'Weekly findings unavailable');if(automatic)$('chatSource').textContent+=' · '+(data.report_selection?.planner==='ai'?'AI report selection':data.report_selection?.planner==='fallback'?'Automatic reports · fallback':data.report_selection?.automatic===true?'Automatic report selection':'Automatic selector off');if(includeOps||data.report_selection?.journal===true)$('chatSource').textContent+=' · '+(data.operations_context?.status==='available'?'Management journal included':'Journal unavailable');chatMessages=[...messages,{role:'assistant',content:data.answer.slice(0,3000)}].slice(-6);
     $('chatError').textContent=data.incomplete?'Response reached its output limit.':'';
@@ -732,6 +732,7 @@ function openFloTab(tab){
 let autoConsentSkipped=false;
 function askFromToday(q){openFloTab('ask');if($('chatInput').value.trim())return;$('chatInput').value=q;$('chatInput').focus();}
 function resetFloHome(){
+ applePilotUI=false;lastCalendarAppointment=null;
  resetAppleEvents();
  if($('appleCalendarStatus')){$('appleCalendarStatus').textContent='Check your private iCloud connection.';$('appleCalendarList').replaceChildren();$('appleCalendarCheck').disabled=false;}agendaLoadSeq++;$('todayPersonalAgenda').textContent='Checking your personal agenda…';$('personalAgendaRows').textContent='Loading…';$('personalAgendaStatus').textContent='';capabilityBusy=false;$('capabilityRun').disabled=false;$('capabilityStatus').textContent='';$('capabilityOutput').textContent='';reviewLoadSeq++;$('todayDueReviews').hidden=true;$('todayDueReviews').replaceChildren();
  latestSchedule=null;dashboardInitialized=false;autoConsentSkipped=false;currentFloTab='today';
@@ -743,6 +744,7 @@ function resetFloHome(){
  $('fullBrief').open=false;$('autoConsent').hidden=true;$('advancedMount').open=false;
 }
 function renderFloIdentity(account){
+ applePilotUI=account?.name==='Chad'&&account?.role==='development collaborator';
  const name=['Chad','Devon'].includes(account?.name)?account.name:'';
  const now=new Date(),parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hour:'numeric',hourCycle:'h23'}).formatToParts(now),hour=Number(parts.find(p=>p.type==='hour')?.value);
  $('todayDate').textContent=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'long',month:'long',day:'numeric'}).format(now);
@@ -838,12 +840,12 @@ function agendaTime(t){
 }
 function agendaWhen(x){return agendaDate(x.due_on)+' · '+agendaTime(x.due_time)+(x.end_time?' – '+agendaTime(x.end_time):'')+(x.due_time?' OKC':'');}
 function clearAgendaDraft(){
- $('agendaAppleChoice').hidden=true;$('agendaAppleSelect').replaceChildren(new Option('Choose a calendar',''));$('agendaAppleSelect').disabled=false;$('agendaAppleSave').disabled=true;$('agendaAppleHint').textContent='';
+ $('agendaApprove').hidden=false;$('agendaAppleChoice').hidden=true;$('agendaAppleSelect').replaceChildren(new Option('Choose a calendar',''));$('agendaAppleSelect').disabled=false;$('agendaAppleSave').disabled=true;$('agendaAppleHint').textContent='';
  privateAgendaDraft=null;agendaSaving=false;$('agendaDraft').hidden=true;$('agendaDraftTitle').textContent='';$('agendaDraftWhen').textContent='';$('agendaDraftStatus').textContent='';$('agendaApprove').disabled=false;$('agendaDismiss').disabled=false;
 }
-function showAgendaDraft(x){
+function showAgendaDraft(x,appleRequested=false){
  clearAgendaDraft();if(!x||!['reminder','appointment'].includes(x.kind)||typeof x.title!=='string'||!x.title.trim())return;
- privateAgendaDraft=x;$('agendaDraftTitle').textContent=x.title;$('agendaDraftWhen').textContent=agendaWhen(x);$('agendaApprove').textContent=x.kind==='reminder'?'Save reminder in Flo':'Save appointment in Flo';$('agendaDraftPrivacy').textContent='Save privately in Flo, or choose Apple Calendar when available. No Flo push alerts yet.';$('agendaDraft').hidden=false;if(x.kind==='appointment')void loadDraftCalendars(x);$('agendaDraft').scrollIntoView({block:'nearest'});
+ privateAgendaDraft=x;$('agendaDraftTitle').textContent=x.title;$('agendaDraftWhen').textContent=agendaWhen(x);$('agendaApprove').textContent=x.kind==='reminder'?'Save reminder in Flo':'Save appointment in Flo';$('agendaApprove').hidden=appleRequested;$('agendaDraftPrivacy').textContent=appleRequested?'Review the appointment and choose your Apple calendar. No event has been saved yet.':'Save privately in Flo, or choose Apple Calendar when available. No Flo push alerts yet.';$('agendaDraft').hidden=false;if(x.kind==='appointment'&&(applePilotUI||appleRequested))void loadDraftCalendars(x,appleRequested);$('agendaDraft').scrollIntoView({block:'nearest'});
 }
 function renderAgendaList(target,rows,empty,controls=false){
  target.replaceChildren();if(!rows.length){const p=document.createElement('p');p.textContent=empty;target.append(p);return;}
@@ -852,6 +854,9 @@ function renderAgendaList(target,rows,empty,controls=false){
   const line=document.createElement('div');line.className='flo-event';const body=document.createElement('div'),title=document.createElement('h3'),when=document.createElement('p');
   title.textContent=x.title;when.textContent=agendaWhen(x)+(x.due_on<okcDay()&&x.kind==='reminder'?' · Overdue':'')+' · '+(x.kind==='reminder'?'Reminder':'Appointment');body.append(title,when);line.append(body);
   if(controls&&typeof x.id==='string'){
+   if(applePilotUI&&x.kind==='appointment'&&x.end_time){
+    const add=document.createElement('button');add.type='button';add.className='flo-link';add.textContent='Add to Apple';add.addEventListener('click',()=>{openFloTab('ask');if(privateAgendaDraft||activeOpDraft){$('chatError').textContent='Finish the open draft first.';return;}showAgendaDraft({kind:x.kind,title:x.title,due_on:x.due_on,due_time:x.due_time,end_time:x.end_time},true);});line.append(add);
+   }
    const done=document.createElement('button');done.type='button';done.className='flo-link';done.textContent=x.kind==='reminder'?'Done':'Remove';done.addEventListener('click',()=>changeAgenda(x,done));line.append(done);
   }
   target.append(line);
@@ -883,18 +888,20 @@ function showAgendaChatRows(rows,more){
  const card=document.createElement('div');card.className='flo-paper';renderAgendaList(card,rows,'No saved items for this period.');
  const p=document.createElement('p');p.className='caption';p.textContent=(more?'List may be incomplete. ':'')+'Flo agenda only. See Schedule for Apple Calendar events.';card.append(p);$('chatlog').append(card);
 }
-async function loadDraftCalendars(item){
+async function loadDraftCalendars(item,appleRequested=false){
  if(!accessToken)return;const g=generation,cg=chatGeneration;
+ $('agendaAppleChoice').hidden=false;$('agendaAppleSelect').disabled=true;$('agendaAppleSave').disabled=true;$('agendaAppleHint').textContent='Checking Apple calendars…';
+ const unavailable=message=>{if(g===generation&&cg===chatGeneration&&privateAgendaDraft===item){$('agendaAppleHint').textContent=message;$('agendaAppleSelect').disabled=true;$('agendaAppleSave').disabled=true;}};
  try{
   const {response,data}=await request('/functions/v1/flo-calendar',{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},body:JSON.stringify({action:'discover'})});
   if(g!==generation||cg!==chatGeneration||privateAgendaDraft!==item)return;
-  if(!response.ok||data.status!=='discovered'||data.can_create!==true||!Array.isArray(data.calendars))return;
+  if(!response.ok||data.status!=='discovered'||data.can_create!==true||!Array.isArray(data.calendars)){unavailable('Apple Calendar is not available for this appointment. Check the connection in Settings.');return;}
   const select=$('agendaAppleSelect');select.replaceChildren(new Option('Choose a calendar',''));
   for(const cal of data.calendars)if(typeof cal.name==='string'&&/^[a-f0-9]{64}$/.test(cal.id))select.add(new Option(cal.name,cal.id));
   $('agendaAppleChoice').hidden=false;
   $('agendaAppleHint').textContent=item.end_time?'Creates one event on the selected calendar after confirmation. Shared calendars may be visible to other members.':'Apple Calendar needs an end time. Ask Flo again with a duration or end time.';
-  select.disabled=!item.end_time;
- }catch{}
+  select.disabled=!item.end_time||select.options.length<2;if(select.options.length<2)unavailable('No Apple calendars were returned.');
+ }catch{unavailable('Apple calendars could not be loaded. Dismiss this draft and check your connection in Settings.');}
 }
 async function approveAppleDraft(){
  const item=privateAgendaDraft,select=$('agendaAppleSelect'),calendarId=select.value;
@@ -908,7 +915,7 @@ async function approveAppleDraft(){
   const {response,data}=await request('/functions/v1/flo-calendar',{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},body:JSON.stringify({action:'create',confirmed:true,calendar_id:calendarId,item})});
   if(g!==generation||cg!==chatGeneration||privateAgendaDraft!==item)return;
   if(response.ok&&data.status==='created'){
-   clearAgendaDraft();addBubble('assistant','Added to '+calendarName+' for '+agendaWhen(item)+'.');appleEventsLast=0;void loadAppleEvents(true);return;
+   lastCalendarAppointment=item;clearAgendaDraft();addBubble('assistant','Added to '+calendarName+' for '+agendaWhen(item)+'.');appleEventsLast=0;void loadAppleEvents(true);return;
   }
   const errors={calendar_write_denied:'Apple did not allow writing to that calendar. Choose a writable calendar.',appointment_already_exists_or_unconfirmed:'An identical Flo event may already exist. Check your Apple Calendar before creating another.',invalid_appointment:'Check the date, start and end times.',calendar_not_available:'That calendar is no longer available.'};
   $('agendaDraftStatus').textContent=Object.hasOwn(errors,data.error)?errors[data.error]:'Apple has not confirmed the event. Check your iPhone Calendar before retrying.';
@@ -926,7 +933,7 @@ function setupPrivateAgenda(){
    const {response,data}=await opsRequest({action:'agenda_add',item});
    if(g!==generation||cg!==chatGeneration)return;
    if(!response.ok||!data.item?.id)throw Error('Save not confirmed');
-   clearAgendaDraft();addBubble('assistant',data.already_saved?'Already saved in Flo.':'Saved for '+agendaWhen(data.item)+'.');void loadPrivateAgenda();
+   if(data.item.kind==='appointment')lastCalendarAppointment={kind:data.item.kind,title:data.item.title,due_on:data.item.due_on,due_time:data.item.due_time,end_time:data.item.end_time};clearAgendaDraft();addBubble('assistant',data.already_saved?'Already saved in Flo.':'Saved for '+agendaWhen(data.item)+'.');void loadPrivateAgenda();
   }catch{if(g===generation&&cg===chatGeneration)$('agendaDraftStatus').textContent='Save not confirmed. Check Schedule before retrying.';}
   finally{if(g===generation&&cg===chatGeneration){agendaSaving=false;$('agendaApprove').disabled=false;$('agendaDismiss').disabled=false;$('chatSend').disabled=false;$('chatNew').disabled=false;$('agendaAppleSelect').disabled=!privateAgendaDraft?.end_time;$('agendaAppleSave').disabled=!privateAgendaDraft?.end_time||!$('agendaAppleSelect').value;}}
  });
