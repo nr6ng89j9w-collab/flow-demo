@@ -169,7 +169,7 @@ $('chatForm').addEventListener('submit',async e=>{
     if(g!==generation||cg!==chatGeneration)return;
     if(response.status===401||response.status===403){clearSession('Please sign in again.');return;}
     if(!response.ok||data.chat!=='ok'||typeof data.answer!=='string')throw new Error(data.chat_error||'Chat is not deployed or configured yet.');
-    if(data.organizer&&Array.isArray(data.organizer.rows)){addBubble('assistant',data.answer);const card=document.createElement('div');card.className='flo-paper';renderOrganizer(card,data.organizer,true);$('chatlog').append(card);chatMessages=[...messages,{role:'assistant',content:data.answer.slice(0,3000)}].slice(-6);$('chatSource').textContent='Private live schedule · no AI access to event titles';$('chatError').textContent='';return;}
+    if(data.organizer&&Array.isArray(data.organizer.rows)){renderOrganizerChat(data.organizer,data.answer);chatMessages=[...messages,{role:'assistant',content:data.answer.slice(0,3000)}].slice(-6);$('chatSource').textContent='Live schedule';$('chatError').textContent='';return;}
     if(Object.prototype.hasOwnProperty.call(data,'agenda_draft')||Object.prototype.hasOwnProperty.call(data,'agenda_items')){addBubble('assistant',data.answer);chatMessages=[...messages,{role:'assistant',content:data.answer.slice(0,3000)}].slice(-6);if(data.agenda_draft)showAgendaDraft(data.agenda_draft,data.apple_requested===true);if(Array.isArray(data.agenda_items)&&!data.agenda_unavailable)showAgendaChatRows(data.agenda_items,data.agenda_more);$('chatSource').textContent='Private personal agenda';$('chatError').textContent='';return;}
     if(Object.prototype.hasOwnProperty.call(data,'private_review')){addBubble('assistant',data.answer);showPrivateReview(data.private_review);$('chatSource').textContent='Private Arketa client review · no AI request';$('chatError').textContent='';return;}
     addBubble('assistant',data.answer);showOpDraft(data.operation_draft);showSuggestion(data.memory_suggestion);if(data.memory_saved&&typeof data.memory_saved.content==='string'){$('suggestionStatus').textContent='Remembered: '+data.memory_saved.content;memoryLoaded=false;void loadMemories();}const src=data.studio_context; $('chatSource').textContent=src?.status==='available'?'Arketa booking snapshot · '+new Date(src.checked_at).toLocaleString('en-US',{timeZone:'America/Chicago'})+' OKC time':src?.status==='unavailable'?'Live booking data was unavailable for this answer.':src?.status==='not_requested'?'Live booking data not requested.':'Live studio context not confirmed.';if($('memoryContext').checked){const m=data.memory_context;$('chatSource').textContent+=' · '+(m?.status==='available'?m.count+' saved memories available':m?.status==='unavailable'?'Memory unavailable':'Memory context not confirmed');}if(includeKpis||data.report_selection?.kpis===true){$('chatSource').textContent+=' · '+(data.kpi_context?.status==='available'?'Arketa KPI report included':'KPI report unavailable');}if(data.report_selection?.retention===true)$('chatSource').textContent+=' · '+(data.retention_context?.status==='available'?'Arketa weekly findings included':'Weekly findings unavailable');if(automatic)$('chatSource').textContent+=' · '+(data.report_selection?.planner==='ai'?'AI report selection':data.report_selection?.planner==='fallback'?'Automatic reports · fallback':data.report_selection?.automatic===true?'Automatic report selection':'Automatic selector off');if(includeOps||data.report_selection?.journal===true)$('chatSource').textContent+=' · '+(data.operations_context?.status==='available'?'Management journal included':'Journal unavailable');chatMessages=[...messages,{role:'assistant',content:data.answer.slice(0,3000)}].slice(-6);
@@ -1013,6 +1013,32 @@ function renderOrganizer(target,o,timeline){
   }
   target.append(section);
  }
+}
+function organizerChatSummary(o,answer){
+ const personal=o.rows.filter(r=>r.kind!=="studio"),studio=o.rows.filter(r=>r.kind==="studio"),conflicts=Number.isSafeInteger(o.conflict_count)?o.conflict_count:0;
+ const single=o.from===o.to;
+ const days=single?agendaDate(o.from):agendaDate(o.from)+" – "+agendaDate(o.to);
+ const lead=personal.length===0?(o.personal_coverage_complete?"No personal commitments found.":"No personal commitments returned; some information may be missing."):"You have "+personal.length+" personal commitment"+(personal.length===1?"":"s")+(o.row_count>o.rows.length?" shown":"")+".";
+ const studioNote=studio.length?studio.length+" studio session"+(studio.length===1?"":"s")+" "+(single?"that day":"in this period")+". Your teaching assignments aren't verified yet.":o.coverage?.studio==="not_requested"?"":o.coverage?.studio==="unavailable"?"Studio schedule unavailable.":"No studio sessions returned.";
+ const conflictNote=conflicts?conflicts+" possible scheduling overlap"+(conflicts===1?" needs":"s need")+" review.":o.personal_coverage_complete?"No timed personal conflicts found.":"I couldn't check all personal commitments.";
+ return {personal,studio,days,lead,studioNote,conflictNote,conflicts};
+}
+function renderOrganizerChat(o,answer){
+ const x=organizerChatSummary(o,answer),b=document.createElement('div');b.className='bubble assistant';
+ orgText(b,'strong','Flo');const body=document.createElement('div');body.className='message-content';b.append(body);
+ orgText(body,'p',x.days+' · OKC','caption');
+ const conflictQuestion=/^(?:No timed overlaps|\d+ possible scheduling overlap)/.test(answer);
+ orgText(body,'p',conflictQuestion?x.conflictNote:x.lead);
+ for(const row of x.personal.slice(0,5)){
+  const line=document.createElement('p'),name=document.createElement('b');name.textContent=row.title;
+  line.append(name,document.createTextNode(' — '+(o.from===o.to?'':agendaDate(row.day)+' · ')+orgRowLabel(row)+(row.overdue?' · overdue':'')));body.append(line);
+ }
+ if(x.personal.length>5)orgText(body,'p','+'+(x.personal.length-5)+' more in full schedule.','caption');
+ if(!conflictQuestion)orgText(body,'p',x.conflictNote);
+ if(x.conflicts&&Array.isArray(o.conflicts))for(const c of o.conflicts.slice(0,2))orgText(body,'p',c.first+' / '+c.second+' · '+agendaDate(c.day)+' '+orgTimeLabel(c.start));
+ if(x.studioNote)orgText(body,'p',x.studioNote);
+ if(o.uncertain_count||o.all_day_count)orgText(body,'p','All-day or uncertain-time commitments may still need review.','caption');
+ const details=document.createElement('details');details.className='flo-details';orgText(details,'summary','View full schedule');const full=document.createElement('div');renderOrganizer(full,o,true);details.append(full);body.append(details);$('chatlog').append(b);b.scrollIntoView({block:'start',behavior:'auto'});
 }
 function displayOrganizerSources(sources){
  const a=sources?.agenda,today=okcDay(),rows=a?.items;
