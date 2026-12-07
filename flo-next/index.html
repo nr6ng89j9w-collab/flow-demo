@@ -59,6 +59,7 @@ main.chat-open #status{flex-shrink:0}
 .draft-card .draft-note{font-size:12px;color:var(--muted);white-space:pre-wrap;margin:6px 0}
 .draft-card .draft-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .draft-card button{padding:8px 12px;font-size:13px}
+.draft-card select{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:white;margin:8px 0}
 .draft-card .copy-status{font-size:12px;color:var(--muted)}
 @media(max-width:360px){.reply-table th,.reply-table td{padding:5px 4px;font-size:12px}}
 #memoryPanel{min-height:0;overflow-y:auto;margin:12px 0;flex:1}
@@ -66,7 +67,7 @@ main.chat-open #status{flex-shrink:0}
 #memoryNotes>div{padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 #memorySave{margin-top:8px}
 </style></head><body><main>
-<header><div><div class="brand">flo.</div><small>THE PILATES COLLECTIVE · NEXT BETA 6</small></div><div><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
+<header><div><div class="brand">flo.</div><small>THE PILATES COLLECTIVE · NEXT BETA 7</small></div><div><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
 <section id="login" class="panel">
 <h1>Meet the new Flo.</h1><p class="muted">Private, read-only studio test. Sign in with the separate Flo Next beta account you created in Supabase — not your Supabase dashboard password or your original Flo account.</p>
 <form id="loginForm" autocomplete="on">
@@ -184,6 +185,83 @@ function draftCard(draft){
  });
  actions.append(copy,status);card.append(actions);$("messages").append(card);scrollReply();
 }
+function parseMemoryRequest(q){
+ const m=/^(?:please\s+)?(?:remember(?:\s+(?:this|that))?\s*:\s*|remember\s+that\s+|save\s+(?:this\s+)?as\s+(?:a\s+)?memory\s*:\s*)([\s\S]+)$/i.exec(q.trim());
+ if(!m||/\?\s*$/.test(m[1]))return null;
+ const content=m[1].trim();
+ return content?{content,valid:content.length<=400&&!/[\x00-\x1f\x7f]/.test(content)}:null;
+}
+
+let chatMemoryCard=null;
+function retireChatMemory(message){
+ if(!chatMemoryCard)return;
+ const c=chatMemoryCard;chatMemoryCard=null;c.edit.disabled=true;c.category.disabled=true;c.save.disabled=true;c.cancel.disabled=true;c.status.textContent=message;
+}
+function proposeChatMemory(content){
+ if(chatMemoryCard)retireChatMemory(chatMemoryCard.attempt?"Previous save could not be verified. Check Memory.":"Replaced by your newer request. Not saved.");
+ const card=document.createElement("section");card.className="draft-card";
+ const label=document.createElement("div");label.className="draft-label";label.textContent="Saved memory • review first";
+ const heading=document.createElement("h3");heading.textContent="Keep this for future conversations?";
+ const edit=document.createElement("textarea");edit.value=content;edit.maxLength=400;edit.rows=3;edit.setAttribute("aria-label","Edit memory note");
+ const category=document.createElement("select");category.setAttribute("aria-label","Memory category");
+ for(const [value,name] of [["preference","Preference"],["business","Business policy"],["personality","Communication style"],["identity","Role or identity"],["experience","Experience"]]){
+  const option=document.createElement("option");option.value=value;option.textContent=name;category.append(option);
+ }
+ const hint=document.createElement("p");hint.className="draft-note";hint.textContent="Only save lasting preferences or policies. Do not save passwords, financial details or private client information.";
+ const actions=document.createElement("div");actions.className="draft-actions";
+ const save=document.createElement("button");save.type="button";save.textContent="Save memory";
+ const cancel=document.createElement("button");cancel.type="button";cancel.className="quiet";cancel.textContent="Cancel";
+ const status=document.createElement("div");status.className="copy-status";status.setAttribute("role","status");
+ actions.append(save,cancel);card.append(label,heading,edit,category,hint,actions,status);
+ const c={edit,category,save,cancel,status,attempt:null};chatMemoryCard=c;
+ const e=epoch;
+ function finish(message){if(e===epoch&&chatMemoryCard===c)retireChatMemory(message);}
+ function setLocked(value){edit.disabled=value;category.disabled=value;save.disabled=value;cancel.disabled=value;}
+ save.addEventListener("click",async()=>{
+  if(e!==epoch||chatMemoryCard!==c||!session)return;
+  if(active||inFlight||memoryBusy){status.textContent="Finish the current request before saving this note.";return}
+  const proposed={content:edit.value.trim(),category:category.value};
+  if(!proposed.content||proposed.content.length>400||/[\x00-\x1f\x7f]/.test(proposed.content)||!["preference","business","personality","identity","experience"].includes(proposed.category)){status.textContent="Use a single note of 1–400 characters.";return;}
+  inFlight=true;memoryBusy=true;setLocked(true);status.textContent="Checking saved memory…";
+  try{
+   if(!c.attempt){
+    const r=await api({action:"memory_list"});
+    if(e!==epoch||chatMemoryCard!==c)return;
+    if(!r.ok||typeof r.data?.enabled!=="boolean"||!Array.isArray(r.data.notes)||r.data.notes.length>40)throw Error("memory_check_failed");
+    if(!r.data.enabled){finish("Saved memory is disabled for this account. Nothing saved.");return}
+    if(!Number.isSafeInteger(r.data.epoch)||!Number.isSafeInteger(r.data.revision))throw Error("memory_check_failed");
+    if(r.data.notes.length>=40){status.textContent="Memory is full. Remove a note in Memory before saving this one.";return}
+    c.attempt={epoch:r.data.epoch,revision:r.data.revision,note:{noteId:crypto.randomUUID(),...proposed}};
+   }
+   const attempt=c.attempt;status.textContent="Saving…";
+   const r=await api({action:"memory_write",operation:"save",...attempt,confirmed:true});
+   if(e!==epoch||chatMemoryCard!==c)return;
+   if(r.ok&&r.data?.saved===true&&r.data.noteId===attempt.note.noteId){finish("Saved. I'll keep this in mind.");return}
+   if(r.status===409){
+    // Reconcile the original note ID first; never automatically rebase a stale write.
+    const check=await api({action:"memory_list"});
+    if(e!==epoch||chatMemoryCard!==c)return;
+    if(!check.ok||check.data?.enabled!==true||!Array.isArray(check.data.notes)||check.data.notes.length>40)throw Error("memory_check_failed");
+    const found=check.data.notes.find(n=>n.noteId===attempt.note.noteId);
+    if(found&&found.content===attempt.note.content&&found.category===attempt.note.category){finish("Saved. I'll keep this in mind.");return}
+    if(found)throw Error("memory_note_conflict");
+    c.attempt=null;status.textContent="Memory changed or is full. Review your saved notes before trying again.";return;
+   }
+   if(r.status===403){finish("This account isn't authorized to save memory.");return}
+   if(r.status===400){c.attempt=null;status.textContent="That note couldn't be accepted. Edit it before trying again.";return}
+   throw Error("save_not_confirmed");
+  }catch{
+   if(e===epoch&&chatMemoryCard===c)status.textContent=c.attempt?"Save not confirmed. Retry the same note or check Memory.":"Couldn't check memory. Try again.";
+  }finally{
+   if(e===epoch){inFlight=false;memoryBusy=false;if(chatMemoryCard===c){setLocked(false);if(c.attempt){edit.disabled=true;category.disabled=true;save.textContent="Retry save"}else save.textContent="Save memory";}}
+  }
+ });
+ cancel.addEventListener("click",()=>{
+  if(e===epoch&&chatMemoryCard===c&&!memoryBusy)finish(c.attempt?"Save not verified. Check Memory to see whether this note was saved.":"Canceled. Nothing saved.");
+ });
+ $("messages").append(card);scrollReply();
+}
+
 function setBusy(){
  const busy=!!active;
  $("question").disabled=false;
@@ -211,7 +289,7 @@ function archiveActive(){
  clearActive();
 }
 function clearActive(){active=null;rendered=null;missing=false;clearTimeout(timeoutId);forget();setBusy()}
-function resetView(){memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
+function resetView(){chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
 async function jsonRequest(path,body,token=null){
  const headers={apikey:PUBLIC,"Content-Type":"application/json"};
  if(token)headers.Authorization="Bearer "+token;
@@ -304,7 +382,7 @@ async function loadMemory(){
      const r=await api({action:"memory_write",operation:"forget",epoch:old.epoch,revision:old.revision,note:n.noteId,confirmed:true});
      if(e!==epoch||!session)return;
      if(!r.ok||r.data?.removed!==true||r.data?.contextCleared!==true)throw Error("forget_not_confirmed");
-     memoryPending=null;history=[];historyRefs=[];historyReady=true;savePrevious([]);clearActive();$("messages").replaceChildren();
+     memoryPending=null;chatMemoryCard=null;history=[];historyRefs=[];historyReady=true;savePrevious([]);clearActive();$("messages").replaceChildren();
      bubble("I've cleared the saved note and recent conversation.");
      await loadMemory();
      if(e===epoch)$("memoryStatus").textContent="Note removed. Recent conversation cleared.";
@@ -389,6 +467,11 @@ $("compose").addEventListener("submit",async e=>{
   // A new explicit Send is allowed after a failed status check. Preserve the old reference,
   // rather than silently canceling it or resubmitting it automatically.
   archiveActive();
+ }
+ const memoryRequest=parseMemoryRequest(q);
+ if(memoryRequest){
+  if(!memoryRequest.valid){setStatus("Use a single lasting note of 1–400 characters.");return;}
+  $("question").value="";bubble(q,true);setStatus("");proposeChatMemory(memoryRequest.content);return;
  }
  const id=crypto.randomUUID(),version=epoch;
  active={id,question:q,notFound:0};missing=false;remember(id);setBusy();$("question").value="";bubble(q,true);setStatus("Sending…");inFlight=true;
