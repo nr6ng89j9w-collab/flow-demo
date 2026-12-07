@@ -1,0 +1,18 @@
+{
+  "id": "/flow-demo/app/",
+  "name": "Flo",
+  "short_name": "Flo",
+  "start_url": "/flow-demo/app/",
+  "scope": "/flow-demo/app/",
+  "display": "standalone",
+  "background_color": "#fff7fd",
+  "theme_color": "#ffc2f9",
+  "icons": [
+    {
+      "src": "flo-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
