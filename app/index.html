@@ -983,7 +983,7 @@ function orgTimeLabel(t){
 }
 function orgRowLabel(row){
  if(row.kind==='all_day')return 'All day';
- if(row.kind==='studio')return row.local_start?agendaTime(row.local_start):'Time unavailable';
+ if(row.kind==='studio')return row.local_start?agendaTime(row.local_start)+(row.end?' – '+orgTimeLabel(row.end):' · end time unavailable'):'Time unavailable';
  if(row.kind==='timed')return orgTimeLabel(row.start)+' – '+(row.last_day!==row.day?agendaDate(row.last_day)+' ':'')+orgTimeLabel(row.end);
  return (row.local_start?agendaTime(row.local_start):row.kind==='reminder'?'Any time':'Time unavailable')+(row.kind==='uncertain'?' · timing unverified':'');
 }
@@ -994,7 +994,7 @@ function orgCoverage(o){
  if(c.agenda!=='complete')parts.push('Flo agenda incomplete or unavailable');
  if(c.studio==='not_requested')parts.push('Studio context not requested');
  else if(c.studio!=='returned_window')parts.push('Studio schedule incomplete or unavailable');
- if(c.studio!=='not_requested')parts.push('Studio instructor assignments not verified');
+ if(c.studio!=='not_requested')parts.push(c.studio_names?'Instructor names available; personal teaching identity not linked':'Studio instructor assignments not verified');
  if(o.uncertain_count)parts.push(o.uncertain_count+' item'+(o.uncertain_count===1?' has':'s have')+' unverified timing');
  if(o.all_day_count)parts.push('All-day events may require attention');
  if(o.row_count>o.rows.length)parts.push('Showing first '+o.rows.length+' items');
@@ -1186,11 +1186,11 @@ async function loadInstructorPreview(){
  const {response,data}=await opsRequest({action:'instructor_preview'});
  if(g!==generation)return;
  if(!response.ok||data.arketa!=='instructor_preview'||!Array.isArray(data.rows))throw Error('Instructor data unavailable.');
- $('instructorStatus').textContent=data.named+' of '+data.total+' sessions have instructor names; '+data.with_end+' have end times; '+data.with_id+' have instructor IDs. This is a preview, not yet used for availability.'+(data.has_more!==false?' More sessions may exist.':'');
+ $('instructorStatus').textContent=data.named+' of '+data.total+' sessions have instructor names; '+data.with_end+' have end times; '+data.with_id+' have instructor IDs. '+(data.duration_minutes_verified?'Duration cross-check passed.':'Duration unit not confirmed.')+' Personal teaching identity is not linked yet.'+(data.has_more!==false?' More sessions may exist.':'');
  const rows=$('instructorRows');
  for(const x of data.rows.slice(0,8)){
   const line=document.createElement('div');line.className='flo-event';const body=document.createElement('div');
-  orgText(body,'h3',x.class_name||'Studio session');orgText(body,'p',orgTimeLabel(x.start_time)+(x.end_time?' – '+orgTimeLabel(x.end_time):' · end time unavailable')+' · '+(x.instructor_name||'Instructor unavailable'));line.append(body);rows.append(line);
+  orgText(body,'h3',x.class_name||'Studio session');orgText(body,'p',agendaDate(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(x.start_time)))+' · '+orgTimeLabel(x.start_time)+(x.end_time?' – '+orgTimeLabel(x.end_time):' · end time unavailable')+' · '+(x.instructor_name||'Instructor unavailable')+(Number.isInteger(x.duration_raw)?' · '+x.duration_raw+(data.duration_minutes_verified?' min':' duration units'):''));line.append(body);rows.append(line);
  }
  const detail=document.createElement('details');detail.className='flo-details';orgText(detail,'summary','Data fields for verification');orgText(detail,'p',Object.entries(data.field_counts||{}).map(([k,v])=>k+' ('+v+')').join(' · ')||'No mapped fields returned.','caption');rows.append(detail);
  }catch(e){if(g===generation)$('instructorStatus').textContent=e.message||'Instructor data unavailable.';}
