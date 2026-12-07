@@ -1004,11 +1004,25 @@ function drawMailReview(data,active){
  const items=Array.isArray(data.items)?data.items.slice(0,12):[];
  if(!items.length){orgText(target,'p','No actionable email identified in this batch.');return;}
  for(const x of items){
-  if(!x||typeof x.summary!=='string'||typeof x.subject!=='string')continue;
+  if(!x||typeof x.summary!=='string'||typeof x.subject!=='string'||typeof x.message_key!=='string'||!/^[a-f0-9]{64}$/.test(x.message_key))continue;
   const card=document.createElement('div');card.className='commitment-review-row mail-review-row';
   orgText(card,'h3',x.summary);
   orgText(card,'p',({urgent:'Needs attention',calendar:'Calendar',action:'Action',follow_up:'Follow-up'}[x.category]||'Review')+(x.preview_available?'':' · Subject only'),'caption');
   const detail=document.createElement('details');detail.className='flo-details';orgText(detail,'summary','Email details');orgText(detail,'p',x.subject);orgText(detail,'p',typeof x.from==='string'?x.from:'','caption');orgText(detail,'p',typeof x.date==='string'?x.date:'','caption');card.append(detail);
+  const status=orgText(card,'p','','caption');
+  let clearing=false;
+  async function clearCard(){
+   if(!active()||clearing)return;clearing=true;
+   const controls=[...card.querySelectorAll('button,select')].map(el=>[el,el.disabled]);for(const [el] of controls)el.disabled=true;
+   status.textContent='Clearing…';
+   try{
+    const {response}=await request('/rest/v1/flo_mail_clearances?on_conflict=user_id,message_key',{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+accessToken,'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({message_key:x.message_key})});
+    if(!active())return;if(!response.ok)throw Error('Clear not confirmed. Try again.');
+    card.remove();if(!target.querySelector('.mail-review-row'))orgText(target,'p','All caught up.');
+   }catch(e){if(active()){status.textContent='Clear not confirmed. Try again.';for(const [el,disabled] of controls)el.disabled=disabled;}}
+   finally{clearing=false;}
+  }
+  function clearButton(parent){const btn=document.createElement('button');btn.type='button';btn.className='flo-link';btn.textContent='Clear';btn.addEventListener('click',()=>void clearCard());parent.append(btn);return btn;}
   const p=x.proposal;
   if(mailProposalValid(p)){
    orgText(detail,'p','From email: '+p.evidence);
@@ -1016,9 +1030,7 @@ function drawMailReview(data,active){
    orgText(card,'p',p.title+(p.date?' · '+agendaDate(p.date):''),'caption');
    const actions=document.createElement('div');actions.className='commitment-review-actions';card.append(actions);
    const save=document.createElement('button');save.type='button';save.className='secondary';save.textContent=label;actions.append(save);
-   const skip=document.createElement('button');skip.type='button';skip.className='flo-link';skip.textContent='Skip';actions.append(skip);
-   const status=orgText(card,'p','','caption');
-   skip.addEventListener('click',()=>{if(active()&&!save.disabled){actions.remove();status.textContent='Skipped.';}});
+   const skip=clearButton(actions);
    save.addEventListener('click',async()=>{
     if(!active()||save.disabled)return;
     if(p.kind==='calendar'){
@@ -1044,7 +1056,7 @@ function drawMailReview(data,active){
         const {response,data}=await call({action:'create_all_day',confirmed:true,calendar_id:select.value,item:{kind:'all_day',title:p.title,start_day:p.date,last_day:p.date}});
         if(!active())return;
         if(!response.ok||data.status!=='created')throw Error(data.error==='appointment_already_exists_or_unconfirmed'?'May already exist. Check Apple Calendar.':'Save not confirmed. Check Apple Calendar.');
-        status.textContent='Added to calendar.';choice.remove();actions.remove();appleEventsLast=0;void loadAppleEvents(true);
+        status.textContent='Added to calendar.';choice.remove();actions.remove();clearButton(card);appleEventsLast=0;void loadAppleEvents(true);await clearCard();
        }catch(e){if(active()){status.textContent=e.message||'Save not confirmed.';cancel.disabled=false;}}
       });
      }catch(e){if(active()){save.disabled=skip.disabled=false;status.textContent=e.message||'Calendar unavailable.';}}
@@ -1055,10 +1067,10 @@ function drawMailReview(data,active){
      const {response,data}=await opsRequest({action:'agenda_add',item:{kind:'reminder',title:p.title,due_on:p.date,due_time:null,end_time:null,commitment_type:p.kind,commitment_area:'unspecified'}});
      if(!active())return;
      if(!response.ok||!data.item?.id)throw Error('Save not confirmed.');
-     actions.remove();status.textContent=data.already_saved?'Already tracked.':'Saved.';void loadOrganizer(true);
+     actions.remove();status.textContent=data.already_saved?'Already tracked.':'Saved.';clearButton(card);void loadOrganizer(true);await clearCard();
     }catch(e){if(active()){save.disabled=skip.disabled=false;status.textContent=e.message||'Save not confirmed.';}}
    });
-  }
+  }else{clearButton(card);}
   target.append(card);
  }
 }
@@ -1071,7 +1083,7 @@ async function reviewRecentMail(){
   const {response,data}=await request('/functions/v1/flo-mail',{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},body:JSON.stringify({action:'review',approved:true})});
   if(!active())return;
   if(!response.ok||data.status!=='reviewed'||!Array.isArray(data.items)){const labels={not_configured:'Connect iCloud Mail in Settings.',ai_unavailable:'AI screening unavailable. Try again.',ai_not_configured:'AI screening not configured.',inbox_unavailable:'Could not read the recent message batch.',authentication_failed:'Mail credentials rejected.',transport_unavailable:'Could not connect to iCloud Mail.'};throw Error(labels[data.status]||'Email review unavailable.');}
-  $('mailReviewStatus').textContent=data.screened_count+' screened · '+data.preview_count+' with text previews. Limited recent inbox coverage.';
+  $('mailReviewStatus').textContent=data.screened_count+' screened · '+data.preview_count+' with text previews'+(data.cleared_count?' · '+data.cleared_count+' previously cleared':'')+'.';
   drawMailReview(data,active);
  }catch(e){if(active())$('mailReviewStatus').textContent=e.message||'Email review unavailable.';}
  finally{if(active()){mailReviewBusy=false;$('mailReviewRun').disabled=false;}}
