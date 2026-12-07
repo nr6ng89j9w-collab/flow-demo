@@ -61,8 +61,12 @@ main.chat-open #status{flex-shrink:0}
 .draft-card button{padding:8px 12px;font-size:13px}
 .draft-card .copy-status{font-size:12px;color:var(--muted)}
 @media(max-width:360px){.reply-table th,.reply-table td{padding:5px 4px;font-size:12px}}
+#memoryPanel{min-height:0;overflow-y:auto;margin:12px 0;flex:1}
+#memoryPanel select{font:inherit;width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:white}
+#memoryNotes>div{padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#memorySave{margin-top:8px}
 </style></head><body><main>
-<header><div><div class="brand">flo.</div><small>THE PILATES COLLECTIVE · NEXT BETA 5</small></div><button class="quiet" id="logout" hidden>Sign out</button></header>
+<header><div><div class="brand">flo.</div><small>THE PILATES COLLECTIVE · NEXT BETA 6</small></div><div><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
 <section id="login" class="panel">
 <h1>Meet the new Flo.</h1><p class="muted">Private, read-only studio test. Sign in with the separate Flo Next beta account you created in Supabase — not your Supabase dashboard password or your original Flo account.</p>
 <form id="loginForm" autocomplete="on">
@@ -72,18 +76,20 @@ main.chat-open #status{flex-shrink:0}
 </form><p id="loginError" class="error" role="alert"></p>
 <p class="hint">Your login is sent only to the Flo Next Supabase Auth service. This test does not save passwords or session tokens in browser storage.</p>
 </section>
+<section id="memoryPanel" class="panel" hidden><h1>Saved memory</h1><p class="muted">Only notes you deliberately save are retained beyond the recent chat window. Flo can use relevant notes in her responses. Do not save passwords, financial details, or private client information.</p><div id="memoryStatus" role="status" class="muted"></div><div id="memoryNotes"></div><form id="memoryForm" hidden><label for="memoryCategory">Category</label><select id="memoryCategory"><option value="business">Business policy</option><option value="preference">Preference</option><option value="personality">Communication style</option><option value="identity">Role or identity</option><option value="experience">Experience</option></select><label for="memoryText">What should Flo remember?</label><textarea id="memoryText" maxlength="400" rows="3" required></textarea><button id="memorySave" type="submit">Save note</button></form><button id="memoryBack" class="quiet" type="button">Back to chat</button></section>
 <section id="chat" hidden>
 <div id="messages" role="log" aria-live="polite"></div>
 <div id="status" role="status"></div>
 <div><button id="check" class="quiet" hidden>Check request</button><button id="dismiss" class="quiet" hidden>Stop tracking</button><button id="recoverOld" class="quiet" hidden>Check previous request</button></div>
 <form id="compose"><div class="composer"><textarea id="question" maxlength="2000" rows="2" required placeholder="Ask Flo about your studio…" aria-label="Ask Flo"></textarea><button id="send" type="submit">Send</button></div>
-<p class="hint">Beta: bookings, instructor schedules and promotion drafts. Recent conversation is retained for up to 24 hours. No live changes, email, personal calendar or push yet.</p></form>
+<p class="hint">Beta: bookings, instructor schedules and promotion drafts. Recent conversation is retained for up to 24 hours. Saved notes require separate permission. No email, personal calendar or push yet.</p></form>
 </section></main>
 <script>
 "use strict";
 const BASE="https://imtxvyqiahgrnfjdnbma.supabase.co", PUBLIC="sb_publishable_awP_kZNQyF04BXqGgpJYLQ_gk-vBFCo";
 const $=id=>document.getElementById(id);
 let session=null,active=null,history=[],historyRefs=[],historyReady=false,inFlight=false,rendered=null,timeoutId=null,epoch=0,missing=false;
+let memoryState=null,memoryBusy=false,memoryPending=null;
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const setStatus=s=>{$("status").textContent=s};
 // Model text is untrusted. Render a small Markdown subset with DOM text nodes only.
@@ -205,7 +211,7 @@ function archiveActive(){
  clearActive();
 }
 function clearActive(){active=null;rendered=null;missing=false;clearTimeout(timeoutId);forget();setBusy()}
-function resetView(){epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
+function resetView(){memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
 async function jsonRequest(path,body,token=null){
  const headers={apikey:PUBLIC,"Content-Type":"application/json"};
  if(token)headers.Authorization="Bearer "+token;
@@ -259,7 +265,7 @@ $("loginForm").addEventListener("submit",async e=>{
  try{
   const r=await jsonRequest("/auth/v1/token?grant_type=password",{email,password});
   if(!r.ok)throw Error("login_failed");session=acceptSession(r.data);epoch++;
-  document.querySelector("main").classList.add("chat-open");$("login").hidden=true;$("chat").hidden=false;$("logout").hidden=false;$("messages").replaceChildren();history=[];historyRefs=[];historyReady=false;
+  document.querySelector("main").classList.add("chat-open");$("login").hidden=true;$("chat").hidden=false;$("logout").hidden=false;$("memoryOpen").hidden=false;$("messages").replaceChildren();history=[];historyRefs=[];historyReady=false;
   const id=recover();active=id?{id,question:null,notFound:0}:null;missing=false;rendered=null;
   const version=epoch;setBusy();inFlight=true;
   const restored=await syncRecent(true);
@@ -269,6 +275,77 @@ $("loginForm").addEventListener("submit",async e=>{
   setBusy();if(active)poll();
  }catch{$("loginError").textContent="Couldn't sign in. Check your Flo Next beta email and password, then try again."}
  finally{$("signin").disabled=false}
+});
+function setMemoryBusy(value){
+ memoryBusy=value;
+ $("memorySave").disabled=value;
+ $("memoryBack").disabled=value;
+}
+async function loadMemory(){
+ const e=epoch;
+ setMemoryBusy(true);memoryState=null;$("memoryNotes").replaceChildren();$("memoryForm").hidden=true;$("memoryStatus").textContent="Checking saved notes…";
+ try{
+  const r=await api({action:"memory_list"});
+  if(e!==epoch||!session)return;
+  if(!r.ok||typeof r.data?.enabled!=="boolean"||!Array.isArray(r.data.notes)||r.data.notes.length>40)throw Error("invalid_memory_response");
+  if(!r.data.enabled){$("memoryStatus").textContent="Saved memory is off for this beta account. No durable notes are being collected.";return}
+  if(!Number.isSafeInteger(r.data.epoch)||!Number.isSafeInteger(r.data.revision)||r.data.notes.some(n=>typeof n?.noteId!=="string"||!/^[a-f0-9-]{36}$/.test(n.noteId)||typeof n.content!=="string"||n.content.length>400||typeof n.category!=="string"))throw Error("invalid_memory_response");
+  memoryState=r.data;
+  $("memoryStatus").textContent=r.data.notes.length+" of 40 notes saved. "+(r.data.background?"Flo may use relevant saved notes in background assignments.":"Background access is off.");
+  $("memoryForm").hidden=false;
+  for(const n of r.data.notes){
+   const row=document.createElement("div"),category=document.createElement("small"),body=document.createElement("p"),forget=document.createElement("button");
+   category.textContent=n.category;body.textContent=n.content;forget.textContent="Forget";forget.className="quiet";forget.type="button";
+   forget.addEventListener("click",async()=>{
+    if(memoryBusy||!memoryState||!window.confirm("Forget this saved note? For privacy, this also clears all retained conversations and cancels unfinished beta requests for this account."))return;
+    const old=memoryState;
+    setMemoryBusy(true);
+    try{
+     const r=await api({action:"memory_write",operation:"forget",epoch:old.epoch,revision:old.revision,note:n.noteId,confirmed:true});
+     if(e!==epoch||!session)return;
+     if(!r.ok||r.data?.removed!==true||r.data?.contextCleared!==true)throw Error("forget_not_confirmed");
+     memoryPending=null;history=[];historyRefs=[];historyReady=true;savePrevious([]);clearActive();$("messages").replaceChildren();
+     bubble("I've cleared the saved note and recent conversation.");
+     await loadMemory();
+     if(e===epoch)$("memoryStatus").textContent="Note removed. Recent conversation cleared.";
+    }catch{if(e===epoch)$("memoryStatus").textContent="Couldn't confirm deletion. Reopen Memory to check the saved notes."}
+    finally{if(e===epoch)setMemoryBusy(false)}
+   });
+   row.append(category,body,forget);$("memoryNotes").append(row);
+  }
+ }catch{if(e===epoch)$("memoryStatus").textContent="Couldn't load memory. Close and reopen to try again."}
+ finally{if(e===epoch)setMemoryBusy(false)}
+}
+$("memoryOpen").addEventListener("click",async()=>{
+ if(!session||memoryBusy||active||inFlight){setStatus("Finish or recover the current request before opening memory.");return;}
+ $("chat").hidden=true;$("memoryPanel").hidden=false;await loadMemory();
+});
+$("memoryBack").addEventListener("click",()=>{
+ if(memoryBusy||!session)return;
+ memoryState=null;$("memoryNotes").replaceChildren();$("memoryPanel").hidden=true;$("chat").hidden=false;
+});
+$("memoryForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ if(!session||!memoryState||memoryBusy)return;
+ const content=$("memoryText").value.trim(),category=$("memoryCategory").value;
+ if(!content||content.length>400)return;
+ const e=epoch,g=memoryState;
+ // A lost response can be retried with the exact same note ID. A changed note
+ // is a new explicit user action. A stale revision is never silently rebased.
+ if(!memoryPending||memoryPending.content!==content||memoryPending.category!==category){
+  memoryPending={noteId:crypto.randomUUID(),category,content,epoch:g.epoch,revision:g.revision};
+ }
+ const {noteId,epoch:noteEpoch,revision, ...note}=memoryPending;
+ setMemoryBusy(true);
+ try{
+  const r=await api({action:"memory_write",operation:"save",epoch:noteEpoch,revision,note:{noteId,...note},confirmed:true});
+  if(e!==epoch||!session)return;
+  if(r.status===409){memoryPending=null;await loadMemory();$("memoryStatus").textContent="Memory changed. Check your notes before saving again.";return}
+  if(!r.ok||r.data?.saved!==true||r.data.noteId!==noteId)throw Error("save_not_confirmed");
+  memoryPending=null;$("memoryText").value="";await loadMemory();
+  if(e===epoch)$("memoryStatus").textContent="Saved. Flo can use this note in future conversations.";
+ }catch{if(e===epoch)$("memoryStatus").textContent="Couldn't confirm the save. Try again with the same note, or reopen Memory."}
+ finally{if(e===epoch)setMemoryBusy(false)}
 });
 $("logout").addEventListener("click",async()=>{
  const token=session?.access;resetView();$("loginError").textContent="";
