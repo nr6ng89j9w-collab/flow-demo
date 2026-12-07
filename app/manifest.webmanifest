@@ -9,13 +9,13 @@
   "theme_color": "#ffc2f9",
   "icons": [
     {
-      "src": "flo-icon-180.png",
+      "src": "flo-icon-brand-180.png",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "flo-icon.svg",
+      "src": "flo-icon-brand.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
