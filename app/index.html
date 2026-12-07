@@ -843,6 +843,7 @@ function clearAgendaDraft(){
  $('agendaApprove').hidden=false;$('agendaAppleChoice').hidden=true;$('agendaAppleSelect').replaceChildren(new Option('Choose a calendar',''));$('agendaAppleSelect').disabled=false;$('agendaAppleSave').disabled=true;$('agendaAppleHint').textContent='';
  privateAgendaDraft=null;agendaSaving=false;$('agendaDraft').hidden=true;$('agendaDraftTitle').textContent='';$('agendaDraftWhen').textContent='';$('agendaDraftStatus').textContent='';$('agendaApprove').disabled=false;$('agendaDismiss').disabled=false;
 }
+function appointmentDraft(x){const t=v=>typeof v==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d(?::00)?$/.test(v)?v.slice(0,5):null;return {kind:x.kind,title:x.title,due_on:x.due_on,due_time:t(x.due_time),end_time:t(x.end_time)};}
 function showAgendaDraft(x,appleRequested=false){
  clearAgendaDraft();if(!x||!['reminder','appointment'].includes(x.kind)||typeof x.title!=='string'||!x.title.trim())return;
  privateAgendaDraft=x;$('agendaDraftTitle').textContent=x.title;$('agendaDraftWhen').textContent=agendaWhen(x);$('agendaApprove').textContent=x.kind==='reminder'?'Save reminder in Flo':'Save appointment in Flo';$('agendaApprove').hidden=appleRequested;$('agendaDraftPrivacy').textContent=appleRequested?'Review the appointment and choose your Apple calendar. No event has been saved yet.':'Save privately in Flo, or choose Apple Calendar when available. No Flo push alerts yet.';$('agendaDraft').hidden=false;if(x.kind==='appointment'&&(applePilotUI||appleRequested))void loadDraftCalendars(x,appleRequested);$('agendaDraft').scrollIntoView({block:'nearest'});
@@ -855,7 +856,7 @@ function renderAgendaList(target,rows,empty,controls=false){
   title.textContent=x.title;when.textContent=agendaWhen(x)+(x.due_on<okcDay()&&x.kind==='reminder'?' · Overdue':'')+' · '+(x.kind==='reminder'?'Reminder':'Appointment');body.append(title,when);line.append(body);
   if(controls&&typeof x.id==='string'){
    if(applePilotUI&&x.kind==='appointment'&&x.end_time){
-    const add=document.createElement('button');add.type='button';add.className='flo-link';add.textContent='Add to Apple';add.addEventListener('click',()=>{openFloTab('ask');if(privateAgendaDraft||activeOpDraft){$('chatError').textContent='Finish the open draft first.';return;}showAgendaDraft({kind:x.kind,title:x.title,due_on:x.due_on,due_time:x.due_time,end_time:x.end_time},true);});line.append(add);
+    const add=document.createElement('button');add.type='button';add.className='flo-link';add.textContent='Add to Apple';add.addEventListener('click',()=>{openFloTab('ask');if(privateAgendaDraft||activeOpDraft){$('chatError').textContent='Finish the open draft first.';return;}showAgendaDraft(appointmentDraft(x),true);});line.append(add);
    }
    const done=document.createElement('button');done.type='button';done.className='flo-link';done.textContent=x.kind==='reminder'?'Done':'Remove';done.addEventListener('click',()=>changeAgenda(x,done));line.append(done);
   }
@@ -933,7 +934,7 @@ function setupPrivateAgenda(){
    const {response,data}=await opsRequest({action:'agenda_add',item});
    if(g!==generation||cg!==chatGeneration)return;
    if(!response.ok||!data.item?.id)throw Error('Save not confirmed');
-   if(data.item.kind==='appointment')lastCalendarAppointment={kind:data.item.kind,title:data.item.title,due_on:data.item.due_on,due_time:data.item.due_time,end_time:data.item.end_time};clearAgendaDraft();addBubble('assistant',data.already_saved?'Already saved in Flo.':'Saved for '+agendaWhen(data.item)+'.');void loadPrivateAgenda();
+   lastCalendarAppointment=data.item.kind==='appointment'?appointmentDraft(data.item):null;clearAgendaDraft();addBubble('assistant',data.already_saved?'Already saved in Flo.':'Saved for '+agendaWhen(data.item)+'.');void loadPrivateAgenda();
   }catch{if(g===generation&&cg===chatGeneration)$('agendaDraftStatus').textContent='Save not confirmed. Check Schedule before retrying.';}
   finally{if(g===generation&&cg===chatGeneration){agendaSaving=false;$('agendaApprove').disabled=false;$('agendaDismiss').disabled=false;$('chatSend').disabled=false;$('chatNew').disabled=false;$('agendaAppleSelect').disabled=!privateAgendaDraft?.end_time;$('agendaAppleSave').disabled=!privateAgendaDraft?.end_time||!$('agendaAppleSelect').value;}}
  });
