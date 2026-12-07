@@ -33,8 +33,36 @@ button:disabled{opacity:.55;cursor:default} button:focus-visible,input:focus-vis
 .composer{display:flex;align-items:flex-end;gap:8px}
 .composer textarea{flex:1}
 #check,#dismiss{margin:5px 0 12px} .hint{font-size:12px;color:var(--muted)}
+
+main.chat-open{height:100dvh;min-height:0;overflow:hidden}
+main.chat-open header{flex-shrink:0}
+main.chat-open #chat{min-height:0;overflow:hidden}
+main.chat-open #messages{min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding:16px;flex:1 1 0}
+main.chat-open #compose{position:static;flex-shrink:0}
+main.chat-open #status{flex-shrink:0}
+.bubble:not(.me){white-space:normal;min-width:0}
+.bubble .reply-paragraph{white-space:pre-wrap;margin:0 0 10px}
+.bubble .reply-paragraph:last-child{margin-bottom:0}
+.bubble ul,.bubble ol{margin:6px 0 10px;padding-left:20px}
+.bubble li+li{margin-top:5px}
+.bubble .reply-heading{font-weight:700;margin:8px 0 5px}
+.reply-table-wrap{max-width:100%;overflow-x:auto;margin:8px 0 10px}
+.reply-table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.45;text-align:left}
+.reply-table th,.reply-table td{border-bottom:1px solid #c9d1c1;padding:7px 6px;vertical-align:top;overflow-wrap:normal}
+.reply-table th{font-weight:650;color:#43543e;background:#edf1e9}
+.reply-table td:first-child{white-space:nowrap}
+.reply-table td:last-child{min-width:48px}
+.draft-card{align-self:flex-start;width:94%;max-width:100%;background:#fffdf8;border:1px solid #d5ddcd;border-radius:15px;padding:14px}
+.draft-card .draft-label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:650;margin-bottom:5px}
+.draft-card h3{font-size:16px;line-height:1.35;margin:0 0 9px}
+.draft-card textarea{background:white;min-height:106px;max-height:240px;font-size:15px;line-height:1.5}
+.draft-card .draft-note{font-size:12px;color:var(--muted);white-space:pre-wrap;margin:6px 0}
+.draft-card .draft-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.draft-card button{padding:8px 12px;font-size:13px}
+.draft-card .copy-status{font-size:12px;color:var(--muted)}
+@media(max-width:360px){.reply-table th,.reply-table td{padding:5px 4px;font-size:12px}}
 </style></head><body><main>
-<header><div><div class="brand">flo.</div><small>THE PILATES COLLECTIVE · NEXT BETA 3</small></div><button class="quiet" id="logout" hidden>Sign out</button></header>
+<header><div><div class="brand">flo.</div><small>THE PILATES COLLECTIVE · NEXT BETA 4</small></div><button class="quiet" id="logout" hidden>Sign out</button></header>
 <section id="login" class="panel">
 <h1>Meet the new Flo.</h1><p class="muted">Private, read-only studio test. Sign in with the separate Flo Next beta account you created in Supabase — not your Supabase dashboard password or your original Flo account.</p>
 <form id="loginForm" autocomplete="on">
@@ -58,7 +86,98 @@ const $=id=>document.getElementById(id);
 let session=null,active=null,history=[],inFlight=false,rendered=null,timeoutId=null,epoch=0,missing=false;
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const setStatus=s=>{$("status").textContent=s};
-function bubble(text,me=false){const p=document.createElement("div");p.className="bubble"+(me?" me":"");p.textContent=String(text);$("messages").append(p);p.scrollIntoView({block:"nearest"});}
+// Model text is untrusted. Render a small Markdown subset with DOM text nodes only.
+// No innerHTML, external links, remote images or execution of model-supplied markup.
+function inlineText(node,text){
+ const parts=String(text).split(/(\*\*[^*\n]+\*\*|__[^_\n]+__|\x60[^\x60\n]+\x60)/g);
+ for(const part of parts){
+  if(!part)continue;
+  const bold=(part.startsWith("**")&&part.endsWith("**"))||(part.startsWith("__")&&part.endsWith("__"));
+  const code=part.startsWith("\x60")&&part.endsWith("\x60");
+  if(bold||code){
+   const child=document.createElement(bold?"strong":"code");
+   child.textContent=part.slice(bold?2:1,bold?-2:-1);node.append(child);
+  }else node.append(document.createTextNode(part));
+ }
+}
+function replyCells(line){
+ const t=line.trim();
+ if(!t.includes("|"))return [];
+ return t.replace(/^\|/,"").replace(/\|$/,"").split("|").map(x=>x.trim());
+}
+function isTableSeparator(cells){
+ return cells.length>=2&&cells.every(x=>/^:?-{3,}:?$/.test(x));
+}
+function renderReply(root,text){
+ const lines=String(text).replace(/\r\n?/g,"\n").split("\n");
+ const add=(tag,cls,value)=>{const el=document.createElement(tag);if(cls)el.className=cls;inlineText(el,value);root.append(el);return el};
+ let i=0;
+ while(i<lines.length){
+  const line=lines[i],trim=line.trim();
+  if(!trim){i++;continue}
+  const headers=replyCells(line),separator=replyCells(lines[i+1]||"");
+  if(headers.length>=2&&headers.length<=8&&headers.length===separator.length&&isTableSeparator(separator)){
+   const wrap=document.createElement("div");wrap.className="reply-table-wrap";
+   const table=document.createElement("table");table.className="reply-table";
+   const head=document.createElement("thead"),body=document.createElement("tbody");
+   function tableRow(parent,cells,tag){
+    const row=document.createElement("tr");
+    for(const cell of cells){const el=document.createElement(tag);if(tag==="th")el.scope="col";inlineText(el,cell);row.append(el)}
+    parent.append(row);
+   }
+   tableRow(head,headers,"th");i+=2;
+   while(i<lines.length&&lines[i].trim()){
+    const cells=replyCells(lines[i]);
+    if(cells.length!==headers.length||isTableSeparator(cells))break;
+    tableRow(body,cells,"td");i++;
+   }
+   table.append(head,body);wrap.append(table);root.append(wrap);continue;
+  }
+  const item=/^\s*(?:[-*+]|\d+[.)])\s+(.+)$/.exec(line);
+  if(item){
+   const ordered=/^\s*\d+[.)]\s/.test(line),list=document.createElement(ordered?"ol":"ul");
+   while(i<lines.length){
+    const m=/^\s*(?:[-*+]|\d+[.)])\s+(.+)$/.exec(lines[i]);
+    if(!m||/^\s*\d+[.)]\s/.test(lines[i])!==ordered)break;
+    const li=document.createElement("li");inlineText(li,m[1]);list.append(li);i++;
+   }
+   root.append(list);continue;
+  }
+  if(/^#{1,4}\s+/.test(trim)){add("div","reply-heading",trim.replace(/^#{1,4}\s+/,""));i++;continue}
+  const para=[line];i++;
+  while(i<lines.length&&lines[i].trim()&&!/^\s*(?:[-*+]|\d+[.)]|#{1,4})\s+/.test(lines[i])){
+   const h=replyCells(lines[i]),sep=replyCells(lines[i+1]||"");
+   if(h.length>=2&&h.length===sep.length&&isTableSeparator(sep))break;
+   para.push(lines[i++]);
+  }
+  add("p","reply-paragraph",para.join("\n"));
+ }
+}
+function scrollReply(){const m=$("messages");m.scrollTop=m.scrollHeight}
+function bubble(text,me=false){
+ const p=document.createElement("div");p.className="bubble"+(me?" me":"");
+ if(me)p.textContent=String(text);else renderReply(p,text);
+ $("messages").append(p);scrollReply();
+}
+function draftCard(draft){
+ if(!draft||typeof draft.body!=="string"||!draft.body.trim())return;
+ const card=document.createElement("section");card.className="draft-card";
+ const label=document.createElement("div");label.className="draft-label";label.textContent="Draft • not posted";
+ const heading=document.createElement("h3");heading.textContent=typeof draft.title==="string"&&draft.title.trim()?draft.title:"Flo’s draft";
+ const edit=document.createElement("textarea");edit.value=draft.body;edit.setAttribute("aria-label","Edit "+heading.textContent);edit.rows=5;
+ card.append(label,heading,edit);
+ if(typeof draft.note==="string"&&draft.note.trim()){
+  const note=document.createElement("div");note.className="draft-note";note.textContent=draft.note;card.append(note);
+ }
+ const actions=document.createElement("div");actions.className="draft-actions";
+ const copy=document.createElement("button");copy.type="button";copy.textContent="Copy draft";
+ const status=document.createElement("span");status.className="copy-status";status.setAttribute("role","status");
+ copy.addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText(edit.value);status.textContent="Copied"}
+  catch{edit.focus();edit.select();edit.setSelectionRange(0,edit.value.length);status.textContent="Selected — use Copy on your phone."}
+ });
+ actions.append(copy,status);card.append(actions);$("messages").append(card);scrollReply();
+}
 function setBusy(){
  const busy=!!active;
  $("question").disabled=false;
@@ -86,7 +205,7 @@ function archiveActive(){
  clearActive();
 }
 function clearActive(){active=null;rendered=null;missing=false;clearTimeout(timeoutId);forget();setBusy()}
-function resetView(){epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];inFlight=false;rendered=null;missing=false;$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
+function resetView(){epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
 async function jsonRequest(path,body,token=null){
  const headers={apikey:PUBLIC,"Content-Type":"application/json"};
  if(token)headers.Authorization="Bearer "+token;
@@ -117,9 +236,9 @@ $("loginForm").addEventListener("submit",async e=>{
  try{
   const r=await jsonRequest("/auth/v1/token?grant_type=password",{email,password});
   if(!r.ok)throw Error("login_failed");session=acceptSession(r.data);epoch++;
-  $("login").hidden=true;$("chat").hidden=false;$("logout").hidden=false;$("messages").replaceChildren();history=[];
+  document.querySelector("main").classList.add("chat-open");$("login").hidden=true;$("chat").hidden=false;$("logout").hidden=false;$("messages").replaceChildren();history=[];
   const id=recover();active=id?{id,question:null,notFound:0}:null;missing=false;rendered=null;
-  bubble(active?"Welcome back, boss. Let me check your last request.":"Hey boss. What do you want to know about the studio?");
+  bubble(active?"Welcome back. I’ll check your last request.":"Hey boss. What’s on your mind?");
   setBusy();if(active)poll();
  }catch{$("loginError").textContent="Couldn't sign in. Check your Flo Next beta email and password, then try again."}
  finally{$("signin").disabled=false}
@@ -142,7 +261,7 @@ async function poll(){
    if(rendered!==id){
     if(document.hidden)return;
     bubble(d.result?.answer||"The request completed but no readable reply was returned.");
-    for(const draft of Array.isArray(d.result?.drafts)?d.result.drafts:[]){if(typeof draft?.text==="string")bubble(draft.text)}
+    for(const draft of Array.isArray(d.result?.drafts)?d.result.drafts:[]){draftCard(draft)}
     rendered=id;
     if(active.question)history=[...history,{role:"user",content:active.question}].slice(-4);
    }
