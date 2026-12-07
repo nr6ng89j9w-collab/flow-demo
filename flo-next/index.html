@@ -34,7 +34,7 @@ button:disabled{opacity:.55;cursor:default} button:focus-visible,input:focus-vis
 .composer textarea{flex:1}
 #check,#dismiss{margin:5px 0 12px} .hint{font-size:12px;color:var(--muted)}
 </style></head><body><main>
-<header><div><div class="brand">flo.</div><small>THE PILATES COLLECTIVE · NEXT BETA 2</small></div><button class="quiet" id="logout" hidden>Sign out</button></header>
+<header><div><div class="brand">flo.</div><small>THE PILATES COLLECTIVE · NEXT BETA 3</small></div><button class="quiet" id="logout" hidden>Sign out</button></header>
 <section id="login" class="panel">
 <h1>Meet the new Flo.</h1><p class="muted">Private, read-only studio test. Sign in with the separate Flo Next beta account you created in Supabase — not your Supabase dashboard password or your original Flo account.</p>
 <form id="loginForm" autocomplete="on">
@@ -47,7 +47,7 @@ button:disabled{opacity:.55;cursor:default} button:focus-visible,input:focus-vis
 <section id="chat" hidden>
 <div id="messages" role="log" aria-live="polite"></div>
 <div id="status" role="status"></div>
-<div><button id="check" class="quiet" hidden>Check request</button><button id="dismiss" class="quiet" hidden>Dismiss request reference</button></div>
+<div><button id="check" class="quiet" hidden>Check request</button><button id="dismiss" class="quiet" hidden>Stop tracking</button><button id="recoverOld" class="quiet" hidden>Check previous request</button></div>
 <form id="compose"><div class="composer"><textarea id="question" maxlength="2000" rows="2" required placeholder="Ask Flo about your studio…" aria-label="Ask Flo"></textarea><button id="send" type="submit">Send</button></div>
 <p class="hint">Beta: bookings and class promotion only. No live changes, email, calendar, or push notifications. Reopen and sign in to recover a request.</p></form>
 </section></main>
@@ -59,11 +59,32 @@ let session=null,active=null,history=[],inFlight=false,rendered=null,timeoutId=n
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const setStatus=s=>{$("status").textContent=s};
 function bubble(text,me=false){const p=document.createElement("div");p.className="bubble"+(me?" me":"");p.textContent=String(text);$("messages").append(p);p.scrollIntoView({block:"nearest"});}
-function setBusy(){const busy=!!active;$("question").disabled=false;$("send").disabled=busy;$("check").hidden=!busy;$("dismiss").hidden=!busy||!missing;}
+function setBusy(){
+ const busy=!!active;
+ $("question").disabled=false;
+ $("send").disabled=false;
+ $("check").hidden=!busy;
+ $("dismiss").hidden=!busy;
+ $("recoverOld").hidden=busy||!session||previousRefs().length===0;
+}
 const storageKey=id=>"flo-next:v1:pending:"+id;
 function remember(id){try{localStorage.setItem(storageKey(session.user.id),id)}catch{}}
 function recover(){try{const v=localStorage.getItem(storageKey(session.user.id));return v&&/^[A-Za-z0-9_-]{1,100}$/.test(v)?v:null}catch{return null}}
 function forget(){try{localStorage.removeItem(storageKey(session.user.id))}catch{}}
+const previousKey=id=>"flo-next:v1:previous:"+id;
+function previousRefs(){
+ if(!session)return [];
+ try{
+  const v=JSON.parse(localStorage.getItem(previousKey(session.user.id))||"[]");
+  return Array.isArray(v)?[...new Set(v.filter(x=>typeof x==="string"&&/^[A-Za-z0-9_-]{1,100}$/.test(x)))].slice(0,12):[];
+ }catch{return []}
+}
+function savePrevious(v){try{localStorage.setItem(previousKey(session.user.id),JSON.stringify(v.slice(0,12)))}catch{}}
+function archiveActive(){
+ if(!active)return;
+ savePrevious([active.id,...previousRefs().filter(x=>x!==active.id)]);
+ clearActive();
+}
 function clearActive(){active=null;rendered=null;missing=false;clearTimeout(timeoutId);forget();setBusy()}
 function resetView(){epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];inFlight=false;rendered=null;missing=false;$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
 async function jsonRequest(path,body,token=null){
@@ -132,13 +153,20 @@ async function poll(){
    if(ack.ok&&ack.data?.acknowledged){clearActive();setStatus("");}
    else{setStatus("Reply shown. Receipt not confirmed; check again.");schedule(4000)}
   }else if(d?.state==="failed"){bubble("I couldn't finish that request. Nothing was changed.");clearActive();setStatus("");}
-  else if(d?.state==="queued"||d?.state==="running"){setStatus("Flo is working on your request…");schedule(2000);}
+  else if(d?.state==="queued"||d?.state==="running"){missing=false;setBusy();setStatus("Flo is working on your request…");schedule(2000);}
   else{missing=true;setBusy();setStatus("Couldn't verify request status. Check again or dismiss this reference.");}
  }catch{if(e===epoch){missing=true;setBusy();setStatus("Connection interrupted. Check again or dismiss the request reference.")}}
  finally{if(e===epoch)inFlight=false}
 }
 $("compose").addEventListener("submit",async e=>{
- e.preventDefault();const q=$("question").value.trim();if(!session||active||!q||q.length>2000)return;
+ e.preventDefault();const q=$("question").value.trim();if(!session||!q||q.length>2000)return;
+ if(inFlight){setStatus("Still checking your last request. Your draft is safe.");return;}
+ if(active){
+  if(!missing){setStatus("Flo is still working or checking your last request. Your draft is safe. You can stop tracking it to start another.");return;}
+  // A new explicit Send is allowed after a failed status check. Preserve the old reference,
+  // rather than silently canceling it or resubmitting it automatically.
+  archiveActive();
+ }
  const id=crypto.randomUUID(),version=epoch;
  active={id,question:q,notFound:0};missing=false;remember(id);setBusy();$("question").value="";bubble(q,true);setStatus("Sending…");inFlight=true;
  try{
@@ -151,7 +179,17 @@ $("compose").addEventListener("submit",async e=>{
  }catch{if(version===epoch){setStatus("Connection interrupted. Checking your existing request…");schedule(1500)}}
  finally{if(version===epoch)inFlight=false}
 });
-$("check").addEventListener("click",()=>{if(active){active.notFound=0;missing=false;setBusy();poll()}});
-$("dismiss").addEventListener("click",()=>{if(active&&missing&&!inFlight&&confirm("Stop tracking this request? It might still be running on the server. This does not cancel it.")){clearActive();setStatus("Request reference dismissed; no server task was canceled.");$("question").focus()}});
+$("check").addEventListener("click",()=>{if(active&&!inFlight){active.notFound=0;poll()}});
+$("dismiss").addEventListener("click",()=>{
+ if(!active)return;
+ if(inFlight){setStatus("Checking your last request. Try again when the check finishes.");return;}
+ archiveActive();setStatus("You can send a new question. Previous request saved for recovery.");$("question").focus();
+});
+$("recoverOld").addEventListener("click",()=>{
+ if(active||!session||inFlight)return;
+ const ids=previousRefs(),id=ids.shift();if(!id)return;
+ savePrevious(ids);active={id,question:null,notFound:0};missing=false;rendered=null;
+ remember(id);setBusy();setStatus("Checking your previous request…");poll();
+});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)clearTimeout(timeoutId);else if(active&&session)poll()});
 </script></body></html>
