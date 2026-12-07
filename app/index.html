@@ -822,10 +822,11 @@ function floCoreMemoryWrite(q){
  return /^(?:(?:hey flo|flo|please)[,\s]+|(?:can|could|would|will) you\s+)*(?:remember|forget|save (?:this|that|a memory)|delete (?:this|that|my|a) memory|update (?:this|that|my) memory)\b/i.test(q);
 }
 async function floCoreTry(question,active){
+ if(floCoreMemoryConsent&&!floMemoryEnabled()){floCoreMemoryConsent=false;floCoreReset();chatMessages=[];floPlannerReset();}
  if(!floCoreEligible())return null;
  const excluded=floCoreMemoryExcluded(question),memoryAllowed=floCoreMemoryConsent&&floMemoryEnabled()&&!excluded;
  if(excluded){floCoreReset();chatMessages=[];floPlannerReset();}
- if(!floPlannerMayRead(question)&&!excluded||floCoreMemoryWrite(question)||floMemoryRecallIntent(question)&&!memoryAllowed)return null;
+ if(!floPlannerMayRead(question)||floCoreMemoryWrite(question)||floMemoryRecallIntent(question)&&!memoryAllowed)return null;
  const messages=floCoreMessages(excluded?[]:floCoreHistory,question);if(!messages)return null;
  try{
   const {response,data}=await request('/functions/v1/flo-core',{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},body:JSON.stringify({consent:true,memory_consent:memoryAllowed,messages})});
