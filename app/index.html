@@ -128,7 +128,7 @@ async function restoreSavedSession(){
   if(g!==generation)return;
   if(!restored){$('error').textContent='Please sign in.';return;}
   const result=await check(restored.access_token);if(g!==generation)return;
-  applySession(restored,true);$('staySignedIn').checked=true;display(result);await fetchSettings();void loadDaily();
+  const current=readSavedSession();if(!current){clearSession('Signed out on this device.',false);return;}applySession({...restored,refresh_token:current},true);$('staySignedIn').checked=true;display(result);await fetchSettings();void loadDaily();
  }catch(e){if(g===generation){
   if(e.invalidSession||/not authorized|not accepted/i.test(e.message)){clearSession('Please sign in again.');}
   else{$('error').textContent='Could not restore your session. Retry or sign in.';$('retrySavedSession').hidden=!readSavedSession();}
@@ -2000,7 +2000,7 @@ function setupFloShell(){
  floMove('opsPanel','advancedMount');floMove('memoryPanel','advancedMount');
  floMove('tech','devMount');floMove('reportingPanel','devMount');
  const diagnostics=$('chatUsage').closest('details');$('devMount').append(diagnostics);
- for(const id of ['accountRole','status','refresh','logout'])floMove(id,'accountMount');
+ for(const id of ['accountRole','status','refresh','deviceSessionStatus','logout'])floMove(id,'accountMount');
  $('accountGreeting').hidden=true;
  for(const node of $('dashboard').querySelectorAll(':scope > p.caption'))node.hidden=true;
  $('profileButton').addEventListener('click',()=>openFloTab('settings'));
