@@ -62,7 +62,7 @@ main.chat-open #status{flex-shrink:0}
 .draft-card .copy-status{font-size:12px;color:var(--muted)}
 @media(max-width:360px){.reply-table th,.reply-table td{padding:5px 4px;font-size:12px}}
 </style></head><body><main>
-<header><div><div class="brand">flo.</div><small>THE PILATES COLLECTIVE · NEXT BETA 4</small></div><button class="quiet" id="logout" hidden>Sign out</button></header>
+<header><div><div class="brand">flo.</div><small>THE PILATES COLLECTIVE · NEXT BETA 5</small></div><button class="quiet" id="logout" hidden>Sign out</button></header>
 <section id="login" class="panel">
 <h1>Meet the new Flo.</h1><p class="muted">Private, read-only studio test. Sign in with the separate Flo Next beta account you created in Supabase — not your Supabase dashboard password or your original Flo account.</p>
 <form id="loginForm" autocomplete="on">
@@ -77,13 +77,13 @@ main.chat-open #status{flex-shrink:0}
 <div id="status" role="status"></div>
 <div><button id="check" class="quiet" hidden>Check request</button><button id="dismiss" class="quiet" hidden>Stop tracking</button><button id="recoverOld" class="quiet" hidden>Check previous request</button></div>
 <form id="compose"><div class="composer"><textarea id="question" maxlength="2000" rows="2" required placeholder="Ask Flo about your studio…" aria-label="Ask Flo"></textarea><button id="send" type="submit">Send</button></div>
-<p class="hint">Beta: bookings and class promotion only. No live changes, email, calendar, or push notifications. Reopen and sign in to recover a request.</p></form>
+<p class="hint">Beta: bookings, instructor schedules and promotion drafts. Recent conversation is retained for up to 24 hours. No live changes, email, personal calendar or push yet.</p></form>
 </section></main>
 <script>
 "use strict";
 const BASE="https://imtxvyqiahgrnfjdnbma.supabase.co", PUBLIC="sb_publishable_awP_kZNQyF04BXqGgpJYLQ_gk-vBFCo";
 const $=id=>document.getElementById(id);
-let session=null,active=null,history=[],inFlight=false,rendered=null,timeoutId=null,epoch=0,missing=false;
+let session=null,active=null,history=[],historyRefs=[],historyReady=false,inFlight=false,rendered=null,timeoutId=null,epoch=0,missing=false;
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const setStatus=s=>{$("status").textContent=s};
 // Model text is untrusted. Render a small Markdown subset with DOM text nodes only.
@@ -205,7 +205,7 @@ function archiveActive(){
  clearActive();
 }
 function clearActive(){active=null;rendered=null;missing=false;clearTimeout(timeoutId);forget();setBusy()}
-function resetView(){epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
+function resetView(){epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
 async function jsonRequest(path,body,token=null){
  const headers={apikey:PUBLIC,"Content-Type":"application/json"};
  if(token)headers.Authorization="Bearer "+token;
@@ -230,15 +230,42 @@ async function api(body){
  if(r.status===401){resetView();$("loginError").textContent="Your session expired. Please sign in again.";throw Error("signed_out")}
  return r;
 }
+// The server restores its own delivered replies, and the browser refers to them
+// by opaque turn IDs. No private chat contents or session tokens in local storage.
+async function syncRecent(display=false){
+ const e=epoch;
+ if(!session)return -1;
+ try{
+  const r=await api({action:"history"});
+  if(e!==epoch||!session)return -1;
+  const rows=r.data?.turns;
+  if(!r.ok||!Array.isArray(rows)||rows.length>4||new Set(rows.map(x=>x?.turnId)).size!==rows.length||
+   rows.some(x=>typeof x?.turnId!=="string"||!/^[A-Za-z0-9_-]{1,100}$/.test(x.turnId)||typeof x.question!=="string"||!x.question.trim()||x.question.length>2000||typeof x.result?.answer!=="string"||!x.result.answer.trim()||x.result.answer.length>4000))throw Error("invalid_history_response");
+  historyRefs=rows.map(x=>x.turnId);historyReady=true;
+  history=rows.map(x=>({role:"user",content:x.question}));
+  let shown=0;
+  if(display)for(const row of rows){
+    if(row.turnId===active?.id)continue;
+    bubble(row.question,true);bubble(row.result.answer);
+    for(const draft of Array.isArray(row.result.drafts)?row.result.drafts.slice(0,2):[])draftCard(draft);
+    shown++;
+  }
+  return shown;
+ }catch{if(e===epoch){historyReady=false;historyRefs=[];}return -1;}
+}
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();$("signin").disabled=true;$("loginError").textContent="";
  const email=$("email").value.trim(),password=$("password").value;$("password").value="";
  try{
   const r=await jsonRequest("/auth/v1/token?grant_type=password",{email,password});
   if(!r.ok)throw Error("login_failed");session=acceptSession(r.data);epoch++;
-  document.querySelector("main").classList.add("chat-open");$("login").hidden=true;$("chat").hidden=false;$("logout").hidden=false;$("messages").replaceChildren();history=[];
+  document.querySelector("main").classList.add("chat-open");$("login").hidden=true;$("chat").hidden=false;$("logout").hidden=false;$("messages").replaceChildren();history=[];historyRefs=[];historyReady=false;
   const id=recover();active=id?{id,question:null,notFound:0}:null;missing=false;rendered=null;
-  bubble(active?"Welcome back. I’ll check your last request.":"Hey boss. What’s on your mind?");
+  const version=epoch;setBusy();inFlight=true;
+  const restored=await syncRecent(true);
+  if(version!==epoch||!session)return;
+  inFlight=false;
+  if(restored<=0)bubble(active?"Welcome back. I’ll check your last request.":"Hey boss. What’s on your mind?");
   setBusy();if(active)poll();
  }catch{$("loginError").textContent="Couldn't sign in. Check your Flo Next beta email and password, then try again."}
  finally{$("signin").disabled=false}
@@ -269,7 +296,7 @@ async function poll(){
    if(document.hidden||e!==epoch||active?.id!==id)return;
    const ack=await api({action:"acknowledge",turnId:id});
    if(e!==epoch||active?.id!==id)return;
-   if(ack.ok&&ack.data?.acknowledged){clearActive();setStatus("");}
+   if(ack.ok&&ack.data?.acknowledged){clearActive();setStatus("");await syncRecent(false);}
    else{setStatus("Reply shown. Receipt not confirmed; check again.");schedule(4000)}
   }else if(d?.state==="failed"){bubble("I couldn't finish that request. Nothing was changed.");clearActive();setStatus("");}
   else if(d?.state==="queued"||d?.state==="running"){missing=false;setBusy();setStatus("Flo is working on your request…");schedule(2000);}
@@ -290,10 +317,13 @@ $("compose").addEventListener("submit",async e=>{
  active={id,question:q,notFound:0};missing=false;remember(id);setBusy();$("question").value="";bubble(q,true);setStatus("Sending…");inFlight=true;
  try{
   const context=history.slice(-4);
-  const r=await api({action:"submit",turnId:id,question:q,history:context});
+  const r=await api({action:"submit",turnId:id,question:q,history:historyReady?[]:context,...(historyReady?{historyRefs:historyRefs.slice(-4)}:{})});
   if(version!==epoch||active?.id!==id)return;
   if(r.status===202&&r.data?.turnId===id){setStatus("Request accepted. Flo is working on it…");schedule(300);}
-  else if([400,403,409].includes(r.status)){bubble(r.status===403?"This beta account isn't authorized.":r.status===409?"A request is already active or the beta limit was reached.":"That request couldn't be accepted.");clearActive();setStatus("");}
+  else if(r.status===409&&r.data?.error==="Earlier conversation is no longer available. Send your question again."){
+   clearActive();$("question").value=q;await syncRecent(false);if(version===epoch)setStatus("Earlier context expired. Your question is ready to send again.");
+  }
+  else if([400,403,409].includes(r.status)){bubble(r.status===403?"This beta account isn't authorized.":r.status===409?"A request is already active or the beta limit was reached.":"That request couldn't be accepted.");clearActive();$("question").value=q;setStatus("");}
   else{setStatus("Couldn't confirm acceptance. Check the existing request instead of sending it again.");schedule(1500);}
  }catch{if(version===epoch){setStatus("Connection interrupted. Checking your existing request…");schedule(1500)}}
  finally{if(version===epoch)inFlight=false}
