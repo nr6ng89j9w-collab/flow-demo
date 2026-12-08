@@ -26,7 +26,7 @@ jobs:
           POSTGRES_USER: flo_ci
           POSTGRES_PASSWORD: disposable_ci_only
         ports:
-          - 5432/tcp
+          - 55432:5432
         options: >-
           --health-cmd "pg_isready -U flo_ci -d flo_routine_ci"
           --health-interval 5s
@@ -34,7 +34,7 @@ jobs:
           --health-retries 15
     env:
       PGHOST: 127.0.0.1
-      PGPORT: ${{ job.services.postgres.ports[5432] }}
+      PGPORT: 55432
       PGDATABASE: flo_routine_ci
       PGUSER: flo_ci
       PGPASSWORD: disposable_ci_only
