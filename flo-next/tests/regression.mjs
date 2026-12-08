@@ -8,7 +8,7 @@ async function regression(bundle,html){
  const {createTurn,runTurn}=load(bundle.shared["controller.mjs"],["createTurn","runTurn"]);
  const {projectMemory}=load(bundle.shared["projections.mjs"],["projectMemory"]);
  const {makeStageRpc}=load(bundle.shared["stage-rpc.mjs"],["makeStageRpc"]);
- const script=html.split("<script>")[1].split("</script>")[0];new Function(script);
+ const script=Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g),match=>match[1]).find(source=>source.includes('$("compose").addEventListener("submit"'));new Function(script);
  check(!/\b(?:parseTask|parseMemoryRequest|taskDate|studioDate)\b/.test(script),"No retired browser intent parsers");
  const start=script.indexOf('$("compose").addEventListener("submit"'),end=script.indexOf('$("assignmentsOpen").addEventListener',start);
  const submit=script.slice(start,end);
@@ -17,7 +17,7 @@ async function regression(bundle,html){
  for(const question of questions){
   const sent=[];let submitFn;
   const input={value:question};const $=id=>id==="compose"?{addEventListener:(ev,cb)=>{submitFn=cb}}:input;
-  const setup=new Function("$","api","crypto", "let session={},active=null,inFlight=false,missing=false,epoch=0,history=[],historyRefs=[],historyReady=true;const remember=()=>{},setBusy=()=>{},bubble=()=>{},setStatus=()=>{},schedule=()=>{},archiveActive=()=>{},clearActive=()=>{},syncRecent=async()=>{};\n"+submit);
+  const setup=new Function("$","api","crypto", "let selectedReply=null;const selectReply=value=>{selectedReply=value};let session={},active=null,inFlight=false,missing=false,epoch=0,history=[],historyRefs=[],historyReady=true;const remember=()=>{},setBusy=()=>{},bubble=()=>{},setStatus=()=>{},schedule=()=>{},archiveActive=()=>{},clearActive=()=>{},syncRecent=async()=>{};\n"+submit);
   setup($,async body=>{sent.push(body);return {status:202,data:{turnId:body.turnId}}},{randomUUID:()=>"12345678-1234-4234-8234-123456789abc"});
   await submitFn({preventDefault(){}});
   check(sent.length===1&&sent[0].action==="submit"&&sent[0].question===question,"Chat reaches model unchanged: "+question);

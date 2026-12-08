@@ -167,21 +167,64 @@ main.chat-open{display:flex;flex-direction:column;height:100dvh;max-width:720px;
 #studioSignIn{font-size:13px;color:#695d67}#backToday{text-align:left;align-self:flex-start}
 #settingsView .quiet{display:block;margin:8px 0}
 main.chat-open #chat{flex:1;min-height:0}
+</style><style id="workspaceTheme">
+:root{--ink:#211d20;--berry:#814166;--edge:#e7dfe5;--wash:#f8f4f7;--muted:#706771}
+.flo-workspace,.flo-workspace body{background:white;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.flo-workspace *,#settingsView *{box-sizing:border-box}
+.flo-workspace #addCommitment,.flo-workspace #floUpdateNotice,.flo-workspace #floVersionPanel{display:none!important}
+.flo-workspace main{max-width:700px;margin:auto;padding:16px 3px 28px!important}
+.flo-workspace #dashboard,.flo-workspace #floShell,.flo-workspace .flo-view{margin:0;padding:0;border:0;box-shadow:none}
+.flo-workspace h1,#settingsView h1,#todayView h1,#memoryPanel h1{font-size:clamp(29px,7vw,36px);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-weight:700;letter-spacing:-.045em;line-height:1.12;margin:6px 0 20px}
+.flo-workspace h2,.flo-workspace h3,#settingsView h2,#todayView h2{letter-spacing:-.025em;line-height:1.25}
+.flo-workspace h2,.flo-workspace h3{font-size:18px}
+.flo-workspace .flo-paper,.flo-workspace .management-block,.flo-workspace .flo-details,.flo-workspace #payrollWork{border:1px solid var(--edge);background:#fff;border-radius:16px;padding:15px;margin:0 0 12px;box-shadow:none}
+.flo-workspace .flo-paper .flo-paper,.flo-workspace .flo-paper .management-block{border:0;border-radius:0;padding:6px 0;background:transparent}
+.flo-workspace .flo-paper h3,.flo-workspace .management-block h3{background:transparent;color:var(--ink);padding:0;margin:0 0 10px}
+.flo-workspace .flo-paper summary,.flo-workspace details summary{font-size:15px;line-height:1.4;color:var(--berry);min-height:38px;padding:8px 0;font-weight:600;background:transparent}
+.flo-workspace .caption,.flo-workspace .hint{font-size:13px;color:var(--muted);line-height:1.45}
+.flo-workspace input,.flo-workspace select,.flo-workspace textarea{max-width:100%;min-width:0;box-sizing:border-box;font-size:16px;border-radius:12px}
+.flo-workspace button,.flo-workspace input[type=file]::file-selector-button{border-radius:12px}
+.flo-workspace .flo-quick-actions{gap:10px;margin-bottom:16px}
+.flo-workspace #scheduleOrganizerBody details{border:0;border-top:1px solid var(--edge);padding:4px 0;border-radius:0}
+.flo-workspace #studioMount .management-block,.flo-workspace #payrollWork .management-block{margin-top:12px}
+.flo-workspace .flo-link,.flo-workspace .text-link{color:var(--berry)}
+.flo-workspace .flo-quick-actions button,.flo-workspace input,.flo-workspace select{min-height:44px}
+#settingsView,#memoryPanel{padding:20px 3px 24px}
+#settingsView .prefs{margin:0 0 20px}
+#settingsView .prefs h2,#todayView h2{font-size:16px;color:var(--berry);margin:18px 0 8px}
+#settingsView .prefs>div{border:1px solid var(--edge);border-radius:16px;overflow:hidden}
+#settingsView .prefs>div>button,#settingsView .prefs>div>details{margin:0;padding:0 14px;width:100%;text-align:left;border:0;border-radius:0;background:#fff}
+#settingsView .prefs>div>button,#settingsView summary{min-height:48px;font-size:15px;font-weight:600;color:var(--ink)}
+#settingsView .prefs>div>:not([hidden])~:not([hidden]){border-top:1px solid var(--edge)}
+#settingsView summary{padding:13px 0;cursor:pointer}
+#settingsView .push-pilot{border:0;border-top:1px solid var(--edge);border-radius:0;padding:10px 0}
+#settingsView .beta-info[open]{padding-bottom:12px}
+#backToday{min-height:40px}#floNav{margin:0 calc(-1 * var(--page-gutter,20px));padding-top:6px}
+.flo-workspace #viewPayroll #payrollWork{border:0;padding:0;margin:0}
+.flo-workspace #dashboard #floShell #scheduleOrganizer>h3,.flo-workspace #dashboard #floShell #commitmentPanel>h3{background:none;padding:0;color:var(--ink)}
+.flo-workspace #payrollImport>h2{border:0;padding:0}
+main.chat-open{--page-gutter:clamp(14px,4vw,20px);padding-inline:var(--page-gutter)}
+.flo-header{margin-inline:calc(-1 * var(--page-gutter,20px))}
+#discussBrief{background:var(--wash);border-color:var(--edge)}
+#messages .draft-card{border-color:var(--edge);padding:14px}
+#messages .draft-card h3{font-size:17px;margin:2px 0 8px}
+#messages .draft-card textarea{border:0;background:var(--wash);padding:12px;line-height:1.4;min-height:80px}
+#memoryPanel{overflow:auto;min-height:0}#memoryPanel .quiet{min-height:40px}
 </style></head><body><main>
 <header class="flo-header"><div class="flo-masthead"><div class="flo-mark"><svg viewBox="0 0 489 860" role="img" aria-label="Flo."><path fill="#171717" fill-rule="evenodd" d="M484 477L478 473L469 475L459 485L459 492L471 494L478 491L484 484ZM272 454L280 471L293 483L311 488L326 485L344 473L359 450L382 451L404 445L431 430L462 401L467 392L466 387L460 382L455 382L433 404L412 420L387 431L368 433L364 431L364 384L357 362L349 352L343 349L332 348L326 350L315 359L308 370L303 370L295 375L279 394L270 421ZM304 392L309 410L318 425L341 443L335 454L325 464L315 469L305 468L300 465L294 458L289 445L288 428L291 413ZM334 367L340 370L345 383L345 423L332 412L324 395L326 377ZM202 122L192 122L180 131L168 149L154 179L127 261L101 367L92 370L49 373L43 380L44 387L49 391L94 388L95 391L54 567L14 765L4 832L5 849L11 855L18 855L24 850L33 829L32 822L25 817L33 765L69 586L114 389L116 386L188 378L194 372L194 366L189 360L121 367L120 364L126 341L159 286L182 240L200 196L211 153L210 132ZM191 149L189 167L181 193L167 228L146 270L145 266L163 208L177 173ZM341 4L331 5L323 11L312 26L298 54L273 125L251 208L199 430L159 624L145 712L146 732L154 738L165 732L174 711L172 703L166 699L180 614L217 435L266 225L292 183L321 127L347 58L352 20L349 10ZM332 31L328 56L318 86L287 152L287 144L305 87L319 53Z"/></svg></div><span class="flo-tagline">Flow · Logistics · Organization</span><button type="button" id="settingsButton" class="flo-build" hidden>Settings</button></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
 <section id="login" class="panel">
 <h1>Welcome to Flo.</h1><button type="button" class="quiet" id="previousLogin" hidden>Return to previous app</button><p class="muted">Sign in with your Flo Next account to open Today.</p>
 <form id="loginForm" autocomplete="on">
-<label for="email">Beta account email</label><input id="email" type="email" autocomplete="username" required>
+<label for="email">Email address</label><input id="email" type="email" autocomplete="username" required>
 <label for="password">Beta account password</label><input id="password" type="password" autocomplete="current-password" required>
 <button id="signin" type="submit">Sign in</button>
 </form><p id="loginError" class="error" role="alert"></p>
 <p class="hint">Use the same sign-in you used for the morning update.</p>
 </section>
 <section id="memoryPanel" class="panel" hidden><h1>Saved memory</h1><p class="muted">Only notes you deliberately save are retained beyond the recent chat window. Flo can use relevant notes in her responses. Do not save passwords, financial details, or private client information.</p><div id="memoryStatus" role="status" class="muted"></div><div id="memoryRoutine" class="push-pilot" hidden><strong>Remember what I ask</strong><p class="hint">Optional: save preferences, communication style, and routine business policies you explicitly ask Flo to remember, without an approval card. This does not collect ordinary conversations, authorize other actions, or overwrite existing notes. Turn it off anytime. Existing saved notes remain until you choose to forget them.</p><div class="push-controls"><button type="button" class="quiet" id="memoryRoutineEnable" disabled>Allow routine memory</button><button type="button" class="quiet" id="memoryRoutineDisable" disabled>Turn off</button></div><p class="hint" id="memoryRoutineStatus" role="status"></p></div><div id="memoryNotes"></div><form id="memoryForm" hidden><label for="memoryCategory">Category</label><select id="memoryCategory"><option value="business">Business policy</option><option value="preference">Preference</option><option value="personality">Communication style</option><option value="identity">Role or identity</option><option value="experience">Experience</option></select><label for="memoryText">What should Flo remember?</label><textarea id="memoryText" maxlength="400" rows="3" required></textarea><button id="memorySave" type="submit">Save note</button></form><button id="memoryBack" class="quiet" type="button">Back to chat</button></section>
-<section id="todayView" hidden><div id="todayDate"></div><h1 id="greeting">Welcome back.</h1><button id="startAsk">Ask Flo anything <span aria-hidden="true">→</span></button><h2>Prepared for you</h2><button id="discussBrief" disabled><div id="briefBody">Checking today’s update…</div><strong>Discuss with Flo →</strong></button><h2>Needs your attention</h2><div id="todayTasks">Checking assignments…</div></section>
-<section id="legacyView" hidden><p id="studioSignIn">Calendar, Studio and Payroll use your original Flo sign-in.</p><iframe id="legacyFrame" title="Studio workspace"></iframe></section>
-<section id="settingsView" hidden><h1>Settings</h1><div id="accountControls"></div><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></section>
+<section id="todayView" hidden><div id="todayDate"></div><h1 id="greeting">Welcome back.</h1><button id="startAsk">Ask Flo anything <span aria-hidden="true">→</span></button><h2>Morning brief</h2><button id="discussBrief" disabled><div id="briefBody">Checking today’s update…</div><strong>Discuss with Flo →</strong></button><h2>Needs your attention</h2><div id="todayTasks">Checking assignments…</div></section>
+<section id="legacyView" hidden><p id="studioSignIn">Sign in to your studio workspace to continue.</p><button class="quiet" id="workspaceBack" hidden>Back</button><iframe id="legacyFrame" title="Studio workspace"></iframe></section>
+<section id="settingsView" hidden><h1>Settings</h1><section class="prefs"><h2>Assistant</h2><div id="assistantControls"></div></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button class="quiet" id="studioSettings">Studio account &amp; connections</button></div></section><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></section>
 <section id="chat" hidden><button id="backToday" class="quiet" hidden>‹ Today</button>
 <h1 class="thread-title">Conversation with Flo</h1>
 <div id="messages" role="log" aria-live="polite"></div>
@@ -189,13 +232,13 @@ main.chat-open #chat{flex:1;min-height:0}
 <div><button id="check" class="quiet" hidden>Check request</button><button id="dismiss" class="quiet" hidden>Stop tracking</button><button id="recoverOld" class="quiet" hidden>Check previous request</button></div>
 <form id="compose"><div id="quotedBar" hidden><div><strong>Replying to message</strong><span id="quotedText"></span></div><button type="button" class="quiet" id="cancelQuote" aria-label="Cancel reply">×</button></div><div class="composer"><textarea id="question" maxlength="2000" rows="1" required placeholder="Message Flo…" aria-label="Message Flo"></textarea><button id="send" type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></div></form>
 <details class="beta-info" id="morningPanel"><summary>Morning studio update</summary>
-<p class="hint">One update using today’s studio bookings and any approved studio preferences.</p>
-<button class="quiet" id="morningTest">Test in 2 minutes</button>
-<button class="quiet" id="morningSchedule">Tomorrow at 7 AM Central</button>
+<p class="hint">Choose when Flo prepares your next brief.</p>
+<button class="quiet" id="morningTest">In 2 minutes</button>
+<button class="quiet" id="morningSchedule">Tomorrow · 7 AM Central</button>
 <button class="quiet" id="morningCancel" hidden>Cancel update</button>
-<button class="quiet" id="morningCheck">Check</button>
+<button class="quiet" id="morningCheck">Refresh status</button>
 <p id="morningStatus" role="status"></p></details>
-<details class="beta-info" id="betaInfo"><summary>Intelligent chat · Private beta</summary><p class="hint">Studio reads, promotion drafts, saved notes and assignment tracking use one conversational intelligence. Recent conversation is retained for up to 24 hours. Saved notes require separate permission. No email or personal calendar yet.</p><div class="push-pilot"><strong>Notifications</strong><p class="hint">Routine reminders use this verified iPhone. You can allow ordinary reminder requests once, or keep individual approvals.</p><div class="push-controls"><button type="button" class="quiet" id="pushPrepare">Set up</button><button type="button" class="quiet" id="pushEnable" disabled>Enable</button><button type="button" class="quiet" id="pushTest" disabled>Send test</button><button type="button" class="quiet" id="pushDisable" disabled>Turn off</button></div><div id="pushStatus" role="status" class="hint"></div><button type="button" class="quiet" id="remindersOpen">Reminders</button><div class="push-pilot"><strong>Routine reminders</strong><p class="hint">Allow Flo to schedule one-time reminders you explicitly request on this verified iPhone, up to 30 days ahead, until you turn permission off or your account or device authorization changes. No recurring reminders or other actions are authorized. Limits: 20 pending, five automatic reminders per hour and 20 per day.</p><div class="push-controls"><button type="button" class="quiet" id="autoEnable" disabled>Allow routine reminders</button><button type="button" class="quiet" id="autoDisable">Turn off</button></div><div class="hint" id="autoStatus" role="status">Check availability in notification settings.</div></div></div></details>
+<details class="beta-info" id="betaInfo"><summary>Notifications &amp; reminders</summary><div class="push-pilot"><p class="hint">Routine reminders use this verified iPhone. You can allow ordinary reminder requests once, or keep individual approvals.</p><div class="push-controls"><button type="button" class="quiet" id="pushPrepare">Set up</button><button type="button" class="quiet" id="pushEnable" disabled>Enable</button><button type="button" class="quiet" id="pushTest" disabled>Send test</button><button type="button" class="quiet" id="pushDisable" disabled>Turn off</button></div><div id="pushStatus" role="status" class="hint"></div><button type="button" class="quiet" id="remindersOpen">View reminders</button><div class="push-pilot"><strong>Routine reminders</strong><p class="hint">Allow Flo to schedule one-time reminders you explicitly request on this verified iPhone, up to 30 days ahead, until you turn permission off or your account or device authorization changes. No recurring reminders or other actions are authorized. Limits: 20 pending, five automatic reminders per hour and 20 per day.</p><div class="push-controls"><button type="button" class="quiet" id="autoEnable" disabled>Allow routine reminders</button><button type="button" class="quiet" id="autoDisable">Turn off</button></div><div class="hint" id="autoStatus" role="status">Check availability in notification settings.</div></div></div></details>
 </section><nav hidden class="nav" id="floNav" aria-label="Main navigation"><button data-flo-tab="today" class="active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v11H3z"></path><path d="M9 21v-8h6v8"></path></svg>Today</button><button data-flo-tab="schedule" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M7 3v4M17 3v4M3 10h18M8 14h2m4 0h2m-8 3h2"></path></svg>Calendar</button><button data-flo-tab="studio" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16V9m5 7V4m5 12v-6"></path></svg>Studio</button><button data-flo-tab="payroll" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4m4 0h2"/></svg>Payroll</button><button data-flo-tab="ask" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c0 5-3 8-8 8 5 0 8 3 8 8 0-5 3-8 8-8-5 0-8-3-8-8Z"></path><path d="M20 2v4m-2-2h4"></path></svg>Ask Flo</button></nav></main>
 <dialog id="messageActions" aria-label="Message actions"><p id="actionExcerpt"></p><div id="emojiChoices"></div><div class="action-row"><button type="button" id="replyAction">Reply</button><button class="quiet" type="button" id="closeActions">Close</button></div></dialog>
 <script>
@@ -337,9 +380,9 @@ function bubble(text,me=false,id=null){
 function draftCard(draft){
  if(!draft||typeof draft.body!=="string"||!draft.body.trim())return;
  const card=document.createElement("section");card.className="draft-card";
- const label=document.createElement("div");label.className="draft-label";label.textContent="Draft • not posted";
+ const label=document.createElement("div");label.className="draft-label";label.textContent="Editable draft";
  const heading=document.createElement("h3");heading.textContent=typeof draft.title==="string"&&draft.title.trim()?draft.title:"Flo’s draft";
- const edit=document.createElement("textarea");edit.value=draft.body;edit.setAttribute("aria-label","Edit "+heading.textContent);edit.rows=5;
+ const edit=document.createElement("textarea");edit.value=draft.body;edit.setAttribute("aria-label","Edit "+heading.textContent);edit.rows=Math.max(3,Math.min(7,Math.ceil(draft.body.length/34)));
  card.append(label,heading,edit);
  if(typeof draft.note==="string"&&draft.note.trim()){
   const note=document.createElement("div");note.className="draft-note";note.textContent=draft.note;card.append(note);
@@ -1254,8 +1297,8 @@ document.addEventListener("visibilitychange",()=>{
 // Local-only recovery while visible catches a missed focus/message event. No server polling.
 setInterval(()=>{if(session&&!document.hidden)void recoverClickInbox();},4000);
 
-let screen="today",todayOffset=0,preparedBrief=null,legacyObserver=null,lastLegacyTab=null;
-const studioTabs=["schedule","studio","payroll"];
+let settingsOrigin="today",askOrigin=null,screen="today",todayOffset=0,preparedBrief=null,legacyObserver=null,lastLegacyTab=null;
+const studioTabs=["schedule","studio","payroll","connections"];
 function showBrief(ready,status){
  preparedBrief=ready||null;
  const body=$("briefBody");body.replaceChildren();
@@ -1264,17 +1307,23 @@ function showBrief(ready,status){
 }
 function view(name){
  if(!session)return;
+ if(name==="settings"&&screen!=="settings"&&screen!=="connections"&&screen!=="memory")settingsOrigin=screen;
+ if(name==="ask"&&screen!=="ask")askOrigin=screen;
  if(screen==="today")todayOffset=$("todayView").scrollTop;
  screen=name;
  $("todayView").hidden=name!=="today";$("legacyView").hidden=!studioTabs.includes(name);
  $("chat").hidden=name!=="ask";$("settingsView").hidden=name!=="settings";$("memoryPanel").hidden=true;
- $("backToday").hidden=name!=="ask";
+ $("backToday").hidden=name!=="ask"||askOrigin!=="today";
+ $("settingsButton").textContent=["settings","connections","memory"].includes(name)?"Done":"Settings";
+ $("settingsButton").setAttribute("aria-label",$("settingsButton").textContent);
  for(const button of $("floNav").querySelectorAll("button")){
   if(button.dataset.floTab===name)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
  }
  if(name==="today"){$("todayView").scrollTop=todayOffset;void morning();void todayTasks();}
  if(studioTabs.includes(name)){
+  $("workspaceBack").hidden=true;
   const frame=$("legacyFrame");
+  frame.title={schedule:"Calendar",studio:"Studio",payroll:"Payroll",connections:"Studio account and connections"}[name];
   if(!frame.getAttribute("src"))frame.src="../app/";else syncStudioTab();
  }
  if(name==="ask")requestAnimationFrame(scrollReply);
@@ -1285,15 +1334,36 @@ function syncStudioTab(){
  const logged=!doc.getElementById("dashboard").hidden;
  $("studioSignIn").hidden=logged;
  if(!logged){lastLegacyTab=null;return}
- if(lastLegacyTab!==screen||doc.getElementById({schedule:"viewSchedule",studio:"viewStudio",payroll:"viewPayroll"}[screen]).hidden){
-  lastLegacyTab=screen;frame.contentWindow.openFloTab(screen);
+ if(lastLegacyTab!==screen||doc.getElementById({schedule:"viewSchedule",studio:"viewStudio",payroll:"viewPayroll",connections:"viewSettings"}[screen]).hidden){
+  lastLegacyTab=screen;frame.contentWindow.openFloTab(screen==="connections"?"settings":screen);
  }
 }
 $("legacyFrame").onload=()=>{
  const frame=$("legacyFrame"),doc=frame.contentDocument;
  if(!doc?.getElementById("dashboard"))return;
- const css=doc.createElement("style");css.textContent="header,#floNav,.foot,.preview-entry{display:none!important}main{padding-top:16px!important;padding-bottom:22px!important}";doc.head.append(css);
- legacyObserver?.disconnect();legacyObserver=new MutationObserver(syncStudioTab);
+ const css=doc.createElement("style");css.textContent="header,#floNav,.foot,.preview-entry{display:none!important}main{padding-top:16px!important;padding-bottom:22px!important}";css.textContent+="\n"+$("workspaceTheme").textContent;doc.documentElement.classList.add("flo-workspace");doc.head.append(css);
+ const payrollIntro=doc.querySelector("#payrollImport>p");if(payrollIntro)payrollIntro.textContent="Choose the Arketa report to review instructor payments.";
+ const version=doc.querySelector("#viewPayroll h1")?.parentElement?.querySelector("small,.caption");if(version)version.hidden=true;
+ const settings=doc.getElementById("viewSettings"),connections=doc.getElementById("connectionsGroup");
+ if(settings&&connections){
+  settings.querySelector("h1").textContent="Studio account";
+  settings.insertBefore(connections,settings.querySelector("h1").nextSibling);
+  const more=doc.createElement("details"),summary=doc.createElement("summary");
+  more.className="flo-details";summary.textContent="More studio settings";more.append(summary);settings.append(more);
+  for(const id of ["notificationSettings","intelligenceGroup","advancedMount","devMount"]){
+   const group=doc.getElementById(id);if(group&&group.parentElement===settings)more.append(group);
+  }
+ }
+ const reporting=doc.getElementById("kpiPanel");
+ if(reporting){const heading=reporting.querySelector("h2,h3");if(heading)heading.textContent="Performance";}
+ legacyObserver?.disconnect();legacyObserver=new MutationObserver(records=>{
+  if(records.some(record=>record.target===doc.getElementById("dashboard")))syncStudioTab();
+  const nested=studioTabs.includes(screen)&&!doc.getElementById("viewAsk").hidden&&!doc.getElementById("dashboard").hidden;
+  $("workspaceBack").hidden=!nested;
+  if(nested)$("workspaceBack").textContent="‹ "+{schedule:"Calendar",studio:"Studio",payroll:"Payroll",connections:"Settings"}[screen];
+ });
+ legacyObserver.observe(doc.getElementById("viewAsk"),{attributes:true,attributeFilter:["hidden"]});
+ $("workspaceBack").onclick=()=>{lastLegacyTab=null;syncStudioTab()};
  legacyObserver.observe(doc.getElementById("dashboard"),{attributes:true,attributeFilter:["hidden"]});
  lastLegacyTab=null;syncStudioTab();
 };
@@ -1315,7 +1385,7 @@ function discuss(text){
 $("discussBrief").onclick=()=>{if(preparedBrief)discuss(preparedBrief.result.answer)};
 $("startAsk").onclick=()=>{view("ask");$("question").focus()};
 $("backToday").onclick=()=>view("today");
-$("settingsButton").onclick=()=>view(screen==="settings"?"today":"settings");
+$("settingsButton").onclick=()=>view(["settings","memory","connections"].includes(screen)?settingsOrigin:"settings");
 $("floNav").onclick=e=>{const b=e.target.closest("[data-flo-tab]");if(b)view(b.dataset.floTab)};
 function startPreview(){
  $("floNav").hidden=false;$("settingsButton").hidden=false;
@@ -1334,7 +1404,15 @@ function clearPreview(){
 if(window.parent!==window){
  for(const id of ["returnOriginal","previousLogin"]){$(id).hidden=false;$(id).onclick=()=>window.parent.postMessage("flo-return-to-original",location.origin);}
 }
-for(const id of ["morningPanel","betaInfo","memoryOpen","assignmentsOpen","logout"])$("accountControls").append($(id));
+$("assistantControls").append($("memoryOpen"),$("assignmentsOpen"),$("recoverOld"));
+$("updateControls").append($("morningPanel"),$("betaInfo"));
+$("accountControls").append($("logout"),$("returnOriginal"));
+$("memoryOpen").textContent="Saved memory";
+$("recoverOld").textContent="Recover previous request";
+$("recoverOld").addEventListener("click",()=>view("ask"),true);
+$("remindersOpen").addEventListener("click",()=>view("ask"),true);
+$("studioSettings").onclick=()=>view("connections");
+
 $("memoryOpen").addEventListener("click",()=>{$("settingsView").hidden=true;screen="memory"});
 $("memoryBack").addEventListener("click",()=>view("settings"));
 $("assignmentsOpen").addEventListener("click",()=>view("ask"),true);
