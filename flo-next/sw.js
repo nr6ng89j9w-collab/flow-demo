@@ -44,7 +44,9 @@ self.addEventListener("push",e=>{
  const test=p.type==="test";
  const body=test?"Your Flo Next notifications are working.":reminder?"A reminder from Flo is ready.":p.type==="preparation_ready"?"I've prepared something for you.":"Flo has something for you to review.";
  const tag=test?"flo-next-test":reminder?"flo-next-reminder-"+p.id:"flo-next-update";
- e.waitUntil(self.registration.showNotification("Flo Next",{body,tag,data:{type:reminder?"reminder":"review",...(reminder?{id:p.id}:{})}}));
+ e.waitUntil(Promise.all([self.registration.showNotification("Flo Next",{body,tag,data:{type:reminder?"reminder":"review",...(reminder?{id:p.id}:{})}}),reminder?self.clients.matchAll({type:"window",includeUncontrolled:true}).then(list=>{
+  for(const w of list)if(ownWindow(w.url))w.postMessage({type:"flo_reminder_arrived"});
+ }).catch(()=>{}):Promise.resolve()]));
 });
 self.addEventListener("notificationclick",e=>{
  e.notification.close();

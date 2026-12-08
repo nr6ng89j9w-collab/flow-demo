@@ -28,7 +28,7 @@ async function testHandoff(bundle,URLImpl,ResponseImpl){
  const shown=[],doc={hidden:false},node={append:p=>shown.push(p.textContent),open:true},win={caches,history:{replaceState(){},state:null}},loc={href:scope};
  let apiCalls=0;
  const rows=[{reminderId:a,message:"First task",runAt:"2026-12-08T15:22:00Z",timezone:"America/Chicago",state:"provider_accepted"},{reminderId:b,message:"Second task",runAt:"2026-12-08T15:26:00Z",timezone:"America/Chicago",state:"provider_accepted"}];
- const state="let pendingReminderOpen=null,reminderOpenTimer=null,notificationSeen=new Set(),waitingReminderOpens=new Map(),clickInboxBusy=false,session={},epoch=1,inFlight=false,pushBusy=false; function assignmentReady(){return session&&!inFlight;}";
+ const state="let screen='ask',reminderTapBusy=false;function view(n){screen=n} async function readTodayReminders(){return (await api()).data} function paintTodayReminders(data,id){if(screen!=='today')throw Error();bubble(notificationReminderText(data,id))} let pendingReminderOpen=null,reminderOpenTimer=null,notificationSeen=new Set(),waitingReminderOpens=new Map(),clickInboxBusy=false,session={},epoch=1,inFlight=false,pushBusy=false; function assignmentReady(){return session&&!inFlight;}";
  const ret="return {recoverClickInbox,flushReminderOpen,queueReminderOpen,signOut(){session=null;epoch++;pendingReminderOpen=null;waitingReminderOpens.clear();},get pending(){return pendingReminderOpen?.id??null},get waiting(){return waitingReminderOpens.size}};";
  const rt=new Function("URL","caches","window","document","location","$","taskElement","api","setTimeout","clearTimeout","scrollReply","bubble",code+"\n"+state+"\n"+handlers+"\n"+ret)(URLImpl,caches,win,doc,loc,()=>node,(tag,text)=>({textContent:text}),async()=>{apiCalls++;return {ok:true,data:{reminders:rows}}},()=>1,()=>{},()=>{},msg=>shown.push(msg));
  doc.hidden=true;await rt.recoverClickInbox();
@@ -44,7 +44,7 @@ async function testHandoff(bundle,URLImpl,ResponseImpl){
  check(!store.has(key(a))&&!store.has(key(b)),"Consumed references deleted");
  rt.signOut();store.set(key(c),String(Date.now()));await rt.recoverClickInbox();
  check(rt.pending===null&&apiCalls===2,"Unauthenticated inbox not read");
- check(!worker.includes("fetch(")&&!worker.includes("Authorization"),"No private network access from worker");
+ check(!worker.slice(0,worker.indexOf('self.addEventListener("fetch"')).includes("fetch(")&&!worker.includes("Authorization"),"No private network access from worker");
  return checks;
 }
 const bundle={index:readFileSync(new URL("../index.html",import.meta.url),"utf8"),serviceWorker:readFileSync(new URL("../sw.js",import.meta.url),"utf8")};

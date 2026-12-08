@@ -200,6 +200,9 @@ main.chat-open{--page-gutter:clamp(14px,4vw,20px);padding-inline:var(--page-gutt
 .work-view input:not([type=checkbox]),.work-view select{width:100%;min-width:0;max-width:100%;font-size:16px}
 .work-view .pay-row,.work-view .pay-proof-mini-row{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--edge)}
 .work-view .management-block{padding:0 0 15px}.work-view button{margin:6px 0}
+#todayAlerts{margin-bottom:18px}#todayAlerts h2{margin:0;padding:8px 12px;border-radius:9px;background:#f4e5f0;color:#673552}
+.reminder-line{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid var(--edge)}.reminder-line p{flex:1;margin:0;overflow-wrap:anywhere}
+.reminder-line button{width:auto;min-height:44px;color:var(--berry);background:white;border:0}
 </style><script src="../flo-preview/payroll.js?v=1"></script></head><body><main>
 <header class="flo-header"><div class="flo-masthead"><div class="flo-mark"><svg viewBox="0 0 489 860" role="img" aria-label="Flo."><path fill="#171717" fill-rule="evenodd" d="M484 477L478 473L469 475L459 485L459 492L471 494L478 491L484 484ZM272 454L280 471L293 483L311 488L326 485L344 473L359 450L382 451L404 445L431 430L462 401L467 392L466 387L460 382L455 382L433 404L412 420L387 431L368 433L364 431L364 384L357 362L349 352L343 349L332 348L326 350L315 359L308 370L303 370L295 375L279 394L270 421ZM304 392L309 410L318 425L341 443L335 454L325 464L315 469L305 468L300 465L294 458L289 445L288 428L291 413ZM334 367L340 370L345 383L345 423L332 412L324 395L326 377ZM202 122L192 122L180 131L168 149L154 179L127 261L101 367L92 370L49 373L43 380L44 387L49 391L94 388L95 391L54 567L14 765L4 832L5 849L11 855L18 855L24 850L33 829L32 822L25 817L33 765L69 586L114 389L116 386L188 378L194 372L194 366L189 360L121 367L120 364L126 341L159 286L182 240L200 196L211 153L210 132ZM191 149L189 167L181 193L167 228L146 270L145 266L163 208L177 173ZM341 4L331 5L323 11L312 26L298 54L273 125L251 208L199 430L159 624L145 712L146 732L154 738L165 732L174 711L172 703L166 699L180 614L217 435L266 225L292 183L321 127L347 58L352 20L349 10ZM332 31L328 56L318 86L287 152L287 144L305 87L319 53Z"/></svg></div><span class="flo-tagline">Flow · Logistics · Organization</span><button type="button" id="settingsButton" class="flo-build" hidden>Settings</button></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
 <section id="login" class="panel">
@@ -212,7 +215,7 @@ main.chat-open{--page-gutter:clamp(14px,4vw,20px);padding-inline:var(--page-gutt
 <p class="hint">Use the same sign-in you used for the morning update.</p>
 </section>
 <section id="memoryPanel" class="panel" hidden><h1>Saved memory</h1><p class="muted">Only notes you deliberately save are retained beyond the recent chat window. Flo can use relevant notes in her responses. Do not save passwords, financial details, or private client information.</p><div id="memoryStatus" role="status" class="muted"></div><div id="memoryRoutine" class="push-pilot" hidden><strong>Remember what I ask</strong><p class="hint">Optional: save preferences, communication style, and routine business policies you explicitly ask Flo to remember, without an approval card. This does not collect ordinary conversations, authorize other actions, or overwrite existing notes. Turn it off anytime. Existing saved notes remain until you choose to forget them.</p><div class="push-controls"><button type="button" class="quiet" id="memoryRoutineEnable" disabled>Allow routine memory</button><button type="button" class="quiet" id="memoryRoutineDisable" disabled>Turn off</button></div><p class="hint" id="memoryRoutineStatus" role="status"></p></div><div id="memoryNotes"></div><form id="memoryForm" hidden><label for="memoryCategory">Category</label><select id="memoryCategory"><option value="business">Business policy</option><option value="preference">Preference</option><option value="personality">Communication style</option><option value="identity">Role or identity</option><option value="experience">Experience</option></select><label for="memoryText">What should Flo remember?</label><textarea id="memoryText" maxlength="400" rows="3" required></textarea><button id="memorySave" type="submit">Save note</button></form><button id="memoryBack" class="quiet" type="button">Back to Settings</button></section>
-<section id="todayView" hidden><div id="todayDate"></div><h1 id="greeting">Welcome back.</h1><button id="startAsk">Ask Flo anything <span aria-hidden="true">→</span></button><h2>Morning brief</h2><button id="discussBrief" disabled><div id="briefBody">Checking today’s update…</div><strong>Discuss with Flo →</strong></button><h2>Needs your attention</h2><div id="todayTasks">Checking assignments…</div></section>
+<section id="todayView" hidden><div id="todayDate"></div><h1 id="greeting">Welcome back.</h1><section id="todayAlerts" aria-label="Reminders" aria-live="polite" hidden><h2>Reminders</h2><div id="todayAlertRows"></div></section><button id="startAsk">Ask Flo anything <span aria-hidden="true">→</span></button><h2>Morning brief</h2><button id="discussBrief" disabled><div id="briefBody">Checking today’s update…</div><strong>Discuss with Flo →</strong></button><h2>Needs your attention</h2><div id="todayTasks">Checking assignments…</div></section>
 <section id="scheduleView" class="work-view" hidden><h1>Calendar</h1><h2>Upcoming studio classes</h2><p class="hint">Next seven days · Oklahoma City time</p><div id="scheduleRows" aria-live="polite"></div><button class="quiet" id="refreshSchedule">Refresh classes</button><h2>Assignments</h2><div id="calendarTasks"></div><button class="quiet" id="addTask">Add a task with Flo</button></section>
 <section id="studioView" class="work-view" hidden><h1>Studio</h1><h2>Today’s remaining classes</h2><div id="studioRows" aria-live="polite"></div><button class="quiet" id="refreshStudio">Refresh bookings</button></section>
 <section id="payrollView" class="work-view" hidden=""><div class="flo-ask-heading"><h1>Payroll</h1></div><div id="payrollAccessNote" class="flo-paper" hidden="">Payroll is available to the studio owner and development collaborator for local review.</div><div id="payrollWork" hidden=""><div id="payrollImport" class="flo-paper"><h2>Prepare payroll</h2><p>Choose an Arketa payroll report to review instructor payments.</p><label for="payFile">Payroll report (.xlsx or .csv)</label><input id="payFile" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><button id="payOpenFile" type="button" disabled="">Open report</button><p id="payFileName" class="caption" role="status"></p><button type="button" id="paySample" class="flo-link" hidden="">Try a sample</button><p class="caption">Your report stays on this device for this session. It is not uploaded or sent to AI.</p><p id="payImportStatus" role="status" class="caption"></p></div><div id="payMap" class="flo-paper" hidden=""><h2>Report opened, but needs setup</h2><p>Flo can read this file, but could not confidently identify the final instructor payments. No checks have been prepared.</p><p class="caption" id="payMapStatus" role="status"></p><button type="button" id="payChooseAnother" class="secondary">Choose another report</button><details id="payManualOptions" class="flo-details"><summary>Advanced import setup</summary><p>Only use this if you know which fields contain the final compensation totals.</p><label for="paySheet">Summary sheet</label><select id="paySheet"></select><label for="payHeaderRow">Header row number</label><input id="payHeaderRow" type="number" min="1" max="50" step="1" value="1"><div class="flo-quick-actions"><div><label for="payNameColumn">Instructor</label><select id="payNameColumn"></select></div><div><label for="payAmountColumn">Final pay amount</label><select id="payAmountColumn"></select></div></div><div class="flo-quick-actions"><div><label for="payStart">Period starts</label><input type="date" id="payStart"></div><div><label for="payEnd">Period ends</label><input type="date" id="payEnd"></div></div><label for="payExpected">Arketa's report total ($)</label><input id="payExpected" inputmode="decimal" placeholder="0.00" autocomplete="off"><label class="studio-toggle"><input id="payFinalConfirm" type="checkbox"><span>I selected final compensation totals, including adjustments, and excluded session detail.</span></label><button id="payReview" type="button">Review payroll</button></details></div><div id="payReviewPanel" hidden=""><div class="flo-brief"><div class="eyebrow" id="payReviewPeriod"></div><h2 class="pay-total" id="payReviewTotal"></h2><p id="payReviewCount"></p><p class="caption" id="payReconcile"></p></div><div class="flo-paper" id="payReviewRows"></div><div class="flo-paper" id="payReviewDates" hidden=""><h3>Pay period</h3><p id="payReviewRange" class="pay-period-range" hidden=""></p><div id="payReviewDateFields"><p class="caption">Confirm the dates from the report.</p><div class="pay-date-fields"><div><label for="payReviewStart">Starts</label><input type="date" id="payReviewStart"></div><div><label for="payReviewEnd">Ends</label><input type="date" id="payReviewEnd"></div></div></div></div><label class="studio-toggle"><input id="payApproveConfirm" type="checkbox"><span>I checked these amounts against the original report.</span></label><button type="button" id="payApprove" disabled="">Approve print proof</button><p class="caption">Pilot: unsigned, non-negotiable proof only. Actual check stock, tax treatment, payment history and remote printer are not verified.</p><button type="button" id="payStartOver" class="flo-link">Start over</button></div><div id="payApprovedPanel" class="flo-paper" hidden=""><h2>Ready to print</h2><p id="payApprovedText"></p><div id="payProofPreview" class="pay-proof-preview"></div><button id="payPrint" type="button">Share / print PDF</button><button id="paySavePDF" type="button" class="secondary">Save PDF</button><p class="caption">Choose Print in the iPhone share menu. If it isn't available, save the PDF to Files, open it, then tap Share → Print. Plain paper proof only; no payment is made.</p><button id="payBack" type="button" class="flo-link">Back to review</button></div><p id="payActionStatus" role="status" class="caption"></p></div></section><div id="payrollPrintProof" hidden></div>
@@ -1238,34 +1241,30 @@ async function flushReminderOpen(){
  reminderOpenTimer=null;
  const pending=pendingReminderOpen;
  if(!pending||!session||document.hidden)return;
- if(!assignmentReady()||pushBusy){scheduleReminderOpen(750);return;}
- const e=epoch;inFlight=true;
+ if(reminderTapBusy)return;
+ const e=epoch;reminderTapBusy=true;
+ if(screen!=="today")view("today");
+ $("todayView").scrollTop=0;
  try{
-  const r=await api({action:"list"},"flo-next-reminders");
-  if(e!==epoch||!session||pendingReminderOpen!==pending)return;
-  if(document.hidden){scheduleReminderOpen();return;}
-  if(!r.ok)throw Error("reminder_unavailable");
-  const message=notificationReminderText(r.data,pending.id);
-  if(!message){
-   const record=r.data?.reminders?.find?.(x=>x?.reminderId===pending.id);
-   if(record?.state==="scheduled"&&pending.tries<2){pending.tries++;scheduleReminderOpen(1200);return;}
-   bubble("I couldn't verify that reminder. You can check Reminders if you need to.");
-  }else{
-   const p=taskElement("div",message,"bubble");
-   $("messages").append(p);scrollReply();
+  const data=await readTodayReminders();
+  if(e!==epoch||pendingReminderOpen!==pending||document.hidden)return;
+  paintTodayReminders(data,pending.id);
+  if(!notificationReminderText(data,pending.id)&&pending.tries<2){
+   pending.tries++;scheduleReminderOpen(1200);return;
   }
+  if(!notificationReminderText(data,pending.id))reminderNotice("This reminder is no longer available.");
   completeReminderOpen(pending);
  }catch{
-  if(e===epoch&&session&&pendingReminderOpen===pending){
-   if(pending.tries<2){pending.tries++;scheduleReminderOpen(1500);}
-   else{bubble("I couldn't open that reminder. Check your connection and open Reminders.");completeReminderOpen(pending);}
-  }
+  if(e!==epoch||pendingReminderOpen!==pending)return;
+  if(pending.tries<2){pending.tries++;scheduleReminderOpen(1500);}
+  else{reminderNotice("Couldn’t load your reminder.");completeReminderOpen(pending);}
  }finally{
-  if(e===epoch){inFlight=false;if(pendingReminderOpen&&pendingReminderOpen!==pending)scheduleReminderOpen();}
+  if(e===epoch){reminderTapBusy=false;if(pendingReminderOpen&&pendingReminderOpen!==pending)scheduleReminderOpen();}
  }
 }
 if("serviceWorker"in navigator){
  navigator.serviceWorker.addEventListener("message",e=>{
+  if(e.data?.type==="flo_reminder_arrived"&&session&&screen==="today"&&!document.hidden)void refreshTodayReminders();
   if(e.data?.type==="flo_next_notification_open")queueReminderOpen(e.data.reminderId);
  });
  navigator.serviceWorker.addEventListener("controllerchange",()=>openNotificationReminder());
@@ -1282,13 +1281,54 @@ window.addEventListener("focus",openNotificationReminder);
 window.addEventListener("pageshow",openNotificationReminder);
 document.addEventListener("visibilitychange",()=>{
  if(document.hidden){clearTimeout(timeoutId);clearTimeout(reminderOpenTimer);reminderOpenTimer=null;}
- else{if(active&&session)poll();openNotificationReminder();}
+ else{if(active&&session)poll();openNotificationReminder();if(session)void refreshTodayReminders(true);}
 });
 // Local-only recovery while visible catches a missed focus/message event. No server polling.
 setInterval(()=>{if(session&&!document.hidden)void recoverClickInbox();},4000);
 
 let settingsOrigin="today",askOrigin=null,screen="today",todayOffset=0,preparedBrief=null,workspaceRequest=0;
 setupPayroll();
+let todayRead=null,reminderTapBusy=false,clearedToday=new Set(),shownToday=new Set(),lastReminderRows=[];
+function clearedKey(){return "flo-cleared-reminders:"+session.user.id;}
+function initTodayReminders(){
+ try{const ids=JSON.parse(localStorage.getItem(clearedKey())||"[]");clearedToday=new Set(ids.filter(id=>taskUUID.test(id)));}catch{clearedToday=new Set();}
+}
+function readTodayReminders(){
+ if(todayRead)return todayRead;
+ const e=epoch;
+ const request=api({action:"list"},"flo-next-reminders").then(r=>{
+  if(e!==epoch||!r.ok||!Array.isArray(r.data?.reminders)||r.data.reminders.length>50||!r.data.reminders.every(validReminderRecord))throw Error();
+  return r.data;
+ }).finally(()=>{if(todayRead===request)todayRead=null;});
+ todayRead=request;return request;
+}
+function reminderNotice(text){
+ const box=$("todayAlertRows");$("todayAlerts").hidden=false;
+ const p=taskElement("div",undefined,"reminder-line");
+ p.append(taskElement("p",text),taskButton("Retry",()=>void refreshTodayReminders()));box.append(p);
+}
+function paintTodayReminders(data,first){
+ lastReminderRows=data.reminders;
+ const rows=lastReminderRows.filter(r=>["sending","provider_accepted","uncertain"].includes(r.state)&&!clearedToday.has(r.reminderId)).sort((a,b)=>Number(b.reminderId===first)-Number(a.reminderId===first)||Date.parse(b.runAt)-Date.parse(a.runAt));
+ const box=$("todayAlertRows");box.replaceChildren();$("todayAlerts").hidden=!rows.length;
+ for(const r of rows){
+  const line=taskElement("div",undefined,"reminder-line");
+  line.append(taskElement("p",r.message),taskButton("Clear",()=>{
+   clearedToday.add(r.reminderId);
+   try{localStorage.setItem(clearedKey(),JSON.stringify([...clearedToday]));}catch{}
+   paintTodayReminders({reminders:lastReminderRows});
+  }));
+  box.append(line);if(screen==="today")shownToday.add(r.reminderId);
+ }
+}
+async function refreshTodayReminders(onResume=false){
+ const e=epoch;
+ try{
+  const data=await readTodayReminders();if(e!==epoch||document.hidden)return;
+  if(onResume&&screen!=="today"&&data.reminders.some(r=>["sending","provider_accepted","uncertain"].includes(r.state)&&!clearedToday.has(r.reminderId)&&!shownToday.has(r.reminderId))){view("today");$("todayView").scrollTop=0;}
+  paintTodayReminders(data,pendingReminderOpen?.id);
+ }catch{if(e===epoch&&screen==="today"&&!$("todayAlertRows").children.length)reminderNotice("Couldn’t load reminders.");}
+}
 function showBrief(ready,status){
  preparedBrief=ready||null;
  const body=$("briefBody");body.replaceChildren();
@@ -1309,7 +1349,7 @@ function view(name){
  for(const button of $("floNav").querySelectorAll("button")){
   if(button.dataset.floTab===name)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
  }
- if(name==="today"){$("todayView").scrollTop=todayOffset;void morning();void todayTasks();}
+ if(name==="today"){$("todayView").scrollTop=todayOffset;void morning();void todayTasks();void refreshTodayReminders();}
  if(name==="schedule"||name==="studio")void loadWorkspace(name);
  if(name==="schedule")void calendarTasks();
  if(name==="payroll"&&!payAllowed)void openPayroll();
@@ -1394,9 +1434,10 @@ function startPreview(){
  $("todayDate").textContent=new Intl.DateTimeFormat("en-US",{...opts,weekday:"long",month:"long",day:"numeric"}).format(clock);
  const h=Number(new Intl.DateTimeFormat("en-US",{...opts,hour:"numeric",hourCycle:"h23"}).format(clock));
  $("greeting").textContent=h<12?"Good morning.":h<18?"Good afternoon.":"Good evening.";
- todayOffset=0;screen="";view("today");
+ initTodayReminders();todayOffset=0;screen="";view("today");
 }
 function clearPreview(){
+ todayRead=null;reminderTapBusy=false;shownToday.clear();clearedToday.clear();lastReminderRows=[];$("todayAlerts").hidden=true;$("todayAlertRows").replaceChildren();
  for(const id of ["todayView","scheduleView","studioView","payrollView","settingsView","floNav","settingsButton","backToday"])$(id).hidden=true;
  workspaceRequest++;resetPayroll();for(const id of ["calendarTasks","studioRows","scheduleRows"])$(id).replaceChildren();
  preparedBrief=null;$("briefBody").replaceChildren();$("todayTasks").replaceChildren();screen="";todayOffset=0;
