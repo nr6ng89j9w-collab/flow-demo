@@ -1,4 +1,4 @@
--- Candidate result/history contract. Apply with the reviewed reminder transport only; no scheduling activation.
+-- Reviewed additive reminder result/history contract; does not activate scheduling.
 CREATE OR REPLACE FUNCTION flo_next_stage.finish_turn(p_account uuid, p_turn text, p_lease uuid, p_result jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -19,56 +19,24 @@ BEGIN
  IF p_result#>>'{proposal,kind}' IN ('reminder_create','reminder_cancel') THEN
   IF jsonb_typeof(p_result->'proposal'->'message') IS DISTINCT FROM 'string'
    OR char_length(btrim(coalesce(p_result#>>'{proposal,message}',''))) NOT BETWEEN 1 AND 400
+   OR octet_length(coalesce(p_result#>>'{proposal,message}',''))>1600
    OR coalesce(p_result#>>'{proposal,message}','') ~ '[[:cntrl:]]'
+   OR jsonb_typeof(p_result->'proposal'->'timezone') IS DISTINCT FROM 'string'
    OR coalesce(p_result#>>'{proposal,timezone}','') NOT IN ('America/Chicago','America/Denver','America/New_York','America/Los_Angeles','America/Phoenix','America/Anchorage','Pacific/Honolulu','UTC')
    OR (SELECT count(*) FROM jsonb_object_keys(p_result->'proposal'))<>5 THEN RAISE EXCEPTION 'invalid_result';END IF;
   IF p_result#>>'{proposal,kind}'='reminder_create' AND
-   (coalesce(p_result#>>'{proposal,localDate}','') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2} WHERE account_id=p_account FOR UPDATE;
- IF NOT FOUND OR NOT g.enabled OR NOT g.background_enabled THEN RETURN NULL; END IF;
- SELECT * INTO j FROM flo_next_stage.turns WHERE account_id=p_account AND turn_id=p_turn FOR UPDATE;
- IF NOT FOUND THEN RETURN NULL; END IF;
- t:=clock_timestamp();
- IF j.epoch<>g.epoch OR j.state<>'running' OR j.lease_id IS DISTINCT FROM p_lease OR j.lease_until<=t OR j.deadline_at<=t THEN RETURN NULL; END IF;
- IF p_result->'proposal'->>'kind'='memory_save' THEN
-  IF g.scope#>'{sources,memory}' IS DISTINCT FROM 'true'::jsonb OR g.scope#>'{backgroundSources,memory}' IS DISTINCT FROM 'true'::jsonb OR j.payload#>'{ceiling,sources,memory}' IS DISTINCT FROM 'true'::jsonb OR j.payload#>'{ceiling,backgroundSources,memory}' IS DISTINCT FROM 'true'::jsonb THEN RETURN NULL; END IF;
- END IF;
- UPDATE flo_next_stage.turns SET state='complete',payload=NULL,result=p_result,finished_at=t,lease_id=NULL,lease_until=NULL,
- notification_state=CASE WHEN g.notify_enabled THEN 'pending' ELSE 'suppressed' END,notify_after=CASE WHEN g.notify_enabled THEN t+interval '10 seconds' ELSE NULL END
- WHERE account_id=p_account AND turn_id=p_turn;
- RETURN jsonb_build_object('accountId',p_account,'turnId',p_turn,'committed',true);
-END $function$
- OR coalesce(p_result#>>'{proposal,localTime}','') !~ '^([01][0-9]|2[0-3]):[0-5][0-9] WHERE account_id=p_account FOR UPDATE;
- IF NOT FOUND OR NOT g.enabled OR NOT g.background_enabled THEN RETURN NULL; END IF;
- SELECT * INTO j FROM flo_next_stage.turns WHERE account_id=p_account AND turn_id=p_turn FOR UPDATE;
- IF NOT FOUND THEN RETURN NULL; END IF;
- t:=clock_timestamp();
- IF j.epoch<>g.epoch OR j.state<>'running' OR j.lease_id IS DISTINCT FROM p_lease OR j.lease_until<=t OR j.deadline_at<=t THEN RETURN NULL; END IF;
- IF p_result->'proposal'->>'kind'='memory_save' THEN
-  IF g.scope#>'{sources,memory}' IS DISTINCT FROM 'true'::jsonb OR g.scope#>'{backgroundSources,memory}' IS DISTINCT FROM 'true'::jsonb OR j.payload#>'{ceiling,sources,memory}' IS DISTINCT FROM 'true'::jsonb OR j.payload#>'{ceiling,backgroundSources,memory}' IS DISTINCT FROM 'true'::jsonb THEN RETURN NULL; END IF;
- END IF;
- UPDATE flo_next_stage.turns SET state='complete',payload=NULL,result=p_result,finished_at=t,lease_id=NULL,lease_until=NULL,
- notification_state=CASE WHEN g.notify_enabled THEN 'pending' ELSE 'suppressed' END,notify_after=CASE WHEN g.notify_enabled THEN t+interval '10 seconds' ELSE NULL END
- WHERE account_id=p_account AND turn_id=p_turn;
- RETURN jsonb_build_object('accountId',p_account,'turnId',p_turn,'committed',true);
-END $function$
-)
+   (NOT (p_result->'proposal' ?& ARRAY['kind','message','localDate','localTime','timezone'])
+   OR jsonb_typeof(p_result->'proposal'->'localDate') IS DISTINCT FROM 'string'
+   OR jsonb_typeof(p_result->'proposal'->'localTime') IS DISTINCT FROM 'string'
+   OR coalesce(p_result#>>'{proposal,localDate}','') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+   OR coalesce(p_result#>>'{proposal,localTime}','') !~ '^([01][0-9]|2[0-3]):[0-5][0-9]$')
    THEN RAISE EXCEPTION 'invalid_result';END IF;
   IF p_result#>>'{proposal,kind}'='reminder_cancel' AND
-   (coalesce(p_result#>>'{proposal,reminderId}','') !~ '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12} WHERE account_id=p_account FOR UPDATE;
- IF NOT FOUND OR NOT g.enabled OR NOT g.background_enabled THEN RETURN NULL; END IF;
- SELECT * INTO j FROM flo_next_stage.turns WHERE account_id=p_account AND turn_id=p_turn FOR UPDATE;
- IF NOT FOUND THEN RETURN NULL; END IF;
- t:=clock_timestamp();
- IF j.epoch<>g.epoch OR j.state<>'running' OR j.lease_id IS DISTINCT FROM p_lease OR j.lease_until<=t OR j.deadline_at<=t THEN RETURN NULL; END IF;
- IF p_result->'proposal'->>'kind'='memory_save' THEN
-  IF g.scope#>'{sources,memory}' IS DISTINCT FROM 'true'::jsonb OR g.scope#>'{backgroundSources,memory}' IS DISTINCT FROM 'true'::jsonb OR j.payload#>'{ceiling,sources,memory}' IS DISTINCT FROM 'true'::jsonb OR j.payload#>'{ceiling,backgroundSources,memory}' IS DISTINCT FROM 'true'::jsonb THEN RETURN NULL; END IF;
- END IF;
- UPDATE flo_next_stage.turns SET state='complete',payload=NULL,result=p_result,finished_at=t,lease_id=NULL,lease_until=NULL,
- notification_state=CASE WHEN g.notify_enabled THEN 'pending' ELSE 'suppressed' END,notify_after=CASE WHEN g.notify_enabled THEN t+interval '10 seconds' ELSE NULL END
- WHERE account_id=p_account AND turn_id=p_turn;
- RETURN jsonb_build_object('accountId',p_account,'turnId',p_turn,'committed',true);
-END $function$
- OR coalesce(p_result#>>'{proposal,runAt}','') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T')
+   (NOT (p_result->'proposal' ?& ARRAY['kind','message','reminderId','runAt','timezone'])
+   OR jsonb_typeof(p_result->'proposal'->'reminderId') IS DISTINCT FROM 'string'
+   OR jsonb_typeof(p_result->'proposal'->'runAt') IS DISTINCT FROM 'string'
+   OR coalesce(p_result#>>'{proposal,reminderId}','') !~ '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$'
+   OR coalesce(p_result#>>'{proposal,runAt}','') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T')
    THEN RAISE EXCEPTION 'invalid_result';END IF;
  END IF;
  SELECT * INTO g FROM flo_next_stage.account_gate WHERE account_id=p_account FOR UPDATE;
@@ -77,6 +45,10 @@ END $function$
  IF NOT FOUND THEN RETURN NULL; END IF;
  t:=clock_timestamp();
  IF j.epoch<>g.epoch OR j.state<>'running' OR j.lease_id IS DISTINCT FROM p_lease OR j.lease_until<=t OR j.deadline_at<=t THEN RETURN NULL; END IF;
+ IF p_result#>>'{proposal,kind}' IN ('reminder_create','reminder_cancel') AND
+  (g.scope#>'{sources,studio}' IS DISTINCT FROM 'true'::jsonb OR g.scope#>'{backgroundSources,studio}' IS DISTINCT FROM 'true'::jsonb
+   OR j.payload#>'{ceiling,sources,studio}' IS DISTINCT FROM 'true'::jsonb OR j.payload#>'{ceiling,backgroundSources,studio}' IS DISTINCT FROM 'true'::jsonb) THEN RETURN NULL;END IF;
+ IF p_result#>>'{proposal,kind}'='reminder_create' AND NOT flo_next_stage.reminder_ready() THEN RETURN NULL;END IF;
  IF p_result->'proposal'->>'kind'='memory_save' THEN
   IF g.scope#>'{sources,memory}' IS DISTINCT FROM 'true'::jsonb OR g.scope#>'{backgroundSources,memory}' IS DISTINCT FROM 'true'::jsonb OR j.payload#>'{ceiling,sources,memory}' IS DISTINCT FROM 'true'::jsonb OR j.payload#>'{ceiling,backgroundSources,memory}' IS DISTINCT FROM 'true'::jsonb THEN RETURN NULL; END IF;
  END IF;
