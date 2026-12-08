@@ -63,9 +63,16 @@ Chad explicitly approved Beta 9.2's conversational style as the baseline and ask
 - Device test: open https://nr6ng89j9w-collab.github.io/flow-demo/flo-next/ in Safari, Share → Add to Home Screen (open as web app), launch Flo Next, sign in using beta account, expand Intelligent chat · Private beta, Set up, Enable and allow permission, then Send test. Confirm actual banner/Notification Center and report result. Settings controls are not a new conversational capability and do not change the outstanding model release gate.
 - Once device receipt is verified, design timed reminder records and a trusted scheduler with explicit approval and expiry; only activate conversational scheduling after the remaining semantic/saved-memory gates. The dormant preparation candidate remains untouched. Prior evaluation invocation was blocked; do not bypass it.
 
+## December 8 — live Flo Next notification test passed
+
+- Chad's iPhone screenshot at 04:45 local shows the separate Flo Next notification banner, branded app icon, and fixed test text "Your Flo Next notifications are working." The in-app status confirms Apple acceptance. This verifies the manual opt-in delivery path and Home Screen app identity on his actual device.
+- The earlier stale approval message visible in the chat is retained history, not evidence that the receipt correction failed on a new turn.
+- Manual notification delivery is verified; scheduled delivery with the app closed remains untested. Next capability: one-off, user-approved timed reminders using the same central intelligence, durable due-time records, a trusted scheduler and verified delivery receipts. Do not claim automatic delivery until it is live-tested. No change to voice, layout, personal account authorization, or existing records.
+- Keep the remaining semantic evaluation and live memory verification gates; do not bypass prior execution restrictions.
+
 ## Next priorities
 1. Keep the approved Beta 9.2 interface at https://nr6ng89j9w-collab.github.io/flow-demo/flo-next/?v=9.2. Assignment lifecycle now verified live; verify receipt feedback and durable saved-memory use, and complete the real-model semantic release gate against the active receipt-corrected bundle. No new capabilities until these gates pass.
-2. In parallel, verify the explicitly requested manual iPhone notification pilot. No automatic sends or scheduled reminders are active. After semantic/receipt/memory verification, activate the tested preparation candidate following PREPARATION-READINESS.md: reviewed private RPC transport, authenticated management/typed model proposal, trusted periodic worker invocation, then one live closed-app smoke test. Add approved timed reminders, unseen-result delivery and individually authorized personal calendar/email afterward. Historical business intelligence and dashboard later.
+2. Manual iPhone notification pilot has passed. No automatic sends or scheduled reminders are active. After semantic/receipt/memory verification, activate the tested preparation candidate following PREPARATION-READINESS.md: reviewed private RPC transport, authenticated management/typed model proposal, trusted periodic worker invocation, then one live closed-app smoke test. Add approved timed reminders, unseen-result delivery and individually authorized personal calendar/email afterward. Historical business intelligence and dashboard later.
 
 ## Never
 Store credentials in client code, logs or version control. Claim that proposals have been executed. Restore old phrase-routing logic. Change original production Flo.
