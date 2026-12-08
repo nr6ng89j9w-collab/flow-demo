@@ -231,3 +231,11 @@ Chad explicitly approved Beta 9.2's conversational style as the baseline and ask
 
 ## Never
 Store credentials in client code, logs or version control. Claim that proposals have been executed. Restore old phrase-routing logic. Change original production Flo.
+
+## December 8 — 9.6 model and isolated storage results
+
+GitHub Actions run 48101180315, job 147600608160, passed all 48 real-model cases on the reviewed candidate, including the four earlier failures. The synthetic run performed no live writes.
+
+The first service-role lifecycle test on disposable PostgreSQL 17.12 uncovered a permission error on SELECT FOR SHARE of memory_routine_control. The release flag is intentionally read-only to service_role. The revised candidate uses a fixed, no-argument SQL function that locks only the release row, retaining the release/change serialization and preserving restricted table privileges.
+
+Retested on a local standalone database using the reviewed reminder baseline and migrations, actual memory storage/read/write function definitions, and synthetic data. The nine grant predicates passed. With no memory grant a direct proposal stayed manual. After explicit opt-in a direct save returned a text receipt, a repeat left one note, a new database session recovered it, revocation blocked another automatic save, and a subsequent session confirmed an explicitly forgotten note was absent. No phone, live grant, or production deployment was part of these tests. Next: stage the matching 9.6 SQL, core, and client for a controlled phone rollout, then verify explicit opt-in, recall, use, and Forget on the device.
