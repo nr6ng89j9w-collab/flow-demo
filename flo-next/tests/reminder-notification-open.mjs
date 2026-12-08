@@ -1,0 +1,23 @@
+// Deterministic notification-open projection test. No network, private data or sends.
+import {readFileSync} from "node:fs";
+const h=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+const script=h.split("<script>")[1].split("</script>")[0];
+new Function(script);
+const start=script.indexOf("const taskUUID="),u=script.indexOf("\nfunction taskValid",start);
+const v=script.indexOf("const reminderStateLabels="),w=script.indexOf("function reminderWhen(",v);
+const zones=script.slice(script.indexOf("const REMINDER_ZONES="),script.indexOf("function resolveReminderWallTime"));
+const helper=script.slice(script.indexOf("function notificationReminderText("),script.indexOf("function clearReminderOpenURL("));
+const {notificationReminderText}=new Function(script.slice(start,u)+"\n"+zones+script.slice(v,w)+helper+"\nreturn {notificationReminderText}")();
+const id="12345678-1234-4234-8234-123456789abc",other="12345678-1234-4234-8234-123456789abd";
+const record={reminderId:id,message:"Check your email",runAt:"2026-12-08T14:30:00Z",timezone:"America/Chicago",state:"provider_accepted"},unrelated={...record,reminderId:other,message:"Unrelated private note"};
+const check=(x,n)=>{if(!x)throw Error(n);console.log("PASS "+n);};
+check(notificationReminderText({reminders:[unrelated,record]},id)==="Hey boss, quick reminder: Check your email","Exact reminder only");
+check(notificationReminderText({reminders:[unrelated]},id)===null,"No substitute");
+check(notificationReminderText({reminders:[record,record]},id)===null,"Duplicate identity rejected");
+check(notificationReminderText({reminders:[record]},"bad")===null,"Malformed id denied");
+for(const state of ["canceled","scheduled","expired","rejected"])check(notificationReminderText({reminders:[{...record,state}]},id)===null,state+" not announced");
+for(const state of ["sending","uncertain"])check(notificationReminderText({reminders:[{...record,state}]},id)?.endsWith("Check your email"),state+" supports receipt race without claiming delivery");
+check(notificationReminderText({reminders:[{...record,message:""}]},id)===null,"Invalid record rejected");
+check(h.includes('const p=taskElement("div",message,"bubble")'),"Plain-text rendering");
+check(!h.includes('showReminders(e.data.reminderId)')&&!h.includes('showReminders(id)'),"Tap never opens ledger");
+check(h.includes('pendingReminderOpen=null;notificationSeen.clear();clearReminderOpenURL()'),"Signout clears opaque references");
