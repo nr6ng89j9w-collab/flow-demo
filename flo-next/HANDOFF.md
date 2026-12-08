@@ -243,3 +243,7 @@ Retested on a local standalone database using the reviewed reminder baseline and
 ## December 8 — Beta 9.6 live, phone opt-in pending
 
 Applied the reviewed memory migration (7a62ff4523258e698a8899d97bd3255ea8e5ffb3). Flo Next user v33 and worker v31 are active with JWT verification; all eleven deployed files in each matched the evaluated candidate. Published phone client commit dce05a36e7132d3955ba531635ee21dfd26844a1; public response matched client blob 5c53fd47af263663f5355d9218d438c69893b378 and displayed 9.6. Enabled availability of the opt-in control. Service status showed one eligible account, one able to opt in, zero automatic saves enabled, zero grants. No account opt-in performed during rollout. Next: phone owner verifies Off, explicitly allows routine memory, tests a deliberate preference save and later use, then optionally forgets the test note.
+
+## December 8 — 9.6 iPhone confirmed the saved format
+
+Owner screenshots showed the 9.6 header, the morning-update preference in Memory, and a studio update rendered in exactly three bullets. This verifies the visible save and formatting outcome. The screenshots do not distinguish durable retrieval from the recent conversation window. Isolated fresh-session recall was separately covered in the model and storage tests. Next milestone: background preparation and a closed-app phone smoke test per PREPARATION-READINESS.md.
