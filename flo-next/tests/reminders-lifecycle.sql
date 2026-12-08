@@ -1,0 +1,100 @@
+-- Synthetic staging test. Everything, including temporary worker enablement, rolls back.
+begin;
+do $setup$
+declare a uuid:=gen_random_uuid();b uuid:=gen_random_uuid();s jsonb:='{"sources":{"studio":true,"organizer":false,"email":false,"memory":true},"backgroundSources":{"studio":true,"organizer":false,"email":false,"memory":true}}';
+begin
+ perform flo_next_stage.set_gate(a,true,true,false,s);perform flo_next_stage.set_gate(b,true,true,false,s);
+ perform set_config('flo_reminder_test.a',a::text,true);perform set_config('flo_reminder_test.b',b::text,true);
+end $setup$;
+do $disabled$
+declare a uuid:=current_setting('flo_reminder_test.a')::uuid;bad boolean:=false;
+begin
+ if flo_next_stage.reminder_ready() or flo_next_stage.reminder_heartbeat() then raise exception 'inactive_worker_not_blocked';end if;
+ begin perform flo_next_stage.reminder_schedule(a,jsonb_build_object('reminderId',gen_random_uuid(),'endpointHash',repeat('a',64),'message','Synthetic reminder','runAt',to_char((clock_timestamp()+interval '5 minutes') at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:00"Z"'),'timezone','America/Denver','approved',true));exception when others then bad:=SQLERRM='reminder_scheduler_offline';end;
+ if not bad then raise exception 'inactive_scheduler_accepted';end if;
+end $disabled$;
+-- Privileged activation is strictly temporary within this synthetic transaction.
+update flo_next_stage.reminder_control set enabled=true,heartbeat_at=clock_timestamp() where singleton;
+set local role service_role;
+do $test$
+declare a uuid:=current_setting('flo_reminder_test.a')::uuid;b uuid:=current_setting('flo_reminder_test.b')::uuid;
+ j uuid:=gen_random_uuid();j2 uuid:=gen_random_uuid();j3 uuid:=gen_random_uuid();j4 uuid:=gen_random_uuid();j5 uuid:=gen_random_uuid();
+ sub jsonb;h text;k jsonb;req jsonb;req2 jsonb;r jsonb;c uuid;bad boolean;due text;due2 text;v bigint;
+begin
+ if not flo_next_stage.reminder_ready() or not flo_next_stage.reminder_heartbeat() then raise exception 'heartbeat_failed';end if;
+ sub:=jsonb_build_object('endpoint','https://web.push.apple.com/synthetic-'||gen_random_uuid()::text,'keys',jsonb_build_object('p256dh','B'||repeat('A',86),'auth',repeat('B',22)));
+ h:=encode(sha256(convert_to(sub->>'endpoint','UTF8')),'hex');
+ k:=jsonb_build_object('publicKey','B'||repeat('A',86),'privateKey',repeat('C',43));
+ perform public.flo_next_rpc_push_pilot(a,'key',k);
+ perform public.flo_next_rpc_push_pilot(a,'register',jsonb_build_object('endpointHash',h,'subscription',sub,'approved',true));
+ due:=to_char((clock_timestamp()+interval '5 minutes') at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:00"Z"');
+ due2:=to_char((clock_timestamp()+interval '10 minutes') at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:00"Z"');
+ req:=jsonb_build_object('reminderId',j,'endpointHash',h,'message','Synthetic one-time reminder','runAt',due,'timezone','America/Denver','approved',true);
+ bad:=false;begin perform flo_next_stage.reminder_schedule(a,req);exception when others then bad:=SQLERRM='reminder_device_unverified';end;
+ if not bad then raise exception 'untested_device_accepted';end if;
+ r:=public.flo_next_rpc_push_pilot(a,'claim_test',jsonb_build_object('endpointHash',h));c:=(r->>'claimId')::uuid;
+ perform public.flo_next_rpc_push_pilot(a,'finish_test',jsonb_build_object('endpointHash',h,'claimId',c,'outcome','accepted','providerStatus',201));
+ bad:=false;begin perform flo_next_stage.reminder_schedule(a,req||'{"approved":false}');exception when others then bad:=SQLERRM='invalid_reminder';end;
+ if not bad then raise exception 'unapproved_reminder_accepted';end if;
+ bad:=false;begin perform flo_next_stage.reminder_schedule(b,req);exception when others then bad:=SQLERRM='reminder_device_unverified';end;
+ if not bad then raise exception 'cross_account_device_accepted';end if;
+ bad:=false;begin perform flo_next_stage.reminder_schedule(a,req||'{"timezone":"Invalid/Zone"}');exception when others then bad:=SQLERRM='invalid_reminder';end;
+ if not bad then raise exception 'invalid_timezone_accepted';end if;
+ bad:=false;begin perform flo_next_stage.reminder_schedule(a,req||jsonb_build_object('runAt',to_char((clock_timestamp()-interval '2 minutes') at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:00"Z"')));exception when others then bad:=SQLERRM='invalid_reminder_time';end;
+ if not bad then raise exception 'past_time_accepted';end if;
+ r:=flo_next_stage.reminder_schedule(a,req);
+ if r->>'state' is distinct from 'scheduled' or r->>'reminderId' is distinct from j::text or r->>'timezone' is distinct from 'America/Denver' then raise exception 'schedule_failed';end if;
+ if r is distinct from flo_next_stage.reminder_schedule(a,req) then raise exception 'retry_not_idempotent';end if;
+ bad:=false;begin perform flo_next_stage.reminder_schedule(a,req||'{"message":"Changed"}');exception when others then bad:=SQLERRM='reminder_conflict';end;
+ if not bad then raise exception 'changed_retry_accepted';end if;
+ bad:=false;begin perform flo_next_stage.reminder_schedule(a,req||jsonb_build_object('reminderId',gen_random_uuid()));exception when others then bad:=SQLERRM='reminder_conflict';end;
+ if not bad then raise exception 'duplicate_minute_accepted';end if;
+ if flo_next_stage.reminder_claim(a,j) is not null then raise exception 'early_delivery';end if;
+ if exists(select 1 from flo_next_stage.reminder_scan(5) where reminder_id=j) then raise exception 'future_scan';end if;
+ if jsonb_array_length(flo_next_stage.reminder_list(b)->'reminders') is distinct from 0 then raise exception 'cross_account_list';end if;
+ if flo_next_stage.reminder_cancel(b,j,true) is not null then raise exception 'cross_account_cancel';end if;
+ bad:=false;begin perform flo_next_stage.reminder_cancel(a,j,false);exception when others then bad:=SQLERRM='invalid_reminder';end;
+ if not bad then raise exception 'unapproved_cancel';end if;
+ req2:=req||jsonb_build_object('reminderId',j2,'runAt',due2);
+ perform flo_next_stage.reminder_schedule(a,req2);
+ if flo_next_stage.reminder_cancel(a,j2,true)->>'state' is distinct from 'canceled' then raise exception 'cancel_failed';end if;
+ if flo_next_stage.reminder_claim(a,j2) is not null then raise exception 'canceled_claim';end if;
+ -- Only synthetic rows are moved into the due window; production jobs never get backdated.
+ update flo_next_stage.reminders set run_at=clock_timestamp()-interval '10 seconds' where account_id=a and reminder_id=j;
+ if not exists(select 1 from flo_next_stage.reminder_scan(5) where account_id=a and reminder_id=j) then raise exception 'due_scan_failed';end if;
+ r:=flo_next_stage.reminder_claim(a,j);c:=(r->>'claimId')::uuid;
+ if c is null or r->>'reminderId' is distinct from j::text or r->>'endpointHash' is distinct from h then raise exception 'claim_failed';end if;
+ if flo_next_stage.reminder_claim(a,j) is not null then raise exception 'duplicate_claim';end if;
+ if flo_next_stage.reminder_allow(a,j,c) is distinct from true or flo_next_stage.reminder_allow(a,j,gen_random_uuid()) is distinct from false then raise exception 'claim_authorization_failed';end if;
+ if flo_next_stage.reminder_allow(b,j,c) is distinct from false then raise exception 'cross_account_claim';end if;
+ if flo_next_stage.reminder_cancel(a,j,true)->>'state' is distinct from 'sending' then raise exception 'false_cancel_receipt';end if;
+ bad:=false;begin perform flo_next_stage.reminder_finish(a,j,c,'provider_accepted',500);exception when others then bad:=SQLERRM='invalid_reminder_receipt';end;
+ if not bad then raise exception 'false_provider_receipt';end if;
+ if flo_next_stage.reminder_finish(a,j,c,'provider_accepted',201) is distinct from true then raise exception 'provider_receipt_failed';end if;
+ if flo_next_stage.reminder_finish(a,j,c,'provider_accepted',201) is distinct from false or flo_next_stage.reminder_claim(a,j) is not null then raise exception 'accepted_replayed';end if;
+ r:=flo_next_stage.reminder_list(a);
+ if not exists(select 1 from jsonb_array_elements(r->'reminders') x where x->>'reminderId'=j::text and x->>'state'='provider_accepted' and not(x?'subscription') and not(x?'privateKey')) then raise exception 'safe_projection_failed';end if;
+ perform flo_next_stage.reminder_schedule(a,req||jsonb_build_object('reminderId',j3));
+ update flo_next_stage.reminders set run_at=clock_timestamp()-interval '10 seconds' where account_id=a and reminder_id=j3;
+ r:=flo_next_stage.reminder_claim(a,j3);c:=(r->>'claimId')::uuid;
+ update flo_next_stage.reminders set claim_until=clock_timestamp()-interval '1 second' where account_id=a and reminder_id=j3;
+ perform flo_next_stage.reminder_sweep();
+ if (select state from flo_next_stage.reminders where account_id=a and reminder_id=j3) is distinct from 'uncertain' or flo_next_stage.reminder_claim(a,j3) is not null then raise exception 'uncertain_replayed';end if;
+ perform flo_next_stage.reminder_schedule(a,req||jsonb_build_object('reminderId',j4));
+ update flo_next_stage.reminders set run_at=clock_timestamp()-interval '6 minutes' where account_id=a and reminder_id=j4;
+ perform flo_next_stage.reminder_sweep();
+ if (select state from flo_next_stage.reminders where account_id=a and reminder_id=j4) is distinct from 'expired' then raise exception 'late_reminder_not_expired';end if;
+ perform flo_next_stage.reminder_schedule(a,req||jsonb_build_object('reminderId',j5));
+ select registration_revision into v from flo_next_stage.push_pilot_devices where account_id=a and endpoint_hash=h;
+ perform public.flo_next_rpc_push_pilot(a,'disable',jsonb_build_object('endpointHash',h));
+ perform public.flo_next_rpc_push_pilot(a,'register',jsonb_build_object('endpointHash',h,'subscription',sub,'approved',true));
+ if (select registration_revision from flo_next_stage.push_pilot_devices where account_id=a and endpoint_hash=h) is distinct from v+2 then raise exception 'registration_not_rotated';end if;
+ if flo_next_stage.reminder_device_current(a,j5) then raise exception 'reenrollment_revived_old_reminder';end if;
+ perform flo_next_stage.reminder_sweep();
+ if (select state from flo_next_stage.reminders where account_id=a and reminder_id=j5) is distinct from 'canceled' then raise exception 'revoked_device_not_canceled';end if;
+ bad:=false;begin perform flo_next_stage.reminder_schedule(a,req||jsonb_build_object('reminderId',gen_random_uuid()));exception when others then bad:=SQLERRM='reminder_device_unverified';end;
+ if not bad then raise exception 'reenrolled_device_not_retested';end if;
+ if has_table_privilege('authenticated','flo_next_stage.reminders','select') or has_function_privilege('authenticated','flo_next_stage.reminder_claim(uuid,uuid)','execute') or has_column_privilege('service_role','flo_next_stage.reminder_control','enabled','update') then raise exception 'privilege_boundary_failed';end if;
+end $test$;
+rollback;
+select 'Reminder lifecycle assertions passed; no jobs, keys, or device fixtures retained' as result;
