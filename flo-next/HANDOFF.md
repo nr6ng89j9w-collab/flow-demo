@@ -31,6 +31,13 @@ Chad explicitly approved Beta 9.2's conversational style as the baseline and ask
 - Security advisor: service-only private tables have intentional RLS without client policies; the existing Auth leaked-password protection warning remains.
 - Full implementation, testing, activation steps, and calendar/email readiness are in [PREPARATION-READINESS.md](PREPARATION-READINESS.md). No new calendar/email provider account has been connected. No scheduled preparation will execute until a trusted trigger and authenticated integration are enabled after release validation.
 
+## December 8 — live assignment recall smoke test passed
+
+- Chad tested Beta 9.2 on iPhone with the studio-supplies assignment due Friday and then asked naturally what Flo was tracking. Screenshot showed the user-owned supplies task, Flo-owned Morgan follow-up, duplicate Morgan records and no overdue items.
+- Verified read-only against the actual staging database: the latest matching turn completed December 8 at 11:21:30 UTC with response status answered and a successful assignment_list/current source. One matching open supplies task assigned to Devon and two matching open Morgan tasks assigned to Flo, all due December 11. This is verified persisted-ledger recall, not merely conversation history.
+- Duplicate detection across separately approved records is still a UX improvement; prior idempotency tests covered retrying the same request, not semantically equivalent separately approved requests. Leave existing records untouched unless the user approves a change.
+- Next live test: natural-language assignment completion, user approves the proposed update, then asks what remains open. Confirm stored status via read-only DB check. Durable saved-memory application and the full real-model semantic evaluation remain release gates. No change to baseline code or inactive background preparation candidate.
+
 ## Next priorities
 1. Verify Beta 9.2 at https://nr6ng89j9w-collab.github.io/flow-demo/flo-next/?v=9.2. Re-evaluate naturally phrased studio advice, context, explicit memory and assignment lifecycle with the real model. No new capabilities until these gates pass.
 2. After verification, activate the tested preparation candidate following PREPARATION-READINESS.md: reviewed private RPC transport, authenticated management/typed model proposal, trusted periodic worker invocation, then one live closed-app smoke test. Add unseen-result delivery/push and individually authorized personal calendar/email afterward. Historical business intelligence and dashboard later.
