@@ -286,13 +286,13 @@ function taskDate(text,today){
  d.setUTCDate(d.getUTCDate()+offset);return d.toISOString().slice(0,10);
 }
 function parseTask(q,today=studioDate()){
- const s=q.trim().replace(/^flo[,:]\s*/i,"").replace(/^please\s+/i,"");
+ const s=q.trim().replace(/^flo[,:]\s*/i,"").replace(/^please\s+/i,"").replace(/^(?:can you|could you|i need you to|i want you to)\s+(?=(?:follow up with|check back with|remember to|remind me to|add (?:a )?(?:task|assignment))\b)/i,"");
  if(/^(?:show (?:me )?(?:your|my|our|the) (?:open )?(?:tasks|assignments|task list|to-do list)|(?:what(?:'s| is| are) (?:on )?(?:your|my|our) (?:open )?(?:tasks|assignments|task list|list|plate))|what do you have (?:to do|pending)|(?:tasks|assignments))[\s?.!]*$/i.test(s))return {kind:"list"};
  const m=/^(?:(?:add (?:a )?(?:task|assignment)(?: for (flo|devon))?\s*:\s*|(?:track this|put this on your list|add to your list)\s*:\s*|remember to\s+|remind me to\s+)(.+)|((?:follow up with|check back with)\s+.+))$/i.exec(s);
- if(!m||/\?\s*$/.test(s))return null;
- let title=(m[2]||m[3]||"").trim().replace(/[.!]$/,"").trim();
+ if(!m||/\?\s*$/.test(s)&&!/^\s*(?:flo[,:]\s*)?(?:please\s+)?(?:can you|could you)\s+/i.test(q))return null;
+ let title=(m[2]||m[3]||"").trim().replace(/[.!?]$/,"").trim();
  let due=null;
- const date=/\s+(?:by|on)\s+(today|tomorrow|sunday|monday|tuesday|wednesday|thursday|friday|saturday|\d{4}-\d{2}-\d{2})$/i.exec(title);
+ const date=/\s+(?:by|on)\s+(today|tomorrow|sunday|monday|tuesday|wednesday|thursday|friday|saturday|\d{4}-\d{2}-\d{2})$/i.exec(title)||/\s+(today|tomorrow)$/i.exec(title);
  if(date){due=taskDate(date[1],today);if(due)title=title.slice(0,date.index).trim()}
  return {kind:"create",title,owner:m[1]?.toLowerCase()||(/^remind me to/i.test(s)?"devon":"flo"),dueDate:due,valid:!!title&&title.length<=400&&!/[\x00-\x1f\x7f]/.test(title)};
 }
