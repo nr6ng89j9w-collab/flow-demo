@@ -21,6 +21,9 @@ set search_path=pg_catalog,flo_next_stage as $$
 begin
  if (new.enabled,new.access_epoch,new.subscription) is distinct from (old.enabled,old.access_epoch,old.subscription) then
   new.registration_revision:=old.registration_revision+1;
+  -- An old test receipt cannot authorize a new subscription or a re-enabled device.
+  new.test_id:=null;
+  if new.enabled or new.test_state<>'rejected' then new.test_state:='none';end if;
  else new.registration_revision:=old.registration_revision; end if;
  return new;
 end $$;
