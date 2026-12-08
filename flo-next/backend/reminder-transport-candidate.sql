@@ -4,10 +4,10 @@ returns jsonb language plpgsql security invoker set search_path=pg_catalog,flo_n
 declare g flo_next_stage.account_gate%rowtype; r jsonb;
 begin
  if p_account is null or jsonb_typeof(p_body) is distinct from 'object' or octet_length(p_body::text)>4000 then raise exception 'invalid_reminder';end if;
- if p_action='list' and p_body='{}'::jsonb then
+ if p_action in ('list','capabilities') and p_body='{}'::jsonb then
   select * into g from flo_next_stage.account_gate where account_id=p_account for share;
   if not found or not g.enabled then raise exception 'reminder_not_authorized';end if;
-  r:=flo_next_stage.reminder_list(p_account);
+  r:=case when p_action='list' then flo_next_stage.reminder_list(p_account) else jsonb_build_object('schedulerReady',flo_next_stage.reminder_ready()) end;
   return r||jsonb_build_object('verifiedDevice',g.background_enabled and exists(select 1 from flo_next_stage.push_pilot_devices d where d.account_id=p_account and d.enabled and d.access_epoch=g.epoch and d.test_state='accepted'));
  elsif p_action='schedule' then return flo_next_stage.reminder_schedule(p_account,p_body);
  elsif p_action='cancel' and (select count(*) from jsonb_object_keys(p_body))=2 and p_body->'approved'='true'::jsonb and coalesce(p_body->>'reminderId','') ~ '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$' then
