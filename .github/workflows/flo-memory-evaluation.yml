@@ -1,0 +1,39 @@
+name: Flo memory intelligence evaluation
+on:
+  workflow_dispatch:
+    inputs:
+      run_model_cases:
+        description: "Run paid synthetic model evaluation, including reminder regressions"
+        type: boolean
+        default: false
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: flo-memory-evaluation
+  cancel-in-progress: false
+jobs:
+  evaluation:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out reviewed source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate corpus and exact candidate
+        run: |
+          node flo-next/tests/memory-routine-model-eval.mjs
+          git hash-object flo-next/backend/memory-routine-core-candidate.json
+          git hash-object flo-next/tests/memory-routine-model-eval.mjs
+          git hash-object flo-next/tests/memory-routine-semantic-cases.json
+      - name: Evaluate model using synthetic records only
+        if: ${{ inputs.run_model_cases }}
+        env:
+          FLO_NEXT_EVAL_API_KEY: ${{ secrets.FLO_NEXT_EVAL_API_KEY }}
+          FLO_NEXT_EVAL_MODEL: gpt-6.2-sol
+        run: |
+          set -euo pipefail
+          test -n "$FLO_NEXT_EVAL_API_KEY"
+          node flo-next/tests/memory-routine-model-eval.mjs --run
