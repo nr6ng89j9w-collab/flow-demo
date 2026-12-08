@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://imtxvyqiahgrnfjdnbma.supabase.co; manifest-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://imtxvyqiahgrnfjdnbma.supabase.co; manifest-src 'self'; img-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="theme-color" content="#FFC2F9">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="../app/flo-icon-brand-180.png">
@@ -113,6 +113,7 @@ main.chat-open #messages{flex:0 1 auto;min-height:0;max-width:100%;overscroll-be
 .beta-info{font-size:12px;line-height:1.45;color:var(--muted);flex-shrink:0;padding:4px 0}
 .beta-info summary{cursor:pointer;color:var(--muted)}
 .beta-info .hint{margin:6px 0}
+.push-pilot{border-top:1px solid var(--line);padding-top:8px}.push-controls{display:flex;gap:4px;flex-wrap:wrap}.push-controls button{padding:7px 9px;font-size:12px;min-height:36px}.push-controls button:disabled{opacity:.4}.beta-info[open]{max-height:min(42vh,255px);overflow-y:auto}
 .panel{background:white;border-color:#e6dce3}
 .panel h1{font:700 27px/1.2 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:-.035em}
 .quiet{color:var(--flo-accent)}
@@ -149,7 +150,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:#A
 <div id="status" role="status"></div>
 <div><button id="check" class="quiet" hidden>Check request</button><button id="dismiss" class="quiet" hidden>Stop tracking</button><button id="recoverOld" class="quiet" hidden>Check previous request</button></div>
 <form id="compose"><div class="composer"><textarea id="question" maxlength="2000" rows="1" required placeholder="Message Flo…" aria-label="Message Flo"></textarea><button id="send" type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></div></form>
-<details class="beta-info"><summary>Intelligent chat · Private beta</summary><p class="hint">Studio reads, promotion drafts, saved notes and assignment tracking use one conversational intelligence. Recent conversation is retained for up to 24 hours. Saved notes require separate permission. No email, personal calendar or push yet.</p></details>
+<details class="beta-info" id="betaInfo"><summary>Intelligent chat · Private beta</summary><p class="hint">Studio reads, promotion drafts, saved notes and assignment tracking use one conversational intelligence. Recent conversation is retained for up to 24 hours. Saved notes require separate permission. No email or personal calendar yet.</p><div class="push-pilot"><strong>Notifications</strong><p class="hint">One-time iPhone notification test. Timed reminders are not enabled yet.</p><div class="push-controls"><button type="button" class="quiet" id="pushPrepare">Set up</button><button type="button" class="quiet" id="pushEnable" disabled>Enable</button><button type="button" class="quiet" id="pushTest" disabled>Send test</button><button type="button" class="quiet" id="pushDisable" disabled>Turn off</button></div><div id="pushStatus" role="status" class="hint"></div></div></details>
 </section></main>
 <script>
 "use strict";
@@ -157,6 +158,7 @@ const BASE="https://imtxvyqiahgrnfjdnbma.supabase.co", PUBLIC="sb_publishable_aw
 const $=id=>document.getElementById(id);
 let session=null,active=null,history=[],historyRefs=[],historyReady=false,inFlight=false,rendered=null,timeoutId=null,epoch=0,missing=false;
 let memoryState=null,memoryBusy=false,memoryPending=null;
+let pushPilot=null,pushBusy=false;
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const setStatus=s=>{$("status").textContent=s};
 // Model text is untrusted. Render a small Markdown subset with DOM text nodes only.
@@ -487,7 +489,7 @@ function archiveActive(){
  clearActive();
 }
 function clearActive(){active=null;rendered=null;missing=false;clearTimeout(timeoutId);forget();setBusy()}
-function resetView(){assignmentView=null;$("assignmentsOpen").hidden=true;chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
+function resetView(){resetPushPilot();assignmentView=null;$("assignmentsOpen").hidden=true;chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
 async function jsonRequest(path,body,token=null){
  const headers={apikey:PUBLIC,"Content-Type":"application/json"};
  if(token)headers.Authorization="Bearer "+token;
@@ -507,7 +509,7 @@ async function api(body,endpoint="flo-next-user"){
   if(!refreshed.ok){resetView();$("loginError").textContent="Please sign in again to recover your request.";throw Error("signed_out")}
   session=acceptSession(refreshed.data);
  }
- if(!["flo-next-user","flo-next-assignments"].includes(endpoint))throw Error("invalid_endpoint");
+ if(!["flo-next-user","flo-next-assignments","flo-next-push"].includes(endpoint))throw Error("invalid_endpoint");
  const r=await jsonRequest("/functions/v1/"+endpoint,body,session.access);
  if(e!==epoch)throw Error("signed_out");
  if(r.status===401){resetView();$("loginError").textContent="Your session expired. Please sign in again.";throw Error("signed_out")}
@@ -697,5 +699,90 @@ $("recoverOld").addEventListener("click",()=>{
  savePrevious(ids);active={id,question:null,notFound:0};missing=false;rendered=null;
  remember(id);setBusy();setStatus("Checking your previous request…");poll();
 });
+// Explicit device-management controls only. Never route conversational text here.
+function pushStatus(text){$("pushStatus").textContent=text;}
+function resetPushPilot(){pushPilot=null;pushBusy=false;$("betaInfo").open=false;pushStatus("");pushControls();}
+function pushControls(){
+ $("pushPrepare").disabled=pushBusy;
+ $("pushEnable").disabled=pushBusy||!pushPilot||pushPilot.registered||pushPilot.mismatch;
+ $("pushTest").disabled=pushBusy||!pushPilot?.registered;
+ $("pushDisable").disabled=pushBusy||!pushPilot?.sub;
+}
+function pushKeyBytes(value){
+ if(typeof value!=="string"||!/^B[A-Za-z0-9_-]{86}$/.test(value))throw Error("invalid_push_key");
+ const b=atob(value.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-value.length%4)%4));
+ if(b.length!==65)throw Error("invalid_push_key");
+ return Uint8Array.from(b,x=>x.charCodeAt(0));
+}
+function matchingPushKey(sub,key){
+ const existing=sub?.options?.applicationServerKey;
+ if(!existing)return true; // A fixed test still verifies actual provider acceptance.
+ const bytes=new Uint8Array(existing);return bytes.length===key.length&&bytes.every((v,i)=>v===key[i]);
+}
+function pushDeviceSupported(){
+ return window.isSecureContext&&("serviceWorker"in navigator)&&("PushManager"in window)&&("Notification"in window)&&
+  (navigator.standalone===true||window.matchMedia("(display-mode: standalone)").matches);
+}
+async function runPushPilot(fn){
+ if(!session||active||inFlight||memoryBusy||pushBusy){pushStatus("Finish your current request first.");return;}
+ const e=epoch;pushBusy=true;inFlight=true;pushControls();
+ try{await fn(()=>e===epoch&&!!session);}
+ catch(error){if(e===epoch&&session)pushStatus(error?.message==="permission_denied"?"Notifications are blocked. Check iPhone Settings → Notifications for Flo Next.":"Couldn't confirm that step. Check your connection, then try Set up again. No test is automatically retried.");}
+ finally{if(e===epoch){pushBusy=false;inFlight=false;pushControls();setBusy();}}
+}
+$("pushPrepare").addEventListener("click",()=>runPushPilot(async valid=>{
+ if(!pushDeviceSupported()){pushStatus("Open Flo Next from your iPhone Home Screen. In Safari, tap Share → Add to Home Screen first.");return;}
+ pushStatus("Preparing notification settings…");pushPilot=null;
+ const k=await api({action:"key"},"flo-next-push");if(!valid())return;
+ if(!k.ok)throw Error("push_setup_unavailable");
+ const key=pushKeyBytes(k.data?.publicKey);
+ const expected=new URL("./",location.href).href;
+ const reg=await navigator.serviceWorker.register("./sw.js",{scope:"./",updateViaCache:"none"});if(!valid())return;
+ const ready=await Promise.race([navigator.serviceWorker.ready,wait(10000).then(()=>{throw Error("worker_timeout")})]);if(!valid())return;
+ if(reg.scope!==expected||ready.scope!==expected||!ready.active)throw Error("worker_scope");
+ const sub=await ready.pushManager.getSubscription();if(!valid())return;
+ const mismatch=!!sub&&!matchingPushKey(sub,key);
+ pushPilot={reg:ready,key,sub,registered:false,mismatch};
+ if(mismatch){pushStatus("This device has an older subscription. Turn off, then enable again.");return;}
+ if(sub){
+  const r=await api({action:"status",subscription:sub.toJSON()},"flo-next-push");if(!valid())return;
+  if(!r.ok||!["registered","not_registered"].includes(r.data?.status))throw Error("push_status");
+  pushPilot.registered=r.data.status==="registered";
+ }
+ pushStatus(pushPilot.registered?"This device is enabled. Tap Send test.":"Ready. Tap Enable to give Flo Next permission.");
+}));
+$("pushEnable").addEventListener("click",()=>runPushPilot(async valid=>{
+ const p=pushPilot;if(!p||p.registered||p.mismatch)return;
+ if(Notification.permission==="denied")throw Error("permission_denied");
+ // Subscribe directly during the button gesture, before awaiting any network call.
+ let sub=p.sub;
+ if(!sub)sub=await p.reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:p.key});
+ if(!valid())return;
+ p.sub=sub;
+ if(!matchingPushKey(sub,p.key)){p.mismatch=true;pushStatus("Turn off the old subscription, then enable again.");return;}
+ const r=await api({action:"register",subscription:sub.toJSON(),approved:true},"flo-next-push");if(!valid())return;
+ if(!r.ok||r.data?.status!=="registered")throw Error("push_register");
+ p.registered=true;pushStatus("Notifications enabled on this device. Tap Send test.");
+}));
+$("pushTest").addEventListener("click",()=>runPushPilot(async valid=>{
+ const p=pushPilot;if(!p?.registered||!p.sub)return;
+ pushStatus("Sending one test notification…");
+ const r=await api({action:"test",subscription:p.sub.toJSON()},"flo-next-push");if(!valid())return;
+ if(r.ok&&r.data?.status==="provider_accepted"){pushStatus("Apple accepted the test. Check your notification banner or Notification Center.");return;}
+ if(r.data?.error==="rate_limited"){pushStatus("A test was recently requested. Try again after one minute.");return;}
+ if(["subscription_expired","not_registered"].includes(r.data?.error)){p.registered=false;pushStatus("This subscription is no longer active. Turn off, then enable again.");return;}
+ pushStatus("Delivery isn't confirmed. No automatic retry was made.");
+}));
+$("pushDisable").addEventListener("click",()=>runPushPilot(async valid=>{
+ const p=pushPilot;if(!p?.sub)return;
+ const r=await api({action:"disable",subscription:p.sub.toJSON()},"flo-next-push");if(!valid())return;
+ if(!r.ok||r.data?.status!=="disabled")throw Error("push_disable");
+ p.registered=false;
+ const removed=await p.sub.unsubscribe();if(!valid())return;
+ p.sub=await p.reg.pushManager.getSubscription();if(!valid())return;
+ p.mismatch=!!p.sub&&!matchingPushKey(p.sub,p.key);
+ pushStatus(p.sub?"Server notifications disabled. The browser subscription is still present; turn off again if needed.":"Notifications turned off for this device.");
+}));
+
 document.addEventListener("visibilitychange",()=>{if(document.hidden)clearTimeout(timeoutId);else if(active&&session)poll()});
 </script></body></html>
