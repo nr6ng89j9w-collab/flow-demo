@@ -1,0 +1,24 @@
+{
+  "id": "/flow-demo/flo-next/",
+  "name": "Flo Next",
+  "short_name": "Flo Next",
+  "start_url": "/flow-demo/flo-next/",
+  "scope": "/flow-demo/flo-next/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#FFC2F9",
+  "icons": [
+    {
+      "src": "../app/flo-icon-brand-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../app/flo-icon-brand.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
