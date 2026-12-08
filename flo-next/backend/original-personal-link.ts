@@ -38,7 +38,7 @@ Deno.serve(async req=>{
   const conn=JSON.parse(Deno.env.get("FLO_ICLOUD_CONNECTIONS")||"{}")[id];
   if(!conn)return reply(409,{error:"original_unconfigured"});
   if(body.action==="link"){
-   const matches=(await discover(conn.email,conn.app_password)).filter(c=>c.name.trim().toLowerCase()==="personal");
+   const matches=(await discover(conn.email,conn.app_password)).filter(c=>c.name.trim().toLowerCase()==="home");
    if(matches.length!==1)return reply(409,{error:"personal_calendar_unconfirmed"});
    if(existing)return existing.calendar_id===matches[0].id?reply(200,{status:"linked"}):reply(409,{});
    const write=await fetch(table,{method:"POST",headers:sh,body:JSON.stringify({next_id:uid,original_id:id,calendar_id:matches[0].id}),...options});

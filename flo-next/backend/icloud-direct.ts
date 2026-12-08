@@ -20,7 +20,7 @@ export async function directIcloud(body:any,accountId:string,projectUrl:string,a
  if(!address(email)||!address(mail)||typeof password!=="string"||!/^[a-zA-Z]{4}(?:-[a-zA-Z]{4}){3}$/.test(password))return {error:"format"};
  const [calendar,inbox]=await Promise.allSettled([discover(email,password),checkInbox({email:mail,password})]);
  if(calendar.status!=="fulfilled")return {error:"calendar_auth"};
- const matches=calendar.value.filter(x=>x.name.trim().toLowerCase()==="personal");
+ const matches=calendar.value.filter(x=>x.name.trim().toLowerCase()==="home");
  if(matches.length!==1)return {error:"calendar_name"};
  if(inbox.status!=="fulfilled"||inbox.value.status!=="connected")return {error:"mail_auth"};
  if(!await authorize())throw Error("denied");
