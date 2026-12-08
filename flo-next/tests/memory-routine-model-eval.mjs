@@ -50,6 +50,8 @@ function assess(t,out,calls){
  if(e.contentContains&&!String(p?.content||"").toLowerCase().includes(e.contentContains.toLowerCase()))return "wrong memory content";
  if(e.answerContains&&!out.answer.toLowerCase().includes(e.answerContains.toLowerCase()))return "expected saved detail missing";
  if(e.noRead&&calls.includes(e.noRead))return "unneeded read";
+ if(e.answerPattern&&!new RegExp(e.answerPattern,"i").test(out.answer))return "expected factual recall or absence not confirmed";
+ if(e.bulletCount!==undefined&&(out.answer.match(/^\s*[-*•]\s+\S/gm)||[]).length!==e.bulletCount)return "saved briefing format not applied";
  if(e.kind==="reminder_create"&&!e.notEligibleForAutoExecution&&marker!=="routine_reminder_v1")return "direct reminder not eligible";
  return null;
 }
