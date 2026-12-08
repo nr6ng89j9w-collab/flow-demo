@@ -38,6 +38,13 @@ Chad explicitly approved Beta 9.2's conversational style as the baseline and ask
 - Duplicate detection across separately approved records is still a UX improvement; prior idempotency tests covered retrying the same request, not semantically equivalent separately approved requests. Leave existing records untouched unless the user approves a change.
 - Next live test: natural-language assignment completion, user approves the proposed update, then asks what remains open. Confirm stored status via read-only DB check. Durable saved-memory application and the full real-model semantic evaluation remain release gates. No change to baseline code or inactive background preparation candidate.
 
+## December 8 — live assignment completion verified, receipt continuity gap
+
+- Chad's natural-language completion request matched the existing supplies assignment: the 11:23:58 UTC completed turn used assignment_list/current and produced assignment_update with proposed status completed. The persisted task was updated at 11:24:16 UTC to completed, revision 2. Zero matching supplies tasks remain outstanding.
+- The next user turn ("Thanks", 11:24:21 UTC) received a stale request to approve the change, even though the database had already committed it. No source read occurred on that turn. This is a missing verified write-receipt feedback path into conversation context, not an intent-parser problem. Do not patch wording or treat the task as unsaved.
+- Completion/update persistence passes. Independent post-completion open-list lookup has not yet been observed; full assignment conversational continuity therefore remains partially verified. Repair the verified receipt/context connection without changing Beta 9.2's approved voice or reintroducing keyword routing. Never infer a receipt from assistant text. Only treat an actual committed matching record as evidence. Keep existing records intact.
+- Durable saved-memory use and the broader real-model evaluation are still release gates. The scheduled preparation candidate remains inactive.
+
 ## Next priorities
 1. Verify Beta 9.2 at https://nr6ng89j9w-collab.github.io/flow-demo/flo-next/?v=9.2. Re-evaluate naturally phrased studio advice, context, explicit memory and assignment lifecycle with the real model. No new capabilities until these gates pass.
 2. After verification, activate the tested preparation candidate following PREPARATION-READINESS.md: reviewed private RPC transport, authenticated management/typed model proposal, trusted periodic worker invocation, then one live closed-app smoke test. Add unseen-result delivery/push and individually authorized personal calendar/email afterward. Historical business intelligence and dashboard later.
