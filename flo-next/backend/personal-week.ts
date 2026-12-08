@@ -45,7 +45,7 @@ async function propfind(url:URL,depth:"0"|"1",body:string,auth:string,signal:Abo
  }
  throw new ConnectionError("too_many_redirects");
 }
-async function discover(email:string,password:string){
+export async function discover(email:string,password:string){
  const auth="Basic "+btoa(String.fromCharCode(...new TextEncoder().encode(email+":"+password)));
  const signal=AbortSignal.timeout(22000);
  const p=await propfind(safeUrl("/"),"0",envelope("<d:current-user-principal/>"),auth,signal);
@@ -141,6 +141,9 @@ export async function personalWeek(accountId:string,start:string){
  const binding=JSON.parse(Deno.env.get("FLO_NEXT_PERSONAL_CALENDARS")??"{}")[accountId];
  if(!binding)return {status:"unlinked",events:[]};
  if(!Array.isArray(binding.calendar_ids)||!binding.calendar_ids.length)throw Error("calendar_selection_required");
+ return selectedWeek(binding,start);
+}
+export async function selectedWeek(binding:any,start:string){
  const all=await discover(binding.email,binding.app_password);
  const selected=all.filter(x=>binding.calendar_ids.includes(x.id));
  if(!selected.length)throw Error("calendar_unavailable");

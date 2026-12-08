@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://imtxvyqiahgrnfjdnbma.supabase.co; manifest-src 'self'; img-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="theme-color" content="#FFC2F9">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="../app/flo-icon-brand-180.png">
@@ -224,7 +224,9 @@ main.chat-open{--page-gutter:clamp(14px,4vw,20px);padding-inline:var(--page-gutt
 <section id="todayView" hidden><div id="todayDate"></div><h1 id="greeting">Welcome back.</h1><section id="todayAlerts" aria-label="Reminders" aria-live="polite" hidden><h2>Reminders</h2><div id="todayAlertRows"></div></section><button id="startAsk">Ask Flo anything <span aria-hidden="true">→</span></button><h2>Morning brief</h2><button id="discussBrief" disabled><div id="briefBody">Checking today’s update…</div><strong>Discuss with Flo →</strong></button><h2>Needs your attention</h2><div id="todayTasks">Checking assignments…</div></section>
 <section id="scheduleView" class="work-view" hidden><h1>Your calendar</h1>
 <div class="week-nav"><button class="quiet" id="prevWeek" aria-label="Previous week">‹</button><strong id="weekLabel"></strong><button class="quiet" id="nextWeek" aria-label="Next week">›</button></div>
-<p class="hint" id="calendarStatus" role="status"></p><div id="scheduleRows"></div><button class="quiet" id="thisWeek">This week</button> <button class="quiet" id="refreshSchedule">Refresh</button></section>
+<p class="hint" id="calendarStatus" role="status"></p><details id="personalLink" hidden><summary>Link Personal calendar</summary><p>Sign in to your original Flo account to reuse its iCloud connection. Flo Next will read only the calendar named Personal.</p>
+<form id="personalLinkForm"><label for="originalEmail">Original Flo email</label><input id="originalEmail" type="email" required autocomplete="off"><label for="originalPass">Original Flo password</label><input id="originalPass" type="password" required autocomplete="off"><button id="submitPersonal">Link Personal calendar</button></form></details>
+<p id="linkResult" role="status"></p><div id="scheduleRows"></div><button class="quiet" id="unlinkPersonal" hidden>Disconnect Personal calendar</button> <button class="quiet" id="thisWeek">This week</button> <button class="quiet" id="refreshSchedule">Refresh</button></section>
 <section id="studioView" class="work-view" hidden><h1>Studio health</h1>
 <h2>Capacity</h2><div id="studioRows" aria-live="polite"></div>
 <h2>Arketa financials</h2><div id="studioFinance" aria-live="polite"></div>
@@ -1406,6 +1408,7 @@ async function loadWeek(){
  const [classes,personal]=await Promise.all([get("teaching_week"),get("personal_week")]);
  if(e!==epoch||seq!==weekRequest||screen!=="schedule")return;
  const notes=["Oklahoma City time"];
+ $("personalLink").hidden=personal.status!=="unlinked";$("unlinkPersonal").hidden=!["ready","partial"].includes(personal.status);
  if(personal.status==="unlinked")notes.push("Apple Calendar isn’t connected");
  else if(personal.status!=="ready")notes.push(personal.status==="partial"?"Some personal events may be missing":"Personal calendar unavailable");
  if(classes.status!=="ready")notes.push(classes.status==="partial"?"Some teaching times could not be verified":"Teaching schedule unavailable");
@@ -1427,6 +1430,26 @@ async function loadWeek(){
   }
  }
 }
+$("personalLinkForm").onsubmit=async event=>{
+ event.preventDefault();
+ const e=epoch,button=$("submitPersonal");button.disabled=true;$("linkResult").textContent="Checking original Flo sign-in…";
+ try{
+  const login=fetch("https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token?grant_type=password",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_n83wqTfcBLTcu2a7GeTavg_7d9XfuLL"},body:JSON.stringify({email:$("originalEmail").value.trim(),password:$("originalPass").value}),credentials:"omit",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(15000)});
+  $("originalPass").value="";
+  const res=await login;if(e!==epoch)return;
+  if(!res.ok)throw Error("Original Flo sign-in failed. Check your original Flo email and password.");
+  const proof=(await res.json()).access_token;if(typeof proof!=="string"||e!==epoch)return;
+  const r=await api({action:"link_personal",proof},"flo-next-workspace");if(e!==epoch)return;
+  if(!r.ok||r.data?.status!=="linked")throw Error(r.data?.error==="personal_calendar_unconfirmed"?"Couldn’t find exactly one calendar named Personal.":r.data?.error==="original_unconfigured"?"The original account has no iCloud connection.":"Couldn’t confirm this link. Refresh Calendar to check.");
+  $("personalLinkForm").reset();$("personalLink").open=false;$("linkResult").textContent="Personal calendar linked.";await loadWeek();
+ }catch(err){if(e===epoch)$("linkResult").textContent=err?.message||"Couldn’t link your calendar.";}
+ finally{button.disabled=false;}
+};
+$("unlinkPersonal").onclick=async()=>{
+ const e=epoch;try{const r=await api({action:"unlink_personal"},"flo-next-workspace");if(e!==epoch)return;if(!r.ok)throw Error();
+ $("scheduleRows").replaceChildren();$("linkResult").textContent="Personal calendar disconnected.";await loadWeek();
+ }catch{if(e===epoch)$("linkResult").textContent="Couldn’t confirm disconnection. Refresh Calendar to check.";}
+};
 $("prevWeek").onclick=()=>{weekOffset--;void loadWeek();};
 $("nextWeek").onclick=()=>{weekOffset++;void loadWeek();};
 $("thisWeek").onclick=()=>{weekOffset=0;void loadWeek();};
@@ -1518,6 +1541,7 @@ function startPreview(){
 function clearPreview(){
  todayRead=null;reminderTapBusy=false;shownToday.clear();clearedToday.clear();lastReminderRows=[];$("todayAlerts").hidden=true;$("todayAlertRows").replaceChildren();
  for(const id of ["todayView","scheduleView","studioView","payrollView","settingsView","floNav","settingsButton","backToday"])$(id).hidden=true;
+ $("personalLinkForm").reset();$("personalLink").hidden=true;$("personalLink").open=false;$("unlinkPersonal").hidden=true;$("linkResult").textContent="";
  weekRequest++;weekOffset=0;displayedWeek="";workspaceRequest++;resetPayroll();for(const id of ["studioRows","studioFinance","studioChannel","scheduleRows"])$(id).replaceChildren();
  preparedBrief=null;$("briefBody").replaceChildren();$("todayTasks").replaceChildren();screen="";todayOffset=0;
 }
