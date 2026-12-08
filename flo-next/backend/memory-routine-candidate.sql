@@ -8,6 +8,14 @@ insert into flo_next_stage.memory_routine_control(singleton) values(true);
 alter table flo_next_stage.memory_routine_control enable row level security;
 revoke all on flo_next_stage.memory_routine_control from public,anon,authenticated,service_role;
 grant select on flo_next_stage.memory_routine_control to service_role;
+-- Serialize release changes with a save without granting the service role UPDATE.
+create function flo_next_stage.lock_memory_routine_control()
+returns setof flo_next_stage.memory_routine_control language sql volatile security definer
+set search_path=pg_catalog as $$
+ select * from flo_next_stage.memory_routine_control where singleton for share
+$$;
+revoke all on function flo_next_stage.lock_memory_routine_control() from public,anon,authenticated;
+grant execute on function flo_next_stage.lock_memory_routine_control() to service_role;
 create table flo_next_stage.memory_routine_grant(
  account_id uuid primary key references flo_next_stage.account_gate(account_id) on delete cascade,
  grant_id uuid not null unique,
@@ -39,7 +47,7 @@ begin
  if p_account is null or jsonb_typeof(p_body) is distinct from 'object' then raise exception 'invalid_memory_request';end if;
  select * into g from flo_next_stage.account_gate where account_id=p_account for update;
  if not found or not g.enabled then raise exception 'memory_not_authorized';end if;
- select * into c from flo_next_stage.memory_routine_control where singleton for share;
+ select * into c from flo_next_stage.lock_memory_routine_control();
  t:=clock_timestamp();
  available:=coalesce(c.enabled and c.release_started_at is not null and g.background_enabled
   and g.scope#>'{sources,memory}'='true'::jsonb and g.scope#>'{backgroundSources,memory}'='true'::jsonb,false);
@@ -80,7 +88,7 @@ begin
  begin
   select * into g from flo_next_stage.account_gate where account_id=p_account for update;
   select * into j from flo_next_stage.turns where account_id=p_account and turn_id=p_turn for update;
-  select * into c from flo_next_stage.memory_routine_control where singleton for share;
+  select * into c from flo_next_stage.lock_memory_routine_control();
   if not found or not c.enabled or c.release_started_at is null or j.epoch<>g.epoch or j.state<>'complete'
    or j.created_at<c.release_started_at or j.result is distinct from stored then return receipt;end if;
   select * into a from flo_next_stage.memory_routine_grant where account_id=p_account for update;
