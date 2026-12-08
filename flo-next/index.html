@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://imtxvyqiahgrnfjdnbma.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="theme-color" content="#f7f5ef">
+<meta name="theme-color" content="#FFC2F9">
 <title>flo. — private beta</title>
 <style>
 *{box-sizing:border-box} [hidden]{display:none!important}
@@ -68,8 +68,67 @@ header>div:last-child{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0
 #memoryPanel select{font:inherit;width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:white}
 #memoryNotes>div{padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 #memorySave{margin-top:8px}
+
+/* Beta 9.1 presentation-only refresh. Original Flo visual identity, no routing changes. */
+:root{--bg:#ffffff;--ink:#171717;--muted:#776a74;--green:#171717;--line:#dedce0;--flo-pink:#FFC2F9;--flo-gray:#f0f0f2;--flo-accent:#8d356e}
+html{background:#fff}
+body{background:#fff;color:var(--ink)}
+main{padding:0 20px max(16px,env(safe-area-inset-bottom));background:#fff}
+.flo-header{display:block;min-width:0;margin:0 -20px;padding:0;border:0;gap:0}
+.flo-masthead{display:grid;grid-template-columns:55px minmax(0,1fr) 66px;align-items:center;gap:8px;background:var(--flo-pink);min-height:76px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+.flo-mark{display:flex;align-items:center;justify-content:flex-start}
+.flo-mark svg{display:block;width:34px;height:57px}
+.flo-tagline{font-size:9px;font-weight:700;letter-spacing:1px;line-height:1.4;text-transform:uppercase;text-align:center;color:#171717}
+.flo-build{display:inline-flex;justify-content:center;align-items:center;white-space:nowrap;color:var(--flo-pink);background:#171717;border-radius:22px;padding:8px 9px;font-size:11px;font-weight:650;letter-spacing:.15px}
+.flo-header>.flo-utility{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:3px;padding:0 12px}
+.flo-utility .quiet{font-size:12px;padding:9px 7px;color:var(--flo-accent);min-height:40px;background:none;white-space:nowrap}
+.flo-utility .quiet:last-child{color:var(--muted)}
+.flo-chat-heading{flex-shrink:0;padding:9px 0 6px}
+.flo-chat-heading h1{font:700 28px/1.15 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:-.045em;margin:0 0 8px}
+.flo-chat-heading p{font-size:14px;line-height:1.45;color:var(--muted);margin:0}
+main.chat-open #chat{padding-top:0}
+#messages{gap:9px;padding:16px 4px 12px}
+main.chat-open #messages{flex:0 1 auto;min-height:0;max-width:100%;overscroll-behavior:contain}
+#messages>.bubble{position:relative;width:fit-content;max-width:89%;min-width:0;padding:10px 14px;font-size:16px;line-height:1.42;box-shadow:none;overflow-wrap:anywhere;scroll-margin-top:15px;background:var(--flo-gray);color:#171717;border:0;border-radius:21px 21px 21px 5px}
+#messages>.bubble.me{background:var(--flo-pink);color:#171717;border-radius:21px 21px 5px 21px}
+#messages>.bubble .reply-paragraph{margin:0 0 8px;color:inherit;line-height:inherit}
+#messages>.bubble .reply-paragraph:last-child{margin-bottom:0}
+.reply-table th,.reply-table td{border-color:#d9d9df}
+.reply-table th{color:#171717;background:#e7e7ea}
+#compose{padding:0;background:#fff;margin:8px 0 6px;position:static}
+.composer{display:grid;grid-template-columns:minmax(0,1fr) 38px;align-items:end;gap:8px;border:1px solid #d9d9df;border-radius:28px;background:#fff;padding:6px 8px 6px 13px}
+.composer:focus-within{border-color:#A55786;box-shadow:0 0 0 2px #FFC2F940}
+.composer textarea{display:block;min-width:0;width:100%;min-height:40px;max-height:120px;field-sizing:content;padding:9px 1px;border:0;border-radius:0;background:transparent;box-shadow:none;resize:none;outline:none;color:#171717;font:16px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+.composer textarea::placeholder{color:#a3a3a7}
+.composer textarea:focus-visible{outline:none}
+#send{display:grid;place-items:center;width:38px;height:38px;min-height:38px;border-radius:50%;padding:0;background:#171717;color:white;margin:0}
+#send:disabled{opacity:.38}
+#status{color:var(--muted);min-height:0;font-size:12px;line-height:1.4;padding:2px 0}
+#status:empty{display:none}
+#check,#dismiss,#recoverOld{color:var(--flo-accent);font-size:12px;margin:0;padding:7px 6px;min-height:36px}
+.beta-info{font-size:12px;line-height:1.45;color:var(--muted);flex-shrink:0;padding:4px 0}
+.beta-info summary{cursor:pointer;color:var(--muted)}
+.beta-info .hint{margin:6px 0}
+.panel{background:white;border-color:#e6dce3}
+.panel h1{font:700 27px/1.2 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:-.035em}
+.quiet{color:var(--flo-accent)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:#A55786}
+.draft-card{width:100%;background:#fff;border:1px solid #dedce0;border-radius:18px}
+.draft-card select{border-color:#dedce0}
+.draft-card textarea{font-size:16px}
+.draft-card .draft-label{color:var(--flo-accent)}
+.task-row{border-color:var(--line)}
+@media(max-width:360px){
+ main{padding-left:15px;padding-right:15px}
+ .flo-header{margin-left:-15px;margin-right:-15px}
+ .flo-masthead{grid-template-columns:43px minmax(0,1fr) 62px;padding-left:10px;padding-right:10px;gap:4px}
+ .flo-tagline{font-size:8px;letter-spacing:.4px}
+ .flo-build{font-size:10px}
+ .flo-utility .quiet{padding-left:5px;padding-right:5px}
+}
+
 </style></head><body><main>
-<header><div><div class="brand">flo.</div><small>THE PILATES COLLECTIVE · NEXT BETA 9</small></div><div><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
+<header class="flo-header"><div class="flo-masthead"><div class="flo-mark"><svg viewBox="0 0 489 860" role="img" aria-label="Flo."><path fill="#171717" fill-rule="evenodd" d="M484 477L478 473L469 475L459 485L459 492L471 494L478 491L484 484ZM272 454L280 471L293 483L311 488L326 485L344 473L359 450L382 451L404 445L431 430L462 401L467 392L466 387L460 382L455 382L433 404L412 420L387 431L368 433L364 431L364 384L357 362L349 352L343 349L332 348L326 350L315 359L308 370L303 370L295 375L279 394L270 421ZM304 392L309 410L318 425L341 443L335 454L325 464L315 469L305 468L300 465L294 458L289 445L288 428L291 413ZM334 367L340 370L345 383L345 423L332 412L324 395L326 377ZM202 122L192 122L180 131L168 149L154 179L127 261L101 367L92 370L49 373L43 380L44 387L49 391L94 388L95 391L54 567L14 765L4 832L5 849L11 855L18 855L24 850L33 829L32 822L25 817L33 765L69 586L114 389L116 386L188 378L194 372L194 366L189 360L121 367L120 364L126 341L159 286L182 240L200 196L211 153L210 132ZM191 149L189 167L181 193L167 228L146 270L145 266L163 208L177 173ZM341 4L331 5L323 11L312 26L298 54L273 125L251 208L199 430L159 624L145 712L146 732L154 738L165 732L174 711L172 703L166 699L180 614L217 435L266 225L292 183L321 127L347 58L352 20L349 10ZM332 31L328 56L318 86L287 152L287 144L305 87L319 53Z"/></svg></div><span class="flo-tagline">Flow · Logistics · Organization</span><span class="flo-build">Beta 9.1</span></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
 <section id="login" class="panel">
 <h1>Meet the new Flo.</h1><p class="muted">Private studio beta. Studio access is read-only; assignments and saved notes are private tracker records. Sign in with the separate Flo Next beta account you created in Supabase — not your Supabase dashboard password or your original Flo account.</p>
 <form id="loginForm" autocomplete="on">
@@ -81,11 +140,12 @@ header>div:last-child{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0
 </section>
 <section id="memoryPanel" class="panel" hidden><h1>Saved memory</h1><p class="muted">Only notes you deliberately save are retained beyond the recent chat window. Flo can use relevant notes in her responses. Do not save passwords, financial details, or private client information.</p><div id="memoryStatus" role="status" class="muted"></div><div id="memoryNotes"></div><form id="memoryForm" hidden><label for="memoryCategory">Category</label><select id="memoryCategory"><option value="business">Business policy</option><option value="preference">Preference</option><option value="personality">Communication style</option><option value="identity">Role or identity</option><option value="experience">Experience</option></select><label for="memoryText">What should Flo remember?</label><textarea id="memoryText" maxlength="400" rows="3" required></textarea><button id="memorySave" type="submit">Save note</button></form><button id="memoryBack" class="quiet" type="button">Back to chat</button></section>
 <section id="chat" hidden>
+<div class="flo-chat-heading"><h1>Ask Flo</h1><p>Tell me what you need. I’ll help you take care of it.</p></div>
 <div id="messages" role="log" aria-live="polite"></div>
 <div id="status" role="status"></div>
 <div><button id="check" class="quiet" hidden>Check request</button><button id="dismiss" class="quiet" hidden>Stop tracking</button><button id="recoverOld" class="quiet" hidden>Check previous request</button></div>
-<form id="compose"><div class="composer"><textarea id="question" maxlength="2000" rows="2" required placeholder="Ask Flo about your studio…" aria-label="Ask Flo"></textarea><button id="send" type="submit">Send</button></div>
-<p class="hint">Beta: one conversational intelligence for studio reads, promotion drafts, saved notes and assignment tracking. Recent conversation is retained for up to 24 hours. Saved notes require separate permission. No email, personal calendar or push yet.</p></form>
+<form id="compose"><div class="composer"><textarea id="question" maxlength="2000" rows="1" required placeholder="Message Flo…" aria-label="Message Flo"></textarea><button id="send" type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></div></form>
+<details class="beta-info"><summary>Intelligent chat · Private beta</summary><p class="hint">Studio reads, promotion drafts, saved notes and assignment tracking use one conversational intelligence. Recent conversation is retained for up to 24 hours. Saved notes require separate permission. No email, personal calendar or push yet.</p></details>
 </section></main>
 <script>
 "use strict";
