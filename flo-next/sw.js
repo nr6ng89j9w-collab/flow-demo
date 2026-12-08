@@ -27,6 +27,7 @@ self.addEventListener("notificationclick",e=>{
   const data=e.notification.data;
   const message={type:"flo_next_notification_open",...(data?.type==="reminder"&&UUID.test(data.id??"")?{reminderId:data.id}:{})};
   if(client){await client.focus();client.postMessage(message);return}
+  if(message.reminderId)scope.searchParams.set("reminder",message.reminderId);
   await self.clients.openWindow(scope.href);
  })());
 });
