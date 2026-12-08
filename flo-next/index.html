@@ -150,7 +150,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:#A
 <div id="status" role="status"></div>
 <div><button id="check" class="quiet" hidden>Check request</button><button id="dismiss" class="quiet" hidden>Stop tracking</button><button id="recoverOld" class="quiet" hidden>Check previous request</button></div>
 <form id="compose"><div class="composer"><textarea id="question" maxlength="2000" rows="1" required placeholder="Message Flo…" aria-label="Message Flo"></textarea><button id="send" type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></div></form>
-<details class="beta-info" id="betaInfo"><summary>Intelligent chat · Private beta</summary><p class="hint">Studio reads, promotion drafts, saved notes and assignment tracking use one conversational intelligence. Recent conversation is retained for up to 24 hours. Saved notes require separate permission. No email or personal calendar yet.</p><div class="push-pilot"><strong>Notifications</strong><p class="hint">One-time iPhone notification test. Timed reminders are not enabled yet.</p><div class="push-controls"><button type="button" class="quiet" id="pushPrepare">Set up</button><button type="button" class="quiet" id="pushEnable" disabled>Enable</button><button type="button" class="quiet" id="pushTest" disabled>Send test</button><button type="button" class="quiet" id="pushDisable" disabled>Turn off</button></div><div id="pushStatus" role="status" class="hint"></div></div></details>
+<details class="beta-info" id="betaInfo"><summary>Intelligent chat · Private beta</summary><p class="hint">Studio reads, promotion drafts, saved notes and assignment tracking use one conversational intelligence. Recent conversation is retained for up to 24 hours. Saved notes require separate permission. No email or personal calendar yet.</p><div class="push-pilot"><strong>Notifications</strong><p class="hint">Notification setup and a limited scheduled delivery test. Conversational reminders are not enabled yet.</p><div class="push-controls"><button type="button" class="quiet" id="pushPrepare">Set up</button><button type="button" class="quiet" id="pushEnable" disabled>Enable</button><button type="button" class="quiet" id="pushTest" disabled>Send test</button><button type="button" class="quiet" id="pushDisable" disabled>Turn off</button></div><div id="pushStatus" role="status" class="hint"></div><div class="push-controls"><button type="button" class="quiet" id="pushTimedTest">Schedule 3-minute test</button><button type="button" class="quiet" id="pushTimedCheck">Check timed test</button></div><div class="hint">One test notification on this iPhone. You can close Flo after it is confirmed.</div></div></details>
 </section></main>
 <script>
 "use strict";
@@ -158,7 +158,7 @@ const BASE="https://imtxvyqiahgrnfjdnbma.supabase.co", PUBLIC="sb_publishable_aw
 const $=id=>document.getElementById(id);
 let session=null,active=null,history=[],historyRefs=[],historyReady=false,inFlight=false,rendered=null,timeoutId=null,epoch=0,missing=false;
 let memoryState=null,memoryBusy=false,memoryPending=null;
-let pushPilot=null,pushBusy=false;
+let pushPilot=null,pushBusy=false,timedAttempt=null;
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const setStatus=s=>{$("status").textContent=s};
 // Model text is untrusted. Render a small Markdown subset with DOM text nodes only.
@@ -509,7 +509,7 @@ async function api(body,endpoint="flo-next-user"){
   if(!refreshed.ok){resetView();$("loginError").textContent="Please sign in again to recover your request.";throw Error("signed_out")}
   session=acceptSession(refreshed.data);
  }
- if(!["flo-next-user","flo-next-assignments","flo-next-push"].includes(endpoint))throw Error("invalid_endpoint");
+ if(!["flo-next-user","flo-next-assignments","flo-next-push","flo-next-reminders"].includes(endpoint))throw Error("invalid_endpoint");
  const r=await jsonRequest("/functions/v1/"+endpoint,body,session.access);
  if(e!==epoch)throw Error("signed_out");
  if(r.status===401){resetView();$("loginError").textContent="Your session expired. Please sign in again.";throw Error("signed_out")}
@@ -701,12 +701,14 @@ $("recoverOld").addEventListener("click",()=>{
 });
 // Explicit device-management controls only. Never route conversational text here.
 function pushStatus(text){$("pushStatus").textContent=text;}
-function resetPushPilot(){pushPilot=null;pushBusy=false;$("betaInfo").open=false;pushStatus("");pushControls();}
+function resetPushPilot(){pushPilot=null;pushBusy=false;timedAttempt=null;$("betaInfo").open=false;pushStatus("");pushControls();}
 function pushControls(){
  $("pushPrepare").disabled=pushBusy;
  $("pushEnable").disabled=pushBusy||!pushPilot||pushPilot.registered||pushPilot.mismatch;
  $("pushTest").disabled=pushBusy||!pushPilot?.registered;
  $("pushDisable").disabled=pushBusy||!pushPilot?.sub;
+ $("pushTimedTest").disabled=pushBusy;
+ $("pushTimedCheck").disabled=pushBusy;
 }
 function pushKeyBytes(value){
  if(typeof value!=="string"||!/^B[A-Za-z0-9_-]{86}$/.test(value))throw Error("invalid_push_key");
@@ -782,6 +784,73 @@ $("pushDisable").addEventListener("click",()=>runPushPilot(async valid=>{
  p.sub=await p.reg.pushManager.getSubscription();if(!valid())return;
  p.mismatch=!!p.sub&&!matchingPushKey(p.sub,p.key);
  pushStatus(p.sub?"Server notifications disabled. The browser subscription is still present; turn off again if needed.":"Notifications turned off for this device.");
+}));
+
+// Explicit human-approved acceptance test only. No chat routing, timer, or background send from the phone.
+const TIMED_TEST_MESSAGE="Flo scheduled delivery test";
+const TIMED_STATES=["scheduled","sending","provider_accepted","rejected","uncertain","canceled","expired"];
+function buildTimedTestRequest(now,id,subscription){
+ if(!Number.isFinite(now)||typeof id!=="string"||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(id)||!subscription||typeof subscription.endpoint!=="string")throw Error("invalid_test_request");
+ const due=new Date(Math.ceil((now+180000)/60000)*60000).toISOString();
+ return {action:"schedule",reminderId:id,message:TIMED_TEST_MESSAGE,localDate:due.slice(0,10),localTime:due.slice(11,16),timezone:"UTC",subscription,approved:true};
+}
+function timedTestRecord(r){
+ return !!r&&typeof r.reminderId==="string"&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(r.reminderId)&&r.message===TIMED_TEST_MESSAGE&&r.timezone==="UTC"&&typeof r.runAt==="string"&&Number.isFinite(Date.parse(r.runAt))&&TIMED_STATES.includes(r.state);
+}
+function timedTestMatches(r,b){
+ return timedTestRecord(r)&&r.reminderId===b.reminderId&&Date.parse(r.runAt)===Date.parse(b.localDate+"T"+b.localTime+":00Z");
+}
+function timedTestStatus(r,local=new Intl.DateTimeFormat(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"})){
+ if(!timedTestRecord(r))throw Error("invalid_test_receipt");
+ const at=local.format(new Date(r.runAt));
+ const state=r.state;
+ if(state==="scheduled")return "Test scheduled for "+at+". Close Flo now.";
+ if(state==="sending")return "The server claimed the test for delivery.";
+ if(state==="provider_accepted")return "Apple accepted the scheduled test. Check whether your iPhone displayed the notification.";
+ if(state==="rejected")return "Apple rejected the test. No automatic retry.";
+ if(state==="uncertain")return "Delivery could not be confirmed. No automatic retry.";
+ return "Test "+state+".";
+}
+
+
+async function readTimedTest(valid){
+ const r=await api({action:"list"},"flo-next-reminders");
+ if(!valid())return null;
+ if(!r.ok||typeof r.data?.schedulerReady!=="boolean"||typeof r.data.verifiedDevice!=="boolean"||!Array.isArray(r.data.reminders)||r.data.reminders.length>50)throw Error("invalid_test_list");
+ const tests=r.data.reminders.filter(t=>t?.message===TIMED_TEST_MESSAGE);
+ if(tests.some(t=>!timedTestRecord(t)))throw Error("invalid_test_list");
+ return {ready:r.data.schedulerReady,verified:r.data.verifiedDevice,test:tests.sort((a,b)=>Date.parse(b.runAt)-Date.parse(a.runAt))[0]??null};
+}
+$("pushTimedCheck").addEventListener("click",()=>runPushPilot(async valid=>{
+ const info=await readTimedTest(valid);if(!info)return;
+ pushStatus(info.test?timedTestStatus(info.test):info.ready?"No timed test scheduled. Tap Schedule 3-minute test.":"No timed test scheduled. Scheduler test window is closed.");
+}));
+$("pushTimedTest").addEventListener("click",()=>runPushPilot(async valid=>{
+ const info=await readTimedTest(valid);if(!info)return;
+ if(info.test){pushStatus(timedTestStatus(info.test));return}
+ if(!info.ready){pushStatus("The timed test window is not active.");return}
+ if(!info.verified||!pushDeviceSupported()||Notification.permission!=="granted"){pushStatus("Use your already verified Flo Next Home Screen app with notifications enabled.");return}
+ const expected=new URL("./",location.href).href;
+ const reg=await navigator.serviceWorker.getRegistration("./");if(!valid())return;
+ if(!reg?.active||reg.scope!==expected){pushStatus("This device is not registered for Flo Next notifications. Use Set up.");return}
+ const sub=await reg.pushManager.getSubscription();if(!valid())return;
+ if(!sub){pushStatus("This device has no subscription. Use Set up.");return}
+ if(!timedAttempt){
+  const draft=buildTimedTestRequest(Date.now(),crypto.randomUUID(),sub.toJSON());
+  const at=new Intl.DateTimeFormat(undefined,{hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(new Date(draft.localDate+"T"+draft.localTime+":00Z"));
+  if(!window.confirm("Schedule one test notification for "+at+" on this iPhone?"))return;
+  if(!valid())return;timedAttempt=draft;
+ }
+ const body=timedAttempt;
+ pushStatus("Saving your approved timed test…");
+ const r=await api(body,"flo-next-reminders");if(!valid())return;
+ if(r.ok&&timedTestMatches(r.data?.reminder,body)){
+  timedAttempt=null;pushStatus(timedTestStatus(r.data.reminder));return;
+ }
+ if(r.data?.error==="reminder_scheduler_offline"){timedAttempt=null;pushStatus("The timed test window is closed. No test scheduled.");return}
+ if(r.data?.error==="reminder_device_unverified"){timedAttempt=null;pushStatus("This device needs its notification test verified first.");return}
+ if(r.status===400){timedAttempt=null;pushStatus("The test time or request is no longer valid. Check the test window.");return}
+ pushStatus("Schedule not confirmed. Use Check timed test before retrying. No test is automatically repeated.");
 }));
 
 document.addEventListener("visibilitychange",()=>{if(document.hidden)clearTimeout(timeoutId);else if(active&&session)poll()});
