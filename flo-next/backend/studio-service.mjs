@@ -13,7 +13,7 @@ const turnKey=s=>typeof s==="string"&&/^[A-Za-z0-9_-]{1,100}$/.test(s);
 const studioOnly={studio:true,organizer:false,email:false,memory:false};
 const blocked={studio:false,organizer:false,email:false,memory:false};
 const studioToolList=Object.freeze(["studio_bookings","studio_promotion","teaching_schedule","memory","assignment_list","assignment_create","assignment_update","memory_save"]);
-const studioTools=new Set(["school_mail",...studioToolList,"reminder_list","reminder_create","reminder_cancel"]);
+const studioTools=new Set(["email_review",...studioToolList,"reminder_list","reminder_create","reminder_cancel"]);
 const exact=(x,keys)=>!!x&&typeof x==="object"&&!Array.isArray(x)&&Object.keys(x).every(k=>keys.includes(k));
 const denied=()=>Error("not_authorized");
 function narrowGate(g,accountId,expectedEpoch=null,expectedRevision=null){
@@ -101,7 +101,7 @@ export function makeStudioService({query,authenticate,credentialFor,model,sendNo
  const reminderRead=(accountId,action)=>one("select public.flo_next_rpc_reminder_user($1::uuid,$2::text,$3::jsonb) as value",[accountId,action,JSON.stringify({})]);
  const activeTools=async accountId=>{
   const base=[...studioToolList];
-  if(personal&&await personal.enabled(accountId).catch(()=>false))base.push("school_mail","school_event","school_event_approve");
+  if(personal&&await personal.enabled(accountId).catch(()=>false))base.push("email_review","school_event","school_event_approve");
   try{
    const r=await reminderRead(accountId,"capabilities");
    if(typeof r?.schedulerReady!=="boolean"||typeof r.verifiedDevice!=="boolean")return {toolAllowlist:base,reminderMaxMinutes:30};
@@ -131,10 +131,10 @@ export function makeStudioService({query,authenticate,credentialFor,model,sendNo
   let readAdapterPromise;
   return async call=>{
    if(call.accountId!==accountId||call.turnId!==turnId||!studioTools.has(call.call?.tool)||!await authorize())return {status:"unavailable"};
-   if(call.call.tool==="school_mail"){
+   if(call.call.tool==="email_review"){
     const allowed=async()=>{const g=await authorize();return !!g?.permissions.backgroundSources.email&&g.permissions.emailApproved&&uuid(lease());};
     if(!personal||!await allowed())return {status:"unavailable"};
-    const data=await personal.schoolMail(accountId);
+    const data=await personal.recentMail(accountId);
     return await allowed()?data:{status:"unavailable"};
    }
    if(call.call.tool==="memory"){

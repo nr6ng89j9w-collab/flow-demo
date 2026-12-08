@@ -13,12 +13,15 @@ export function makeSchoolTools(project:string,key:string){
  const call=(account:string,op:string,args={})=>rpc("flo_next_school",{p_account:account,p_op:op,p_args:args});
  return {
   enabled:async(account:string)=>(await call(account,"status"))?.enabled===true,
-  async schoolMail(account:string){
+  async recentMail(account:string){
    const b=await call(account,"binding");
-   const r=await checkInbox({email:b.mail_email,password:b.password},"Westminster");
+   const r=await checkInbox({email:b.mail_email,password:b.password},true);
    if(r.status!=="mail_preview"||!Array.isArray(r.rows))return {status:"unavailable"};
-   const messages=r.rows.map((m:any)=>({key:m.message_key,subject:m.subject,date:m.date,excerpt:m.preview}));
-   return {status:messages.some((m:any)=>!m.excerpt)?"partial":"available",summary:"Found "+messages.length+" recent matching school messages.",facts:{messages},drafts:[]};
+   const excerptLimit=Math.min(1600,Math.floor(8000/Math.max(1,r.rows.length)));
+   const messages=r.rows.map((m:any)=>({key:m.message_key,from:m.from.slice(0,120),subject:m.subject.slice(0,140),date:m.date.slice(0,48),excerpt:m.preview.slice(0,excerptLimit)}));
+   const context=account===Deno.env.get("FLO_NEXT_BETA_USER_ID")?
+    {child:"Shepard (Shep)",school:"Westminster",grade:"third",studio:"The Pilates Collective",studioOwner:"Devon"}:{};
+   return {status:messages.some((m:any)=>!m.excerpt)?"partial":"available",summary:"Reviewed the newest "+Math.min(20,r.inbox_count??0)+" inbox messages. Authentication notices are excluded.",facts:{accountContext:context,messages},drafts:[]};
   },
   async approve(account:string,turn:string,lease:string,proposal:string,allowed:()=>Promise<boolean>){
    const args={turn,lease,proposal};

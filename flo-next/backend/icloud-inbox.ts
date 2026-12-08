@@ -43,7 +43,7 @@ async function messageKey(email:string,epoch:string,uid:string){
  return Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,"0")).join("");
 }
 
-export async function checkInbox(c:{email:string,password:string},schoolSearch?:string){
+export async function checkInbox(c:{email:string,password:string},readRecent=false){
  let conn:Deno.TlsConn|null=null,expired=false,stage="transport";
  let timer:number|undefined;
  const close=()=>{try{conn?.close();}catch{}};
@@ -87,23 +87,15 @@ export async function checkInbox(c:{email:string,password:string},schoolSearch?:
   const inbox=await command("F02","EXAMINE INBOX"); // Read-only mailbox; content reads use BODY.PEEK.
   if(!inbox.ok)return {status:"inbox_unavailable"};
   const count=inboxCount(inbox.lines);if(count===null)return {status:"inbox_unavailable"};
-  if(!schoolSearch)return {status:"connected"};
+  if(!readRecent)return {status:"connected"};
   if(count===0)return {status:"mail_preview",inbox_count:count,rows:[],header_count:0,preview_count:0};
   const epoch=inboxEpoch(inbox.lines);if(!epoch)throw Error("mailbox_identity_unavailable");
-  if(schoolSearch.length>120||!schoolSearch.trim())throw Error("invalid_search");
-  const term=quote(schoolSearch);
-  const found=await command("F03","UID SEARCH OR FROM "+term+" SUBJECT "+term);
-  if(!found.ok)throw Error("search_failed");
-  const search=found.lines.find(line=>/^\* SEARCH(?: |$)/i.test(line));
-  if(!search)throw Error("search_incomplete");
-  const ids=search.trim().split(/\s+/).slice(2);
-  if(!ids.every(id=>/^[1-9][0-9]{0,9}$/.test(id)))throw Error("bad_search_result");
-  if(!ids.length)return {status:"mail_preview",rows:[]};
-  const head=await command("F04","UID FETCH "+ids.slice(-5).join(",")+" (UID BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE CONTENT-TYPE CONTENT-DISPOSITION CONTENT-TRANSFER-ENCODING)])");
+  const first=Math.max(1,count-19);
+  const head=await command("F04","FETCH "+first+":"+count+" (UID BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE CONTENT-TYPE CONTENT-DISPOSITION CONTENT-TRANSFER-ENCODING)])");
   if(!head.ok)throw Error("header_fetch");
   const rows:any[]=[];
   for(const literal of head.literals){
-   const uid=/\bUID (\d+)\b/i.exec(literal.line)?.[1];if(!uid||!ids.includes(uid)||rows.some(r=>r.id===uid))continue;
+   const uid=/\bUID (\d+)\b/i.exec(literal.line)?.[1];if(!uid||rows.some(r=>r.id===uid))continue;
    const h=mailHeaders(decoder.decode(literal.data)),subject=decodeWords(h.subject||"(No subject)").slice(0,240);
    // Exclude obvious authentication codes from the material sent for AI screening.
    if(/\b(?:verification code|security code|one.time (?:password|code)|sign.in code|password reset|login code|authentication code)\b/i.test(subject))continue;
@@ -128,7 +120,7 @@ export async function checkInbox(c:{email:string,password:string},schoolSearch?:
   const clean=rows.map(({h,...row})=>row);
   return {status:"mail_preview",inbox_count:count,rows:clean,header_count:head.literals.length,preview_count:clean.filter(r=>r.preview).length};
  };
- try{return await Promise.race([task(),new Promise<never>((_,reject)=>{timer=setTimeout(()=>{expired=true;close();reject(Error("timeout"));},schoolSearch?35000:15000);})]);}
+ try{return await Promise.race([task(),new Promise<never>((_,reject)=>{timer=setTimeout(()=>{expired=true;close();reject(Error("timeout"));},readRecent?35000:15000);})]);}
  catch{return {status:stage==="transport"?"transport_unavailable":stage==="login"?"authentication_unconfirmed":stage==="clearances"?"clearance_unavailable":"inbox_unavailable"};}
  finally{expired=true;if(timer!==undefined)clearTimeout(timer);close();}
 }

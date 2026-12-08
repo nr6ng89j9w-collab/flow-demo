@@ -8,7 +8,9 @@ begin
  sid:=vault.create_secret('{"email":"synthetic@example.invalid"}');
  insert into flo_next_stage.icloud_binding values(a,sid);
  assert public.flo_next_school(a,'status')->>'enabled'='false';
- perform public.flo_next_school(a,'enable');
+ insert into flo_next_stage.school_permission(account_id,binding_id) values(a,sid);
+ assert public.flo_next_school(a,'status')->>'enabled'='false';
+ perform public.flo_next_school(a,'enable_inbox');
  insert into flo_next_stage.turns(account_id,turn_id,epoch,fingerprint,state,result,finished_at)
  values(a,p,1,repeat('a',64),'complete','{"proposal":{"kind":"school_event","title":"School play"}}',clock_timestamp());
  insert into flo_next_stage.turns(account_id,turn_id,epoch,fingerprint,state,payload,lease_id,lease_until)

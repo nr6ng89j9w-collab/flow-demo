@@ -14,7 +14,7 @@ export async function directIcloud(body:any,accountId:string,projectUrl:string,a
   return r.json();
  }
  if(body.action==="icloud_status")return {...await rpc("status"),schoolEnabled:(await school("status")).enabled};
- if(body.action==="school_enable"||body.action==="school_disable")return school(body.action==="school_enable"?"enable":"disable");
+ if(body.action==="inbox_enable"||body.action==="inbox_disable")return school(body.action==="inbox_enable"?"enable_inbox":"disable");
  if(body.action==="icloud_disconnect")return rpc("disconnect");
  if(body.action==="personal_week"){
   const b=await rpc("read");if(!b)return null;

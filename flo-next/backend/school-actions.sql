@@ -11,6 +11,7 @@ create table if not exists flo_next_stage.school_event_receipt (
 alter table flo_next_stage.school_permission enable row level security;
 alter table flo_next_stage.school_event_receipt enable row level security;
 revoke all on flo_next_stage.school_permission,flo_next_stage.school_event_receipt from public,anon,authenticated;
+alter table flo_next_stage.school_permission add column if not exists inbox_review boolean not null default false;
 create or replace function public.flo_next_school(p_account uuid,p_op text,p_args jsonb default '{}')
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare g flo_next_stage.account_gate%rowtype; j flo_next_stage.turns%rowtype; prior flo_next_stage.turns%rowtype;
@@ -19,17 +20,17 @@ begin
  select * into strict g from flo_next_stage.account_gate where account_id=p_account for update;
  if not g.enabled then raise exception 'denied'; end if;
  select secret_id into sid from flo_next_stage.icloud_binding where account_id=p_account;
- select enabled_at into permission_at from flo_next_stage.school_permission where account_id=p_account and binding_id=sid;
+ select enabled_at into permission_at from flo_next_stage.school_permission where account_id=p_account and binding_id=sid and inbox_review;
  if p_op='status' then return jsonb_build_object('enabled',permission_at is not null); end if;
- if p_op in ('enable','disable') then
-  if p_op='enable' then
+ if p_op in ('enable_inbox','disable') then
+  if p_op='enable_inbox' then
    if sid is null then raise exception 'unlinked'; end if;
-   insert into flo_next_stage.school_permission(account_id,binding_id) values(p_account,sid) on conflict do nothing;
+   insert into flo_next_stage.school_permission(account_id,binding_id,inbox_review) values(p_account,sid,true) on conflict (account_id) do update set inbox_review=true,enabled_at=clock_timestamp() where not school_permission.inbox_review;
   else delete from flo_next_stage.school_permission where account_id=p_account;
   end if;
-  update flo_next_stage.account_gate set scope=jsonb_set(jsonb_set(jsonb_set(jsonb_set(scope,'{sources,email}',to_jsonb(p_op='enable')),'{sources,organizer}',to_jsonb(p_op='enable')),'{backgroundSources,email}',to_jsonb(p_op='enable')),'{backgroundSources,organizer}',to_jsonb(p_op='enable'))
+  update flo_next_stage.account_gate set scope=jsonb_set(jsonb_set(jsonb_set(jsonb_set(scope,'{sources,email}',to_jsonb(p_op='enable_inbox')),'{sources,organizer}',to_jsonb(p_op='enable_inbox')),'{backgroundSources,email}',to_jsonb(p_op='enable_inbox')),'{backgroundSources,organizer}',to_jsonb(p_op='enable_inbox'))
   where account_id=p_account;
-  return jsonb_build_object('enabled',p_op='enable');
+  return jsonb_build_object('enabled',p_op='enable_inbox');
  end if;
  if permission_at is null or g.scope#>'{sources,email}' is distinct from 'true'::jsonb then raise exception 'denied'; end if;
  if p_op='binding' then return public.flo_next_icloud(p_account,'read'); end if;
@@ -109,8 +110,8 @@ BEGIN
  IF p_result->'proposal'->>'kind'='memory_save' THEN
   IF g.scope#>'{sources,memory}' IS DISTINCT FROM 'true'::jsonb OR g.scope#>'{backgroundSources,memory}' IS DISTINCT FROM 'true'::jsonb OR j.payload#>'{ceiling,sources,memory}' IS DISTINCT FROM 'true'::jsonb OR j.payload#>'{ceiling,backgroundSources,memory}' IS DISTINCT FROM 'true'::jsonb THEN RETURN NULL; END IF;
  END IF;
- IF p_result#>>'{proposal,kind}'='school_event' OR p_result->'sources' @> '[{"tool":"school_mail"}]'::jsonb THEN
-  IF NOT EXISTS (SELECT 1 FROM flo_next_stage.school_permission WHERE account_id=p_account AND enabled_at<=j.created_at) OR g.scope#>'{backgroundSources,email}' IS DISTINCT FROM 'true'::jsonb OR j.payload#>'{ceiling,emailApproved}' IS DISTINCT FROM 'true'::jsonb THEN RETURN NULL; END IF;
+ IF p_result#>>'{proposal,kind}'='school_event' OR p_result->'sources' @> '[{"tool":"email_review"}]'::jsonb THEN
+  IF NOT EXISTS (SELECT 1 FROM flo_next_stage.school_permission WHERE account_id=p_account AND inbox_review AND enabled_at<=j.created_at) OR g.scope#>'{backgroundSources,email}' IS DISTINCT FROM 'true'::jsonb OR j.payload#>'{ceiling,emailApproved}' IS DISTINCT FROM 'true'::jsonb THEN RETURN NULL; END IF;
  END IF;
  UPDATE flo_next_stage.turns SET state='complete',payload=NULL,result=p_result,finished_at=t,lease_id=NULL,lease_until=NULL,
  notification_state=CASE WHEN g.notify_enabled THEN 'pending' ELSE 'suppressed' END,notify_after=CASE WHEN g.notify_enabled THEN t+interval '10 seconds' ELSE NULL END

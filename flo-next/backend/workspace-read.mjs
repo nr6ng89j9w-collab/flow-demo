@@ -23,7 +23,7 @@ Deno.serve(async req => {
   if(weekly&&(!validWeek(body.week)||Object.keys(body).length!==2))return respond(400,{});
   const link=body?.action==="link_personal"&&typeof body.proof==="string"&&body.proof.length<=8192&&Object.keys(body).length===2;
   const direct=body?.action==="icloud_connect"&&Object.keys(body).length===4;
-  if(!direct&&!link&&!weekly&&(!body||Object.keys(body).length!==1||!["schedule","access","financials","classpass","unlink_personal","icloud_status","icloud_disconnect","school_enable","school_disable"].includes(body.action)))return respond(400,{});
+  if(!direct&&!link&&!weekly&&(!body||Object.keys(body).length!==1||!["schedule","access","financials","classpass","unlink_personal","icloud_status","icloud_disconnect","inbox_enable","inbox_disable"].includes(body.action)))return respond(400,{});
   const env=name=>Deno.env.get(name);
   const projectUrl=new URL(env("SUPABASE_URL")).origin, accountId=env("FLO_NEXT_BETA_USER_ID");
   if(projectUrl!=="https://imtxvyqiahgrnfjdnbma.supabase.co"||!accountId)throw Error();
@@ -40,7 +40,7 @@ Deno.serve(async req => {
   if(!await authorize())return respond(403,{});
   if(body.action==="access")return respond(200,{localPayroll:true});
   const credential={accountId,partnerId:env("FLO_NEXT_ARKETA_PARTNER_ID"),apiKey:env("FLO_NEXT_ARKETA_READ_KEY")};
-  if(direct||["icloud_status","icloud_disconnect","school_enable","school_disable","personal_week"].includes(body.action)){
+  if(direct||["icloud_status","icloud_disconnect","inbox_enable","inbox_disable","personal_week"].includes(body.action)){
    const data=await directIcloud(body,accountId,projectUrl,authorize);
    if(!await authorize())return respond(403,{});
    if(data!==null)return respond(data.error?422:200,data);
