@@ -76,18 +76,21 @@ grant execute on function flo_next_stage.reminder_autonomy_permission(uuid,text,
 -- If anything in that inner operation fails, roll it back and retain the ordinary manual proposal.
 create function flo_next_stage.finish_turn_with_reminder_autonomy(p_account uuid,p_turn text,p_lease uuid,p_result jsonb)
 returns jsonb language plpgsql security invoker set search_path=pg_catalog,flo_next_stage as $$
-declare receipt jsonb; scheduled jsonb; proposal jsonb;
+declare receipt jsonb; scheduled jsonb; proposal jsonb; stored_result jsonb;
  g flo_next_stage.account_gate%rowtype; j flo_next_stage.turns%rowtype;
  c flo_next_stage.reminder_control%rowtype; a flo_next_stage.reminder_autonomy_grant%rowtype;
  d flo_next_stage.push_pilot_devices%rowtype; wall timestamp; due timestamptz;
  utc_text text; zone text; msg text; zone_label text; t timestamptz; matches integer;
 begin
- receipt:=flo_next_stage.finish_turn(p_account,p_turn,p_lease,p_result);
+ -- The server controller generates this internal marker after validating a single action plan.
+ -- It is not a model field, not a browser input, and never stored in or returned with chat history.
+ stored_result:=p_result-'executionCandidate';
+ receipt:=flo_next_stage.finish_turn(p_account,p_turn,p_lease,stored_result);
  if receipt->'committed' is distinct from 'true'::jsonb then return receipt;end if;
  -- The first private test handles only a simple creation, not ambiguous/mixed writes.
  if p_result#>>'{proposal,kind}' is distinct from 'reminder_create'
   or p_result->>'status' is distinct from 'answered'
-  or p_result->>'answer' is distinct from 'I can do that. Just confirm the time and message below.'
+  or p_result->>'executionCandidate' is distinct from 'routine_reminder_v1'
   or p_result->'sources' is distinct from '[]'::jsonb or p_result->'drafts' is distinct from '[]'::jsonb
   or p_turn !~ '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$' then return receipt;end if;
  begin
@@ -97,7 +100,7 @@ begin
   if not found or not c.autonomy_enabled or not c.enabled or c.pilot_kind<>'conversation'
    or c.pilot_until is null or c.pilot_started_at is null or not flo_next_stage.reminder_ready()
    or not g.enabled or not g.background_enabled or j.epoch<>g.epoch or j.state<>'complete'
-   or j.created_at<c.pilot_started_at or j.result is distinct from p_result
+   or j.created_at<c.pilot_started_at or j.result is distinct from stored_result
    or g.scope#>'{sources,studio}' is distinct from 'true'::jsonb
    or g.scope#>'{backgroundSources,studio}' is distinct from 'true'::jsonb then return receipt;end if;
   select * into a from flo_next_stage.reminder_autonomy_grant where account_id=p_account for update;
@@ -131,7 +134,7 @@ begin
    when 'America/New_York' then 'Eastern time' when 'America/Los_Angeles' then 'Pacific time'
    when 'America/Phoenix' then 'Arizona time' when 'America/Anchorage' then 'Alaska time'
    when 'Pacific/Honolulu' then 'Hawaii time' else 'UTC' end;
-  update flo_next_stage.turns set result=(p_result-'proposal')||jsonb_build_object(
+  update flo_next_stage.turns set result=(stored_result-'proposal')||jsonb_build_object(
     'answer','You got it. Set for '||to_char(wall,'FMMon FMDD, FMHH12:MI AM')||' '||zone_label||': '||msg)
    where account_id=p_account and turn_id=p_turn and state='complete' and epoch=g.epoch;
   if not found then raise exception 'invalid_reminder_receipt';end if;
