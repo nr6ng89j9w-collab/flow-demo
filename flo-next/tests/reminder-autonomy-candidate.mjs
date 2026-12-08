@@ -1,0 +1,26 @@
+// Local deterministic tests only; no network, real credentials, or provider delivery.
+import {readFileSync} from "node:fs";
+const edge=JSON.parse(readFileSync(new URL("../backend/reminder-autonomy-edge-candidate.json",import.meta.url),"utf8")),client=JSON.parse(readFileSync(new URL("../backend/reminder-autonomy-client-candidate.json",import.meta.url),"utf8"));
+const strip=x=>x.replace(/^import .*;\s*$/gm,"").replace(/\bexport\s+(?=(?:async\s+)?function|const|class|\{)/g,"").replace(/^\s*\{[^;\n]+\};\s*$/gm,"");
+const s=edge.files.find(x=>x.name==="reminder-service.mjs").content;
+const {makeReminderService,verifiedAutonomyPermission}=new Function("REMINDER_ZONES","resolveReminderWallTime","reminderTimeInRange","normalizeSubscription",strip(s)+"\nreturn {makeReminderService,verifiedAutonomyPermission};")(["UTC"],()=>{throw Error("not used")},()=>false,v=>v?.endpoint==="https://example.invalid/synthetic"?v:null);
+const checks=[],check=(b,n)=>{if(!b)throw Error(n);checks.push(n)};
+const id="12345678-1234-4234-8234-123456789abc",calls=[],base={available:true,enabled:false,expiresAt:"2026-12-08T15:27:23Z"},sub={endpoint:"https://example.invalid/synthetic"};
+let mode="normal",enabled=false;
+const svc=makeReminderService({authenticate:async t=>t==="mock-user"?{accountId:id}:null,userRpc:async(a,act,p)=>{calls.push({a,act,p});if(mode==="bad")return {...base,unexpected:true};if(act==="auto_enable")enabled=true;if(act==="auto_disable")enabled=false;return {...base,enabled};},workerRpc:async()=>{throw Error("No worker use")},send:async()=>{throw Error("No send")},hash:async()=> "a".repeat(64),URLImpl:URL});
+let r=await svc.manage("not-authenticated",{action:"auto_enable",subscription:sub,approved:true});check(r.http===401&&calls.length===0,"Authentication before permission");
+r=await svc.manage("mock-user",{action:"auto_enable",subscription:sub,approved:false});check(r.http===400&&calls.length===0,"Grant requires explicit approval");
+r=await svc.manage("mock-user",{action:"auto_enable",subscription:sub,approved:true,accountId:id});check(r.http===400&&calls.length===0,"Reject client-selected account");
+r=await svc.manage("mock-user",{action:"auto_enable",subscription:{endpoint:"invalid"},approved:true});check(r.http===400&&calls.length===0,"Device check required");
+r=await svc.manage("mock-user",{action:"auto_status"});check(r.http===200&&r.body.enabled===false&&calls.at(-1).act==="auto_status","Read status");
+r=await svc.manage("mock-user",{action:"auto_enable",subscription:sub,approved:true});check(r.http===200&&r.body.enabled===true&&calls.at(-1).a===id&&calls.at(-1).p.endpointHash==="a".repeat(64)&&!Object.hasOwn(calls.at(-1).p,"subscription"),"Scope grant to authenticated account and device hash");
+r=await svc.manage("mock-user",{action:"auto_disable",approved:false});check(r.http===400,"Explicit revoke");
+r=await svc.manage("mock-user",{action:"auto_disable",approved:true});check(r.http===200&&r.body.enabled===false,"Revocation receipt");
+mode="bad";r=await svc.manage("mock-user",{action:"auto_status"});check(r.http===503,"Malformed permission receipt fails closed");
+check(!verifiedAutonomyPermission({available:false,enabled:true,expiresAt:null}),"Inconsistent permission rejected");
+check(!verifiedAutonomyPermission({...base,expiresAt:"bad"}),"Invalid expiry rejected");
+check(verifiedAutonomyPermission({available:false,enabled:false,expiresAt:null})?.enabled===false,"Inactive state");
+check(client.index.indexOf('window.confirm("Allow Flo')<client.index.indexOf('api({action:"auto_enable",subscription:sub,approved:true}'),"User gesture before grant");
+new Function(client.index.split("<script>")[1].split("</script>")[0]);new Function(client.serviceWorker);
+for(const c of checks)console.log("PASS "+c);
+console.log(checks.length+" mocked permission and UI checks passed; no real grants, writes or notifications.");
