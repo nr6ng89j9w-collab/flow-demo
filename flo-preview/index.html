@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://imtxvyqiahgrnfjdnbma.supabase.co; manifest-src 'self'; img-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://imtxvyqiahgrnfjdnbma.supabase.co; manifest-src 'self'; img-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="theme-color" content="#FFC2F9">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="../app/flo-icon-brand-180.png">
@@ -148,7 +148,7 @@ main.chat-open #messages{flex:1 1 auto;padding-top:18px}
 main.chat-open{display:flex;flex-direction:column;height:100dvh;max-width:720px;margin:auto;padding-bottom:0}
 .flo-masthead .flo-build{width:auto;min-width:0;font-size:13px;padding:8px 12px;background:#191619;color:#f3c6ec}
 .flo-utility:empty{display:none}
-#todayView,#settingsView,#legacyView{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+#todayView,#settingsView,.work-view{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 #todayView{padding:22px 3px 32px}
 #todayView h1{font-size:clamp(30px,7vw,42px);letter-spacing:-.055em;margin:5px 0 20px}
 #todayDate{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#726771}
@@ -163,32 +163,11 @@ main.chat-open{display:flex;flex-direction:column;height:100dvh;max-width:720px;
 #floNav button{width:20%;display:grid;justify-items:center;gap:3px;padding:4px 0;background:transparent;border:0;color:#d5cfd3;font:600 11px system-ui}
 #floNav svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #floNav button[aria-current]{color:#f1b9df}
-#legacyView:not([hidden]){display:flex;flex-direction:column}#legacyFrame{border:0;width:100%;flex:1;min-height:0}
-#studioSignIn{font-size:13px;color:#695d67}#backToday{text-align:left;align-self:flex-start}
+#backToday{text-align:left;align-self:flex-start}
 #settingsView .quiet{display:block;margin:8px 0}
 main.chat-open #chat{flex:1;min-height:0}
 </style><style id="workspaceTheme">
 :root{--ink:#211d20;--berry:#814166;--edge:#e7dfe5;--wash:#f8f4f7;--muted:#706771}
-.flo-workspace,.flo-workspace body{background:white;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-.flo-workspace *,#settingsView *{box-sizing:border-box}
-.flo-workspace #addCommitment,.flo-workspace #floUpdateNotice,.flo-workspace #floVersionPanel{display:none!important}
-.flo-workspace main{max-width:700px;margin:auto;padding:16px 3px 28px!important}
-.flo-workspace #dashboard,.flo-workspace #floShell,.flo-workspace .flo-view{margin:0;padding:0;border:0;box-shadow:none}
-.flo-workspace h1,#settingsView h1,#todayView h1,#memoryPanel h1{font-size:clamp(29px,7vw,36px);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-weight:700;letter-spacing:-.045em;line-height:1.12;margin:6px 0 20px}
-.flo-workspace h2,.flo-workspace h3,#settingsView h2,#todayView h2{letter-spacing:-.025em;line-height:1.25}
-.flo-workspace h2,.flo-workspace h3{font-size:18px}
-.flo-workspace .flo-paper,.flo-workspace .management-block,.flo-workspace .flo-details,.flo-workspace #payrollWork{border:1px solid var(--edge);background:#fff;border-radius:16px;padding:15px;margin:0 0 12px;box-shadow:none}
-.flo-workspace .flo-paper .flo-paper,.flo-workspace .flo-paper .management-block{border:0;border-radius:0;padding:6px 0;background:transparent}
-.flo-workspace .flo-paper h3,.flo-workspace .management-block h3{background:transparent;color:var(--ink);padding:0;margin:0 0 10px}
-.flo-workspace .flo-paper summary,.flo-workspace details summary{font-size:15px;line-height:1.4;color:var(--berry);min-height:38px;padding:8px 0;font-weight:600;background:transparent}
-.flo-workspace .caption,.flo-workspace .hint{font-size:13px;color:var(--muted);line-height:1.45}
-.flo-workspace input,.flo-workspace select,.flo-workspace textarea{max-width:100%;min-width:0;box-sizing:border-box;font-size:16px;border-radius:12px}
-.flo-workspace button,.flo-workspace input[type=file]::file-selector-button{border-radius:12px}
-.flo-workspace .flo-quick-actions{gap:10px;margin-bottom:16px}
-.flo-workspace #scheduleOrganizerBody details{border:0;border-top:1px solid var(--edge);padding:4px 0;border-radius:0}
-.flo-workspace #studioMount .management-block,.flo-workspace #payrollWork .management-block{margin-top:12px}
-.flo-workspace .flo-link,.flo-workspace .text-link{color:var(--berry)}
-.flo-workspace .flo-quick-actions button,.flo-workspace input,.flo-workspace select{min-height:44px}
 #settingsView,#memoryPanel{padding:20px 3px 24px}
 #settingsView .prefs{margin:0 0 20px}
 #settingsView .prefs h2,#todayView h2{font-size:16px;color:var(--berry);margin:18px 0 8px}
@@ -200,9 +179,6 @@ main.chat-open #chat{flex:1;min-height:0}
 #settingsView .push-pilot{border:0;border-top:1px solid var(--edge);border-radius:0;padding:10px 0}
 #settingsView .beta-info[open]{padding-bottom:12px}
 #backToday{min-height:40px}#floNav{margin:0 calc(-1 * var(--page-gutter,20px));padding-top:6px}
-.flo-workspace #viewPayroll #payrollWork{border:0;padding:0;margin:0}
-.flo-workspace #dashboard #floShell #scheduleOrganizer>h3,.flo-workspace #dashboard #floShell #commitmentPanel>h3{background:none;padding:0;color:var(--ink)}
-.flo-workspace #payrollImport>h2{border:0;padding:0}
 main.chat-open{--page-gutter:clamp(14px,4vw,20px);padding-inline:var(--page-gutter)}
 .flo-header{margin-inline:calc(-1 * var(--page-gutter,20px))}
 #discussBrief{background:var(--wash);border-color:var(--edge)}
@@ -210,7 +186,17 @@ main.chat-open{--page-gutter:clamp(14px,4vw,20px);padding-inline:var(--page-gutt
 #messages .draft-card h3{font-size:17px;margin:2px 0 8px}
 #messages .draft-card textarea{border:0;background:var(--wash);padding:12px;line-height:1.4;min-height:80px}
 #memoryPanel{overflow:auto;min-height:0}#memoryPanel .quiet{min-height:40px}
-</style></head><body><main>
+.work-view{padding:20px 3px 32px;color:var(--ink)}
+.work-view h1,#settingsView h1,#memoryPanel h1{font-size:32px;letter-spacing:-.05em;margin:0 0 18px}
+.work-view h2{font-size:17px;color:var(--berry);margin:18px 0 8px}
+.work-view h3{font-size:15px;margin:18px 0 2px}
+.work-view .task-link{min-height:46px;line-height:1.45}
+.work-view .summary-stat{font-size:22px;letter-spacing:-.03em;font-weight:650}
+.work-view .caption,.work-view .hint{color:var(--muted);font-size:14px;line-height:1.5}
+.work-view input:not([type=checkbox]),.work-view select{width:100%;min-width:0;max-width:100%;font-size:16px}
+.work-view .pay-row,.work-view .pay-proof-mini-row{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--edge)}
+.work-view .management-block{padding:0 0 15px}.work-view button{margin:6px 0}
+</style><script src="./payroll.js?v=1"></script></head><body><main>
 <header class="flo-header"><div class="flo-masthead"><div class="flo-mark"><svg viewBox="0 0 489 860" role="img" aria-label="Flo."><path fill="#171717" fill-rule="evenodd" d="M484 477L478 473L469 475L459 485L459 492L471 494L478 491L484 484ZM272 454L280 471L293 483L311 488L326 485L344 473L359 450L382 451L404 445L431 430L462 401L467 392L466 387L460 382L455 382L433 404L412 420L387 431L368 433L364 431L364 384L357 362L349 352L343 349L332 348L326 350L315 359L308 370L303 370L295 375L279 394L270 421ZM304 392L309 410L318 425L341 443L335 454L325 464L315 469L305 468L300 465L294 458L289 445L288 428L291 413ZM334 367L340 370L345 383L345 423L332 412L324 395L326 377ZM202 122L192 122L180 131L168 149L154 179L127 261L101 367L92 370L49 373L43 380L44 387L49 391L94 388L95 391L54 567L14 765L4 832L5 849L11 855L18 855L24 850L33 829L32 822L25 817L33 765L69 586L114 389L116 386L188 378L194 372L194 366L189 360L121 367L120 364L126 341L159 286L182 240L200 196L211 153L210 132ZM191 149L189 167L181 193L167 228L146 270L145 266L163 208L177 173ZM341 4L331 5L323 11L312 26L298 54L273 125L251 208L199 430L159 624L145 712L146 732L154 738L165 732L174 711L172 703L166 699L180 614L217 435L266 225L292 183L321 127L347 58L352 20L349 10ZM332 31L328 56L318 86L287 152L287 144L305 87L319 53Z"/></svg></div><span class="flo-tagline">Flow · Logistics · Organization</span><button type="button" id="settingsButton" class="flo-build" hidden>Settings</button></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
 <section id="login" class="panel">
 <h1>Welcome to Flo.</h1><button type="button" class="quiet" id="previousLogin" hidden>Return to previous app</button><p class="muted">Sign in with your Flo Next account to open Today.</p>
@@ -223,8 +209,10 @@ main.chat-open{--page-gutter:clamp(14px,4vw,20px);padding-inline:var(--page-gutt
 </section>
 <section id="memoryPanel" class="panel" hidden><h1>Saved memory</h1><p class="muted">Only notes you deliberately save are retained beyond the recent chat window. Flo can use relevant notes in her responses. Do not save passwords, financial details, or private client information.</p><div id="memoryStatus" role="status" class="muted"></div><div id="memoryRoutine" class="push-pilot" hidden><strong>Remember what I ask</strong><p class="hint">Optional: save preferences, communication style, and routine business policies you explicitly ask Flo to remember, without an approval card. This does not collect ordinary conversations, authorize other actions, or overwrite existing notes. Turn it off anytime. Existing saved notes remain until you choose to forget them.</p><div class="push-controls"><button type="button" class="quiet" id="memoryRoutineEnable" disabled>Allow routine memory</button><button type="button" class="quiet" id="memoryRoutineDisable" disabled>Turn off</button></div><p class="hint" id="memoryRoutineStatus" role="status"></p></div><div id="memoryNotes"></div><form id="memoryForm" hidden><label for="memoryCategory">Category</label><select id="memoryCategory"><option value="business">Business policy</option><option value="preference">Preference</option><option value="personality">Communication style</option><option value="identity">Role or identity</option><option value="experience">Experience</option></select><label for="memoryText">What should Flo remember?</label><textarea id="memoryText" maxlength="400" rows="3" required></textarea><button id="memorySave" type="submit">Save note</button></form><button id="memoryBack" class="quiet" type="button">Back to Settings</button></section>
 <section id="todayView" hidden><div id="todayDate"></div><h1 id="greeting">Welcome back.</h1><button id="startAsk">Ask Flo anything <span aria-hidden="true">→</span></button><h2>Morning brief</h2><button id="discussBrief" disabled><div id="briefBody">Checking today’s update…</div><strong>Discuss with Flo →</strong></button><h2>Needs your attention</h2><div id="todayTasks">Checking assignments…</div></section>
-<section id="legacyView" hidden><p id="studioSignIn">Sign in to your studio workspace to continue.</p><button class="quiet" id="workspaceBack" hidden>Back</button><iframe id="legacyFrame" title="Studio workspace"></iframe></section>
-<section id="settingsView" hidden><h1>Settings</h1><section class="prefs"><h2>Assistant</h2><div id="assistantControls"></div></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button class="quiet" id="studioSettings">Studio account &amp; connections</button></div></section><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></section>
+<section id="scheduleView" class="work-view" hidden><h1>Calendar</h1><h2>Upcoming studio classes</h2><p class="hint">Next seven days · Oklahoma City time</p><div id="scheduleRows" aria-live="polite"></div><button class="quiet" id="refreshSchedule">Refresh classes</button><h2>Assignments</h2><div id="calendarTasks"></div><button class="quiet" id="addTask">Add a task with Flo</button></section>
+<section id="studioView" class="work-view" hidden><h1>Studio</h1><h2>Today’s remaining classes</h2><div id="studioRows" aria-live="polite"></div><button class="quiet" id="refreshStudio">Refresh bookings</button></section>
+<section id="payrollView" class="work-view" hidden=""><div class="flo-ask-heading"><h1>Payroll</h1></div><div id="payrollAccessNote" class="flo-paper" hidden="">Payroll is available to the studio owner and development collaborator for local review.</div><div id="payrollWork" hidden=""><div id="payrollImport" class="flo-paper"><h2>Prepare payroll</h2><p>Choose an Arketa payroll report to review instructor payments.</p><label for="payFile">Payroll report (.xlsx or .csv)</label><input id="payFile" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><button id="payOpenFile" type="button" disabled="">Open report</button><p id="payFileName" class="caption" role="status"></p><button type="button" id="paySample" class="flo-link" hidden="">Try a sample</button><p class="caption">Your report stays on this device for this session. It is not uploaded or sent to AI.</p><p id="payImportStatus" role="status" class="caption"></p></div><div id="payMap" class="flo-paper" hidden=""><h2>Report opened, but needs setup</h2><p>Flo can read this file, but could not confidently identify the final instructor payments. No checks have been prepared.</p><p class="caption" id="payMapStatus" role="status"></p><button type="button" id="payChooseAnother" class="secondary">Choose another report</button><details id="payManualOptions" class="flo-details"><summary>Advanced import setup</summary><p>Only use this if you know which fields contain the final compensation totals.</p><label for="paySheet">Summary sheet</label><select id="paySheet"></select><label for="payHeaderRow">Header row number</label><input id="payHeaderRow" type="number" min="1" max="50" step="1" value="1"><div class="flo-quick-actions"><div><label for="payNameColumn">Instructor</label><select id="payNameColumn"></select></div><div><label for="payAmountColumn">Final pay amount</label><select id="payAmountColumn"></select></div></div><div class="flo-quick-actions"><div><label for="payStart">Period starts</label><input type="date" id="payStart"></div><div><label for="payEnd">Period ends</label><input type="date" id="payEnd"></div></div><label for="payExpected">Arketa's report total ($)</label><input id="payExpected" inputmode="decimal" placeholder="0.00" autocomplete="off"><label class="studio-toggle"><input id="payFinalConfirm" type="checkbox"><span>I selected final compensation totals, including adjustments, and excluded session detail.</span></label><button id="payReview" type="button">Review payroll</button></details></div><div id="payReviewPanel" hidden=""><div class="flo-brief"><div class="eyebrow" id="payReviewPeriod"></div><h2 class="pay-total" id="payReviewTotal"></h2><p id="payReviewCount"></p><p class="caption" id="payReconcile"></p></div><div class="flo-paper" id="payReviewRows"></div><div class="flo-paper" id="payReviewDates" hidden=""><h3>Pay period</h3><p id="payReviewRange" class="pay-period-range" hidden=""></p><div id="payReviewDateFields"><p class="caption">Confirm the dates from the report.</p><div class="pay-date-fields"><div><label for="payReviewStart">Starts</label><input type="date" id="payReviewStart"></div><div><label for="payReviewEnd">Ends</label><input type="date" id="payReviewEnd"></div></div></div></div><label class="studio-toggle"><input id="payApproveConfirm" type="checkbox"><span>I checked these amounts against the original report.</span></label><button type="button" id="payApprove" disabled="">Approve print proof</button><p class="caption">Pilot: unsigned, non-negotiable proof only. Actual check stock, tax treatment, payment history and remote printer are not verified.</p><button type="button" id="payStartOver" class="flo-link">Start over</button></div><div id="payApprovedPanel" class="flo-paper" hidden=""><h2>Ready to print</h2><p id="payApprovedText"></p><div id="payProofPreview" class="pay-proof-preview"></div><button id="payPrint" type="button">Share / print PDF</button><button id="paySavePDF" type="button" class="secondary">Save PDF</button><p class="caption">Choose Print in the iPhone share menu. If it isn't available, save the PDF to Files, open it, then tap Share → Print. Plain paper proof only; no payment is made.</p><button id="payBack" type="button" class="flo-link">Back to review</button></div><p id="payActionStatus" role="status" class="caption"></p></div></section><div id="payrollPrintProof" hidden></div>
+<section id="settingsView" hidden><h1>Settings</h1><section class="prefs"><h2>Assistant</h2><div id="assistantControls"></div></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"></div></section><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></section>
 <section id="chat" hidden><button id="backToday" class="quiet" hidden>‹ Today</button>
 <h1 class="thread-title">Conversation with Flo</h1>
 <div id="messages" role="log" aria-live="polite"></div>
@@ -654,7 +642,7 @@ async function api(body,endpoint="flo-next-user"){
   if(!refreshed.ok){resetView();$("loginError").textContent="Please sign in again to recover your request.";throw Error("signed_out")}
   session=acceptSession(refreshed.data);
  }
- if(!["morning-rpc","flo-next-user","flo-next-assignments","flo-next-push","flo-next-reminders"].includes(endpoint))throw Error("invalid_endpoint");
+ if(!["morning-rpc","flo-next-user","flo-next-assignments","flo-next-push","flo-next-reminders","flo-next-workspace"].includes(endpoint))throw Error("invalid_endpoint");
  const r=await jsonRequest(endpoint==="morning-rpc"?"/rest/v1/rpc/flo_next_morning_brief":"/functions/v1/"+endpoint,body,session.access);
  if(e!==epoch)throw Error("signed_out");
  if(r.status===401){resetView();$("loginError").textContent="Your session expired. Please sign in again.";throw Error("signed_out")}
@@ -1297,8 +1285,8 @@ document.addEventListener("visibilitychange",()=>{
 // Local-only recovery while visible catches a missed focus/message event. No server polling.
 setInterval(()=>{if(session&&!document.hidden)void recoverClickInbox();},4000);
 
-let settingsOrigin="today",askOrigin=null,screen="today",todayOffset=0,preparedBrief=null,legacyObserver=null,lastLegacyTab=null;
-const studioTabs=["schedule","studio","payroll","connections"];
+let settingsOrigin="today",askOrigin=null,screen="today",todayOffset=0,preparedBrief=null,workspaceRequest=0;
+setupPayroll();
 function showBrief(ready,status){
  preparedBrief=ready||null;
  const body=$("briefBody");body.replaceChildren();
@@ -1307,66 +1295,77 @@ function showBrief(ready,status){
 }
 function view(name){
  if(!session)return;
- if(name==="settings"&&screen!=="settings"&&screen!=="connections"&&screen!=="memory")settingsOrigin=screen;
+ if(name==="settings"&&screen!=="settings"&&screen!=="memory")settingsOrigin=screen;
  if(name==="ask"&&screen!=="ask")askOrigin=screen;
  if(screen==="today")todayOffset=$("todayView").scrollTop;
  screen=name;
- $("todayView").hidden=name!=="today";$("legacyView").hidden=!studioTabs.includes(name);
+ $("todayView").hidden=name!=="today";for(const tab of ["schedule","studio","payroll"])$(tab+"View").hidden=name!==tab;
  $("chat").hidden=name!=="ask";$("settingsView").hidden=name!=="settings";$("memoryPanel").hidden=true;
- $("backToday").hidden=name!=="ask"||askOrigin!=="today";
- $("settingsButton").textContent=["settings","connections","memory"].includes(name)?"Done":"Settings";
+ $("backToday").textContent="‹ "+({today:"Today",studio:"Studio",schedule:"Calendar"}[askOrigin]||"Today");$("backToday").hidden=name!=="ask"||!["today","studio","schedule"].includes(askOrigin);
+ $("settingsButton").textContent=["settings","memory"].includes(name)?"Done":"Settings";
  $("settingsButton").setAttribute("aria-label",$("settingsButton").textContent);
  for(const button of $("floNav").querySelectorAll("button")){
   if(button.dataset.floTab===name)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
  }
  if(name==="today"){$("todayView").scrollTop=todayOffset;void morning();void todayTasks();}
- if(studioTabs.includes(name)){
-  $("workspaceBack").hidden=true;
-  const frame=$("legacyFrame");
-  frame.title={schedule:"Calendar",studio:"Studio",payroll:"Payroll",connections:"Studio account and connections"}[name];
-  if(!frame.getAttribute("src"))frame.src="../app/";else syncStudioTab();
- }
+ if(name==="schedule"||name==="studio")void loadWorkspace(name);
+ if(name==="schedule")void calendarTasks();
+ if(name==="payroll"&&!payAllowed)void openPayroll();
  if(name==="ask")requestAnimationFrame(scrollReply);
 }
-function syncStudioTab(){
- const frame=$("legacyFrame"),doc=frame.contentDocument;
- if(!doc||!studioTabs.includes(screen)||!doc.getElementById("dashboard"))return;
- const logged=!doc.getElementById("dashboard").hidden;
- $("studioSignIn").hidden=logged;
- if(!logged){lastLegacyTab=null;return}
- if(lastLegacyTab!==screen||doc.getElementById({schedule:"viewSchedule",studio:"viewStudio",payroll:"viewPayroll",connections:"viewSettings"}[screen]).hidden){
-  lastLegacyTab=screen;frame.contentWindow.openFloTab(screen==="connections"?"settings":screen);
- }
+async function openPayroll(){
+ const e=epoch, note=$("payrollAccessNote");note.hidden=false;note.textContent="Checking access…";
+ try{
+  const r=await api({action:"access"},"flo-next-workspace");
+  if(e!==epoch)return;
+  if(!r.ok||!r.data?.localPayroll)throw Error();
+  enableLocalPayroll();
+ }catch{if(e===epoch)note.textContent="Payroll is unavailable. Reopen this tab to retry.";}
 }
-$("legacyFrame").onload=()=>{
- const frame=$("legacyFrame"),doc=frame.contentDocument;
- if(!doc?.getElementById("dashboard"))return;
- const css=doc.createElement("style");css.textContent="header,#floNav,.foot,.preview-entry{display:none!important}main{padding-top:16px!important;padding-bottom:22px!important}";css.textContent+="\n"+$("workspaceTheme").textContent;doc.documentElement.classList.add("flo-workspace");doc.head.append(css);
- const payrollIntro=doc.querySelector("#payrollImport>p");if(payrollIntro)payrollIntro.textContent="Choose the Arketa report to review instructor payments.";
- const version=doc.querySelector("#viewPayroll h1")?.parentElement?.querySelector("small,.caption");if(version)version.hidden=true;
- const settings=doc.getElementById("viewSettings"),connections=doc.getElementById("connectionsGroup");
- if(settings&&connections){
-  settings.querySelector("h1").textContent="Studio account";
-  settings.insertBefore(connections,settings.querySelector("h1").nextSibling);
-  const more=doc.createElement("details"),summary=doc.createElement("summary");
-  more.className="flo-details";summary.textContent="More studio settings";more.append(summary);settings.append(more);
-  for(const id of ["notificationSettings","intelligenceGroup","advancedMount","devMount"]){
-   const group=doc.getElementById(id);if(group&&group.parentElement===settings)more.append(group);
+function actionRow(parent,label,context){
+ const b=document.createElement("button");b.className="task-link";b.textContent=label;b.onclick=()=>discuss(context);parent.append(b);
+}
+async function calendarTasks(){
+ const e=epoch,box=$("calendarTasks");box.textContent="Checking assignments…";
+ try{
+  const r=await api({action:"list"},"flo-next-assignments");if(e!==epoch)return;
+  if(!r.ok||!Array.isArray(r.data?.tasks))throw Error();
+  const tasks=r.data.tasks.filter(t=>taskValid(t)&&!["completed","canceled"].includes(t.status)).sort((a,b)=>(a.due_date||"9999").localeCompare(b.due_date||"9999"));
+  box.replaceChildren();if(!tasks.length)box.textContent="You’re caught up.";
+  for(const t of tasks)actionRow(box,t.title+(t.due_date?" · "+t.due_date:""),t.title);
+ }catch{if(e===epoch)box.textContent="Assignments couldn’t load.";}
+}
+async function loadWorkspace(tab){
+ const seq=++workspaceRequest,e=epoch,box=$(tab==="schedule"?"scheduleRows":"studioRows");
+ box.textContent="Checking bookings…";
+ try{
+  const r=await api({action:"schedule"},"flo-next-workspace");
+  if(e!==epoch||seq!==workspaceRequest)return;
+  if(!r.ok||!Array.isArray(r.data?.schedule?.records))throw Error();
+  const data=r.data.schedule,tz={timeZone:"America/Chicago"};
+  const day=d=>new Intl.DateTimeFormat("en-CA",{...tz,year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
+  const rows=data.records.filter(x=>tab==="schedule"||day(new Date(x.start_time))===day(new Date()));
+  box.replaceChildren();
+  if(data.has_more!==false||data.invalid>0)orgText(box,"p","Partial schedule · some sessions may be missing.","hint");
+  if(!rows.length)orgText(box,"p","No upcoming sessions in the available schedule.");
+  let previous="";
+  if(tab==="studio"&&rows.length){
+   const filled=rows.reduce((n,x)=>n+x.booked,0),total=rows.reduce((n,x)=>n+x.capacity,0);
+   orgText(box,"p",filled+" of "+total+" spots booked across "+rows.length+" sessions.","summary-stat");
   }
- }
- const reporting=doc.getElementById("kpiPanel");
- if(reporting){const heading=reporting.querySelector("h2,h3");if(heading)heading.textContent="Performance";}
- legacyObserver?.disconnect();legacyObserver=new MutationObserver(records=>{
-  if(records.some(record=>record.target===doc.getElementById("dashboard")))syncStudioTab();
-  const nested=studioTabs.includes(screen)&&!doc.getElementById("viewAsk").hidden&&!doc.getElementById("dashboard").hidden;
-  $("workspaceBack").hidden=!nested;
-  if(nested)$("workspaceBack").textContent="‹ "+{schedule:"Calendar",studio:"Studio",payroll:"Payroll",connections:"Settings"}[screen];
- });
- legacyObserver.observe(doc.getElementById("viewAsk"),{attributes:true,attributeFilter:["hidden"]});
- $("workspaceBack").onclick=()=>{lastLegacyTab=null;syncStudioTab()};
- legacyObserver.observe(doc.getElementById("dashboard"),{attributes:true,attributeFilter:["hidden"]});
- lastLegacyTab=null;syncStudioTab();
-};
+  for(const row of rows){
+   const d=new Date(row.start_time),date=d.toLocaleDateString("en-US",{...tz,weekday:"short",month:"short",day:"numeric"});
+   if(tab==="schedule"&&date!==previous)orgText(box,"h3",date);
+   previous=date;
+   const time=d.toLocaleTimeString("en-US",{...tz,hour:"numeric",minute:"2-digit"});
+   const line=time+" · "+(row.promotion_class||"Studio session")+" · "+row.booked+"/"+row.capacity+" booked";
+   actionRow(box,line,date+" · "+line);
+  }
+ }catch{if(e===epoch&&seq===workspaceRequest)box.textContent="Bookings couldn’t load. Tap Refresh to try again.";}
+}
+$("refreshSchedule").onclick=()=>void loadWorkspace("schedule");
+$("refreshStudio").onclick=()=>void loadWorkspace("studio");
+$("addTask").onclick=()=>{view("ask");$("question").value="Add a task to ";$("question").focus();};
 async function todayTasks(){
  const e=epoch;try{
   const r=await api({action:"list"},"flo-next-assignments");if(e!==epoch)return;
@@ -1384,8 +1383,8 @@ function discuss(text){
 }
 $("discussBrief").onclick=()=>{if(preparedBrief)discuss(preparedBrief.result.answer)};
 $("startAsk").onclick=()=>{view("ask");$("question").focus()};
-$("backToday").onclick=()=>view("today");
-$("settingsButton").onclick=()=>view(["settings","memory","connections"].includes(screen)?settingsOrigin:"settings");
+$("backToday").onclick=()=>view(askOrigin||"today");
+$("settingsButton").onclick=()=>view(["settings","memory"].includes(screen)?settingsOrigin:"settings");
 $("floNav").onclick=e=>{const b=e.target.closest("[data-flo-tab]");if(b)view(b.dataset.floTab)};
 function startPreview(){
  $("floNav").hidden=false;$("settingsButton").hidden=false;
@@ -1396,8 +1395,8 @@ function startPreview(){
  todayOffset=0;screen="";view("today");
 }
 function clearPreview(){
- for(const id of ["todayView","legacyView","settingsView","floNav","settingsButton","backToday"])$(id).hidden=true;
- legacyObserver?.disconnect();lastLegacyTab=null;$("legacyFrame").removeAttribute("src");$("studioSignIn").hidden=false;
+ for(const id of ["todayView","scheduleView","studioView","payrollView","settingsView","floNav","settingsButton","backToday"])$(id).hidden=true;
+ workspaceRequest++;resetPayroll();for(const id of ["calendarTasks","studioRows","scheduleRows"])$(id).replaceChildren();
  preparedBrief=null;$("briefBody").replaceChildren();$("todayTasks").replaceChildren();screen="";todayOffset=0;
 }
 
@@ -1411,7 +1410,7 @@ $("memoryOpen").textContent="Saved memory";
 $("recoverOld").textContent="Recover previous request";
 $("recoverOld").addEventListener("click",()=>view("ask"),true);
 $("remindersOpen").addEventListener("click",()=>view("ask"),true);
-$("studioSettings").onclick=()=>view("connections");
+
 
 $("memoryOpen").addEventListener("click",()=>{
  if($("memoryPanel").hidden){view("ask");return;}
