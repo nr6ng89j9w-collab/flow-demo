@@ -1,33 +1,27 @@
 # Flo Next — development handoff
 
-Updated December 7, 2026. Beta 9.1 presentation refresh; Beta 9 intelligence unchanged.
+Updated December 7, 2026. Beta 9.2 conversation-quality correction; original pink-and-gray Beta 9.1 presentation retained.
 
 ## Mandatory first step
-Read [ARCHITECTURE.md](ARCHITECTURE.md) before touching any code. Chad explicitly rejected phrase-dependent routing; do not reintroduce it. His priority is a natural-language executive assistant, not interface polish. Preserve original Flo and the isolated staging beta.
+Read [ARCHITECTURE.md](ARCHITECTURE.md) before touching code. All natural language goes through one model controller. Never patch phrase lists. Chad prefers a relaxed, concise human texting style; answer the question first. Preserve original Flo and isolated staging.
 
 ## Current source and deployments
-- UI: `flo-next/index.html`, Beta 9.1, presentation commit `1767c93708160a4927868e6378235dcce960fe0c`. Client blob `628076d60fe7f385b21c2ed299303950c937d83f`. Restored the exact original logo from `app/index.html`, pink user/gray assistant bubbles, rounded composer and white background. Existing management buttons remain; no legacy dashboard navigation imported. JavaScript, CSP and all existing element IDs unchanged byte-for-byte or identically as applicable.
-- Versioned backend: `flo-next/backend/core-beta9.json` (blob `86e9b2f1872019c20ae06e2ef90fdeabf1cda543`). Both deployed functions re-fetched and matched source: flo-next-user v26, flo-next-worker v24, JWT verification enabled. Separate flo-next-assignments v1 unchanged.
-- New additive result contract stored at `flo-next/backend/model-proposal-result.sql`. Accepts typed proposal metadata in queued results; existing turns/clients remain compatible. No tables or production data deleted.
-- Browser has no natural-language task or memory parsers. All valid chat messages use action submit to flo-next-user. The shared controller selects assignment_list, assignment_create, assignment_update, memory_save, existing studio and memory tools. The model's proposed updates require a verified ledger ID/revision. Existing task and memory writes still require explicit UI confirmation. The controller's assignment RPC is restricted to list; no model write access.
-- Recent proposal context is retained as an unapproved draft. Result recovery uses stable turn IDs for newly created assignments/notes, local opaque dismissal IDs, and existing idempotent write paths. On restore, only the most recent unclosed proposal is shown. Model cannot assume a proposal has been approved. Manual deletion/forget uses management buttons.
-- Memory communication/routines projections use bounded explicit category filtering, not word lists; model judges relevance. Instructor exact name/identity verification and public class-name allowlists remain intentional data/identity protections.
-- Existing studio data adapters, background queue, assignment ledger, saved notes, and original app preserved. No personal calendar/email/push, no automatic assignment execution.
+- UI: `flo-next/index.html`, Beta 9.2, commit `3e2e67018ad3d989b2a263d6185207f2e5b07ece`, blob `8e94495460e68748a82e2494f671b87e7afeb721`. Only the build label changed from Beta 9.1; chat JavaScript, layout, and CSP unchanged. Chad's screenshots verified the Beta 9.1 pink/gray interface and real studio reads on iPhone.
+- Backend: `flo-next/backend/core-beta9.2.json`, blob `77dcbf84200aa7889039d0321fa3d10172cf71f5`. Deployed identical shared source in flo-next-user v27 and flo-next-worker v25, both ACTIVE, JWT verified; deployment sources re-fetched and matched. Assignment endpoint v1 and DB unchanged. Prior bundle retained in `core-beta9.json`.
+- Screenshots exposed three problems: requested short advice replaced by a memory approval card, unsolicited Instagram draft on a priority question, and inconsistent class ranking across replies. Ordinary style feedback is now explicitly a current conversation instruction, not a durable save request. Memory proposals must have clear save intent. A read plan explicitly declares any requested post-read proposal kind and whether an independent answer is required; composer cannot introduce an unplanned proposal. Direct or mixed requested proposals retain the informational answer and append a safe approval message. Action-only updates use verified ledger ID/revision and safe approval text.
+- Studio booking advice uses studio_bookings. studio_promotion is reserved for requested draft copy. Both projections use one eligible class ranking and shared evidence. The model can personalize the baseline with an actual reason; restatements and explanations preserve previous scope/order unless new evidence or a changed criterion warrants a change.
+- No client-side intent routing; no additional external permissions, model write access, or production changes. Existing memory and assignment writes require user approval and matching server receipts. No personal calendar/email/push or independent assignment execution yet.
 
-## Verification and honest release status
-- All 37 reproducible regression checks passed again after the Beta 9.1 visual refresh against the new UI and unchanged source bundle, using synthetic data and injected model outputs. Includes 15 varied actual client submission tests, planner/compose orchestration, permissions, stale revision rejection, invalid date rejection, studio regression, memory scopes, and write-blocked read RPC.
-- Live SQL transaction tested claim, lease, invalid proposal rejection, typed proposal completion/retrieval and ledger read; rolled back, no synthetic rows retained. Earlier Beta 8 ledger transaction and endpoint validation tests remain relevant.
-- Both deployed core functions confirmed ACTIVE with matching source. Browser syntax compiled. Frontend committed, Pages propagation and authenticated phone smoke test remain unverified.
-- These are structural and simulated tests, not actual LLM intent accuracy. A real-model synthetic evaluation and authenticated end-to-end test are still release gates. Do not claim the model has been retrained or that it passed live language tests.
-- Previous Beta 8 security advisor noted staging Auth leaked-password protection disabled; remains separate outstanding issue.
-- Test command: `node flo-next/tests/regression.mjs`.
-- Real-model release gate: `node flo-next/tests/model-eval.mjs` with `FLO_NEXT_EVAL_API_KEY` set securely in the environment. Twelve synthetic semantic cases; not run in this audit.
+## Verification and release gate
+- 48 reproducible regression checks passed with updated bundle and unchanged interface; includes earlier 37 plus 11 answer-first, proposal-scope, context/restatement, explicit drafting, and consistent class ranking tests. Tests inject model outputs and do not prove model comprehension.
+- Both core functions deployed and source verified; no new migrations. Previously verified SQL ledger and queue tests remain applicable.
+- Real-model semantic evaluation now has 18 synthetic cases, including unseen requests for casual tone, prioritization explanations, advice without memory/drafts, mixed explicit memory+advice, and explicit drafts. `node flo-next/tests/model-eval.mjs` requires secure `FLO_NEXT_EVAL_API_KEY` and appropriate model. Not run here because no authorized evaluation key available in the execution environment. Do not claim live semantic tests passed.
+- Real iPhone screenshots confirm Beta 9.1 rendered and live conversations worked, but the behavior failed the qualitative release gate. Beta 9.2 live behavior still needs verification. Previous staging Auth leaked-password protection warning remains.
+- `node flo-next/tests/regression.mjs` for structural tests.
 
-## Next steps in order
-1. Verify Beta 9.1 served at https://nr6ng89j9w-collab.github.io/flow-demo/flo-next/?v=9.1. Run real-model semantic evaluation over fresh phrasings, mixed requests and contextual corrections; run a phone smoke test with safe fictional data. Fix architectural failures, not keywords.
-2. Verify model reads a saved assignment, proposes a change via context, and reads actual completed state after approval. Check memory proposals and existing studio reads. No independent feature development until those gates pass.
-3. Add server-side scheduled, bounded internal execution, real receipts and unseen-result notifications; personal integrations only with individually authorized scopes. Keep all new capabilities inside shared controller.
-4. Historical business intelligence, later UI/studio health dashboard.
+## Next priorities
+1. Verify Beta 9.2 at https://nr6ng89j9w-collab.github.io/flow-demo/flo-next/?v=9.2. Re-evaluate naturally phrased studio advice, context, explicit memory and assignment lifecycle with the real model. No new capabilities until these gates pass.
+2. After verification, add bounded scheduled work and unseen-result notifications, then individually authorized personal calendar/email. Historical business intelligence and dashboard later.
 
 ## Never
-Store credentials in browser code, version control, logs or handoff. Claim actual execution from a proposal. Change original production Flo. Use phrase matching to make individual conversational tests pass.
+Store credentials in client code, logs or version control. Claim that proposals have been executed. Restore old phrase-routing logic. Change original production Flo.
