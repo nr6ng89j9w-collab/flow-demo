@@ -241,11 +241,11 @@ main.chat-open{--page-gutter:clamp(14px,4vw,20px);padding-inline:var(--page-gutt
 <section id="payrollView" class="work-view" hidden=""><div class="flo-ask-heading"><h1>Payroll</h1></div><div id="payrollAccessNote" class="flo-paper" hidden="">Payroll is available to the studio owner and development collaborator for local review.</div><div id="payrollWork" hidden=""><div id="payrollImport" class="flo-paper"><h2>Prepare payroll</h2><p>Choose an Arketa payroll report to review instructor payments.</p><label for="payFile">Payroll report (.xlsx or .csv)</label><input id="payFile" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><button id="payOpenFile" type="button" disabled="">Open report</button><p id="payFileName" class="caption" role="status"></p><button type="button" id="paySample" class="flo-link" hidden="">Try a sample</button><p class="caption">Your report stays on this device for this session. It is not uploaded or sent to AI.</p><p id="payImportStatus" role="status" class="caption"></p></div><div id="payMap" class="flo-paper" hidden=""><h2>Report opened, but needs setup</h2><p>Flo can read this file, but could not confidently identify the final instructor payments. No checks have been prepared.</p><p class="caption" id="payMapStatus" role="status"></p><button type="button" id="payChooseAnother" class="secondary">Choose another report</button><details id="payManualOptions" class="flo-details"><summary>Advanced import setup</summary><p>Only use this if you know which fields contain the final compensation totals.</p><label for="paySheet">Summary sheet</label><select id="paySheet"></select><label for="payHeaderRow">Header row number</label><input id="payHeaderRow" type="number" min="1" max="50" step="1" value="1"><div class="flo-quick-actions"><div><label for="payNameColumn">Instructor</label><select id="payNameColumn"></select></div><div><label for="payAmountColumn">Final pay amount</label><select id="payAmountColumn"></select></div></div><div class="flo-quick-actions"><div><label for="payStart">Period starts</label><input type="date" id="payStart"></div><div><label for="payEnd">Period ends</label><input type="date" id="payEnd"></div></div><label for="payExpected">Arketa's report total ($)</label><input id="payExpected" inputmode="decimal" placeholder="0.00" autocomplete="off"><label class="studio-toggle"><input id="payFinalConfirm" type="checkbox"><span>I selected final compensation totals, including adjustments, and excluded session detail.</span></label><button id="payReview" type="button">Review payroll</button></details></div><div id="payReviewPanel" hidden=""><div class="flo-brief"><div class="eyebrow" id="payReviewPeriod"></div><h2 class="pay-total" id="payReviewTotal"></h2><p id="payReviewCount"></p><p class="caption" id="payReconcile"></p></div><div class="flo-paper" id="payReviewRows"></div><div class="flo-paper" id="payReviewDates" hidden=""><h3>Pay period</h3><p id="payReviewRange" class="pay-period-range" hidden=""></p><div id="payReviewDateFields"><p class="caption">Confirm the dates from the report.</p><div class="pay-date-fields"><div><label for="payReviewStart">Starts</label><input type="date" id="payReviewStart"></div><div><label for="payReviewEnd">Ends</label><input type="date" id="payReviewEnd"></div></div></div></div><label class="studio-toggle"><input id="payApproveConfirm" type="checkbox"><span>I checked these amounts against the original report.</span></label><button type="button" id="payApprove" disabled="">Approve print proof</button><p class="caption">Pilot: unsigned, non-negotiable proof only. Actual check stock, tax treatment, payment history and remote printer are not verified.</p><button type="button" id="payStartOver" class="flo-link">Start over</button></div><div id="payApprovedPanel" class="flo-paper" hidden=""><h2>Ready to print</h2><p id="payApprovedText"></p><div id="payProofPreview" class="pay-proof-preview"></div><button id="payPrint" type="button">Share / print PDF</button><button id="paySavePDF" type="button" class="secondary">Save PDF</button><p class="caption">Choose Print in the iPhone share menu. If it isn't available, save the PDF to Files, open it, then tap Share → Print. Plain paper proof only; no payment is made.</p><button id="payBack" type="button" class="flo-link">Back to review</button></div><p id="payActionStatus" role="status" class="caption"></p></div></section><div id="payrollPrintProof" hidden></div>
 <section id="settingsView" hidden><div id="settingsHome"><h1>Settings</h1><section class="prefs"><h2>Assistant</h2><div id="assistantControls"></div></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
 <section class="prefs"><h2>Connections</h2><div><details id="icloudSetup"><summary>iCloud <small id="icloudBadge">Check connection</small></summary><div class="pref-detail"><strong>Home calendar and Mail</strong>
-<p>Connect your calendar named Home and verify read-only access to your iCloud inbox.</p>
+<p>Connect your Home calendar and iCloud Mail. You choose whether Flo can read school messages and suggest events.</p>
 <form id="icloudForm"><label for="appleAddress">Apple Account email</label><input type="email" id="appleAddress" required autocomplete="off">
 <label for="applePass">Apple app-specific password</label><input type="password" id="applePass" placeholder="xxxx-xxxx-xxxx-xxxx" required autocomplete="off">
 <details><summary>Different iCloud Mail address?</summary><label for="mailAddress">iCloud Mail email</label><input type="email" id="mailAddress" autocomplete="off"></details>
-<button id="icloudConnect">Connect iCloud</button></form><p id="icloudResult" role="status"></p><button id="icloudDisconnect" class="quiet" hidden>Disconnect iCloud</button></div></details><div class="pref-row"><strong>Google</strong><small>Coming later</small></div></div></section>
+<button id="icloudConnect">Connect iCloud</button></form><p id="icloudResult" role="status"></p><button type="button" id="schoolTools" class="quiet" hidden></button><button id="icloudDisconnect" class="quiet" hidden>Disconnect iCloud</button></div></details><div class="pref-row"><strong>Google</strong><small>Coming later</small></div></div></section>
 <section class="prefs"><h2>Mail actions</h2><div><div class="pref-row"><strong>Save email drafts</strong><small>Unavailable</small></div><div class="pref-row"><strong>Send email</strong><small>Unavailable</small></div></div></section>
 <section class="prefs"><h2>Assistant</h2><div id="permissionControls"><details id="routinePrefs"><summary>Memory auto-save <small id="routineBadge"></small></summary><div class="pref-detail" id="routineMount"><p id="routineLoading" class="hint" role="status"></p></div></details></div></section></div></section>
 <section id="chat" hidden><button id="backToday" class="quiet" hidden>‹ Today</button>
@@ -1448,8 +1448,11 @@ async function loadWeek(){
  }
 }
 let icloudAttempt=0;
-function icloudStatus(connected,text){
- $("icloudBadge").textContent=connected?"Read-only":"Not connected";
+function icloudStatus(connected,text,schoolEnabled=false){
+ const control=$("schoolTools");
+ control.hidden=!connected;control.dataset.enabled=String(schoolEnabled);
+ control.textContent=schoolEnabled?"Turn off school email and calendar suggestions":"Allow school email and calendar suggestions";
+ $("icloudBadge").textContent=connected?(schoolEnabled?"School tools on":"Read-only"):"Not connected";
  $("icloudDisconnect").hidden=!connected;$("icloudForm").hidden=connected;$("icloudResult").textContent=text;
 }
 async function readIcloudStatus(){
@@ -1457,9 +1460,20 @@ async function readIcloudStatus(){
  const e=epoch,i=++icloudAttempt;
  try{const r=await api({action:"icloud_status"},"flo-next-workspace");if(e!==epoch||i!==icloudAttempt)return;
  if(!r.ok||typeof r.data?.connected!=="boolean")throw Error();
- icloudStatus(r.data.connected,r.data.connected?"Home calendar and iCloud Mail connected read-only.":"");
+ icloudStatus(r.data.connected,r.data.connected?(r.data.schoolEnabled?"Flo can read school email and add events to Home when you approve.":"Home calendar and iCloud Mail connected read-only."):"",r.data.schoolEnabled===true);
  }catch{if(e===epoch&&i===icloudAttempt)$("icloudBadge").textContent="Status unavailable";}
 }
+$("schoolTools").onclick=async()=>{
+ const button=$("schoolTools"),e=epoch;button.disabled=true;
+ try{
+  const action=button.dataset.enabled==="true"?"school_disable":"school_enable";
+  const r=await api({action},"flo-next-workspace");
+  if(e!==epoch)return;
+  if(!r.ok)throw Error();
+  await readIcloudStatus();
+ }catch{if(e===epoch)$("icloudResult").textContent="Couldn’t confirm the permission change.";}
+ finally{button.disabled=false;}
+};
 $("icloudSetup").ontoggle=()=>{if($("icloudSetup").open)void readIcloudStatus();};
 $("icloudForm").onsubmit=async ev=>{
  ev.preventDefault();const e=epoch,i=++icloudAttempt;

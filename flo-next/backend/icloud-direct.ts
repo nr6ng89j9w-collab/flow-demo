@@ -8,7 +8,13 @@ export async function directIcloud(body:any,accountId:string,projectUrl:string,a
   if(!r.ok)throw Error("binding_unavailable");
   return r.json();
  }
- if(body.action==="icloud_status")return rpc("status");
+ async function school(op:string){
+  const r=await fetch(projectUrl+"/rest/v1/rpc/flo_next_school",{method:"POST",headers,body:JSON.stringify({p_account:accountId,p_op:op}),redirect:"error",signal:AbortSignal.timeout(7000)});
+  if(!r.ok)throw Error("permission_unavailable");
+  return r.json();
+ }
+ if(body.action==="icloud_status")return {...await rpc("status"),schoolEnabled:(await school("status")).enabled};
+ if(body.action==="school_enable"||body.action==="school_disable")return school(body.action==="school_enable"?"enable":"disable");
  if(body.action==="icloud_disconnect")return rpc("disconnect");
  if(body.action==="personal_week"){
   const b=await rpc("read");if(!b)return null;
