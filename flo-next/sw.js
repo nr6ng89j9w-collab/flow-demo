@@ -1,7 +1,36 @@
-/* Flo Next push reception candidate. Not registered until authorized notification release.
- * No cache, credentials, arbitrary routes, or private reminder text in notifications. */
+/* Flo Next push reception. Only a short-lived opaque click inbox uses CacheStorage.
+ * No page cache, credentials, arbitrary routes, or private reminder text in notifications. */
 const SCOPE="/flow-demo/flo-next/";
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
+const UUID_PATTERN=UUID;
+// Only opaque notification-click IDs and short-lived timestamps, never chat, credentials or reminder text.
+const CLICK_CACHE="flo-next-click-inbox-v1",CLICK_TTL=15*60*1000,CLICK_CAP=20;
+function clickKey(scope,id){const u=new URL(scope);u.search="";u.hash="";u.searchParams.set("flo-click",id);return u.href;}
+function clickId(scope,raw){
+ try{const u=new URL(raw),s=new URL(scope),id=u.searchParams.get("flo-click");
+  return u.origin===s.origin&&u.pathname===s.pathname&&UUID_PATTERN.test(id??"")&&u.href===clickKey(scope,id)?id:null;
+ }catch{return null;}
+}
+async function readClickInbox(scope,cache,now=Date.now()){
+ const rows=[];
+ for(const req of await cache.keys()){
+  const id=clickId(scope,req.url);
+  const r=id?await cache.match(req):null,at=r?Number(await r.text()):NaN;
+  if(!id||!Number.isSafeInteger(at)||at<now-CLICK_TTL||at>now+5000){await cache.delete(req);continue;}
+  rows.push({id,at});
+ }
+ rows.sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
+ for(const row of rows.slice(0,Math.max(0,rows.length-CLICK_CAP)))await cache.delete(clickKey(scope,row.id));
+ return rows.slice(-CLICK_CAP);
+}
+async function rememberClick(scope,id){
+ if(!UUID.test(id??""))return false;
+ try{const cache=await caches.open(CLICK_CACHE);
+  await cache.put(clickKey(scope,id),new Response(String(Date.now()),{headers:{"Content-Type":"text/plain"}}));
+  await readClickInbox(scope,cache);
+  return true;
+ }catch{return false;}
+}
 function ownWindow(value){
  try{const u=new URL(value),scope=new URL(self.registration.scope);
   return scope.pathname===SCOPE&&u.origin===scope.origin&&u.pathname.startsWith(SCOPE);
@@ -26,7 +55,18 @@ self.addEventListener("notificationclick",e=>{
   const client=windows.find(w=>ownWindow(w.url));
   const data=e.notification.data;
   const message={type:"flo_next_notification_open",...(data?.type==="reminder"&&UUID.test(data.id??"")?{reminderId:data.id}:{})};
-  if(client){await client.focus();client.postMessage(message);return}
+  // Persist before trying to wake a suspended iOS app. postMessage is only a hint.
+  const saved=message.reminderId?await rememberClick(scope.href,message.reminderId):false;
+  if(client){
+   if(message.reminderId&&!saved){
+    // Storage unavailable: explicit navigation preserves the clicked ID, even if sign-in is needed.
+    scope.searchParams.set("reminder",message.reminderId);
+    try{const navigated=await client.navigate(scope.href);if(navigated){await navigated.focus();return}}catch{}
+   }else{
+    try{client.postMessage(message)}catch{}
+    try{const focused=await client.focus();if(focused){try{focused.postMessage(message)}catch{}return}}catch{}
+   }
+  }
   if(message.reminderId)scope.searchParams.set("reminder",message.reminderId);
   await self.clients.openWindow(scope.href);
  })());
