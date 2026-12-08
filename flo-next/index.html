@@ -69,7 +69,7 @@ header>div:last-child{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0
 #memoryNotes>div{padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 #memorySave{margin-top:8px}
 </style></head><body><main>
-<header><div><div class="brand">flo.</div><small>THE PILATES COLLECTIVE · NEXT BETA 8</small></div><div><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
+<header><div><div class="brand">flo.</div><small>THE PILATES COLLECTIVE · NEXT BETA 8.1</small></div><div><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
 <section id="login" class="panel">
 <h1>Meet the new Flo.</h1><p class="muted">Private studio beta. Studio access is read-only; assignments and saved notes are private tracker records. Sign in with the separate Flo Next beta account you created in Supabase — not your Supabase dashboard password or your original Flo account.</p>
 <form id="loginForm" autocomplete="on">
@@ -287,7 +287,9 @@ function taskDate(text,today){
 }
 function parseTask(q,today=studioDate()){
  const s=q.trim().replace(/^flo[,:]\s*/i,"").replace(/^please\s+/i,"").replace(/^(?:can you|could you|i need you to|i want you to)\s+(?=(?:follow up with|check back with|remember to|remind me to|add (?:a )?(?:task|assignment))\b)/i,"");
- if(/^(?:show (?:me )?(?:your|my|our|the) (?:open )?(?:tasks|assignments|task list|to-do list)|(?:what(?:'s| is| are) (?:on )?(?:your|my|our) (?:open )?(?:tasks|assignments|task list|list|plate))|what do you have (?:to do|pending)|(?:tasks|assignments))[\s?.!]*$/i.test(s))return {kind:"list"};
+ // iOS dictation and smart punctuation may use curly apostrophes or nonbreaking spaces.
+ const listQuery=s.normalize("NFKC").replace(/[\u2018\u2019\u02bc\uff07]/g,"'").replace(/[\u2010-\u2015]/g,"-").replace(/\s+/g," ").trim();
+ if(/^(?:(?:can you |could you )?show (?:me )?(?:your|my|our|the) (?:(?:open|pending|current|outstanding) )?(?:tasks|assignments|task list|to-?do list|list)|what(?:'s| is| are) (?:on )?(?:your|my|our) (?:(?:open|pending|current|outstanding) )?(?:tasks|assignments|task list|to-?do list|list|plate)|what do you have (?:to do|pending|left to do|on your list)|what (?:tasks|assignments) do you have(?: (?:open|pending|left))?|(?:open |pending |current )?(?:tasks|assignments))[\s?.!]*$/i.test(listQuery))return {kind:"list"};
  const m=/^(?:(?:add (?:a )?(?:task|assignment)(?: for (flo|devon))?\s*:\s*|(?:track this|put this on your list|add to your list)\s*:\s*|remember to\s+|remind me to\s+)(.+)|((?:follow up with|check back with)\s+.+))$/i.exec(s);
  if(!m||/\?\s*$/.test(s)&&!/^\s*(?:flo[,:]\s*)?(?:please\s+)?(?:can you|could you)\s+/i.test(q))return null;
  let title=(m[2]||m[3]||"").trim().replace(/[.!?]$/,"").trim();
