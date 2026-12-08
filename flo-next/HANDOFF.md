@@ -1,28 +1,32 @@
 # Flo Next — development handoff
 
-Updated 2026-12-07, Beta 8.
+Updated December 7, 2026. Beta 9 architecture correction.
 
-## Resume here
-- Beta UI is isolated at `/flo-next/`; the original Flo app and its production backend are unchanged.
-- Latest feature commit: `9c253c3589c6de5ab929c3438efcc524be45ef69`. Beta 8 adds the persistent assignment tracker, with explicit conversational capture, a due date in America/Chicago, ownership (Flo or Devon), and status management.
-- Separate staging Supabase project. Existing user and worker functions remain unchanged. New `flo-next-assignments` Edge function v1 is ACTIVE with JWT verification enabled. It authenticates against the configured beta user and calls a service-role-only invoker RPC, which verifies the current studio access gate. The task table is private, RLS-enabled, and has no client access grants. The SQL migration and endpoint source are in `flo-next/backend/`.
-- Tasks use unique IDs and revision-based updates. Creation and updates require an explicit button click and a matching server receipt. Retrying an uncertain write uses the original ID and payload; a stale edit is never silently rebased. Existing task data are scoped to the authorization epoch. Maximum 100 assignments. Delete is available. No real test tasks were left behind.
-- Beta 7 memory remains intact. The beta also has durable queued studio reads, recent completed conversation recovery (up to four turns), live booking and instructor adapters, editable drafts, and user-approved saved notes (maximum 40).
-- Assignments are distinct from memory. Direct chat commands such as "Can you follow up with Morgan by Friday?" and "What's on your list?" invoke the tracker, not a new general model tool. The current parser covers explicit assignment requests and unambiguous date patterns; it is not full natural-language intent resolution. The general AI controller does not yet read the assignment ledger as context. The tracker does not send reminders, execute work or contact people.
+## Mandatory first step
+Read [ARCHITECTURE.md](ARCHITECTURE.md) before touching any code. Chad explicitly rejected phrase-dependent routing; do not reintroduce it. His priority is a natural-language executive assistant, not interface polish. Preserve original Flo and the isolated staging beta.
 
-## Verification
-- Beta 8 SQL: 9 transaction checks passed, including idempotent create/update, list, stale revision rejection, unauthorized account rejection, explicit confirmation, and delete. Test transaction rolled back. RLS enabled; anon/authenticated RPC execution denied.
-- Endpoint: 11 input validation tests passed; deployment re-fetched as ACTIVE v1, JWT verification true. Authenticated HTTP end-to-end call still requires a real beta session.
-- UI: 19 parser checks, 8 simulated UI/API tests, and JS syntax compilation passed. Latest committed blob verified. GitHub Pages live propagation and iPhone test not verified.
-- Security advisor: RLS-with-no-policy informational notes are intentional for service-only private tables; separate staging Auth warning for leaked-password protection remains.
-- Phone test: open Beta 8, ask "Can you follow up with Morgan by Friday?", review task/owner/date, tap Add assignment, ask "What's on your list?", sign out and back in and check the same list. Edit status to Completed and verify it persists. Use a fictional test name and delete the test assignment afterward.
+## Current source and deployments
+- UI: `flo-next/index.html`, Beta 9, frontend feature commit `c1fe3c73ae622543605f928ec2c75fbb598aac5a`. Client blob `3a1de88d80bad489f25365e1c419eac4c35084e4`.
+- Versioned backend: `flo-next/backend/core-beta9.json` (blob `86e9b2f1872019c20ae06e2ef90fdeabf1cda543`). Both deployed functions re-fetched and matched source: flo-next-user v26, flo-next-worker v24, JWT verification enabled. Separate flo-next-assignments v1 unchanged.
+- New additive result contract stored at `flo-next/backend/model-proposal-result.sql`. Accepts typed proposal metadata in queued results; existing turns/clients remain compatible. No tables or production data deleted.
+- Browser has no natural-language task or memory parsers. All valid chat messages use action submit to flo-next-user. The shared controller selects assignment_list, assignment_create, assignment_update, memory_save, existing studio and memory tools. The model's proposed updates require a verified ledger ID/revision. Existing task and memory writes still require explicit UI confirmation. The controller's assignment RPC is restricted to list; no model write access.
+- Recent proposal context is retained as an unapproved draft. Result recovery uses stable turn IDs for newly created assignments/notes, local opaque dismissal IDs, and existing idempotent write paths. On restore, only the most recent unclosed proposal is shown. Model cannot assume a proposal has been approved. Manual deletion/forget uses management buttons.
+- Memory communication/routines projections use bounded explicit category filtering, not word lists; model judges relevance. Instructor exact name/identity verification and public class-name allowlists remain intentional data/identity protections.
+- Existing studio data adapters, background queue, assignment ledger, saved notes, and original app preserved. No personal calendar/email/push, no automatic assignment execution.
 
-## Next development priorities
-1. Connect verified assignment reads to the general AI controller (read-only first), so natural-language follow-ups and planning can reason over the ledger, not just exact tracker commands. Extend intent resolution and safe model-proposed assignments while retaining user-controlled writes and receipts.
-2. Add a server-side due-work scheduler and bounded execution, first for internal read-only preparation. Then add unseen-result push notifications and explicit approvals for external consequences. A due date alone is not a scheduled job.
-3. Reintroduce personal calendar/email through individually authorized scopes; no access through the studio-only consent gate until verified.
-4. Expand historical studio/business intelligence with verified source coverage.
-5. Final interface and studio health dashboard after reliable intelligence and execution.
+## Verification and honest release status
+- 37 reproducible regression checks passed against actual committed UI and final source bundle, using synthetic data and injected model outputs. Includes 15 varied actual client submission tests, planner/compose orchestration, permissions, stale revision rejection, invalid date rejection, studio regression, memory scopes, and write-blocked read RPC.
+- Live SQL transaction tested claim, lease, invalid proposal rejection, typed proposal completion/retrieval and ledger read; rolled back, no synthetic rows retained. Earlier Beta 8 ledger transaction and endpoint validation tests remain relevant.
+- Both deployed core functions confirmed ACTIVE with matching source. Browser syntax compiled. Frontend committed, Pages propagation and authenticated phone smoke test remain unverified.
+- These are structural and simulated tests, not actual LLM intent accuracy. A real-model synthetic evaluation and authenticated end-to-end test are still release gates. Do not claim the model has been retrained or that it passed live language tests.
+- Previous Beta 8 security advisor noted staging Auth leaked-password protection disabled; remains separate outstanding issue.
+- Test command: `node flo-next/tests/regression.mjs`.
 
-## Guardrails
-No secrets, live personal data or credentials in this handoff or client code. Model output is not authorization. Never claim an action succeeded without a receipt. Keep the original app available. Reconcile the live deployed state with this handoff before modifying either backend.
+## Next steps in order
+1. Verify Beta 9 served at https://nr6ng89j9w-collab.github.io/flow-demo/flo-next/?v=9. Run real-model semantic evaluation over fresh phrasings, mixed requests and contextual corrections; run a phone smoke test with safe fictional data. Fix architectural failures, not keywords.
+2. Verify model reads a saved assignment, proposes a change via context, and reads actual completed state after approval. Check memory proposals and existing studio reads. No independent feature development until those gates pass.
+3. Add server-side scheduled, bounded internal execution, real receipts and unseen-result notifications; personal integrations only with individually authorized scopes. Keep all new capabilities inside shared controller.
+4. Historical business intelligence, later UI/studio health dashboard.
+
+## Never
+Store credentials in browser code, version control, logs or handoff. Claim actual execution from a proposal. Change original production Flo. Use phrase matching to make individual conversational tests pass.
