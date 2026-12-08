@@ -133,7 +133,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:#A
 }
 
 </style></head><body><main>
-<header class="flo-header"><div class="flo-masthead"><div class="flo-mark"><svg viewBox="0 0 489 860" role="img" aria-label="Flo."><path fill="#171717" fill-rule="evenodd" d="M484 477L478 473L469 475L459 485L459 492L471 494L478 491L484 484ZM272 454L280 471L293 483L311 488L326 485L344 473L359 450L382 451L404 445L431 430L462 401L467 392L466 387L460 382L455 382L433 404L412 420L387 431L368 433L364 431L364 384L357 362L349 352L343 349L332 348L326 350L315 359L308 370L303 370L295 375L279 394L270 421ZM304 392L309 410L318 425L341 443L335 454L325 464L315 469L305 468L300 465L294 458L289 445L288 428L291 413ZM334 367L340 370L345 383L345 423L332 412L324 395L326 377ZM202 122L192 122L180 131L168 149L154 179L127 261L101 367L92 370L49 373L43 380L44 387L49 391L94 388L95 391L54 567L14 765L4 832L5 849L11 855L18 855L24 850L33 829L32 822L25 817L33 765L69 586L114 389L116 386L188 378L194 372L194 366L189 360L121 367L120 364L126 341L159 286L182 240L200 196L211 153L210 132ZM191 149L189 167L181 193L167 228L146 270L145 266L163 208L177 173ZM341 4L331 5L323 11L312 26L298 54L273 125L251 208L199 430L159 624L145 712L146 732L154 738L165 732L174 711L172 703L166 699L180 614L217 435L266 225L292 183L321 127L347 58L352 20L349 10ZM332 31L328 56L318 86L287 152L287 144L305 87L319 53Z"/></svg></div><span class="flo-tagline">Flow · Logistics · Organization</span><span class="flo-build">Beta 9.4 test</span></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
+<header class="flo-header"><div class="flo-masthead"><div class="flo-mark"><svg viewBox="0 0 489 860" role="img" aria-label="Flo."><path fill="#171717" fill-rule="evenodd" d="M484 477L478 473L469 475L459 485L459 492L471 494L478 491L484 484ZM272 454L280 471L293 483L311 488L326 485L344 473L359 450L382 451L404 445L431 430L462 401L467 392L466 387L460 382L455 382L433 404L412 420L387 431L368 433L364 431L364 384L357 362L349 352L343 349L332 348L326 350L315 359L308 370L303 370L295 375L279 394L270 421ZM304 392L309 410L318 425L341 443L335 454L325 464L315 469L305 468L300 465L294 458L289 445L288 428L291 413ZM334 367L340 370L345 383L345 423L332 412L324 395L326 377ZM202 122L192 122L180 131L168 149L154 179L127 261L101 367L92 370L49 373L43 380L44 387L49 391L94 388L95 391L54 567L14 765L4 832L5 849L11 855L18 855L24 850L33 829L32 822L25 817L33 765L69 586L114 389L116 386L188 378L194 372L194 366L189 360L121 367L120 364L126 341L159 286L182 240L200 196L211 153L210 132ZM191 149L189 167L181 193L167 228L146 270L145 266L163 208L177 173ZM341 4L331 5L323 11L312 26L298 54L273 125L251 208L199 430L159 624L145 712L146 732L154 738L165 732L174 711L172 703L166 699L180 614L217 435L266 225L292 183L321 127L347 58L352 20L349 10ZM332 31L328 56L318 86L287 152L287 144L305 87L319 53Z"/></svg></div><span class="flo-tagline">Flow · Logistics · Organization</span><span class="flo-build">9.4a</span></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
 <section id="login" class="panel">
 <h1>Meet the new Flo.</h1><p class="muted">Private studio beta. Studio access is read-only; assignments and saved notes are private tracker records. Sign in with the separate Flo Next beta account you created in Supabase — not your Supabase dashboard password or your original Flo account.</p>
 <form id="loginForm" autocomplete="on">
@@ -159,6 +159,7 @@ const $=id=>document.getElementById(id);
 let session=null,active=null,history=[],historyRefs=[],historyReady=false,inFlight=false,rendered=null,timeoutId=null,epoch=0,missing=false;
 let memoryState=null,memoryBusy=false,memoryPending=null;
 let pushPilot=null,pushBusy=false,reminderView=null,autoState=null;
+let pendingReminderOpen=null,reminderOpenTimer=null,notificationSeen=new Set();
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const setStatus=s=>{$("status").textContent=s};
 // Model text is untrusted. Render a small Markdown subset with DOM text nodes only.
@@ -491,7 +492,7 @@ function archiveActive(){
  clearActive();
 }
 function clearActive(){active=null;rendered=null;missing=false;clearTimeout(timeoutId);forget();setBusy()}
-function resetView(){reminderView=null;resetPushPilot();assignmentView=null;$("assignmentsOpen").hidden=true;chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
+function resetView(){clearTimeout(reminderOpenTimer);reminderOpenTimer=null;pendingReminderOpen=null;notificationSeen.clear();clearReminderOpenURL();reminderView=null;resetPushPilot();assignmentView=null;$("assignmentsOpen").hidden=true;chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
 async function jsonRequest(path,body,token=null){
  const headers={apikey:PUBLIC,"Content-Type":"application/json"};
  if(token)headers.Authorization="Bearer "+token;
@@ -554,7 +555,7 @@ $("loginForm").addEventListener("submit",async e=>{
   if(version!==epoch||!session)return;
   inFlight=false;
   if(restored<=0)bubble(active?"Welcome back. I’ll check your last request.":"Hey boss. What’s on your mind?");
-  setBusy();if(active)poll();else openNotificationReminder();
+  setBusy();if(active)poll();openNotificationReminder();
  }catch{$("loginError").textContent="Couldn't sign in. Check your Flo Next beta email and password, then try again."}
  finally{$("signin").disabled=false}
 });
@@ -604,7 +605,7 @@ $("memoryOpen").addEventListener("click",async()=>{
 });
 $("memoryBack").addEventListener("click",()=>{
  if(memoryBusy||!session)return;
- memoryState=null;$("memoryNotes").replaceChildren();$("memoryPanel").hidden=true;$("chat").hidden=false;
+ memoryState=null;$("memoryNotes").replaceChildren();$("memoryPanel").hidden=true;$("chat").hidden=false;if(pendingReminderOpen)scheduleReminderOpen();
 });
 $("memoryForm").addEventListener("submit",async event=>{
  event.preventDefault();
@@ -662,7 +663,7 @@ async function poll(){
   else if(d?.state==="queued"||d?.state==="running"){missing=false;setBusy();setStatus("Flo is working on your request…");schedule(2000);}
   else{missing=true;setBusy();setStatus("Couldn't verify request status. Check again or dismiss this reference.");}
  }catch{if(e===epoch){missing=true;setBusy();setStatus("Connection interrupted. Check again or dismiss the request reference.")}}
- finally{if(e===epoch)inFlight=false}
+ finally{if(e===epoch){inFlight=false;if(!active&&pendingReminderOpen)scheduleReminderOpen();}}
 }
 $("compose").addEventListener("submit",async e=>{
  e.preventDefault();const q=$("question").value.trim();if(!session||!q||q.length>2000)return;
@@ -921,7 +922,7 @@ function renderReminderProposal(p,id){
   finally{if(e===epoch){inFlight=false;if(reminderView===v){controls.forEach(x=>x.disabled=false);if(v.attempt&&!canceling){message.disabled=date.disabled=time.disabled=zone.disabled=true;}save.textContent=v.attempt?"Retry same request":canceling?"Confirm cancellation":"Schedule reminder";}}}
  }
 }
-async function showReminders(highlight=null){
+async function showReminders(){
  if(!assignmentReady()){setStatus("Finish your current request first, then open Reminders.");return;}
  const v=reminderCard("Reminders");v.card.append(v.status);v.status.textContent="Checking reminders…";inFlight=true;
  try{
@@ -929,9 +930,8 @@ async function showReminders(highlight=null){
   if(v.epoch!==epoch||reminderView!==v)return;
   if(!r.ok||typeof r.data?.schedulerReady!=="boolean"||!Array.isArray(r.data?.reminders)||r.data.reminders.length>50||r.data.reminders.some(x=>!validReminderRecord(x)))throw Error("reminder_unavailable");
   const rows=r.data.reminders;
-  const sorted=highlight?[...rows].sort((a,b)=>Number(b.reminderId===highlight)-Number(a.reminderId===highlight)):rows;
   v.status.textContent=r.data.schedulerReady?(rows.length?"":"No reminders."): "Timed delivery is not currently active.";
-  for(const item of sorted){
+  for(const item of rows){
    const section=taskElement("div",undefined,"task-row");
    section.append(taskElement("strong",item.message),taskElement("div",reminderWhen(item.runAt,item.timezone),"draft-note"),taskElement("div",reminderStateLabels[item.state],"draft-note"));
    if(item.state==="scheduled")section.append(taskButton("Cancel",()=>{if(reminderView===v&&!inFlight)renderReminderProposal({kind:"reminder_cancel",reminderId:item.reminderId,message:item.message,runAt:item.runAt,timezone:item.timezone},null)},true));
@@ -942,13 +942,82 @@ async function showReminders(highlight=null){
  finally{if(v.epoch===epoch)inFlight=false;}
 }
 $("remindersOpen").addEventListener("click",()=>showReminders());
+// Notification taps are explicit read-only retrieval, not an AI turn or scheduling action.
+// Reuse the authenticated account-scoped list; show only the exact referenced record.
+function notificationReminderText(data,id){
+ if(!taskUUID.test(id??"")||!Array.isArray(data?.reminders)||data.reminders.length>50||data.reminders.some(x=>!validReminderRecord(x)))return null;
+ const rows=data.reminders.filter(x=>x.reminderId===id);
+ if(rows.length!==1||!["provider_accepted","sending","uncertain"].includes(rows[0].state))return null;
+ return "Hey boss, quick reminder: "+rows[0].message.trim();
+}
+
+function clearReminderOpenURL(id=null){
+ try{
+  const url=new URL(location.href);
+  if(url.searchParams.has("reminder")&&(id===null||url.searchParams.get("reminder")===id)){
+   url.searchParams.delete("reminder");
+   window.history.replaceState(window.history.state,"",url.href);
+  }
+ }catch{}
+}
+function queueReminderOpen(id){
+ if(!taskUUID.test(id??""))return;
+ if(notificationSeen.has(id)){clearReminderOpenURL(id);return;}
+ if(pendingReminderOpen?.id!==id)pendingReminderOpen={id,queuedAt:Date.now(),tries:0};
+ scheduleReminderOpen();
+}
+function scheduleReminderOpen(delay=0){
+ clearTimeout(reminderOpenTimer);reminderOpenTimer=null;
+ if(!pendingReminderOpen||!session||document.hidden)return;
+ reminderOpenTimer=setTimeout(flushReminderOpen,delay);
+}
+async function flushReminderOpen(){
+ reminderOpenTimer=null;
+ const pending=pendingReminderOpen;
+ if(!pending||!session||document.hidden)return;
+ if(!assignmentReady()||pushBusy){
+  // Defer a tap while chat is in flight; never interrupt a user action.
+  if(Date.now()-pending.queuedAt<120000)scheduleReminderOpen(750);
+  return;
+ }
+ const e=epoch;inFlight=true;
+ try{
+  const r=await api({action:"list"},"flo-next-reminders");
+  if(e!==epoch||!session||pendingReminderOpen!==pending)return;
+  if(!r.ok)throw Error("reminder_unavailable");
+  const message=notificationReminderText(r.data,pending.id);
+  if(!message){
+   // Do not substitute some other reminder or show the entire ledger.
+   const record=r.data?.reminders?.find?.(x=>x?.reminderId===pending.id);
+   if(record?.state==="scheduled"&&pending.tries<2){
+    pending.tries++;scheduleReminderOpen(1200);return;
+   }
+   bubble("I couldn't verify that reminder. You can check Reminders if you need to.");
+  }else{
+   const p=taskElement("div",message,"bubble");
+   $("messages").append(p);scrollReply();
+  }
+  notificationSeen.add(pending.id);
+  if(notificationSeen.size>50)notificationSeen.delete(notificationSeen.values().next().value);
+  pendingReminderOpen=null;clearReminderOpenURL(pending.id);
+  $("betaInfo").open=false;
+ }catch{
+  if(e===epoch&&session&&pendingReminderOpen===pending){
+   if(pending.tries<2){pending.tries++;scheduleReminderOpen(1500);}
+   else{bubble("I couldn't open that reminder. Check your connection and open Reminders.");pendingReminderOpen=null;clearReminderOpenURL(pending.id);}
+  }
+ }finally{
+  if(e===epoch){inFlight=false;if(pendingReminderOpen&&pendingReminderOpen!==pending)scheduleReminderOpen();}
+ }
+}
 if("serviceWorker"in navigator)navigator.serviceWorker.addEventListener("message",e=>{
- if(e.data?.type==="flo_next_notification_open"&&taskUUID.test(e.data.reminderId??"")&&assignmentReady())showReminders(e.data.reminderId);
+ if(e.data?.type==="flo_next_notification_open")queueReminderOpen(e.data.reminderId);
 });
 function openNotificationReminder(){
  const id=new URL(location.href).searchParams.get("reminder");
- if(taskUUID.test(id??"")&&assignmentReady())showReminders(id);
+ if(taskUUID.test(id??""))queueReminderOpen(id);
+ else if(pendingReminderOpen)scheduleReminderOpen();
 }
 
-document.addEventListener("visibilitychange",()=>{if(document.hidden)clearTimeout(timeoutId);else if(active&&session)poll()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){clearTimeout(timeoutId);clearTimeout(reminderOpenTimer);reminderOpenTimer=null;}else{if(active&&session)poll();if(pendingReminderOpen||session)openNotificationReminder();}});
 </script></body></html>
