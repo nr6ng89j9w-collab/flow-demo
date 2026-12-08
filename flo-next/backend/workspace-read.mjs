@@ -1,6 +1,8 @@
 import {makeArketaStudioTransport} from "./arketa-studio.mjs";
 import {makeStageRpc} from "./stage-rpc.mjs";
 
+import {readFinancials} from "./studio-financials.ts";
+
 const origin = "https://nr6ng89j9w-collab.github.io";
 const headers = {"Access-Control-Allow-Origin":origin, "Access-Control-Allow-Methods":"POST, OPTIONS",
  "Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info", "Vary":"Origin",
@@ -12,7 +14,7 @@ Deno.serve(async req => {
  if(req.method!=="POST")return respond(405,{});
  try {
   const body=await req.json();
-  if(!body||Object.keys(body).length!==1||!["schedule","access"].includes(body.action))return respond(400,{});
+  if(!body||Object.keys(body).length!==1||!["schedule","access","financials","classpass"].includes(body.action))return respond(400,{});
   const env=name=>Deno.env.get(name);
   const projectUrl=new URL(env("SUPABASE_URL")).origin, accountId=env("FLO_NEXT_BETA_USER_ID");
   if(projectUrl!=="https://imtxvyqiahgrnfjdnbma.supabase.co"||!accountId)throw Error();
@@ -29,6 +31,20 @@ Deno.serve(async req => {
   if(!await authorize())return respond(403,{});
   if(body.action==="access")return respond(200,{localPayroll:true});
   const credential={accountId,partnerId:env("FLO_NEXT_ARKETA_PARTNER_ID"),apiKey:env("FLO_NEXT_ARKETA_READ_KEY")};
+  if(body.action==="financials"){
+   const report=await readFinancials(credential.apiKey);
+   if(!await authorize())return respond(403,{});
+   return respond(200,{report});
+  }
+  if(body.action==="classpass"){
+   const key=env("SUPABASE_SERVICE_ROLE_KEY");
+   const auth=key.startsWith("sb_secret_")?{}:{Authorization:"Bearer "+key};
+   const result=await fetch(projectUrl+"/rest/v1/rpc/flo_next_latest_classpass",{method:"POST",headers:{apikey:key,...auth,"Content-Type":"application/json"},body:JSON.stringify({p_account:accountId}),redirect:"error",signal:AbortSignal.timeout(8000)});
+   if(!result.ok)throw Error();
+   const report=await result.json();
+   if(!await authorize())return respond(403,{});
+   return respond(200,{report});
+  }
   const transport=makeArketaStudioTransport({accountId,credential,authorize});
   const snapshot=await transport.connection("studio_promotion_snapshot");
   if(!snapshot.schedule)return respond(503,{});

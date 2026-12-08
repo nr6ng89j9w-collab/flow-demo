@@ -203,6 +203,10 @@ main.chat-open{--page-gutter:clamp(14px,4vw,20px);padding-inline:var(--page-gutt
 #todayAlerts{margin-bottom:18px}#todayAlerts h2{margin:0;padding:8px 12px;border-radius:9px;background:#f4e5f0;color:#673552}
 .reminder-line{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid var(--edge)}.reminder-line p{flex:1;margin:0;overflow-wrap:anywhere}
 .reminder-line button{width:auto;min-height:44px;color:var(--berry);background:white;border:0}
+#studioView h2{background:#f4e5f0;color:#673552;border-radius:9px;padding:8px 12px}
+.health-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.health-metric{background:var(--wash);padding:10px 12px;border-radius:11px;min-width:0}
+.health-metric strong,.health-metric span{display:block}.health-metric strong{font-size:22px;letter-spacing:-.04em;overflow-wrap:anywhere}.health-metric span{font-size:13px;color:var(--muted)}
 </style><script src="../flo-preview/payroll.js?v=1"></script></head><body><main>
 <header class="flo-header"><div class="flo-masthead"><div class="flo-mark"><svg viewBox="0 0 489 860" role="img" aria-label="Flo."><path fill="#171717" fill-rule="evenodd" d="M484 477L478 473L469 475L459 485L459 492L471 494L478 491L484 484ZM272 454L280 471L293 483L311 488L326 485L344 473L359 450L382 451L404 445L431 430L462 401L467 392L466 387L460 382L455 382L433 404L412 420L387 431L368 433L364 431L364 384L357 362L349 352L343 349L332 348L326 350L315 359L308 370L303 370L295 375L279 394L270 421ZM304 392L309 410L318 425L341 443L335 454L325 464L315 469L305 468L300 465L294 458L289 445L288 428L291 413ZM334 367L340 370L345 383L345 423L332 412L324 395L326 377ZM202 122L192 122L180 131L168 149L154 179L127 261L101 367L92 370L49 373L43 380L44 387L49 391L94 388L95 391L54 567L14 765L4 832L5 849L11 855L18 855L24 850L33 829L32 822L25 817L33 765L69 586L114 389L116 386L188 378L194 372L194 366L189 360L121 367L120 364L126 341L159 286L182 240L200 196L211 153L210 132ZM191 149L189 167L181 193L167 228L146 270L145 266L163 208L177 173ZM341 4L331 5L323 11L312 26L298 54L273 125L251 208L199 430L159 624L145 712L146 732L154 738L165 732L174 711L172 703L166 699L180 614L217 435L266 225L292 183L321 127L347 58L352 20L349 10ZM332 31L328 56L318 86L287 152L287 144L305 87L319 53Z"/></svg></div><span class="flo-tagline">Flow · Logistics · Organization</span><button type="button" id="settingsButton" class="flo-build" hidden>Settings</button></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
 <section id="login" class="panel">
@@ -217,7 +221,11 @@ main.chat-open{--page-gutter:clamp(14px,4vw,20px);padding-inline:var(--page-gutt
 <section id="memoryPanel" class="panel" hidden><h1>Saved memory</h1><p class="muted">Only notes you deliberately save are retained beyond the recent chat window. Flo can use relevant notes in her responses. Do not save passwords, financial details, or private client information.</p><div id="memoryStatus" role="status" class="muted"></div><div id="memoryRoutine" class="push-pilot" hidden><strong>Remember what I ask</strong><p class="hint">Optional: save preferences, communication style, and routine business policies you explicitly ask Flo to remember, without an approval card. This does not collect ordinary conversations, authorize other actions, or overwrite existing notes. Turn it off anytime. Existing saved notes remain until you choose to forget them.</p><div class="push-controls"><button type="button" class="quiet" id="memoryRoutineEnable" disabled>Allow routine memory</button><button type="button" class="quiet" id="memoryRoutineDisable" disabled>Turn off</button></div><p class="hint" id="memoryRoutineStatus" role="status"></p></div><div id="memoryNotes"></div><form id="memoryForm" hidden><label for="memoryCategory">Category</label><select id="memoryCategory"><option value="business">Business policy</option><option value="preference">Preference</option><option value="personality">Communication style</option><option value="identity">Role or identity</option><option value="experience">Experience</option></select><label for="memoryText">What should Flo remember?</label><textarea id="memoryText" maxlength="400" rows="3" required></textarea><button id="memorySave" type="submit">Save note</button></form><button id="memoryBack" class="quiet" type="button">Back to Settings</button></section>
 <section id="todayView" hidden><div id="todayDate"></div><h1 id="greeting">Welcome back.</h1><section id="todayAlerts" aria-label="Reminders" aria-live="polite" hidden><h2>Reminders</h2><div id="todayAlertRows"></div></section><button id="startAsk">Ask Flo anything <span aria-hidden="true">→</span></button><h2>Morning brief</h2><button id="discussBrief" disabled><div id="briefBody">Checking today’s update…</div><strong>Discuss with Flo →</strong></button><h2>Needs your attention</h2><div id="todayTasks">Checking assignments…</div></section>
 <section id="scheduleView" class="work-view" hidden><h1>Calendar</h1><h2>Upcoming studio classes</h2><p class="hint">Next seven days · Oklahoma City time</p><div id="scheduleRows" aria-live="polite"></div><button class="quiet" id="refreshSchedule">Refresh classes</button><h2>Assignments</h2><div id="calendarTasks"></div><button class="quiet" id="addTask">Add a task with Flo</button></section>
-<section id="studioView" class="work-view" hidden><h1>Studio</h1><h2>Today’s remaining classes</h2><div id="studioRows" aria-live="polite"></div><button class="quiet" id="refreshStudio">Refresh bookings</button></section>
+<section id="studioView" class="work-view" hidden><h1>Studio health</h1>
+<h2>Capacity</h2><div id="studioRows" aria-live="polite"></div>
+<h2>Arketa financials</h2><div id="studioFinance" aria-live="polite"></div>
+<h2>ClassPass</h2><div id="studioChannel" aria-live="polite"></div>
+<button class="quiet" id="refreshStudio">Refresh studio health</button></section>
 <section id="payrollView" class="work-view" hidden=""><div class="flo-ask-heading"><h1>Payroll</h1></div><div id="payrollAccessNote" class="flo-paper" hidden="">Payroll is available to the studio owner and development collaborator for local review.</div><div id="payrollWork" hidden=""><div id="payrollImport" class="flo-paper"><h2>Prepare payroll</h2><p>Choose an Arketa payroll report to review instructor payments.</p><label for="payFile">Payroll report (.xlsx or .csv)</label><input id="payFile" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><button id="payOpenFile" type="button" disabled="">Open report</button><p id="payFileName" class="caption" role="status"></p><button type="button" id="paySample" class="flo-link" hidden="">Try a sample</button><p class="caption">Your report stays on this device for this session. It is not uploaded or sent to AI.</p><p id="payImportStatus" role="status" class="caption"></p></div><div id="payMap" class="flo-paper" hidden=""><h2>Report opened, but needs setup</h2><p>Flo can read this file, but could not confidently identify the final instructor payments. No checks have been prepared.</p><p class="caption" id="payMapStatus" role="status"></p><button type="button" id="payChooseAnother" class="secondary">Choose another report</button><details id="payManualOptions" class="flo-details"><summary>Advanced import setup</summary><p>Only use this if you know which fields contain the final compensation totals.</p><label for="paySheet">Summary sheet</label><select id="paySheet"></select><label for="payHeaderRow">Header row number</label><input id="payHeaderRow" type="number" min="1" max="50" step="1" value="1"><div class="flo-quick-actions"><div><label for="payNameColumn">Instructor</label><select id="payNameColumn"></select></div><div><label for="payAmountColumn">Final pay amount</label><select id="payAmountColumn"></select></div></div><div class="flo-quick-actions"><div><label for="payStart">Period starts</label><input type="date" id="payStart"></div><div><label for="payEnd">Period ends</label><input type="date" id="payEnd"></div></div><label for="payExpected">Arketa's report total ($)</label><input id="payExpected" inputmode="decimal" placeholder="0.00" autocomplete="off"><label class="studio-toggle"><input id="payFinalConfirm" type="checkbox"><span>I selected final compensation totals, including adjustments, and excluded session detail.</span></label><button id="payReview" type="button">Review payroll</button></details></div><div id="payReviewPanel" hidden=""><div class="flo-brief"><div class="eyebrow" id="payReviewPeriod"></div><h2 class="pay-total" id="payReviewTotal"></h2><p id="payReviewCount"></p><p class="caption" id="payReconcile"></p></div><div class="flo-paper" id="payReviewRows"></div><div class="flo-paper" id="payReviewDates" hidden=""><h3>Pay period</h3><p id="payReviewRange" class="pay-period-range" hidden=""></p><div id="payReviewDateFields"><p class="caption">Confirm the dates from the report.</p><div class="pay-date-fields"><div><label for="payReviewStart">Starts</label><input type="date" id="payReviewStart"></div><div><label for="payReviewEnd">Ends</label><input type="date" id="payReviewEnd"></div></div></div></div><label class="studio-toggle"><input id="payApproveConfirm" type="checkbox"><span>I checked these amounts against the original report.</span></label><button type="button" id="payApprove" disabled="">Approve print proof</button><p class="caption">Pilot: unsigned, non-negotiable proof only. Actual check stock, tax treatment, payment history and remote printer are not verified.</p><button type="button" id="payStartOver" class="flo-link">Start over</button></div><div id="payApprovedPanel" class="flo-paper" hidden=""><h2>Ready to print</h2><p id="payApprovedText"></p><div id="payProofPreview" class="pay-proof-preview"></div><button id="payPrint" type="button">Share / print PDF</button><button id="paySavePDF" type="button" class="secondary">Save PDF</button><p class="caption">Choose Print in the iPhone share menu. If it isn't available, save the PDF to Files, open it, then tap Share → Print. Plain paper proof only; no payment is made.</p><button id="payBack" type="button" class="flo-link">Back to review</button></div><p id="payActionStatus" role="status" class="caption"></p></div></section><div id="payrollPrintProof" hidden></div>
 <section id="settingsView" hidden><h1>Settings</h1><section class="prefs"><h2>Assistant</h2><div id="assistantControls"></div></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"></div></section><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></section>
 <section id="chat" hidden><button id="backToday" class="quiet" hidden>‹ Today</button>
@@ -1377,9 +1385,45 @@ async function calendarTasks(){
   for(const t of tasks)actionRow(box,t.title+(t.due_date?" · "+t.due_date:""),t.title);
  }catch{if(e===epoch)box.textContent="Assignments couldn’t load.";}
 }
+function metric(grid,label,value){
+ const cell=taskElement("div",undefined,"health-metric");
+ cell.append(taskElement("strong",String(value)),taskElement("span",label));grid.append(cell);
+}
+function capacitySummary(box,rows,label){
+ const filled=rows.reduce((n,row)=>n+row.booked,0),spots=rows.reduce((n,row)=>n+row.capacity,0);
+ if(!spots){orgText(box,"p",label+" · No measured sessions.");return;}
+ const grid=taskElement("div",undefined,"health-metrics");
+ orgText(box,"p",label+" · "+filled+" of "+spots+" spots booked","hint");box.append(grid);
+ metric(grid,"Booked",Math.round(100*filled/spots)+"%");metric(grid,"Open spots",spots-filled);
+}
+async function studioReport(action,id,seq){
+ const e=epoch,box=$(id);box.textContent="Loading…";
+ try{
+  const r=await api({action},"flo-next-workspace");
+  if(e!==epoch||seq!==workspaceRequest)return;
+  if(!r.ok)throw Error();
+  const report=r.data?.report;
+  box.replaceChildren();
+  if(!report){box.textContent="No report available.";return;}
+  const grid=taskElement("div",undefined,"health-metrics");
+  const money=(n,c)=>c?new Intl.NumberFormat("en-US",{style:"currency",currency:c,maximumFractionDigits:n%1?2:0}).format(n):n.toLocaleString("en-US");
+  if(action==="financials"){
+   const period=report.period;
+   const label=period?.start&&period?.end?period.start.slice(0,10)+" – "+period.end.slice(0,10):"Reporting dates unconfirmed";
+   orgText(box,"p",label+(report.currency?"":" · Currency unreported"),"hint");box.append(grid);
+   for(const m of report.metrics)metric(grid,m.label,money(m.value,report.currency));
+  }else{
+   const month=new Date(report.month+"T12:00:00Z").toLocaleDateString("en-US",{year:"numeric",month:"long",timeZone:"UTC"});
+   orgText(box,"p",month+" · Monthly report","hint");box.append(grid);
+   metric(grid,"Earnings",money(report.earnings,"USD"));metric(grid,"Reservations",report.reservations);
+   orgText(box,"p",report.utilization+"% of ClassPass-allotted spots used.","hint");
+  }
+ }catch{if(e===epoch&&seq===workspaceRequest)box.textContent=action==="financials"?"Arketa financial report unavailable.":"ClassPass report unavailable.";}
+}
 async function loadWorkspace(tab){
  const seq=++workspaceRequest,e=epoch,box=$(tab==="schedule"?"scheduleRows":"studioRows");
  box.textContent="Checking bookings…";
+ if(tab==="studio"){void studioReport("financials","studioFinance",seq);void studioReport("classpass","studioChannel",seq);}
  try{
   const r=await api({action:"schedule"},"flo-next-workspace");
   if(e!==epoch||seq!==workspaceRequest)return;
@@ -1389,12 +1433,13 @@ async function loadWorkspace(tab){
   const rows=data.records.filter(x=>tab==="schedule"||day(new Date(x.start_time))===day(new Date()));
   box.replaceChildren();
   if(data.has_more!==false||data.invalid>0)orgText(box,"p","Partial schedule · some sessions may be missing.","hint");
+  if(tab==="studio"){
+   capacitySummary(box,rows,"Today’s remaining classes");capacitySummary(box,data.records,"Next seven days");
+   if(r.data.checkedAt)orgText(box,"p","Arketa · Updated "+new Date(r.data.checkedAt).toLocaleTimeString("en-US",{...tz,hour:"numeric",minute:"2-digit"})+" OKC","hint");
+   return;
+  }
   if(!rows.length)orgText(box,"p","No upcoming sessions in the available schedule.");
   let previous="";
-  if(tab==="studio"&&rows.length){
-   const filled=rows.reduce((n,x)=>n+x.booked,0),total=rows.reduce((n,x)=>n+x.capacity,0);
-   orgText(box,"p",filled+" of "+total+" spots booked across "+rows.length+" sessions.","summary-stat");
-  }
   for(const row of rows){
    const d=new Date(row.start_time),date=d.toLocaleDateString("en-US",{...tz,weekday:"short",month:"short",day:"numeric"});
    if(tab==="schedule"&&date!==previous)orgText(box,"h3",date);
@@ -1439,7 +1484,7 @@ function startPreview(){
 function clearPreview(){
  todayRead=null;reminderTapBusy=false;shownToday.clear();clearedToday.clear();lastReminderRows=[];$("todayAlerts").hidden=true;$("todayAlertRows").replaceChildren();
  for(const id of ["todayView","scheduleView","studioView","payrollView","settingsView","floNav","settingsButton","backToday"])$(id).hidden=true;
- workspaceRequest++;resetPayroll();for(const id of ["calendarTasks","studioRows","scheduleRows"])$(id).replaceChildren();
+ workspaceRequest++;resetPayroll();for(const id of ["calendarTasks","studioRows","studioFinance","studioChannel","scheduleRows"])$(id).replaceChildren();
  preparedBrief=null;$("briefBody").replaceChildren();$("todayTasks").replaceChildren();screen="";todayOffset=0;
 }
 
