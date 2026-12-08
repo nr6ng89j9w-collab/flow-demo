@@ -71,3 +71,13 @@ self.addEventListener("notificationclick",e=>{
   await self.clients.openWindow(scope.href);
  })());
 });
+
+// Home Screen launches can reuse the HTTP-cached HTML independently of Safari.
+// Revalidate only app navigations. Push subscriptions and click receipts stay in their own scope.
+self.addEventListener("fetch",event=>{
+ const request=event.request,url=new URL(request.url),scope=self.registration.scope;
+ if(request.mode==="navigate"&&request.method==="GET"&&url.origin===self.location.origin&&
+    [scope,new URL("index.html",scope).href,new URL("full.html",scope).href].includes(url.origin+url.pathname)){
+  event.respondWith(fetch(request,{cache:"reload"}));
+ }
+});

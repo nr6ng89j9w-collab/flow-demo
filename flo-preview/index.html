@@ -196,7 +196,7 @@ main.chat-open{--page-gutter:clamp(14px,4vw,20px);padding-inline:var(--page-gutt
 .work-view input:not([type=checkbox]),.work-view select{width:100%;min-width:0;max-width:100%;font-size:16px}
 .work-view .pay-row,.work-view .pay-proof-mini-row{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--edge)}
 .work-view .management-block{padding:0 0 15px}.work-view button{margin:6px 0}
-</style><script src="./payroll.js?v=1"></script></head><body><main>
+</style><script src="../flo-preview/payroll.js?v=1"></script></head><body><main>
 <header class="flo-header"><div class="flo-masthead"><div class="flo-mark"><svg viewBox="0 0 489 860" role="img" aria-label="Flo."><path fill="#171717" fill-rule="evenodd" d="M484 477L478 473L469 475L459 485L459 492L471 494L478 491L484 484ZM272 454L280 471L293 483L311 488L326 485L344 473L359 450L382 451L404 445L431 430L462 401L467 392L466 387L460 382L455 382L433 404L412 420L387 431L368 433L364 431L364 384L357 362L349 352L343 349L332 348L326 350L315 359L308 370L303 370L295 375L279 394L270 421ZM304 392L309 410L318 425L341 443L335 454L325 464L315 469L305 468L300 465L294 458L289 445L288 428L291 413ZM334 367L340 370L345 383L345 423L332 412L324 395L326 377ZM202 122L192 122L180 131L168 149L154 179L127 261L101 367L92 370L49 373L43 380L44 387L49 391L94 388L95 391L54 567L14 765L4 832L5 849L11 855L18 855L24 850L33 829L32 822L25 817L33 765L69 586L114 389L116 386L188 378L194 372L194 366L189 360L121 367L120 364L126 341L159 286L182 240L200 196L211 153L210 132ZM191 149L189 167L181 193L167 228L146 270L145 266L163 208L177 173ZM341 4L331 5L323 11L312 26L298 54L273 125L251 208L199 430L159 624L145 712L146 732L154 738L165 732L174 711L172 703L166 699L180 614L217 435L266 225L292 183L321 127L347 58L352 20L349 10ZM332 31L328 56L318 86L287 152L287 144L305 87L319 53Z"/></svg></div><span class="flo-tagline">Flow · Logistics · Organization</span><button type="button" id="settingsButton" class="flo-build" hidden>Settings</button></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
 <section id="login" class="panel">
 <h1>Welcome to Flo.</h1><button type="button" class="quiet" id="previousLogin" hidden>Return to previous app</button><p class="muted">Sign in with your Flo Next account to open Today.</p>
@@ -1162,7 +1162,7 @@ function notificationReminderText(data,id){
 
 const UUID_PATTERN=taskUUID;
 // Only opaque notification-click IDs and short-lived timestamps, never chat, credentials or reminder text.
-const CLICK_CACHE="flo-preview-click-inbox-v1",CLICK_TTL=15*60*1000,CLICK_CAP=20;
+const CLICK_CACHE=new URL("./",location.href).pathname.endsWith("/flo-next/")?"flo-next-click-inbox-v1":"flo-preview-click-inbox-v1",CLICK_TTL=15*60*1000,CLICK_CAP=20;
 function clickKey(scope,id){const u=new URL(scope);u.search="";u.hash="";u.searchParams.set("flo-click",id);return u.href;}
 function clickId(scope,raw){
  try{const u=new URL(raw),s=new URL(scope),id=u.searchParams.get("flo-click");
@@ -1265,10 +1265,8 @@ if("serviceWorker"in navigator){
   if(e.data?.type==="flo_next_notification_open")queueReminderOpen(e.data.reminderId);
  });
  navigator.serviceWorker.addEventListener("controllerchange",()=>openNotificationReminder());
- // Refresh the existing registration only; do not create or alter a push subscription.
- void navigator.serviceWorker.getRegistration("./").then(reg=>{
-  if(reg?.scope===reminderClickScope())return reg.update();
- }).catch(()=>{});
+ // Keep installed navigation fresh even when push has never been enabled.
+ void navigator.serviceWorker.register("./sw.js",{scope:"./",updateViaCache:"none"}).catch(()=>{});
 }
 function openNotificationReminder(){
  const id=new URL(location.href).searchParams.get("reminder");

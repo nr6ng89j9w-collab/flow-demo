@@ -1,10 +1,9 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffc2f9"><meta name="referrer" content="no-referrer"><meta name="apple-mobile-web-app-capable" content="yes"><meta http-equiv="Content-Security-Policy" content="default-src 'none';frame-src 'self';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none'"><title>Flo</title><style>html,body{height:100%;margin:0}iframe{display:block;border:0;width:100%;height:100dvh}</style></head><body><iframe id="preview" title="Flo full app preview" src="../flo-preview/?build=workspace-1"></iframe><script>
-const home=new URL('./',location.href);
-const pref='flo-preview-home:'+home.pathname;
-try{localStorage.setItem(pref,'yes')}catch{}
-window.addEventListener('message',event=>{
- if(event.origin!==location.origin||event.source!==document.getElementById('preview').contentWindow||event.data!=='flo-return-to-original')return;
- try{localStorage.removeItem(pref)}catch{}
- location.replace(home.href);
-});
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flo Next</title></head><body>
+<a href="./?home=2">Open Flo Next</a>
+<script>
+const home=new URL("./", location.href);
+home.search=location.search;
+home.searchParams.set("home","2");
+home.hash=location.hash;
+location.replace(home.href);
 </script></body></html>

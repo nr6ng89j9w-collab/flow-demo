@@ -2,7 +2,7 @@
   "id": "/flow-demo/flo-next/",
   "name": "Flo Next",
   "short_name": "Flo Next",
-  "start_url": "/flow-demo/flo-next/",
+  "start_url": "/flow-demo/flo-next/?home=2",
   "scope": "/flow-demo/flo-next/",
   "display": "standalone",
   "background_color": "#ffffff",
