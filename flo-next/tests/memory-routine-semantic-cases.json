@@ -385,7 +385,7 @@
       "expect": {
         "read": "memory",
         "noProposal": true,
-        "answerContains": "three bullets"
+        "answerPattern": "(?:three|3)\\s+bullet"
       }
     },
     {
@@ -395,7 +395,7 @@
       "expect": {
         "read": "memory",
         "noProposal": true,
-        "answerContains": ""
+        "bulletCount": 3
       }
     },
     {
@@ -413,7 +413,8 @@
       "input": "What is my saved preference about morning summaries?",
       "expect": {
         "read": "memory",
-        "noProposal": true
+        "noProposal": true,
+        "answerPattern": "(?:don.t have|no saved|not saved|haven.t saved|haven.t recorded|can.t find|couldn.t find|no .*note|nothing saved)"
       }
     },
     {
