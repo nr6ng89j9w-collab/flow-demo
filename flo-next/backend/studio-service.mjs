@@ -101,7 +101,7 @@ export function makeStudioService({query,authenticate,credentialFor,model,sendNo
  const reminderRead=(accountId,action)=>one("select public.flo_next_rpc_reminder_user($1::uuid,$2::text,$3::jsonb) as value",[accountId,action,JSON.stringify({})]);
  const activeTools=async accountId=>{
   const base=[...studioToolList];
-  if(personal&&await personal.enabled(accountId))base.push("school_mail","school_event","school_event_approve");
+  if(personal&&await personal.enabled(accountId).catch(()=>false))base.push("school_mail","school_event","school_event_approve");
   try{
    const r=await reminderRead(accountId,"capabilities");
    if(typeof r?.schedulerReady!=="boolean"||typeof r.verifiedDevice!=="boolean")return {toolAllowlist:base,reminderMaxMinutes:30};

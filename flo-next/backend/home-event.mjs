@@ -28,7 +28,8 @@ export async function putApprovedHomeEvent({calendar, credentials, event, accoun
   if (!accountId || !/^[a-f0-9]{64}$/.test(calendar.id) || !title?.trim() || title.length > 160 ||
       /[\x00-\x1f\x7f]/.test(title) || !(day(start)&&day(end)||instant(start)&&(end===null||instant(end))) ||
       end!==null && end <= start) throw Error("invalid_event");
-  const digest = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify([accountId,calendar.id,title,start,end])));
+  const eventSource = event.messageKey ?? title;
+  const digest = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify([accountId,calendar.id,eventSource,start,end])));
   const uid = "flo-"+Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("");
   if (!base.pathname.endsWith("/")) base.pathname += "/";
   const url = new URL(uid+".ics",base);

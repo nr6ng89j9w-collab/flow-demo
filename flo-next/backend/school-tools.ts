@@ -28,7 +28,7 @@ export function makeSchoolTools(project:string,key:string){
    const cal=(await discover(b.email,b.password)).find(c=>c.id===b.calendar_id);
    if(!cal)throw Error("home_unavailable");
    const instant=(time:string)=>resolveReminderWallTime(p.day,time,"America/Chicago");
-   const event={title:p.title,start:p.time?instant(p.time):p.day,end:p.endTime?instant(p.endTime):p.time?null:new Date(Date.parse(p.day+"T00:00:00Z")+86400000).toISOString().slice(0,10)};
+   const event={messageKey:p.messageKey,title:p.title,start:p.time?instant(p.time):p.day,end:p.endTime?instant(p.endTime):p.time?null:new Date(Date.parse(p.day+"T00:00:00Z")+86400000).toISOString().slice(0,10)};
    const receipt=await putApprovedHomeEvent({accountId:account,calendar:cal,credentials:b,event,
     authorize:async()=>await allowed()&&(await call(account,"check",args)).ready===true});
    if(receipt.status!=="created")throw Error("creation_unconfirmed");
