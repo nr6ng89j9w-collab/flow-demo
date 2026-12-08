@@ -1,0 +1,71 @@
+-- Flo Next staging only. Synthetic accounts; all changes rolled back.
+begin;
+do $setup$
+declare a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); s jsonb:='{"sources":{"studio":true,"organizer":false,"email":false,"memory":true},"backgroundSources":{"studio":true,"organizer":false,"email":false,"memory":true}}';
+begin
+ perform flo_next_stage.set_gate(a,true,true,false,s);
+ perform flo_next_stage.set_gate(b,true,true,false,s);
+ perform set_config('flo_test.account_a',a::text,true);
+ perform set_config('flo_test.account_b',b::text,true);
+end $setup$;
+set local role service_role;
+do $test$
+declare
+ a uuid:=current_setting('flo_test.account_a')::uuid;
+ b uuid:=current_setting('flo_test.account_b')::uuid;
+ n uuid:=gen_random_uuid(); t uuid:=gen_random_uuid();
+ tid text:='synthetic_lifecycle_'||replace(gen_random_uuid()::text,'-','');
+ s jsonb; req jsonb; r jsonb; payload jsonb; lease jsonb; lid uuid; rev bigint; bad boolean;
+begin
+ s:=flo_next_stage.read_gate(a);rev:=(s->>'revision')::bigint;
+ req:=jsonb_build_object('revision',rev,'action','save','note',jsonb_build_object('noteId',n,'category','business','content','Synthetic preference: prefer direct bookings.'));
+ r:=flo_next_stage.confirm_memory_write(a,1,req);
+ if r->>'saved' is distinct from 'true' or r->>'noteId' is distinct from n::text then raise exception 'memory_save_failed'; end if;
+ r:=flo_next_stage.confirm_memory_write(a,1,req);
+ if r->>'saved' is distinct from 'true' or r->>'noteId' is distinct from n::text then raise exception 'memory_retry_failed'; end if;
+ r:=flo_next_stage.read_memory_notes(a,1,'{"mode":"foreground"}');
+ if jsonb_array_length(r) is distinct from 1 or r->0->>'content' is distinct from 'Synthetic preference: prefer direct bookings.' then raise exception 'memory_read_failed'; end if;
+ if flo_next_stage.read_memory_notes(b,1,'{"mode":"foreground"}') is distinct from '[]'::jsonb then raise exception 'memory_isolation_failed'; end if;
+ bad:=false;
+ begin perform flo_next_stage.confirm_memory_write(a,1,jsonb_set(req,'{note,content}','"Different text"')); exception when others then bad:=SQLERRM='memory_note_conflict'; end;
+ if not bad then raise exception 'memory_conflicting_retry_accepted'; end if;
+ if flo_next_stage.read_memory_notes(a,1,jsonb_build_object('mode','worker','turnId',tid,'leaseId',gen_random_uuid())) is not null then raise exception 'unleased_worker_memory_read'; end if;
+ req:=jsonb_build_object('action','create','confirmed',true,'taskId',t,'title','Synthetic assignment','owner','flo','dueDate','2026-12-11');
+ r:=public.flo_next_rpc_assignments(a,req);
+ if r#>>'{task,status}' is distinct from 'open' or r#>>'{task,revision}' is distinct from '1' then raise exception 'assignment_create_failed'; end if;
+ r:=public.flo_next_rpc_assignments(a,req);
+ if r#>>'{task,revision}' is distinct from '1' then raise exception 'assignment_idempotence_failed'; end if;
+ if public.flo_next_rpc_assignments(b,'{"action":"list"}')->'tasks' is distinct from '[]'::jsonb then raise exception 'assignment_isolation_failed'; end if;
+ req:=req||'{"action":"update","revision":1,"status":"completed"}';
+ r:=public.flo_next_rpc_assignments(a,req);
+ if r#>>'{task,status}' is distinct from 'completed' or r#>>'{task,revision}' is distinct from '2' then raise exception 'assignment_completion_failed'; end if;
+ r:=public.flo_next_rpc_assignments(a,req);
+ if r#>>'{task,revision}' is distinct from '2' then raise exception 'assignment_completion_retry_failed'; end if;
+ bad:=false;
+ begin perform public.flo_next_rpc_assignments(a,req||'{"status":"open"}'); exception when others then bad:=SQLERRM='assignment_conflict'; end;
+ if not bad then raise exception 'assignment_stale_update_accepted'; end if;
+ payload:=jsonb_build_object('version',1,'accountId',a,'turnId',tid,'question','Synthetic conversation continuity test','history','[]'::jsonb,'background',true,'requestedAt',extract(epoch from clock_timestamp())*1000,'style','[]'::jsonb,'ceiling',jsonb_build_object('accountId',a,'enabled',true,'background',true,'sources',s->'sources','backgroundSources',s->'backgroundSources','emailApproved',false));
+ r:=flo_next_stage.claim_context_turn(a,tid,1,jsonb_build_object('revision',rev,'payload',payload));
+ if r->>'state' is distinct from 'queued' then raise exception 'queue_claim_failed'; end if;
+ lease:=flo_next_stage.lease_turn(a,tid);lid:=(lease->>'leaseId')::uuid;
+ if lid is null then raise exception 'lease_failed'; end if;
+ r:=flo_next_stage.read_memory_notes(a,1,jsonb_build_object('mode','worker','turnId',tid,'leaseId',lid));
+ if jsonb_array_length(r) is distinct from 1 or r->0->>'note_id' is distinct from n::text then raise exception 'authorized_worker_memory_failed'; end if;
+ r:=flo_next_stage.finish_turn(a,tid,lid,'{"status":"answered","answer":"Synthetic reply.","sources":[],"drafts":[]}'::jsonb);
+ if r->>'committed' is distinct from 'true' then raise exception 'queue_finish_failed'; end if;
+ if flo_next_stage.ack_seen(a,tid) is distinct from true then raise exception 'queue_ack_failed'; end if;
+ r:=flo_next_stage.read_context(a,'{"refs":null}'::jsonb);
+ if not exists(select 1 from jsonb_array_elements(r) x where x->>'turnId'=tid and x#>>'{result,answer}'='Synthetic reply.') then raise exception 'context_recovery_failed'; end if;
+ r:=flo_next_stage.confirm_memory_write(a,1,jsonb_build_object('revision',rev,'action','forget','note',n));
+ if r->>'removed' is distinct from 'true' or r->>'contextCleared' is distinct from 'true' then raise exception 'forget_failed'; end if;
+ if flo_next_stage.read_memory_notes(a,1,'{"mode":"foreground"}') is distinct from '[]'::jsonb then raise exception 'forget_not_persisted'; end if;
+ if flo_next_stage.read_context(a,'{"refs":null}') is distinct from '[]'::jsonb then raise exception 'forgotten_context_still_visible'; end if;
+ if (flo_next_stage.read_gate(a)->>'revision')::bigint is distinct from rev+1 then raise exception 'memory_revision_not_advanced'; end if;
+ bad:=false;
+ begin perform flo_next_stage.claim_context_turn(a,tid,1,jsonb_build_object('revision',rev,'payload',payload)); exception when others then bad:=SQLERRM='history_unavailable'; end;
+ if not bad then raise exception 'stale_context_accepted'; end if;
+ r:=public.flo_next_rpc_assignments(a,'{"action":"list"}');
+ if r->'tasks'->0->>'status' is distinct from 'completed' then raise exception 'assignment_lost_after_memory_forget'; end if;
+end $test$;
+rollback;
+select '24 synthetic memory, assignment, queue, and continuity assertions passed; all writes rolled back' as result;
