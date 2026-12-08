@@ -6,6 +6,8 @@ import {readFinancials} from "./studio-financials.ts";
 
 import {teachingWeek,validWeek} from "./teaching-week.mjs";
 
+import {directIcloud} from "./icloud-direct.ts";
+
 const origin = "https://nr6ng89j9w-collab.github.io";
 const headers = {"Access-Control-Allow-Origin":origin, "Access-Control-Allow-Methods":"POST, OPTIONS",
  "Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info", "Vary":"Origin",
@@ -20,7 +22,8 @@ Deno.serve(async req => {
   const weekly=["personal_week","teaching_week"].includes(body?.action);
   if(weekly&&(!validWeek(body.week)||Object.keys(body).length!==2))return respond(400,{});
   const link=body?.action==="link_personal"&&typeof body.proof==="string"&&body.proof.length<=8192&&Object.keys(body).length===2;
-  if(!link&&!weekly&&(!body||Object.keys(body).length!==1||!["schedule","access","financials","classpass","unlink_personal"].includes(body.action)))return respond(400,{});
+  const direct=body?.action==="icloud_connect"&&Object.keys(body).length===4;
+  if(!direct&&!link&&!weekly&&(!body||Object.keys(body).length!==1||!["schedule","access","financials","classpass","unlink_personal","icloud_status","icloud_disconnect"].includes(body.action)))return respond(400,{});
   const env=name=>Deno.env.get(name);
   const projectUrl=new URL(env("SUPABASE_URL")).origin, accountId=env("FLO_NEXT_BETA_USER_ID");
   if(projectUrl!=="https://imtxvyqiahgrnfjdnbma.supabase.co"||!accountId)throw Error();
@@ -37,6 +40,11 @@ Deno.serve(async req => {
   if(!await authorize())return respond(403,{});
   if(body.action==="access")return respond(200,{localPayroll:true});
   const credential={accountId,partnerId:env("FLO_NEXT_ARKETA_PARTNER_ID"),apiKey:env("FLO_NEXT_ARKETA_READ_KEY")};
+  if(direct||["icloud_status","icloud_disconnect","personal_week"].includes(body.action)){
+   const data=await directIcloud(body,accountId,projectUrl,authorize);
+   if(!await authorize())return respond(403,{});
+   if(data!==null)return respond(data.error?422:200,data);
+  }
   if(link||body.action==="personal_week"||body.action==="unlink_personal"){
    const request=link?{action:"link",proof:body.proof}:body.action==="unlink_personal"?{action:"unlink"}:{action:"read",week:body.week};
    const bridge=await fetch("https://smogvhihlxcdnmhbttqx.supabase.co/functions/v1/flo-personal-link",{method:"POST",headers:{Authorization:"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNtb2d2aGlobHhjZG5taGJ0dHF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NTQ3MTgsImV4cCI6MjExMjEzMDcxOH0.zjBec-zOosErhuhkyL8OL3MRmNnt1ODuwzrSxAKcdNA","X-Flo-Next-Authorization":token,"Content-Type":"application/json"},body:JSON.stringify(request),redirect:"error",signal:AbortSignal.timeout(30000)});

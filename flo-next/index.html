@@ -233,7 +233,13 @@ main.chat-open{--page-gutter:clamp(14px,4vw,20px);padding-inline:var(--page-gutt
 <h2>ClassPass</h2><div id="studioChannel" aria-live="polite"></div>
 <button class="quiet" id="refreshStudio">Refresh studio health</button></section>
 <section id="payrollView" class="work-view" hidden=""><div class="flo-ask-heading"><h1>Payroll</h1></div><div id="payrollAccessNote" class="flo-paper" hidden="">Payroll is available to the studio owner and development collaborator for local review.</div><div id="payrollWork" hidden=""><div id="payrollImport" class="flo-paper"><h2>Prepare payroll</h2><p>Choose an Arketa payroll report to review instructor payments.</p><label for="payFile">Payroll report (.xlsx or .csv)</label><input id="payFile" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><button id="payOpenFile" type="button" disabled="">Open report</button><p id="payFileName" class="caption" role="status"></p><button type="button" id="paySample" class="flo-link" hidden="">Try a sample</button><p class="caption">Your report stays on this device for this session. It is not uploaded or sent to AI.</p><p id="payImportStatus" role="status" class="caption"></p></div><div id="payMap" class="flo-paper" hidden=""><h2>Report opened, but needs setup</h2><p>Flo can read this file, but could not confidently identify the final instructor payments. No checks have been prepared.</p><p class="caption" id="payMapStatus" role="status"></p><button type="button" id="payChooseAnother" class="secondary">Choose another report</button><details id="payManualOptions" class="flo-details"><summary>Advanced import setup</summary><p>Only use this if you know which fields contain the final compensation totals.</p><label for="paySheet">Summary sheet</label><select id="paySheet"></select><label for="payHeaderRow">Header row number</label><input id="payHeaderRow" type="number" min="1" max="50" step="1" value="1"><div class="flo-quick-actions"><div><label for="payNameColumn">Instructor</label><select id="payNameColumn"></select></div><div><label for="payAmountColumn">Final pay amount</label><select id="payAmountColumn"></select></div></div><div class="flo-quick-actions"><div><label for="payStart">Period starts</label><input type="date" id="payStart"></div><div><label for="payEnd">Period ends</label><input type="date" id="payEnd"></div></div><label for="payExpected">Arketa's report total ($)</label><input id="payExpected" inputmode="decimal" placeholder="0.00" autocomplete="off"><label class="studio-toggle"><input id="payFinalConfirm" type="checkbox"><span>I selected final compensation totals, including adjustments, and excluded session detail.</span></label><button id="payReview" type="button">Review payroll</button></details></div><div id="payReviewPanel" hidden=""><div class="flo-brief"><div class="eyebrow" id="payReviewPeriod"></div><h2 class="pay-total" id="payReviewTotal"></h2><p id="payReviewCount"></p><p class="caption" id="payReconcile"></p></div><div class="flo-paper" id="payReviewRows"></div><div class="flo-paper" id="payReviewDates" hidden=""><h3>Pay period</h3><p id="payReviewRange" class="pay-period-range" hidden=""></p><div id="payReviewDateFields"><p class="caption">Confirm the dates from the report.</p><div class="pay-date-fields"><div><label for="payReviewStart">Starts</label><input type="date" id="payReviewStart"></div><div><label for="payReviewEnd">Ends</label><input type="date" id="payReviewEnd"></div></div></div></div><label class="studio-toggle"><input id="payApproveConfirm" type="checkbox"><span>I checked these amounts against the original report.</span></label><button type="button" id="payApprove" disabled="">Approve print proof</button><p class="caption">Pilot: unsigned, non-negotiable proof only. Actual check stock, tax treatment, payment history and remote printer are not verified.</p><button type="button" id="payStartOver" class="flo-link">Start over</button></div><div id="payApprovedPanel" class="flo-paper" hidden=""><h2>Ready to print</h2><p id="payApprovedText"></p><div id="payProofPreview" class="pay-proof-preview"></div><button id="payPrint" type="button">Share / print PDF</button><button id="paySavePDF" type="button" class="secondary">Save PDF</button><p class="caption">Choose Print in the iPhone share menu. If it isn't available, save the PDF to Files, open it, then tap Share → Print. Plain paper proof only; no payment is made.</p><button id="payBack" type="button" class="flo-link">Back to review</button></div><p id="payActionStatus" role="status" class="caption"></p></div></section><div id="payrollPrintProof" hidden></div>
-<section id="settingsView" hidden><h1>Settings</h1><section class="prefs"><h2>Assistant</h2><div id="assistantControls"></div></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"></div></section><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></section>
+<section id="settingsView" hidden><h1>Settings</h1><section class="prefs"><h2>Assistant</h2><div id="assistantControls"></div></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>iCloud</h2><details id="icloudSetup"><summary>Personal calendar and Mail</summary>
+<p>Connect your calendar named Personal and verify read-only access to your iCloud inbox.</p>
+<form id="icloudForm"><label for="appleAddress">Apple Account email</label><input type="email" id="appleAddress" required autocomplete="off">
+<label for="applePass">Apple app-specific password</label><input type="password" id="applePass" placeholder="xxxx-xxxx-xxxx-xxxx" required autocomplete="off">
+<details><summary>Different iCloud Mail address?</summary><label for="mailAddress">iCloud Mail email</label><input type="email" id="mailAddress" autocomplete="off"></details>
+<button id="icloudConnect">Connect iCloud</button></form><p id="icloudResult" role="status"></p><button id="icloudDisconnect" class="quiet" hidden>Disconnect iCloud</button></details></section>
+<section class="prefs"><h2>Account</h2><div id="accountControls"></div></section><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></section>
 <section id="chat" hidden><button id="backToday" class="quiet" hidden>‹ Today</button>
 <h1 class="thread-title">Conversation with Flo</h1>
 <div id="messages" role="log" aria-live="polite"></div>
@@ -647,7 +653,7 @@ function resetView(){clearPreview();selectReply(null);if($("messageActions").ope
 async function jsonRequest(path,body,token=null){
  const headers={apikey:PUBLIC,"Content-Type":"application/json"};
  if(token)headers.Authorization="Bearer "+token;
- const r=await fetch(BASE+path,{method:"POST",headers,body:JSON.stringify(body),cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(20000)});
+ const r=await fetch(BASE+path,{method:"POST",headers,body:JSON.stringify(body),cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(body?.action==="icloud_connect"?45000:20000)});
  const j=await r.json().catch(()=>null);
  return {status:r.status,ok:r.ok,data:j};
 }
@@ -1408,10 +1414,12 @@ async function loadWeek(){
  const [classes,personal]=await Promise.all([get("teaching_week"),get("personal_week")]);
  if(e!==epoch||seq!==weekRequest||screen!=="schedule")return;
  const notes=["Oklahoma City time"];
+ $("unlinkPersonal").dataset.direct=String(personal.source==="icloud_direct");
  $("personalLink").hidden=personal.status!=="unlinked";$("unlinkPersonal").hidden=!["ready","partial"].includes(personal.status);
  if(personal.status==="unlinked")notes.push("Apple Calendar isn’t connected");
  else if(personal.status!=="ready")notes.push(personal.status==="partial"?"Some personal events may be missing":"Personal calendar unavailable");
  if(classes.status!=="ready")notes.push(classes.status==="partial"?"Some teaching times could not be verified":"Teaching schedule unavailable");
+ $("unlinkPersonal").textContent=personal.source==="icloud_direct"?"Disconnect iCloud":"Disconnect Personal calendar";
  $("calendarStatus").textContent=notes.join(" · ");
  const events=[...classes.events.map(x=>({...x,teaching:true})),...personal.events];
  box.replaceChildren();
@@ -1430,6 +1438,32 @@ async function loadWeek(){
   }
  }
 }
+let icloudAttempt=0;
+function icloudStatus(connected,text){
+ $("icloudDisconnect").hidden=!connected;$("icloudForm").hidden=connected;$("icloudResult").textContent=text;
+}
+$("icloudSetup").ontoggle=async()=>{
+ if(!$("icloudSetup").open||!session)return;
+ const e=epoch,i=++icloudAttempt;
+ try{const r=await api({action:"icloud_status"},"flo-next-workspace");if(e===epoch&&i===icloudAttempt&&r.ok)icloudStatus(r.data.connected,r.data.connected?"Personal calendar and iCloud Mail connected.":"");}catch{}
+};
+$("icloudForm").onsubmit=async ev=>{
+ ev.preventDefault();const e=epoch,i=++icloudAttempt;
+ const body={action:"icloud_connect",email:$("appleAddress").value.trim(),mail:$("mailAddress").value.trim(),password:$("applePass").value.trim()};
+ $("applePass").value="";$("icloudConnect").disabled=true;$("icloudResult").textContent="Checking Personal calendar and Mail…";
+ const errors={format:"Enter the Apple app-specific password in four groups of four letters.",calendar_auth:"Couldn’t verify your Apple calendar sign-in.",calendar_name:"Couldn’t find exactly one calendar named Personal.",mail_auth:"Couldn’t verify the iCloud inbox. If your iCloud Mail address differs, enter it under Different iCloud Mail address."};
+ try{const r=await api(body,"flo-next-workspace");if(e!==epoch||i!==icloudAttempt)return;
+ if(!r.ok||r.data?.connected!==true)throw Error(errors[r.data?.error]||"Couldn’t confirm the connection. Reopen these settings to check.");
+ $("icloudForm").reset();icloudStatus(true,"Personal calendar and iCloud Mail connected.");
+ }catch(err){if(e===epoch&&i===icloudAttempt)$("icloudResult").textContent=err?.message||"Connection check failed.";}
+ finally{if(e===epoch)$("icloudConnect").disabled=false;}
+};
+$("icloudDisconnect").onclick=async()=>{
+ const e=epoch;icloudAttempt++;
+ try{const r=await api({action:"icloud_disconnect"},"flo-next-workspace");if(e!==epoch)return;if(!r.ok)throw Error();
+ $("scheduleRows").replaceChildren();icloudStatus(false,"iCloud disconnected.");
+ }catch{if(e===epoch)$("icloudResult").textContent="Couldn’t confirm disconnection. Reopen settings to check.";}
+};
 $("personalLinkForm").onsubmit=async event=>{
  event.preventDefault();
  const e=epoch,button=$("submitPersonal");button.disabled=true;$("linkResult").textContent="Checking original Flo sign-in…";
@@ -1446,7 +1480,7 @@ $("personalLinkForm").onsubmit=async event=>{
  finally{button.disabled=false;}
 };
 $("unlinkPersonal").onclick=async()=>{
- const e=epoch;try{const r=await api({action:"unlink_personal"},"flo-next-workspace");if(e!==epoch)return;if(!r.ok)throw Error();
+ const e=epoch;try{const r=await api({action:$("unlinkPersonal").dataset.direct==="true"?"icloud_disconnect":"unlink_personal"},"flo-next-workspace");if(e!==epoch)return;if(!r.ok)throw Error();
  $("scheduleRows").replaceChildren();$("linkResult").textContent="Personal calendar disconnected.";await loadWeek();
  }catch{if(e===epoch)$("linkResult").textContent="Couldn’t confirm disconnection. Refresh Calendar to check.";}
 };
@@ -1537,10 +1571,12 @@ function startPreview(){
  const h=Number(new Intl.DateTimeFormat("en-US",{...opts,hour:"numeric",hourCycle:"h23"}).format(clock));
  $("greeting").textContent=h<12?"Good morning.":h<18?"Good afternoon.":"Good evening.";
  initTodayReminders();todayOffset=0;screen="";view("today");
+ if(new URL(location.href).searchParams.get("setup")==="icloud"){view("settings");$("icloudSetup").open=true;}
 }
 function clearPreview(){
  todayRead=null;reminderTapBusy=false;shownToday.clear();clearedToday.clear();lastReminderRows=[];$("todayAlerts").hidden=true;$("todayAlertRows").replaceChildren();
  for(const id of ["todayView","scheduleView","studioView","payrollView","settingsView","floNav","settingsButton","backToday"])$(id).hidden=true;
+ icloudAttempt++;$("icloudForm").reset();$("icloudSetup").open=false;$("icloudConnect").disabled=false;icloudStatus(false,"");
  $("personalLinkForm").reset();$("personalLink").hidden=true;$("personalLink").open=false;$("unlinkPersonal").hidden=true;$("linkResult").textContent="";
  weekRequest++;weekOffset=0;displayedWeek="";workspaceRequest++;resetPayroll();for(const id of ["studioRows","studioFinance","studioChannel","scheduleRows"])$(id).replaceChildren();
  preparedBrief=null;$("briefBody").replaceChildren();$("todayTasks").replaceChildren();screen="";todayOffset=0;
