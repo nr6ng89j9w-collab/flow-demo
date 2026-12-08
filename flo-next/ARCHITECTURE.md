@@ -15,7 +15,7 @@ Effective Beta 9, December 7, 2026. Applies to all future Flo Next work.
 
 ## Release gate
 Run `node flo-next/tests/regression.mjs`. This checks the actual client admission path with varied phrasings, controller orchestration with injected model outputs, proposal/permission validation, memory category filtering, and prevention of mutations through the read adapter.
-Run a real-model evaluation using synthetic data against the configured model before calling the release semantically verified. No client data or credentials in the test corpus. An authenticated phone smoke test remains required.
+Run `node flo-next/tests/model-eval.mjs` with `FLO_NEXT_EVAL_API_KEY` set in a secure local environment (and `FLO_NEXT_EVAL_MODEL` if needed to match the deployed model). This uses paid model calls with synthetic data only. It must pass before calling the release semantically verified. No client data or credentials in the test corpus. An authenticated phone smoke test remains required.
 If a feature requires changing the invariant itself, document the rationale and obtain Chad's agreement instead of quietly creating a workaround.
 
 ## Scope
