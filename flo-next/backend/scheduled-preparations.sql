@@ -159,10 +159,10 @@ begin
  or jsonb_typeof(p_out->'sources') is distinct from 'array' or jsonb_typeof(p_out->'drafts') is distinct from 'array' then raise exception 'invalid_preparation_result';end if;
  expected:=case when j.kind='studio_draft' then 'studio_promotion' else 'studio_bookings' end;
  if jsonb_array_length(p_out->'sources') not between 1 and 2 or jsonb_array_length(p_out->'drafts')>1 or (j.kind='studio_check' and jsonb_array_length(p_out->'drafts')<>0) then raise exception 'invalid_preparation_result';end if;
- if exists(select 1 from jsonb_array_elements(p_out->'sources') x where jsonb_typeof(x) is distinct from 'object' or coalesce(x->>'status','') not in ('available','partial','unavailable') or not(
+ if exists(select 1 from jsonb_array_elements(p_out->'sources') x where jsonb_typeof(x) is distinct from 'object' or not(x ?& array['tool','window','status']) or coalesce(x->>'status','') not in ('available','partial','unavailable') or not coalesce(
     (x->>'tool'=expected and x->>'window'=j.scope_window) or
-    (j.include_memory and x->>'tool'='memory' and x->>'window'='decision_preferences')
-  )) then raise exception 'invalid_preparation_result';end if;
+    (j.include_memory and x->>'tool'='memory' and x->>'window'='decision_preferences'),false
+  )) or (select count(distinct x->>'tool') from jsonb_array_elements(p_out->'sources') x)<>jsonb_array_length(p_out->'sources') then raise exception 'invalid_preparation_result';end if;
  if not exists(select 1 from jsonb_array_elements(p_out->'sources') x where x->>'tool'=expected and x->>'window'=j.scope_window and x->>'status' in ('available','partial')) then raise exception 'invalid_preparation_result';end if;
  if exists(select 1 from jsonb_array_elements(p_out->'drafts') x where jsonb_typeof(x) is distinct from 'object' or not(x ?& array['title','body','note']) or jsonb_typeof(x->'title') is distinct from 'string' or jsonb_typeof(x->'body') is distinct from 'string' or jsonb_typeof(x->'note') is distinct from 'string' or char_length(x->>'title') not between 1 and 100 or char_length(x->>'body') not between 1 and 700 or char_length(x->>'note')>240) then raise exception 'invalid_preparation_result';end if;
  ts:=clock_timestamp();
