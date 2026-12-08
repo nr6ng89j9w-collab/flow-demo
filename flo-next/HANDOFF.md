@@ -1,5 +1,15 @@
 # Flo Next — development handoff
 
+## Account ownership and rollout · December 8, 2026
+
+Chad owns the private beta login. Use Chad’s calendar, email, phone and notification permissions for personal integration tests. Devon’s instructor schedule comes from studio data and can be used as a beta test case. A studio instructor name does not identify the personal calendar or mailbox owner.
+
+Next milestone: verify a known event from Chad’s selected calendar, then a known message from Chad’s selected mailbox, under his Flo Next login. Verify each source independently before testing an email-to-calendar proposal. Personal connections from the original app require confirmation in Flo Next.
+
+Devon receives the tested app with her own login and authorizes her own sources and device. Ship code and expressly shared studio features. Start her chats, memory, tasks, reminders, private events, inbox access and push registrations fresh. Memory auto-save defaults off. Before onboarding her, test with two independent accounts and verify that reads, writes, scheduled work and notifications stay with the account that owns them.
+
+## Historical milestones
+
 Updated December 7, 2026. Beta 9.2 conversation-quality correction; original pink-and-gray Beta 9.1 presentation retained.
 
 ## Mandatory first step
