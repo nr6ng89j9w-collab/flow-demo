@@ -1,0 +1,24 @@
+{
+  "id": "/flow-demo/flo-preview/",
+  "name": "Flo Studio Preview",
+  "short_name": "Flo Preview",
+  "start_url": "/flow-demo/flo-preview/",
+  "scope": "/flow-demo/flo-preview/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#FFC2F9",
+  "icons": [
+    {
+      "src": "../app/flo-icon-brand-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../app/flo-icon-brand.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

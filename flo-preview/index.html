@@ -1,0 +1,1338 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://imtxvyqiahgrnfjdnbma.supabase.co; manifest-src 'self'; img-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="theme-color" content="#FFC2F9">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="../app/flo-icon-brand-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Flo Next">
+<title>Flo · Studio preview</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:light;--bg:#f7f5ef;--ink:#30362d;--muted:#6a7165;--green:#53664d;--line:#dedfd5}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+main{max-width:560px;min-height:100dvh;margin:auto;display:flex;flex-direction:column;padding:20px 18px max(18px,env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 0 18px;border-bottom:1px solid var(--line)}
+.brand{font:italic 42px/.95 Georgia,serif;letter-spacing:-3px;color:var(--green)}
+small{display:block;font-size:11px;color:var(--muted);letter-spacing:.9px}
+h1{font:30px/1.18 Georgia,serif;font-weight:400;margin:10px 0}
+p{margin:10px 0} .muted{font-size:13px;color:var(--muted)}
+.panel{margin:25px 0;background:#fffdf8;border:1px solid var(--line);border-radius:18px;padding:20px}
+label{display:block;font-size:14px;font-weight:600;margin:16px 0 5px}
+input,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:16px}
+textarea{resize:vertical;min-height:52px;max-height:140px}
+button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:12px;padding:12px 16px;background:var(--green);color:#fff}
+button:disabled{opacity:.55;cursor:default} button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #899b7f;outline-offset:3px}
+.quiet{background:transparent;color:var(--green);font-size:13px;padding:8px}
+#login button{width:100%;margin-top:15px}
+#chat{flex:1;display:flex;flex-direction:column;min-height:60vh}
+#messages{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:20px 0}
+.bubble{white-space:pre-wrap;overflow-wrap:anywhere;background:#e6ebdf;border-radius:18px 18px 18px 5px;max-width:94%;padding:12px 15px}
+.me{align-self:flex-end;background:#53664d;color:white;border-radius:18px 18px 5px 18px}
+.error{color:#9b442f;font-size:13px;white-space:pre-wrap}
+#status{min-height:22px;font-size:13px;color:var(--muted)}
+#compose{position:sticky;bottom:0;padding-top:10px;background:var(--bg)}
+.composer{display:flex;align-items:flex-end;gap:8px}
+.composer textarea{flex:1}
+#check,#dismiss{margin:5px 0 12px} .hint{font-size:12px;color:var(--muted)}
+
+main.chat-open{height:100dvh;min-height:0;overflow:hidden}
+main.chat-open header{flex-shrink:0}
+main.chat-open #chat{min-height:0;overflow:hidden}
+main.chat-open #messages{min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding:16px;flex:1 1 0}
+main.chat-open #compose{position:static;flex-shrink:0}
+main.chat-open #status{flex-shrink:0}
+.bubble:not(.me){white-space:normal;min-width:0}
+.bubble .reply-paragraph{white-space:pre-wrap;margin:0 0 10px}
+.bubble .reply-paragraph:last-child{margin-bottom:0}
+.bubble ul,.bubble ol{margin:6px 0 10px;padding-left:20px}
+.bubble li+li{margin-top:5px}
+.bubble .reply-heading{font-weight:700;margin:8px 0 5px}
+.reply-table-wrap{max-width:100%;overflow-x:auto;margin:8px 0 10px}
+.reply-table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.45;text-align:left}
+.reply-table th,.reply-table td{border-bottom:1px solid #c9d1c1;padding:7px 6px;vertical-align:top;overflow-wrap:normal}
+.reply-table th{font-weight:650;color:#43543e;background:#edf1e9}
+.reply-table td:first-child{white-space:nowrap}
+.reply-table td:last-child{min-width:48px}
+.draft-card{align-self:flex-start;width:94%;max-width:100%;background:#fffdf8;border:1px solid #d5ddcd;border-radius:15px;padding:14px}
+.draft-card .draft-label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:650;margin-bottom:5px}
+.draft-card h3{font-size:16px;line-height:1.35;margin:0 0 9px}
+.draft-card textarea{background:white;min-height:106px;max-height:240px;font-size:15px;line-height:1.5}
+.draft-card .draft-note{font-size:12px;color:var(--muted);white-space:pre-wrap;margin:6px 0}
+.draft-card .draft-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.draft-card button{padding:8px 12px;font-size:13px}
+.task-row{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+header>div:last-child{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0}
+.draft-card select{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:white;margin:8px 0}
+.draft-card .copy-status{font-size:12px;color:var(--muted)}
+@media(max-width:360px){.reply-table th,.reply-table td{padding:5px 4px;font-size:12px}}
+#memoryPanel{min-height:0;overflow-y:auto;margin:12px 0;flex:1}
+#memoryPanel select{font:inherit;width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:white}
+#memoryNotes>div{padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#memorySave{margin-top:8px}
+
+/* Beta 9.1 presentation-only refresh. Original Flo visual identity, no routing changes. */
+:root{--bg:#ffffff;--ink:#171717;--muted:#776a74;--green:#171717;--line:#dedce0;--flo-pink:#FFC2F9;--flo-gray:#f0f0f2;--flo-accent:#8d356e}
+html{background:#fff}
+body{background:#fff;color:var(--ink)}
+main{padding:0 20px max(16px,env(safe-area-inset-bottom));background:#fff}
+.flo-header{display:block;min-width:0;margin:0 -20px;padding:0;border:0;gap:0}
+.flo-masthead{display:grid;grid-template-columns:55px minmax(0,1fr) 66px;align-items:center;gap:8px;background:var(--flo-pink);min-height:76px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+.flo-mark{display:flex;align-items:center;justify-content:flex-start}
+.flo-mark svg{display:block;width:34px;height:57px}
+.flo-tagline{font-size:9px;font-weight:700;letter-spacing:1px;line-height:1.4;text-transform:uppercase;text-align:center;color:#171717}
+.flo-build{display:inline-flex;justify-content:center;align-items:center;white-space:nowrap;color:var(--flo-pink);background:#171717;border-radius:22px;padding:8px 9px;font-size:11px;font-weight:650;letter-spacing:.15px}
+.flo-header>.flo-utility{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:3px;padding:0 12px}
+.flo-utility .quiet{font-size:12px;padding:9px 7px;color:var(--flo-accent);min-height:40px;background:none;white-space:nowrap}
+.flo-utility .quiet:last-child{color:var(--muted)}
+.flo-chat-heading{flex-shrink:0;padding:9px 0 6px}
+.flo-chat-heading h1{font:700 28px/1.15 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:-.045em;margin:0 0 8px}
+.flo-chat-heading p{font-size:14px;line-height:1.45;color:var(--muted);margin:0}
+main.chat-open #chat{padding-top:0}
+#messages{gap:9px;padding:16px 4px 12px}
+main.chat-open #messages{flex:0 1 auto;min-height:0;max-width:100%;overscroll-behavior:contain}
+#messages>.bubble{position:relative;width:fit-content;max-width:89%;min-width:0;padding:10px 14px;font-size:16px;line-height:1.42;box-shadow:none;overflow-wrap:anywhere;scroll-margin-top:15px;background:var(--flo-gray);color:#171717;border:0;border-radius:21px 21px 21px 5px}
+#messages>.bubble.me{background:var(--flo-pink);color:#171717;border-radius:21px 21px 5px 21px}
+#messages>.bubble .reply-paragraph{margin:0 0 8px;color:inherit;line-height:inherit}
+#messages>.bubble .reply-paragraph:last-child{margin-bottom:0}
+.reply-table th,.reply-table td{border-color:#d9d9df}
+.reply-table th{color:#171717;background:#e7e7ea}
+#compose{padding:0;background:#fff;margin:8px 0 6px;position:static}
+.composer{display:grid;grid-template-columns:minmax(0,1fr) 38px;align-items:end;gap:8px;border:1px solid #d9d9df;border-radius:28px;background:#fff;padding:6px 8px 6px 13px}
+.composer:focus-within{border-color:#A55786;box-shadow:0 0 0 2px #FFC2F940}
+.composer textarea{display:block;min-width:0;width:100%;min-height:40px;max-height:120px;field-sizing:content;padding:9px 1px;border:0;border-radius:0;background:transparent;box-shadow:none;resize:none;outline:none;color:#171717;font:16px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+.composer textarea::placeholder{color:#a3a3a7}
+.composer textarea:focus-visible{outline:none}
+#send{display:grid;place-items:center;width:38px;height:38px;min-height:38px;border-radius:50%;padding:0;background:#171717;color:white;margin:0}
+#send:disabled{opacity:.38}
+#status{color:var(--muted);min-height:0;font-size:12px;line-height:1.4;padding:2px 0}
+#status:empty{display:none}
+#check,#dismiss,#recoverOld{color:var(--flo-accent);font-size:12px;margin:0;padding:7px 6px;min-height:36px}
+.beta-info{font-size:12px;line-height:1.45;color:var(--muted);flex-shrink:0;padding:4px 0}
+.beta-info summary{cursor:pointer;color:var(--muted)}
+.beta-info .hint{margin:6px 0}
+.push-pilot{border-top:1px solid var(--line);padding-top:8px}.push-controls{display:flex;gap:4px;flex-wrap:wrap}.push-controls button{padding:7px 9px;font-size:12px;min-height:36px}.push-controls button:disabled{opacity:.4}.beta-info[open]{max-height:min(42vh,255px);overflow-y:auto}
+.panel{background:white;border-color:#e6dce3}
+.panel h1{font:700 27px/1.2 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:-.035em}
+.quiet{color:var(--flo-accent)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:#A55786}
+.draft-card{width:100%;background:#fff;border:1px solid #dedce0;border-radius:18px}
+.draft-card select{border-color:#dedce0}
+.draft-card textarea{font-size:16px}
+.draft-card .draft-label{color:var(--flo-accent)}
+.task-row{border-color:var(--line)}
+@media(max-width:360px){
+ main{padding-left:15px;padding-right:15px}
+ .flo-header{margin-left:-15px;margin-right:-15px}
+ .flo-masthead{grid-template-columns:43px minmax(0,1fr) 62px;padding-left:10px;padding-right:10px;gap:4px}
+ .flo-tagline{font-size:8px;letter-spacing:.4px}
+ .flo-build{font-size:10px}
+ .flo-utility .quiet{padding-left:5px;padding-right:5px}
+}
+
+.thread-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+main.chat-open #messages{flex:1 1 auto;padding-top:18px}
+.bubble .message-menu{display:block;margin:2px 0 -5px auto;background:transparent;color:#6b5664;border:0;border-radius:12px;font:700 15px/1 system-ui;letter-spacing:1px;min-height:24px;min-width:32px;padding:2px 6px}
+.reaction{display:inline-block;margin-top:4px;background:#fff;border:1px solid #e9e2e6;padding:2px 7px;border-radius:14px;font-size:14px}
+#messages blockquote,#quotedBar{border-left:3px solid #a55786;padding-left:10px}
+#messages blockquote{font-size:13px;color:#594353;margin:1px 0 7px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#quotedBar:not([hidden]){display:flex;align-items:center;justify-content:space-between;margin:5px 4px}
+#quotedBar>div{min-width:0}#quotedBar strong,#quotedText{display:block;font-size:12px}#quotedText,#actionExcerpt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#messageActions{width:min(320px,85vw);padding:18px;border:1px solid #e4dce1;border-radius:22px;color:#241e22;background:#fff;box-shadow:0 12px 48px #2520252a}
+#messageActions::backdrop{background:#261a252c}#actionExcerpt{margin:0 0 12px;color:#655861;font-size:14px}
+#emojiChoices,.action-row{display:flex;gap:5px;justify-content:space-between}
+#emojiChoices button{flex:1;background:#f6f3f5;padding:4px;min-height:44px;font-size:21px;border:0}
+.action-row{margin-top:12px;justify-content:flex-start}
+main.chat-open{display:flex;flex-direction:column;height:100dvh;max-width:720px;margin:auto;padding-bottom:0}
+.flo-masthead .flo-build{width:auto;min-width:0;font-size:13px;padding:8px 12px;background:#191619;color:#f3c6ec}
+.flo-utility:empty{display:none}
+#todayView,#settingsView,#legacyView{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+#todayView{padding:22px 3px 32px}
+#todayView h1{font-size:clamp(30px,7vw,42px);letter-spacing:-.055em;margin:5px 0 20px}
+#todayDate{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#726771}
+#startAsk{width:100%;display:flex;justify-content:space-between;background:#191719;color:#f0b7e1;border:0;border-radius:15px;padding:16px;font-weight:650;font-size:17px}
+#startAsk span{color:inherit}
+#todayView h2,#settingsView h2{font-size:17px;margin:24px 0 10px;color:#693651}
+#discussBrief{width:100%;display:block;text-align:left;color:#211e20;background:#f6f2f5;border:1px solid #e9e0e6;border-radius:18px;padding:16px;font:inherit}
+#briefBody{font-size:16px;line-height:1.48}#briefBody ul{padding-left:20px;margin:0}#briefBody li+li{margin-top:7px}
+#discussBrief strong{display:block;margin-top:14px;font-size:14px;color:#88456d}#discussBrief:disabled strong{display:none}
+#todayTasks{font-size:15px;color:#675c65}.task-link{display:block;width:100%;text-align:left;background:transparent;color:#322b30;border:0;border-bottom:1px solid #eae4e9;border-radius:0;padding:13px 0}
+#floNav{display:flex;flex:none;justify-content:space-around;background:#191719;margin:0 -16px;padding:7px 6px max(7px,env(safe-area-inset-bottom))}
+#floNav button{width:20%;display:grid;justify-items:center;gap:3px;padding:4px 0;background:transparent;border:0;color:#d5cfd3;font:600 11px system-ui}
+#floNav svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#floNav button[aria-current]{color:#f1b9df}
+#legacyView:not([hidden]){display:flex;flex-direction:column}#legacyFrame{border:0;width:100%;flex:1;min-height:0}
+#studioSignIn{font-size:13px;color:#695d67}#backToday{text-align:left;align-self:flex-start}
+#settingsView .quiet{display:block;margin:8px 0}
+main.chat-open #chat{flex:1;min-height:0}
+</style></head><body><main>
+<header class="flo-header"><div class="flo-masthead"><div class="flo-mark"><svg viewBox="0 0 489 860" role="img" aria-label="Flo."><path fill="#171717" fill-rule="evenodd" d="M484 477L478 473L469 475L459 485L459 492L471 494L478 491L484 484ZM272 454L280 471L293 483L311 488L326 485L344 473L359 450L382 451L404 445L431 430L462 401L467 392L466 387L460 382L455 382L433 404L412 420L387 431L368 433L364 431L364 384L357 362L349 352L343 349L332 348L326 350L315 359L308 370L303 370L295 375L279 394L270 421ZM304 392L309 410L318 425L341 443L335 454L325 464L315 469L305 468L300 465L294 458L289 445L288 428L291 413ZM334 367L340 370L345 383L345 423L332 412L324 395L326 377ZM202 122L192 122L180 131L168 149L154 179L127 261L101 367L92 370L49 373L43 380L44 387L49 391L94 388L95 391L54 567L14 765L4 832L5 849L11 855L18 855L24 850L33 829L32 822L25 817L33 765L69 586L114 389L116 386L188 378L194 372L194 366L189 360L121 367L120 364L126 341L159 286L182 240L200 196L211 153L210 132ZM191 149L189 167L181 193L167 228L146 270L145 266L163 208L177 173ZM341 4L331 5L323 11L312 26L298 54L273 125L251 208L199 430L159 624L145 712L146 732L154 738L165 732L174 711L172 703L166 699L180 614L217 435L266 225L292 183L321 127L347 58L352 20L349 10ZM332 31L328 56L318 86L287 152L287 144L305 87L319 53Z"/></svg></div><span class="flo-tagline">Flow · Logistics · Organization</span><button type="button" id="settingsButton" class="flo-build" hidden>Settings</button></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
+<section id="login" class="panel">
+<h1>Welcome to Flo.</h1><p class="muted">Sign in with your Flo Next account to open Today.</p>
+<form id="loginForm" autocomplete="on">
+<label for="email">Beta account email</label><input id="email" type="email" autocomplete="username" required>
+<label for="password">Beta account password</label><input id="password" type="password" autocomplete="current-password" required>
+<button id="signin" type="submit">Sign in</button>
+</form><p id="loginError" class="error" role="alert"></p>
+<p class="hint">Use the same sign-in you used for the morning update.</p>
+</section>
+<section id="memoryPanel" class="panel" hidden><h1>Saved memory</h1><p class="muted">Only notes you deliberately save are retained beyond the recent chat window. Flo can use relevant notes in her responses. Do not save passwords, financial details, or private client information.</p><div id="memoryStatus" role="status" class="muted"></div><div id="memoryRoutine" class="push-pilot" hidden><strong>Remember what I ask</strong><p class="hint">Optional: save preferences, communication style, and routine business policies you explicitly ask Flo to remember, without an approval card. This does not collect ordinary conversations, authorize other actions, or overwrite existing notes. Turn it off anytime. Existing saved notes remain until you choose to forget them.</p><div class="push-controls"><button type="button" class="quiet" id="memoryRoutineEnable" disabled>Allow routine memory</button><button type="button" class="quiet" id="memoryRoutineDisable" disabled>Turn off</button></div><p class="hint" id="memoryRoutineStatus" role="status"></p></div><div id="memoryNotes"></div><form id="memoryForm" hidden><label for="memoryCategory">Category</label><select id="memoryCategory"><option value="business">Business policy</option><option value="preference">Preference</option><option value="personality">Communication style</option><option value="identity">Role or identity</option><option value="experience">Experience</option></select><label for="memoryText">What should Flo remember?</label><textarea id="memoryText" maxlength="400" rows="3" required></textarea><button id="memorySave" type="submit">Save note</button></form><button id="memoryBack" class="quiet" type="button">Back to chat</button></section>
+<section id="todayView" hidden><div id="todayDate"></div><h1 id="greeting">Welcome back.</h1><button id="startAsk">Ask Flo anything <span aria-hidden="true">→</span></button><h2>Prepared for you</h2><button id="discussBrief" disabled><div id="briefBody">Checking today’s update…</div><strong>Discuss with Flo →</strong></button><h2>Needs your attention</h2><div id="todayTasks">Checking assignments…</div></section>
+<section id="legacyView" hidden><p id="studioSignIn">Calendar, Studio and Payroll use your original Flo sign-in.</p><iframe id="legacyFrame" title="Studio workspace"></iframe></section>
+<section id="settingsView" hidden><h1>Settings</h1><div id="accountControls"></div></section>
+<section id="chat" hidden><button id="backToday" class="quiet" hidden>‹ Today</button>
+<h1 class="thread-title">Conversation with Flo</h1>
+<div id="messages" role="log" aria-live="polite"></div>
+<div id="status" role="status"></div>
+<div><button id="check" class="quiet" hidden>Check request</button><button id="dismiss" class="quiet" hidden>Stop tracking</button><button id="recoverOld" class="quiet" hidden>Check previous request</button></div>
+<form id="compose"><div id="quotedBar" hidden><div><strong>Replying to message</strong><span id="quotedText"></span></div><button type="button" class="quiet" id="cancelQuote" aria-label="Cancel reply">×</button></div><div class="composer"><textarea id="question" maxlength="2000" rows="1" required placeholder="Message Flo…" aria-label="Message Flo"></textarea><button id="send" type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></div></form>
+<details class="beta-info" id="morningPanel"><summary>Morning studio update</summary>
+<p class="hint">One update using today’s studio bookings and any approved studio preferences.</p>
+<button class="quiet" id="morningTest">Test in 2 minutes</button>
+<button class="quiet" id="morningSchedule">Tomorrow at 7 AM Central</button>
+<button class="quiet" id="morningCancel" hidden>Cancel update</button>
+<button class="quiet" id="morningCheck">Check</button>
+<p id="morningStatus" role="status"></p></details>
+<details class="beta-info" id="betaInfo"><summary>Intelligent chat · Private beta</summary><p class="hint">Studio reads, promotion drafts, saved notes and assignment tracking use one conversational intelligence. Recent conversation is retained for up to 24 hours. Saved notes require separate permission. No email or personal calendar yet.</p><div class="push-pilot"><strong>Notifications</strong><p class="hint">Routine reminders use this verified iPhone. You can allow ordinary reminder requests once, or keep individual approvals.</p><div class="push-controls"><button type="button" class="quiet" id="pushPrepare">Set up</button><button type="button" class="quiet" id="pushEnable" disabled>Enable</button><button type="button" class="quiet" id="pushTest" disabled>Send test</button><button type="button" class="quiet" id="pushDisable" disabled>Turn off</button></div><div id="pushStatus" role="status" class="hint"></div><button type="button" class="quiet" id="remindersOpen">Reminders</button><div class="push-pilot"><strong>Routine reminders</strong><p class="hint">Allow Flo to schedule one-time reminders you explicitly request on this verified iPhone, up to 30 days ahead, until you turn permission off or your account or device authorization changes. No recurring reminders or other actions are authorized. Limits: 20 pending, five automatic reminders per hour and 20 per day.</p><div class="push-controls"><button type="button" class="quiet" id="autoEnable" disabled>Allow routine reminders</button><button type="button" class="quiet" id="autoDisable">Turn off</button></div><div class="hint" id="autoStatus" role="status">Check availability in notification settings.</div></div></div></details>
+</section><nav hidden class="nav" id="floNav" aria-label="Main navigation"><button data-flo-tab="today" class="active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v11H3z"></path><path d="M9 21v-8h6v8"></path></svg>Today</button><button data-flo-tab="schedule" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M7 3v4M17 3v4M3 10h18M8 14h2m4 0h2m-8 3h2"></path></svg>Calendar</button><button data-flo-tab="studio" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16V9m5 7V4m5 12v-6"></path></svg>Studio</button><button data-flo-tab="payroll" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4m4 0h2"/></svg>Payroll</button><button data-flo-tab="ask" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c0 5-3 8-8 8 5 0 8 3 8 8 0-5 3-8 8-8-5 0-8-3-8-8Z"></path><path d="M20 2v4m-2-2h4"></path></svg>Ask Flo</button></nav></main>
+<dialog id="messageActions" aria-label="Message actions"><p id="actionExcerpt"></p><div id="emojiChoices"></div><div class="action-row"><button type="button" id="replyAction">Reply</button><button class="quiet" type="button" id="closeActions">Close</button></div></dialog>
+<script>
+"use strict";
+const BASE="https://imtxvyqiahgrnfjdnbma.supabase.co", PUBLIC="sb_publishable_awP_kZNQyF04BXqGgpJYLQ_gk-vBFCo";
+const $=id=>document.getElementById(id);
+let session=null,active=null,history=[],historyRefs=[],historyReady=false,inFlight=false,rendered=null,timeoutId=null,epoch=0,missing=false;
+let memoryState=null,memoryBusy=false,memoryPending=null,memoryRoutineState=null;
+let pushPilot=null,pushBusy=false,reminderView=null,autoState=null;
+let pendingReminderOpen=null,reminderOpenTimer=null,notificationSeen=new Set(),waitingReminderOpens=new Map(),clickInboxBusy=false;
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const setStatus=s=>{$("status").textContent=s};
+// Model text is untrusted. Render a small Markdown subset with DOM text nodes only.
+// No innerHTML, external links, remote images or execution of model-supplied markup.
+function inlineText(node,text){
+ const parts=String(text).split(/(\*\*[^*\n]+\*\*|__[^_\n]+__|\x60[^\x60\n]+\x60)/g);
+ for(const part of parts){
+  if(!part)continue;
+  const bold=(part.startsWith("**")&&part.endsWith("**"))||(part.startsWith("__")&&part.endsWith("__"));
+  const code=part.startsWith("\x60")&&part.endsWith("\x60");
+  if(bold||code){
+   const child=document.createElement(bold?"strong":"code");
+   child.textContent=part.slice(bold?2:1,bold?-2:-1);node.append(child);
+  }else node.append(document.createTextNode(part));
+ }
+}
+function replyCells(line){
+ const t=line.trim();
+ if(!t.includes("|"))return [];
+ return t.replace(/^\|/,"").replace(/\|$/,"").split("|").map(x=>x.trim());
+}
+function isTableSeparator(cells){
+ return cells.length>=2&&cells.every(x=>/^:?-{3,}:?$/.test(x));
+}
+function renderReply(root,text){
+ const lines=String(text).replace(/\r\n?/g,"\n").split("\n");
+ const add=(tag,cls,value)=>{const el=document.createElement(tag);if(cls)el.className=cls;inlineText(el,value);root.append(el);return el};
+ let i=0;
+ while(i<lines.length){
+  const line=lines[i],trim=line.trim();
+  if(!trim){i++;continue}
+  const headers=replyCells(line),separator=replyCells(lines[i+1]||"");
+  if(headers.length>=2&&headers.length<=8&&headers.length===separator.length&&isTableSeparator(separator)){
+   const wrap=document.createElement("div");wrap.className="reply-table-wrap";
+   const table=document.createElement("table");table.className="reply-table";
+   const head=document.createElement("thead"),body=document.createElement("tbody");
+   function tableRow(parent,cells,tag){
+    const row=document.createElement("tr");
+    for(const cell of cells){const el=document.createElement(tag);if(tag==="th")el.scope="col";inlineText(el,cell);row.append(el)}
+    parent.append(row);
+   }
+   tableRow(head,headers,"th");i+=2;
+   while(i<lines.length&&lines[i].trim()){
+    const cells=replyCells(lines[i]);
+    if(cells.length!==headers.length||isTableSeparator(cells))break;
+    tableRow(body,cells,"td");i++;
+   }
+   table.append(head,body);wrap.append(table);root.append(wrap);continue;
+  }
+  const item=/^\s*(?:[-*+]|\d+[.)])\s+(.+)$/.exec(line);
+  if(item){
+   const ordered=/^\s*\d+[.)]\s/.test(line),list=document.createElement(ordered?"ol":"ul");
+   while(i<lines.length){
+    const m=/^\s*(?:[-*+]|\d+[.)])\s+(.+)$/.exec(lines[i]);
+    if(!m||/^\s*\d+[.)]\s/.test(lines[i])!==ordered)break;
+    const li=document.createElement("li");inlineText(li,m[1]);list.append(li);i++;
+   }
+   root.append(list);continue;
+  }
+  if(/^#{1,4}\s+/.test(trim)){add("div","reply-heading",trim.replace(/^#{1,4}\s+/,""));i++;continue}
+  const para=[line];i++;
+  while(i<lines.length&&lines[i].trim()&&!/^\s*(?:[-*+]|\d+[.)]|#{1,4})\s+/.test(lines[i])){
+   const h=replyCells(lines[i]),sep=replyCells(lines[i+1]||"");
+   if(h.length>=2&&h.length===sep.length&&isTableSeparator(sep))break;
+   para.push(lines[i++]);
+  }
+  add("p","reply-paragraph",para.join("\n"));
+ }
+}
+function scrollReply(){const m=$("messages");m.scrollTop=m.scrollHeight}
+let selectedReply=null,actionTarget=null;
+const reactions=["❤️","👍","😂","‼️","❓"];
+function replyPreview(text){return text.length>500?text.slice(0,499)+"…":text}
+function selectReply(text){
+ selectedReply=text;
+ $("quotedBar").hidden=!text;
+ $("quotedText").textContent=text||"";
+}
+function splitReply(text){
+ const lines=text.split("\n\n");
+ if(!lines[0].startsWith("Replying to this message: "))return null;
+ try{
+  const quote=JSON.parse(lines[0].slice("Replying to this message: ".length));
+  if(typeof quote==="string"&&quote.length<=500&&lines.length>1)return {quote,body:lines.slice(1).join("\n\n")};
+ }catch{}
+ return null;
+}
+function reactionKey(){return "flo-message-reactions:"+session.user.id}
+function reactionMap(){try{return JSON.parse(localStorage.getItem(reactionKey())||"{}")||{}}catch{return {}}}
+function showReaction(el,symbol){
+ el.querySelector(".reaction")?.remove();
+ if(symbol){const badge=document.createElement("span");badge.className="reaction";badge.textContent=symbol;el.append(badge)}
+}
+function openActions(el,text,key){
+ actionTarget={el,text,key};
+ $("actionExcerpt").textContent=replyPreview(text);
+ if(!$("messageActions").open)$("messageActions").showModal();
+}
+function chooseReaction(symbol){
+ if(!actionTarget||!session)return;
+ const {el,key}=actionTarget,map=reactionMap();
+ if(map[key]===symbol)delete map[key];else map[key]=symbol;
+ try{localStorage.setItem(reactionKey(),JSON.stringify(Object.fromEntries(Object.entries(map).slice(-80))))}catch{}
+ showReaction(el,map[key]);$("messageActions").close();
+}
+for(const symbol of reactions){
+ const btn=document.createElement("button");btn.type="button";btn.textContent=symbol;
+ btn.setAttribute("aria-label","React "+symbol);btn.onclick=()=>chooseReaction(symbol);$("emojiChoices").append(btn);
+}
+$("replyAction").onclick=()=>{if(actionTarget)selectReply(replyPreview(actionTarget.text));$("messageActions").close();$("question").focus()};
+$("closeActions").onclick=()=>$("messageActions").close();
+$("messageActions").onclose=()=>{actionTarget=null};
+$("cancelQuote").onclick=()=>{selectReply(null);$("question").focus()};
+function bubble(text,me=false,id=null){
+ const p=document.createElement("div");p.className="bubble"+(me?" me":"");
+ const reply=me&&splitReply(text);
+ if(reply){
+  const q=document.createElement("blockquote");q.textContent=reply.quote;p.append(q,document.createTextNode(reply.body));
+ }else if(me)p.textContent=String(text);else renderReply(p,text);
+ if(id&&session){
+  const key=(me?"user:":"flo:")+id,content=reply?reply.body:text;
+  showReaction(p,reactionMap()[key]);
+  const actions=document.createElement("button");actions.type="button";actions.className="message-menu";actions.textContent="···";
+  actions.setAttribute("aria-label","Reply or react to this message");actions.onclick=()=>openActions(p,content,key);p.append(actions);
+  p.addEventListener("contextmenu",e=>{e.preventDefault();openActions(p,content,key)});
+ }
+ $("messages").append(p);scrollReply();
+}
+function draftCard(draft){
+ if(!draft||typeof draft.body!=="string"||!draft.body.trim())return;
+ const card=document.createElement("section");card.className="draft-card";
+ const label=document.createElement("div");label.className="draft-label";label.textContent="Draft • not posted";
+ const heading=document.createElement("h3");heading.textContent=typeof draft.title==="string"&&draft.title.trim()?draft.title:"Flo’s draft";
+ const edit=document.createElement("textarea");edit.value=draft.body;edit.setAttribute("aria-label","Edit "+heading.textContent);edit.rows=5;
+ card.append(label,heading,edit);
+ if(typeof draft.note==="string"&&draft.note.trim()){
+  const note=document.createElement("div");note.className="draft-note";note.textContent=draft.note;card.append(note);
+ }
+ const actions=document.createElement("div");actions.className="draft-actions";
+ const copy=document.createElement("button");copy.type="button";copy.textContent="Copy draft";
+ const status=document.createElement("span");status.className="copy-status";status.setAttribute("role","status");
+ copy.addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText(edit.value);status.textContent="Copied"}
+  catch{edit.focus();edit.select();edit.setSelectionRange(0,edit.value.length);status.textContent="Selected — use Copy on your phone."}
+ });
+ actions.append(copy,status);card.append(actions);$("messages").append(card);scrollReply();
+}
+let chatMemoryCard=null;
+function retireChatMemory(message){
+ if(!chatMemoryCard)return;
+ const c=chatMemoryCard;chatMemoryCard=null;c.edit.disabled=true;c.category.disabled=true;c.save.disabled=true;c.cancel.disabled=true;c.status.textContent=message;
+}
+function proposeChatMemory(content,initialCategory,proposalId){
+ if(chatMemoryCard)retireChatMemory(chatMemoryCard.attempt?"Previous save could not be verified. Check Memory.":"Replaced by your newer request. Not saved.");
+ const card=document.createElement("section");card.className="draft-card";
+ const label=document.createElement("div");label.className="draft-label";label.textContent="Saved memory • review first";
+ const heading=document.createElement("h3");heading.textContent="Keep this for future conversations?";
+ const edit=document.createElement("textarea");edit.value=content;edit.maxLength=400;edit.rows=3;edit.setAttribute("aria-label","Edit memory note");
+ const category=document.createElement("select");category.setAttribute("aria-label","Memory category");
+ for(const [value,name] of [["preference","Preference"],["business","Business policy"],["personality","Communication style"],["identity","Role or identity"],["experience","Experience"]]){
+  const option=document.createElement("option");option.value=value;option.textContent=name;category.append(option);
+ }
+ category.value=initialCategory;
+ const hint=document.createElement("p");hint.className="draft-note";hint.textContent="Only save lasting preferences or policies. Do not save passwords, financial details or private client information.";
+ const actions=document.createElement("div");actions.className="draft-actions";
+ const save=document.createElement("button");save.type="button";save.textContent="Save memory";
+ const cancel=document.createElement("button");cancel.type="button";cancel.className="quiet";cancel.textContent="Cancel";
+ const status=document.createElement("div");status.className="copy-status";status.setAttribute("role","status");
+ actions.append(save,cancel);card.append(label,heading,edit,category,hint,actions,status);
+ const c={edit,category,save,cancel,status,attempt:null,proposalId};chatMemoryCard=c;
+ const e=epoch;
+ function finish(message,closed=false){if(e===epoch&&chatMemoryCard===c){if(closed)closeProposal(proposalId);retireChatMemory(message);}}
+ function setLocked(value){edit.disabled=value;category.disabled=value;save.disabled=value;cancel.disabled=value;}
+ save.addEventListener("click",async()=>{
+  if(e!==epoch||chatMemoryCard!==c||!session)return;
+  if(active||inFlight||memoryBusy){status.textContent="Finish the current request before saving this note.";return}
+  const proposed={content:edit.value.trim(),category:category.value};
+  if(!proposed.content||proposed.content.length>400||/[\x00-\x1f\x7f]/.test(proposed.content)||!["preference","business","personality","identity","experience"].includes(proposed.category)){status.textContent="Use a single note of 1–400 characters.";return;}
+  inFlight=true;memoryBusy=true;setLocked(true);status.textContent="Checking saved memory…";
+  try{
+   if(!c.attempt){
+    const r=await api({action:"memory_list"});
+    if(e!==epoch||chatMemoryCard!==c)return;
+    if(!r.ok||typeof r.data?.enabled!=="boolean"||!Array.isArray(r.data.notes)||r.data.notes.length>40)throw Error("memory_check_failed");
+    if(!r.data.enabled){finish("Saved memory is disabled for this account. Nothing saved.");return}
+    if(!Number.isSafeInteger(r.data.epoch)||!Number.isSafeInteger(r.data.revision))throw Error("memory_check_failed");
+    const existing=r.data.notes.find(n=>n.noteId===proposalId);
+    if(existing){finish("This proposal was already saved. Review it in Memory.",true);return;}
+    if(r.data.notes.length>=40){status.textContent="Memory is full. Remove a note in Memory before saving this one.";return}
+    c.attempt={epoch:r.data.epoch,revision:r.data.revision,note:{noteId:proposalId,...proposed}};
+   }
+   const attempt=c.attempt;status.textContent="Saving…";
+   const r=await api({action:"memory_write",operation:"save",...attempt,confirmed:true});
+   if(e!==epoch||chatMemoryCard!==c)return;
+   if(r.ok&&r.data?.saved===true&&r.data.noteId===attempt.note.noteId){finish("Saved. I'll keep this in mind.",true);return}
+   if(r.status===409){
+    // Reconcile the original note ID first; never automatically rebase a stale write.
+    const check=await api({action:"memory_list"});
+    if(e!==epoch||chatMemoryCard!==c)return;
+    if(!check.ok||check.data?.enabled!==true||!Array.isArray(check.data.notes)||check.data.notes.length>40)throw Error("memory_check_failed");
+    const found=check.data.notes.find(n=>n.noteId===attempt.note.noteId);
+    if(found&&found.content===attempt.note.content&&found.category===attempt.note.category){finish("Saved. I'll keep this in mind.",true);return}
+    if(found)throw Error("memory_note_conflict");
+    c.attempt=null;status.textContent="Memory changed or is full. Review your saved notes before trying again.";return;
+   }
+   if(r.status===403){finish("This account isn't authorized to save memory.");return}
+   if(r.status===400){c.attempt=null;status.textContent="That note couldn't be accepted. Edit it before trying again.";return}
+   throw Error("save_not_confirmed");
+  }catch{
+   if(e===epoch&&chatMemoryCard===c)status.textContent=c.attempt?"Save not confirmed. Retry the same note or check Memory.":"Couldn't check memory. Try again.";
+  }finally{
+   if(e===epoch){inFlight=false;memoryBusy=false;if(chatMemoryCard===c){setLocked(false);if(c.attempt){edit.disabled=true;category.disabled=true;save.textContent="Retry save"}else save.textContent="Save memory";}}
+  }
+ });
+ cancel.addEventListener("click",()=>{
+  if(e===epoch&&chatMemoryCard===c&&!memoryBusy)finish(c.attempt?"Save not verified. Check Memory to see whether this note was saved.":"Canceled. Nothing saved.",true);
+ });
+ $("messages").append(card);scrollReply();
+}
+
+// Chat text always goes to the shared AI controller. These helpers only validate typed
+// server proposals, render approval controls, and manage explicit button actions.
+let assignmentView=null;
+function validDueDate(value){
+ if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value)||value<"2000-01-01"||value>"2100-12-31")return false;
+ const d=new Date(value+"T12:00:00Z");
+ return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value;
+}
+function closedProposalIds(){
+ if(!session)return [];
+ try{const a=JSON.parse(localStorage.getItem("flo-proposal-closed:"+session.user.id)||"[]");return Array.isArray(a)?a.filter(x=>typeof x==="string"&&taskUUID.test(x)).slice(-48):[];}catch{return [];}
+}
+function closeProposal(id){
+ if(!session||!taskUUID.test(id??""))return;
+ try{localStorage.setItem("flo-proposal-closed:"+session.user.id,JSON.stringify([...closedProposalIds().filter(x=>x!==id),id].slice(-48)))}catch{}
+}
+function renderProposal(p,id){
+ if(!p||typeof p!=="object"||!taskUUID.test(id??"")||closedProposalIds().includes(id))return;
+ if(["reminder_create","reminder_cancel"].includes(p.kind)){renderReminderProposal(p,id);return;}
+ retireReminder("Earlier reminder proposal closed. Check Reminders for saved items.");
+ const singleLine=x=>typeof x==="string"&&x.trim()&&x.length<=400&&!/[\x00-\x1f\x7f]/.test(x);
+ if(p.kind==="memory_save"&&Object.keys(p).length===3&&singleLine(p.content)&&["preference","personality","business","identity","experience"].includes(p.category)){
+  if(assignmentView?.proposalId)retireAssignment("Superseded by the newer proposal. Check Assignments for saved items.");
+  proposeChatMemory(p.content,p.category,id);return;
+ }
+ if((p.kind==="assignment_create"||p.kind==="assignment_update")&&Object.keys(p).length===7&&singleLine(p.title)&&["flo","devon"].includes(p.owner)&&Object.hasOwn(assignmentStates,p.status)&&(p.dueDate===null||validDueDate(p.dueDate))){
+  if(p.kind==="assignment_create"&&p.taskId===null&&p.revision===null&&p.status==="open"){
+   if(chatMemoryCard?.proposalId)retireChatMemory("Superseded by the newer proposal. Check Memory for saved notes.");
+   proposeAssignment({title:p.title,owner:p.owner,dueDate:p.dueDate},null,id);return;
+  }
+  if(p.kind==="assignment_update"&&taskUUID.test(p.taskId??"")&&Number.isSafeInteger(p.revision)&&p.revision>=1&&p.revision<=999999999){
+   if(chatMemoryCard?.proposalId)retireChatMemory("Superseded by the newer proposal. Check Memory for saved notes.");
+   proposeAssignment(null,{task_id:p.taskId,title:p.title,owner_name:p.owner,due_date:p.dueDate,status:p.status,revision:p.revision},id);return;
+  }
+ }
+ bubble("I couldn't verify the proposed change. Nothing was changed.");
+}
+const assignmentStates={open:"Open",in_progress:"In progress",waiting:"Waiting",completed:"Completed",canceled:"Canceled"};
+const taskUUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
+function taskValid(t){
+ return t&&taskUUID.test(t.task_id??"")&&typeof t.title==="string"&&t.title.trim()&&t.title.length<=400&&["flo","devon"].includes(t.owner_name)&&Object.hasOwn(assignmentStates,t.status)&&Number.isSafeInteger(t.revision)&&t.revision>=1&&(t.due_date===null||typeof t.due_date==="string"&&validDueDate(t.due_date));
+}
+function taskElement(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
+function taskButton(text,fn,quiet=false){const b=taskElement("button",text,quiet?"quiet":"");b.type="button";b.addEventListener("click",fn);return b}
+function taskSelect(values,selected,label){
+ const s=document.createElement("select");s.setAttribute("aria-label",label);
+ for(const [v,n] of Object.entries(values)){const o=taskElement("option",n);o.value=v;s.append(o)}
+ s.value=selected;return s;
+}
+function retireAssignment(message){
+ if(!assignmentView)return;
+ const v=assignmentView;assignmentView=null;
+ for(const el of v.card.querySelectorAll("button,input,textarea,select"))el.disabled=true;
+ v.status.textContent=v.attempt?"Previous write may have succeeded. Check Assignments before retrying.":message;
+}
+function assignmentReady(){return session&&!active&&!inFlight&&!memoryBusy&&!$("chat").hidden}
+function assignmentCard(label){
+ retireAssignment("Open Assignments for the current list.");
+ const card=taskElement("section",undefined,"draft-card");
+ const status=taskElement("div","","copy-status");status.setAttribute("role","status");
+ card.append(taskElement("div",label,"draft-label"));$("messages").append(card);
+ const v={card,status,attempt:null,epoch};assignmentView=v;return v;
+}
+async function showAssignments(){
+ if(!assignmentReady()){setStatus("Finish the current request and return to chat first.");return}
+ const v=assignmentCard("Assignments");v.card.append(v.status);v.status.textContent="Checking your list…";inFlight=true;scrollReply();
+ try{
+  const r=await api({action:"list"},"flo-next-assignments");
+  if(v.epoch!==epoch||assignmentView!==v)return;
+  const tasks=r.data?.tasks,today=r.data?.today;
+  if(!r.ok||!Array.isArray(tasks)||tasks.length>100||tasks.some(t=>!taskValid(t))||new Set(tasks.map(t=>t.task_id)).size!==tasks.length||typeof today!=="string"||!validDueDate(today))throw Error("invalid_list");
+  const open=tasks.filter(t=>!["completed","canceled"].includes(t.status));
+  v.card.insertBefore(taskElement("h3",open.length?open.length+" open assignment"+(open.length===1?"":"s"):"You're caught up."),v.status);
+  for(const t of tasks){
+   const row=taskElement("div",undefined,"task-row");
+   row.append(taskElement("strong",t.title));
+   const who=t.owner_name==="flo"?"Flo":"Devon",late=t.due_date&&t.due_date<today&&!["completed","canceled"].includes(t.status);
+   row.append(taskElement("div",who+" · "+assignmentStates[t.status]+(t.due_date?" · "+(late?"Overdue: ":"Due ")+t.due_date:" · No deadline"),"draft-note"));
+   row.append(taskButton("Edit",()=>{if(assignmentView===v&&assignmentReady())proposeAssignment(null,t)},true));
+   v.card.insertBefore(row,v.status);
+  }
+  const buttons=taskElement("div",undefined,"draft-actions");
+  buttons.append(taskButton("New assignment",()=>{if(assignmentView===v&&assignmentReady())proposeAssignment({title:"",owner:"flo",dueDate:null})}),taskButton("Refresh",()=>{if(assignmentView===v)showAssignments()},true));
+  v.card.insertBefore(buttons,v.status);v.status.textContent="This is a tracking list; no automatic follow-ups or reminders yet.";
+ }catch{if(v.epoch===epoch&&assignmentView===v){v.status.textContent="Couldn't verify your list.";v.card.insertBefore(taskButton("Try again",()=>{if(assignmentView===v)showAssignments()},true),v.status)}}
+ finally{if(v.epoch===epoch){inFlight=false;scrollReply()}}
+}
+function proposeAssignment(intent,t=null,proposalId=null){
+ const v=assignmentCard(t?"Edit assignment":"New assignment • review first");v.proposalId=proposalId;
+ const initial=t?{title:t.title,owner:t.owner_name,dueDate:t.due_date}:intent;
+ const title=document.createElement("textarea");title.value=initial.title;title.maxLength=400;title.rows=2;title.setAttribute("aria-label","Assignment");
+ const owner=taskSelect({flo:"Flo",devon:"Devon"},initial.owner,"Assigned to");
+ const due=document.createElement("input");due.type="date";due.value=initial.dueDate||"";due.setAttribute("aria-label","Due date in Oklahoma City");due.min="2000-01-01";due.max="2100-12-31";
+ const state=taskSelect(assignmentStates,t?.status||"open","Status");
+ const taskId=t?.task_id||proposalId||crypto.randomUUID();
+ v.card.append(taskElement("h3",t?"Update this responsibility":"I'll track this for you."),title,taskElement("div","Assigned to","draft-note"),owner,taskElement("div","Due date (optional, OKC time)","draft-note"),due);
+ if(t)v.card.append(taskElement("div","Status","draft-note"),state);
+ const hint=taskElement("div","Tracking only. Flo won’t contact anyone, perform the work, or send a notification automatically. Avoid private client information or credentials.","draft-note");
+ const actions=taskElement("div",undefined,"draft-actions");
+ const save=taskButton(t?"Save changes":"Add assignment",()=>write("save"));
+ const cancel=taskButton("Cancel",()=>{if(assignmentView===v&&!inFlight){if(proposalId)closeProposal(proposalId);retireAssignment("Canceled. Nothing changed.")}},true);
+ const del=t&&!proposalId?taskButton("Delete",()=>{if(assignmentView===v&&assignmentReady()&&window.confirm("Delete this assignment from the tracker?"))write("delete")},true):null;
+ actions.append(save,cancel);if(del)actions.append(del);v.card.append(hint,actions,v.status);scrollReply();
+ const controls=[title,owner,due,state,save,cancel,...(del?[del]:[])];
+ async function write(mode){
+  if(assignmentView!==v||v.epoch!==epoch||!assignmentReady())return;
+  const text=title.value.trim(),date=due.value||null;
+  if(!v.attempt){
+   if(mode==="delete"){v.attempt={action:"delete",taskId,revision:t.revision,confirmed:true}}
+   else{
+    if(!text||text.length>400||/[\x00-\x1f\x7f]/.test(text)||!["flo","devon"].includes(owner.value)||(date!==null&&!validDueDate(date))||t&&!Object.hasOwn(assignmentStates,state.value)){v.status.textContent="Enter a valid assignment and optional date.";return}
+    v.attempt={action:t?"update":"create",taskId,title:text,owner:owner.value,dueDate:date,confirmed:true,...(t?{revision:t.revision,status:state.value}:{})};
+   }
+  }
+  const b=v.attempt;
+  inFlight=true;for(const c of controls)c.disabled=true;v.status.textContent="Saving…";
+  try{
+   const r=await api(b,"flo-next-assignments");
+   if(v.epoch!==epoch||assignmentView!==v)return;
+   const task=r.data?.task;
+   const receipt=b.action==="delete"?r.data?.deleted===true&&r.data.taskId===taskId:taskValid(task)&&task.task_id===taskId&&task.title===b.title&&task.owner_name===b.owner&&task.due_date===b.dueDate&&task.status===(b.action==="create"?"open":b.status)&&task.revision===(b.action==="create"?1:b.revision+1);
+   if(r.ok&&receipt){
+    v.attempt=null;if(proposalId)closeProposal(proposalId);retireAssignment(b.action==="delete"?"Assignment deleted.":b.action==="create"?"Added to your assignment list.":"Assignment updated.");return;
+   }
+   if([400,403,404,409].includes(r.status)){
+    // A conflict may also mean the original receipt was lost. Never rebase automatically.
+    v.status.textContent=r.status===409?"Assignment changed or the limit was reached. Check Assignments before retrying.":r.status===403?"This account is not authorized.":r.status===404?"Assignment not found. Check Assignments.":"Invalid assignment. Check the details.";
+    if(r.status===400){v.attempt=null;return}
+    const message=v.status.textContent;retireAssignment(message);return;
+   }
+   throw Error("unverified");
+  }catch{if(v.epoch===epoch&&assignmentView===v)v.status.textContent="Save not confirmed. Retry the same request or check Assignments."}
+  finally{
+   if(v.epoch===epoch){inFlight=false;if(assignmentView===v){for(const c of controls)c.disabled=false;if(v.attempt){title.disabled=owner.disabled=due.disabled=state.disabled=true;if(del)del.disabled=true;save.textContent="Retry same request"}else save.textContent=t?"Save changes":"Add assignment";}}
+  }
+ }
+}
+
+function setBusy(){
+ const busy=!!active;
+ $("question").disabled=false;
+ $("send").disabled=false;
+ $("check").hidden=!busy;
+ $("dismiss").hidden=!busy;
+ $("recoverOld").hidden=busy||!session||previousRefs().length===0;
+}
+const storageKey=id=>"flo-next:v1:pending:"+id;
+function remember(id){try{localStorage.setItem(storageKey(session.user.id),id)}catch{}}
+function recover(){try{const v=localStorage.getItem(storageKey(session.user.id));return v&&/^[A-Za-z0-9_-]{1,100}$/.test(v)?v:null}catch{return null}}
+function forget(){try{localStorage.removeItem(storageKey(session.user.id))}catch{}}
+const previousKey=id=>"flo-next:v1:previous:"+id;
+function previousRefs(){
+ if(!session)return [];
+ try{
+  const v=JSON.parse(localStorage.getItem(previousKey(session.user.id))||"[]");
+  return Array.isArray(v)?[...new Set(v.filter(x=>typeof x==="string"&&/^[A-Za-z0-9_-]{1,100}$/.test(x)))].slice(0,12):[];
+ }catch{return []}
+}
+function savePrevious(v){try{localStorage.setItem(previousKey(session.user.id),JSON.stringify(v.slice(0,12)))}catch{}}
+function archiveActive(){
+ if(!active)return;
+ savePrevious([active.id,...previousRefs().filter(x=>x!==active.id)]);
+ clearActive();
+}
+function clearActive(){active=null;rendered=null;missing=false;clearTimeout(timeoutId);forget();setBusy()}
+function resetView(){clearPreview();selectReply(null);if($("messageActions").open)$("messageActions").close();resetMorning();memoryRoutineState=null;$("memoryRoutine").hidden=true;clearTimeout(reminderOpenTimer);reminderOpenTimer=null;pendingReminderOpen=null;notificationSeen.clear();clearReminderOpenURL();waitingReminderOpens.clear();clickInboxBusy=false;reminderView=null;resetPushPilot();assignmentView=null;$("assignmentsOpen").hidden=true;chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
+async function jsonRequest(path,body,token=null){
+ const headers={apikey:PUBLIC,"Content-Type":"application/json"};
+ if(token)headers.Authorization="Bearer "+token;
+ const r=await fetch(BASE+path,{method:"POST",headers,body:JSON.stringify(body),cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(20000)});
+ const j=await r.json().catch(()=>null);
+ return {status:r.status,ok:r.ok,data:j};
+}
+function acceptSession(data){
+ if(!data?.access_token||!data?.refresh_token||!data.user?.id||data.user.is_anonymous)throw Error("invalid_session");
+ return {access:data.access_token,refresh:data.refresh_token,user:{id:data.user.id},expires:Date.now()+Math.max(0,Number(data.expires_in||3600)-60)*1000};
+}
+async function api(body,endpoint="flo-next-user"){
+ const e=epoch;if(!session)throw Error("signed_out");
+ if(Date.now()>=session.expires){
+  const refreshed=await jsonRequest("/auth/v1/token?grant_type=refresh_token",{refresh_token:session.refresh});
+  if(e!==epoch)throw Error("signed_out");
+  if(!refreshed.ok){resetView();$("loginError").textContent="Please sign in again to recover your request.";throw Error("signed_out")}
+  session=acceptSession(refreshed.data);
+ }
+ if(!["morning-rpc","flo-next-user","flo-next-assignments","flo-next-push","flo-next-reminders"].includes(endpoint))throw Error("invalid_endpoint");
+ const r=await jsonRequest(endpoint==="morning-rpc"?"/rest/v1/rpc/flo_next_morning_brief":"/functions/v1/"+endpoint,body,session.access);
+ if(e!==epoch)throw Error("signed_out");
+ if(r.status===401){resetView();$("loginError").textContent="Your session expired. Please sign in again.";throw Error("signed_out")}
+ return r;
+}
+// The server restores its own delivered replies, and the browser refers to them
+// by opaque turn IDs. No private chat contents or session tokens in local storage.
+let morningPending=null,morningShown=null,morningRequest=0,morningTimer=null,morningBusy=false;
+function resetMorning(){
+ clearTimeout(morningTimer);morningRequest++;morningShown=null;morningPending=null;morningBusy=false;
+ $("morningStatus").textContent="";$("morningCancel").hidden=true;
+ $("morningTest").disabled=false;$("morningSchedule").disabled=false;
+}
+async function morning(action="list"){
+ if(!session||document.hidden||morningBusy)return;
+ const version=epoch,seq=++morningRequest;
+ clearTimeout(morningTimer);
+ const current=()=>seq===morningRequest&&version===epoch&&session;
+ const call=(p_action,p_id=null)=>api({p_action,p_id},"morning-rpc");
+ morningBusy=true;
+ try{
+  $("morningTest").disabled=true;$("morningSchedule").disabled=true;$("morningCancel").disabled=true;
+  if(action!=="list"){
+   const receipt=await call(action,action==="cancel"?morningPending:crypto.randomUUID());
+   if(!current())return;
+   if(!receipt.ok||!receipt.data)throw Error("schedule");
+  }
+  const r=await call("list");
+  if(!current())return;
+  if(!r.ok||!Array.isArray(r.data))throw Error("list");
+  const pending=r.data.find(row=>["scheduled","running"].includes(row.state));
+  morningPending=pending?.job_id||null;
+  const latest=r.data[0];
+  const localDate=t=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(t));
+  const ready=r.data.find(row=>row.state==="prepared"&&row.result?.answer&&localDate(row.run_at)===localDate(Date.now()));
+  showBrief(ready,pending?"Your update is being prepared.":latest?.state==="failed"?"Flo couldn’t finish this update.":"Your morning update hasn’t been prepared yet.");
+  if(ready&&morningShown!==ready.job_id){
+   morningShown=ready.job_id;bubble("Morning studio update · "+new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",timeZone:"America/Chicago"}).format(new Date(ready.run_at))+"\n\n"+ready.result.answer,false,ready.job_id);
+  }
+  const when=pending?new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",weekday:"short",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(new Date(pending.run_at)):"";
+  $("morningStatus").textContent=pending?(pending.state==="running"?"Flo is preparing your update.":"Scheduled for "+when+". You can close Flo.") :
+   latest?.state==="failed"?"Flo couldn’t verify this update. You can try again.":latest?.state==="canceled"?"Preparation canceled.":ready?"Today’s update is in chat.":"";
+  if(pending)morningTimer=setTimeout(()=>morning(),30000);
+ }catch{if(current())showBrief(null,"Couldn’t load your morning brief. Reopen Today to try again.");if(current())$("morningStatus").textContent="Couldn’t confirm the update status. Tap Check to refresh."}
+ finally{if(current()){morningBusy=false;$("morningTest").disabled=!!morningPending;$("morningSchedule").disabled=!!morningPending;$("morningCancel").hidden=!morningPending;$("morningCancel").disabled=false;}}
+}
+$("morningTest").onclick=()=>morning("test");
+$("morningSchedule").onclick=()=>morning("morning");
+$("morningCancel").onclick=()=>morning("cancel");
+$("morningCheck").onclick=()=>morning();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)void morning()});
+
+async function syncRecent(display=false){
+ const e=epoch;
+ if(!session)return -1;
+ try{
+  const r=await api({action:"history"});
+  if(e!==epoch||!session)return -1;
+  const rows=r.data?.turns;
+  if(!r.ok||!Array.isArray(rows)||rows.length>4||new Set(rows.map(x=>x?.turnId)).size!==rows.length||
+   rows.some(x=>typeof x?.turnId!=="string"||!/^[A-Za-z0-9_-]{1,100}$/.test(x.turnId)||typeof x.question!=="string"||!x.question.trim()||x.question.length>2000||typeof x.result?.answer!=="string"||!x.result.answer.trim()||x.result.answer.length>4000))throw Error("invalid_history_response");
+  historyRefs=rows.map(x=>x.turnId);historyReady=true;
+  history=rows.map(x=>({role:"user",content:x.question}));
+  let shown=0;
+  if(display)for(const row of rows){
+    if(row.turnId===active?.id)continue;
+    bubble(row.question,true,row.turnId);bubble(row.result.answer,false,row.turnId);
+    for(const draft of Array.isArray(row.result.drafts)?row.result.drafts.slice(0,2):[])draftCard(draft);
+    if(!active&&row===rows.at(-1)&&row.result.proposal)renderProposal(row.result.proposal,row.turnId);
+    shown++;
+  }
+  return shown;
+ }catch{if(e===epoch){historyReady=false;historyRefs=[];}return -1;}
+}
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();$("signin").disabled=true;$("loginError").textContent="";
+ const email=$("email").value.trim(),password=$("password").value;$("password").value="";
+ try{
+  const r=await jsonRequest("/auth/v1/token?grant_type=password",{email,password});
+  if(!r.ok)throw Error("login_failed");session=acceptSession(r.data);epoch++;
+  document.querySelector("main").classList.add("chat-open");$("login").hidden=true;$("chat").hidden=false;$("logout").hidden=false;$("memoryOpen").hidden=false;$("assignmentsOpen").hidden=false;$("messages").replaceChildren();history=[];historyRefs=[];historyReady=false;
+  const id=recover();active=id?{id,question:null,notFound:0}:null;missing=false;rendered=null;
+  const version=epoch;setBusy();inFlight=true;
+  const restored=await syncRecent(true);
+  if(version!==epoch||!session)return;
+  inFlight=false;
+  if(restored<=0)bubble(active?"Welcome back. I’ll check your last request.":"Hey boss. What’s on your mind?");
+  setBusy();startPreview();if(active)poll();openNotificationReminder();
+ }catch{$("loginError").textContent="Couldn't sign in. Check your Flo Next beta email and password, then try again."}
+ finally{$("signin").disabled=false}
+});
+function setMemoryBusy(value){
+ memoryBusy=value;
+ $("memorySave").disabled=value;
+ $("memoryBack").disabled=value;
+}
+function showMemoryRoutine(v){
+ if(!v||typeof v.available!=="boolean"||typeof v.enabled!=="boolean"||typeof v.permissionGranted!=="boolean"||v.consentVersion!==1||v.enabled!==(v.available&&v.permissionGranted))throw Error("invalid_memory_permission");
+ memoryRoutineState=v;$("memoryRoutine").hidden=false;
+ $("memoryRoutineEnable").disabled=!v.available||v.permissionGranted;
+ $("memoryRoutineDisable").disabled=!v.permissionGranted;
+ $("memoryRoutineStatus").textContent=v.enabled?"Routine memory allowed.":v.permissionGranted?"Permission saved. Automatic saves temporarily unavailable.":v.available?"Off. You can still save individual notes.":"Routine memory not available.";
+}
+async function refreshMemoryRoutine(){
+ const e=epoch;if(!session)return;
+ try{const r=await api({action:"memory_permission",operation:"status"});
+  if(e!==epoch||!session)return;
+  if(!r.ok)throw Error("unavailable");showMemoryRoutine(r.data);
+ }catch{if(e===epoch){memoryRoutineState=null;$("memoryRoutine").hidden=true;}}
+}
+async function changeMemoryRoutine(enable){
+ if(!session||memoryBusy||inFlight||!memoryRoutineState)return;
+ if(enable&&(!memoryRoutineState.available||memoryRoutineState.permissionGranted)||!enable&&!memoryRoutineState.permissionGranted)return;
+ if(!window.confirm(enable?"Allow Flo to save non-sensitive preferences, communication style, and business policies you explicitly ask her to remember, without another approval? She won't automatically store ordinary conversation or replace/delete notes. You can turn this off anytime.":"Turn off routine memory saves? Existing saved notes stay available until you choose to forget them."))return;
+ const e=epoch;setMemoryBusy(true);
+ $("memoryRoutineEnable").disabled=true;$("memoryRoutineDisable").disabled=true;
+ try{
+  const r=await api({action:"memory_permission",operation:enable?"enable":"disable",approved:true,...(enable?{consentVersion:1}:{})});
+  if(e!==epoch)return;
+  if(!r.ok||r.data?.permissionGranted!==enable)throw Error("unconfirmed");
+  showMemoryRoutine(r.data);
+ }catch{if(e===epoch){$("memoryRoutineStatus").textContent="Permission change not confirmed. Reopen Memory to check.";memoryRoutineState=null;}}
+ finally{if(e===epoch)setMemoryBusy(false);}
+}
+$("memoryRoutineEnable").addEventListener("click",()=>changeMemoryRoutine(true));
+$("memoryRoutineDisable").addEventListener("click",()=>changeMemoryRoutine(false));
+async function loadMemory(){
+ const e=epoch;
+ setMemoryBusy(true);memoryState=null;$("memoryNotes").replaceChildren();$("memoryForm").hidden=true;$("memoryStatus").textContent="Checking saved notes…";
+ try{
+  const r=await api({action:"memory_list"});
+  if(e!==epoch||!session)return;
+  if(!r.ok||typeof r.data?.enabled!=="boolean"||!Array.isArray(r.data.notes)||r.data.notes.length>40)throw Error("invalid_memory_response");
+  if(!r.data.enabled){$("memoryStatus").textContent="Saved memory is off for this beta account. No durable notes are being collected.";return}
+  if(!Number.isSafeInteger(r.data.epoch)||!Number.isSafeInteger(r.data.revision)||r.data.notes.some(n=>typeof n?.noteId!=="string"||!/^[a-f0-9-]{36}$/.test(n.noteId)||typeof n.content!=="string"||n.content.length>400||typeof n.category!=="string"))throw Error("invalid_memory_response");
+  memoryState=r.data;
+  await refreshMemoryRoutine();if(e!==epoch||!session)return;
+  $("memoryStatus").textContent=r.data.notes.length+" of 40 notes saved. "+(r.data.background?"Flo may use relevant saved notes in background assignments.":"Background access is off.");
+  $("memoryForm").hidden=false;
+  for(const n of r.data.notes){
+   const row=document.createElement("div"),category=document.createElement("small"),body=document.createElement("p"),forget=document.createElement("button");
+   category.textContent=n.category;body.textContent=n.content;forget.textContent="Forget";forget.className="quiet";forget.type="button";
+   forget.addEventListener("click",async()=>{
+    if(memoryBusy||!memoryState||!window.confirm("Forget this saved note? For privacy, this also clears all retained conversations and cancels unfinished beta requests for this account."))return;
+    const old=memoryState;
+    setMemoryBusy(true);
+    try{
+     const r=await api({action:"memory_write",operation:"forget",epoch:old.epoch,revision:old.revision,note:n.noteId,confirmed:true});
+     if(e!==epoch||!session)return;
+     if(!r.ok||r.data?.removed!==true||r.data?.contextCleared!==true)throw Error("forget_not_confirmed");
+     memoryPending=null;chatMemoryCard=null;assignmentView=null;history=[];historyRefs=[];historyReady=true;savePrevious([]);clearActive();$("messages").replaceChildren();
+     bubble("I've cleared the saved note and recent conversation.");
+     await loadMemory();
+     if(e===epoch)$("memoryStatus").textContent="Note removed. Recent conversation cleared.";
+    }catch{if(e===epoch)$("memoryStatus").textContent="Couldn't confirm deletion. Reopen Memory to check the saved notes."}
+    finally{if(e===epoch)setMemoryBusy(false)}
+   });
+   row.append(category,body,forget);$("memoryNotes").append(row);
+  }
+ }catch{if(e===epoch)$("memoryStatus").textContent="Couldn't load memory. Close and reopen to try again."}
+ finally{if(e===epoch)setMemoryBusy(false)}
+}
+$("memoryOpen").addEventListener("click",async()=>{
+ if(!session||memoryBusy||active||inFlight){setStatus("Finish or recover the current request before opening memory.");return;}
+ $("chat").hidden=true;$("memoryPanel").hidden=false;await loadMemory();
+});
+$("memoryBack").addEventListener("click",()=>{
+ if(memoryBusy||!session)return;
+ memoryState=null;$("memoryNotes").replaceChildren();$("memoryPanel").hidden=true;$("chat").hidden=false;if(pendingReminderOpen)scheduleReminderOpen();
+});
+$("memoryForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ if(!session||!memoryState||memoryBusy)return;
+ const content=$("memoryText").value.trim(),category=$("memoryCategory").value;
+ if(!content||content.length>400)return;
+ const e=epoch,g=memoryState;
+ // A lost response can be retried with the exact same note ID. A changed note
+ // is a new explicit user action. A stale revision is never silently rebased.
+ if(!memoryPending||memoryPending.content!==content||memoryPending.category!==category){
+  memoryPending={noteId:crypto.randomUUID(),category,content,epoch:g.epoch,revision:g.revision};
+ }
+ const {noteId,epoch:noteEpoch,revision, ...note}=memoryPending;
+ setMemoryBusy(true);
+ try{
+  const r=await api({action:"memory_write",operation:"save",epoch:noteEpoch,revision,note:{noteId,...note},confirmed:true});
+  if(e!==epoch||!session)return;
+  if(r.status===409){memoryPending=null;await loadMemory();$("memoryStatus").textContent="Memory changed. Check your notes before saving again.";return}
+  if(!r.ok||r.data?.saved!==true||r.data.noteId!==noteId)throw Error("save_not_confirmed");
+  memoryPending=null;$("memoryText").value="";await loadMemory();
+  if(e===epoch)$("memoryStatus").textContent="Saved. Flo can use this note in future conversations.";
+ }catch{if(e===epoch)$("memoryStatus").textContent="Couldn't confirm the save. Try again with the same note, or reopen Memory."}
+ finally{if(e===epoch)setMemoryBusy(false)}
+});
+$("logout").addEventListener("click",async()=>{
+ const token=session?.access;resetView();$("loginError").textContent="";
+ try{if("caches" in window)await caches.delete(CLICK_CACHE);}catch{}
+ if(token)try{await jsonRequest("/auth/v1/logout?scope=local",{},token)}catch{}
+});
+function schedule(ms=1800){clearTimeout(timeoutId);if(active&&session&&!document.hidden)timeoutId=setTimeout(poll,ms);}
+async function poll(){
+ if(!active||!session||inFlight||document.hidden)return;
+ const e=epoch,id=active.id;inFlight=true;
+ try{
+  const r=await api({action:"status",turnId:id});
+  if(e!==epoch||active?.id!==id)return;
+  if(r.status===404){active.notFound=(active.notFound||0)+1;if(active.notFound>=3){missing=true;setBusy();setStatus("No accepted request found. Check again, or dismiss this reference. Nothing will be resubmitted automatically.");return;}setStatus("Checking whether the request was accepted…");schedule(3000);return}
+  if(!r.ok){missing=true;setBusy();setStatus(r.status===403?"This account is not authorized for the beta.":"Flo couldn't connect to the server. Check again or dismiss this request reference. You can type while you recover.");return}
+  const d=r.data;
+  if(d?.state==="complete"){
+   if(rendered!==id){
+    if(document.hidden)return;
+    bubble(d.result?.answer||"The request completed but no readable reply was returned.",false,id);
+    for(const draft of Array.isArray(d.result?.drafts)?d.result.drafts:[]){draftCard(draft)}
+    if(d.result?.proposal)renderProposal(d.result.proposal,id);
+    rendered=id;
+    if(active.question)history=[...history,{role:"user",content:active.question}].slice(-4);
+   }
+   await wait(250);
+   if(document.hidden||e!==epoch||active?.id!==id)return;
+   const ack=await api({action:"acknowledge",turnId:id});
+   if(e!==epoch||active?.id!==id)return;
+   if(ack.ok&&ack.data?.acknowledged){clearActive();setStatus("");await syncRecent(false);}
+   else{setStatus("Reply shown. Receipt not confirmed; check again.");schedule(4000)}
+  }else if(d?.state==="failed"){bubble("I couldn't finish that request. Nothing was changed.");clearActive();setStatus("");}
+  else if(d?.state==="queued"||d?.state==="running"){missing=false;setBusy();setStatus("Flo is working on your request…");schedule(2000);}
+  else{missing=true;setBusy();setStatus("Couldn't verify request status. Check again or dismiss this reference.");}
+ }catch{if(e===epoch){missing=true;setBusy();setStatus("Connection interrupted. Check again or dismiss the request reference.")}}
+ finally{if(e===epoch){inFlight=false;if(!active&&pendingReminderOpen)scheduleReminderOpen();}}
+}
+$("compose").addEventListener("submit",async e=>{
+ e.preventDefault();const draft=$("question").value.trim(),quote=selectedReply;if(!session||!draft)return;
+ const q=quote?"Replying to this message: "+JSON.stringify(quote)+"\n\n"+draft:draft;
+ if(q.length>2000){setStatus("Shorten your reply by "+(q.length-2000)+" characters to send it with the quote.");return;}
+ if(inFlight){setStatus("Still checking your last request. Your draft is safe.");return;}
+ if(active){
+  if(!missing){setStatus("Flo is still working or checking your last request. Your draft is safe. You can stop tracking it to start another.");return;}
+  // A new explicit Send is allowed after a failed status check. Preserve the old reference,
+  // rather than silently canceling it or resubmitting it automatically.
+  archiveActive();
+ }
+ const id=crypto.randomUUID(),version=epoch;
+ active={id,question:q,notFound:0};missing=false;remember(id);setBusy();$("question").value="";selectReply(null);bubble(q,true,id);setStatus("Sending…");inFlight=true;
+ try{
+  const context=history.slice(-4);
+  const r=await api({action:"submit",turnId:id,question:q,history:historyReady?[]:context,...(historyReady?{historyRefs:historyRefs.slice(-4)}:{})});
+  if(version!==epoch||active?.id!==id)return;
+  if(r.status===202&&r.data?.turnId===id){setStatus("Request accepted. Flo is working on it…");schedule(300);}
+  else if(r.status===409&&r.data?.error==="Earlier conversation is no longer available. Send your question again."){
+   clearActive();$("question").value=draft;selectReply(quote);await syncRecent(false);if(version===epoch)setStatus("Earlier context expired. Your question is ready to send again.");
+  }
+  else if([400,403,409].includes(r.status)){bubble(r.status===403?"This beta account isn't authorized.":r.status===409?"A request is already active or the beta limit was reached.":"That request couldn't be accepted.");clearActive();$("question").value=draft;selectReply(quote);setStatus("");}
+  else{setStatus("Couldn't confirm acceptance. Check the existing request instead of sending it again.");schedule(1500);}
+ }catch{if(version===epoch){setStatus("Connection interrupted. Checking your existing request…");schedule(1500)}}
+ finally{if(version===epoch)inFlight=false}
+});
+$("assignmentsOpen").addEventListener("click",()=>{showAssignments()});
+$("check").addEventListener("click",()=>{if(active&&!inFlight){active.notFound=0;poll()}});
+$("dismiss").addEventListener("click",()=>{
+ if(!active)return;
+ if(inFlight){setStatus("Checking your last request. Try again when the check finishes.");return;}
+ archiveActive();setStatus("You can send a new question. Previous request saved for recovery.");$("question").focus();
+});
+$("recoverOld").addEventListener("click",()=>{
+ if(active||!session||inFlight)return;
+ const ids=previousRefs(),id=ids.shift();if(!id)return;
+ savePrevious(ids);active={id,question:null,notFound:0};missing=false;rendered=null;
+ remember(id);setBusy();setStatus("Checking your previous request…");poll();
+});
+// Explicit device-management controls only. Never route conversational text here.
+function pushStatus(text){$("pushStatus").textContent=text;}
+function resetPushPilot(){pushPilot=null;pushBusy=false;autoState=null;$("autoStatus").textContent="Check availability in notification settings.";$("betaInfo").open=false;pushStatus("");pushControls();}
+function pushControls(){
+ $("pushPrepare").disabled=pushBusy;
+ $("pushEnable").disabled=pushBusy||!pushPilot||pushPilot.registered||pushPilot.mismatch;
+ $("pushTest").disabled=pushBusy||!pushPilot?.registered;
+ $("pushDisable").disabled=pushBusy||!pushPilot?.sub;
+ $("autoEnable").disabled=pushBusy||!autoState?.available||autoState.permissionGranted;
+ $("autoDisable").disabled=pushBusy;
+}
+function pushKeyBytes(value){
+ if(typeof value!=="string"||!/^B[A-Za-z0-9_-]{86}$/.test(value))throw Error("invalid_push_key");
+ const b=atob(value.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-value.length%4)%4));
+ if(b.length!==65)throw Error("invalid_push_key");
+ return Uint8Array.from(b,x=>x.charCodeAt(0));
+}
+function matchingPushKey(sub,key){
+ const existing=sub?.options?.applicationServerKey;
+ if(!existing)return true; // A fixed test still verifies actual provider acceptance.
+ const bytes=new Uint8Array(existing);return bytes.length===key.length&&bytes.every((v,i)=>v===key[i]);
+}
+function pushDeviceSupported(){
+ return window.isSecureContext&&("serviceWorker"in navigator)&&("PushManager"in window)&&("Notification"in window)&&
+  (navigator.standalone===true||window.matchMedia("(display-mode: standalone)").matches);
+}
+async function runPushPilot(fn){
+ if(!session||active||inFlight||memoryBusy||pushBusy){pushStatus("Finish your current request first.");return;}
+ const e=epoch;pushBusy=true;inFlight=true;pushControls();
+ try{await fn(()=>e===epoch&&!!session);}
+ catch(error){if(e===epoch&&session)pushStatus(error?.message==="permission_denied"?"Notifications are blocked. Check iPhone Settings → Notifications for Flo Next.":"Couldn't confirm that step. Check your connection, then try Set up again. No test is automatically retried.");}
+ finally{if(e===epoch){pushBusy=false;inFlight=false;pushControls();setBusy();}}
+}
+function setAutonomyState(v){
+ if(!v||typeof v.available!=="boolean"||typeof v.enabled!=="boolean"||typeof v.permissionGranted!=="boolean"||v.consentVersion!==1||v.enabled!==(v.available&&v.permissionGranted))throw Error("unconfirmed_permission");
+ autoState=v;
+ $("autoStatus").textContent=v.enabled?"Routine reminders allowed.":v.permissionGranted?"Permission saved. Scheduling is temporarily unavailable.":v.available?"Off. Allow once to skip routine reminder approval cards.":"Routine reminder permission is not available yet.";
+ pushControls();
+}
+$("betaInfo").addEventListener("toggle",()=>{
+ if(!$("betaInfo").open||!session||active||inFlight||memoryBusy||pushBusy)return;
+ runPushPilot(async valid=>{
+  try{const r=await api({action:"routine_status"},"flo-next-reminders");if(!valid())return;if(!r.ok)throw Error("unconfirmed_permission");setAutonomyState(r.data)}
+  catch{if(valid()){$("autoStatus").textContent="Permission status unavailable. Nothing changed.";autoState=null;pushControls()}}
+ });
+});
+$("autoEnable").addEventListener("click",()=>runPushPilot(async valid=>{
+ if(!autoState?.available||autoState.permissionGranted)return;
+ if(!window.confirm("Allow Flo to schedule one-time reminders you explicitly request on this verified iPhone, up to 30 days ahead, without a second approval? This permission stays on until you turn it off or account/device authorization changes. It permits up to 20 pending reminders, five automatic reminders per hour and 20 per day. Turning it off cancels unsent automatic reminders. No recurring reminders, email, calendar changes, purchases, or other actions are authorized."))return;
+ const sub=await currentReminderDevice();if(!valid())return;
+ const r=await api({action:"routine_enable",subscription:sub,approved:true,consentVersion:1},"flo-next-reminders");if(!valid())return;
+ if(!r.ok||r.data?.enabled!==true){$("autoStatus").textContent="Permission was not confirmed. No new permission is assumed.";autoState=null;return}
+ setAutonomyState(r.data);
+}));
+$("autoDisable").addEventListener("click",()=>runPushPilot(async valid=>{
+ if(!window.confirm("Turn off routine reminder permission and cancel any unsent automatic reminder?"))return;
+ const r=await api({action:"routine_disable",approved:true},"flo-next-reminders");if(!valid())return;
+ if(!r.ok||r.data?.permissionGranted!==false){$("autoStatus").textContent="Could not confirm revocation. Try again.";autoState=null;return}
+ setAutonomyState(r.data);
+}));
+
+$("pushPrepare").addEventListener("click",()=>runPushPilot(async valid=>{
+ if(!pushDeviceSupported()){pushStatus("Open Flo Next from your iPhone Home Screen. In Safari, tap Share → Add to Home Screen first.");return;}
+ pushStatus("Preparing notification settings…");pushPilot=null;
+ const k=await api({action:"key"},"flo-next-push");if(!valid())return;
+ if(!k.ok)throw Error("push_setup_unavailable");
+ const key=pushKeyBytes(k.data?.publicKey);
+ const expected=new URL("./",location.href).href;
+ const reg=await navigator.serviceWorker.register("./sw.js",{scope:"./",updateViaCache:"none"});if(!valid())return;
+ const ready=await Promise.race([navigator.serviceWorker.ready,wait(10000).then(()=>{throw Error("worker_timeout")})]);if(!valid())return;
+ if(reg.scope!==expected||ready.scope!==expected||!ready.active)throw Error("worker_scope");
+ const sub=await ready.pushManager.getSubscription();if(!valid())return;
+ const mismatch=!!sub&&!matchingPushKey(sub,key);
+ pushPilot={reg:ready,key,sub,registered:false,mismatch};
+ if(mismatch){pushStatus("This device has an older subscription. Turn off, then enable again.");return;}
+ if(sub){
+  const r=await api({action:"status",subscription:sub.toJSON()},"flo-next-push");if(!valid())return;
+  if(!r.ok||!["registered","not_registered"].includes(r.data?.status))throw Error("push_status");
+  pushPilot.registered=r.data.status==="registered";
+ }
+ pushStatus(pushPilot.registered?"This device is enabled. Tap Send test.":"Ready. Tap Enable to give Flo Next permission.");
+}));
+$("pushEnable").addEventListener("click",()=>runPushPilot(async valid=>{
+ const p=pushPilot;if(!p||p.registered||p.mismatch)return;
+ if(Notification.permission==="denied")throw Error("permission_denied");
+ // Subscribe directly during the button gesture, before awaiting any network call.
+ let sub=p.sub;
+ if(!sub)sub=await p.reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:p.key});
+ if(!valid())return;
+ p.sub=sub;
+ if(!matchingPushKey(sub,p.key)){p.mismatch=true;pushStatus("Turn off the old subscription, then enable again.");return;}
+ const r=await api({action:"register",subscription:sub.toJSON(),approved:true},"flo-next-push");if(!valid())return;
+ if(!r.ok||r.data?.status!=="registered")throw Error("push_register");
+ p.registered=true;pushStatus("Notifications enabled on this device. Tap Send test.");
+}));
+$("pushTest").addEventListener("click",()=>runPushPilot(async valid=>{
+ const p=pushPilot;if(!p?.registered||!p.sub)return;
+ pushStatus("Sending one test notification…");
+ const r=await api({action:"test",subscription:p.sub.toJSON()},"flo-next-push");if(!valid())return;
+ if(r.ok&&r.data?.status==="provider_accepted"){pushStatus("Apple accepted the test. Check your notification banner or Notification Center.");return;}
+ if(r.data?.error==="rate_limited"){pushStatus("A test was recently requested. Try again after one minute.");return;}
+ if(["subscription_expired","not_registered"].includes(r.data?.error)){p.registered=false;pushStatus("This subscription is no longer active. Turn off, then enable again.");return;}
+ pushStatus("Delivery isn't confirmed. No automatic retry was made.");
+}));
+$("pushDisable").addEventListener("click",()=>runPushPilot(async valid=>{
+ const p=pushPilot;if(!p?.sub)return;
+ const r=await api({action:"disable",subscription:p.sub.toJSON()},"flo-next-push");if(!valid())return;
+ if(!r.ok||r.data?.status!=="disabled")throw Error("push_disable");
+ p.registered=false;
+ const removed=await p.sub.unsubscribe();if(!valid())return;
+ p.sub=await p.reg.pushManager.getSubscription();if(!valid())return;
+ p.mismatch=!!p.sub&&!matchingPushKey(p.sub,p.key);
+ pushStatus(p.sub?"Server notifications disabled. The browser subscription is still present; turn off again if needed.":"Notifications turned off for this device.");
+}));
+
+// Shared deterministic wall-time resolver. No conversational parsing.
+const REMINDER_ZONES=Object.freeze(["America/Chicago","America/Denver","America/New_York","America/Los_Angeles","America/Phoenix","America/Anchorage","Pacific/Honolulu","UTC"]);
+function resolveReminderWallTime(date,time,zone){
+ if(typeof date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(date)||typeof time!=="string"||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)||!REMINDER_ZONES.includes(zone))throw Error("invalid_reminder_time");
+ const wall=date+"T"+time+":00Z",base=Date.parse(wall);
+ if(!Number.isFinite(base)||new Date(base).toISOString().slice(0,16)!==date+"T"+time)throw Error("invalid_reminder_time");
+ const fmt=new Intl.DateTimeFormat("en-CA",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+ const want=date+"T"+time,matches=[];
+ // All supported contemporary US/UTC offsets are multiples of 15 minutes.
+ // Enumerate possible instants to reject gaps AND ambiguous repeated wall times.
+ for(let delta=-14*60;delta<=14*60;delta+=15){
+  const instant=base+delta*60000;
+  const parts=Object.fromEntries(fmt.formatToParts(new Date(instant)).map(p=>[p.type,p.value]));
+  if(parts.year+"-"+parts.month+"-"+parts.day+"T"+parts.hour+":"+parts.minute===want)matches.push(instant);
+ }
+ if(matches.length!==1)throw Error(matches.length?"ambiguous_reminder_time":"nonexistent_reminder_time");
+ return new Date(matches[0]).toISOString();
+}
+function reminderTimeInRange(runAt,now){
+ const at=Date.parse(runAt);return Number.isFinite(at)&&Number.isFinite(now)&&at>=now+30000&&at<=now+30*86400000;
+}
+
+
+const reminderStateLabels={scheduled:"Scheduled",sending:"Sending",provider_accepted:"Accepted by Apple",rejected:"Notification rejected",uncertain:"Delivery unconfirmed",canceled:"Canceled",expired:"Expired"};
+function reminderTextValid(v){return typeof v==="string"&&v.trim()&&v.length<=400&&!/[\x00-\x1f\x7f]/.test(v)}
+function validReminderRecord(v){return v&&taskUUID.test(v.reminderId??"")&&reminderTextValid(v.message)&&typeof v.runAt==="string"&&Number.isFinite(Date.parse(v.runAt))&&REMINDER_ZONES.includes(v.timezone)&&Object.hasOwn(reminderStateLabels,v.state)}
+function reminderWhen(at,zone){
+ return new Intl.DateTimeFormat("en-US",{timeZone:zone,weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(new Date(at))+" ("+zone.replaceAll("_"," ")+")";
+}
+function retireReminder(message){
+ if(!reminderView)return;const v=reminderView;reminderView=null;
+ for(const el of v.card.querySelectorAll("button,input,textarea,select"))el.disabled=true;
+ v.status.textContent=v.attempt?"Save not confirmed. Check Reminders before scheduling again.":message;
+}
+function reminderCard(label){
+ retireReminder("Open Reminders for current status.");
+ const card=taskElement("section",undefined,"draft-card"),status=taskElement("div","","copy-status");
+ status.setAttribute("role","status");card.append(taskElement("div",label,"draft-label"));$("messages").append(card);
+ const v={card,status,attempt:null,epoch};reminderView=v;return v;
+}
+async function currentReminderDevice(){
+ if(!pushDeviceSupported()||Notification.permission!=="granted")throw Error("device_unavailable");
+ const expected=new URL("./",location.href).href;
+ const reg=await navigator.serviceWorker.getRegistration("./");
+ if(!reg?.active||reg.scope!==expected)throw Error("device_unavailable");
+ const sub=await reg.pushManager.getSubscription();if(!sub)throw Error("device_unavailable");
+ return sub.toJSON();
+}
+function renderReminderProposal(p,id){
+ if(p.kind==="reminder_create"){
+  if(Object.keys(p).sort().join(",")!=="kind,localDate,localTime,message,timezone"||!reminderTextValid(p.message)||!REMINDER_ZONES.includes(p.timezone))return bubble("I couldn't verify that reminder. Nothing was scheduled.");
+  try{resolveReminderWallTime(p.localDate,p.localTime,p.timezone)}catch{return bubble("That reminder time is ambiguous or invalid. Nothing was scheduled.")}
+ }else if(Object.keys(p).sort().join(",")!=="kind,message,reminderId,runAt,timezone"||!taskUUID.test(p.reminderId??"")||!reminderTextValid(p.message)||!Number.isFinite(Date.parse(p.runAt))||!REMINDER_ZONES.includes(p.timezone))return bubble("I couldn't verify that reminder. Nothing was changed.");
+ if(assignmentView?.proposalId)retireAssignment("Superseded by the newer reminder proposal.");
+ if(chatMemoryCard?.proposalId)retireChatMemory("Superseded by the newer reminder proposal.");
+ const canceling=p.kind==="reminder_cancel",v=reminderCard(canceling?"Cancel reminder • review first":"Reminder • review first");
+ let message,date,time,zone;
+ if(canceling)v.card.append(taskElement("h3",p.message),taskElement("div",reminderWhen(p.runAt,p.timezone),"draft-note"));
+ else{
+  message=document.createElement("textarea");message.value=p.message;message.maxLength=400;message.rows=2;message.setAttribute("aria-label","Reminder message");
+  date=document.createElement("input");date.type="date";date.value=p.localDate;date.setAttribute("aria-label","Reminder date");
+  time=document.createElement("input");time.type="time";time.value=p.localTime;time.setAttribute("aria-label","Reminder time");
+  zone=taskSelect(Object.fromEntries(REMINDER_ZONES.map(z=>[z,z.replaceAll("_"," ")])),p.timezone,"Reminder time zone");
+  v.card.append(taskElement("h3","When should I remind you?"),message,taskElement("div","Date and time","draft-note"),date,time,taskElement("div","Time zone","draft-note"),zone);
+ }
+ const detail=taskElement("div",canceling?"Cancellation is only possible before delivery is claimed.":"This iPhone receives a private notification. Open Flo to read the full reminder.","draft-note");
+ if(!canceling){
+  try{const phone=Intl.DateTimeFormat().resolvedOptions().timeZone;if(phone&&phone!==p.timezone)detail.textContent+=" Your phone uses "+phone.replaceAll("_"," ")+". Check the selected zone.";}catch{}
+ }
+ const save=taskButton(canceling?"Confirm cancellation":"Schedule reminder",write),dismiss=taskButton("Dismiss",()=>{if(reminderView===v&&!inFlight){if(id)closeProposal(id);retireReminder("Dismissed.");}},true);
+ const buttons=taskElement("div",undefined,"draft-actions");buttons.append(save,dismiss);v.card.append(detail,buttons,v.status);scrollReply();
+ const controls=[save,dismiss,...(canceling?[]:[message,date,time,zone])];
+ async function write(){
+  if(reminderView!==v||v.epoch!==epoch||!assignmentReady())return;
+  const e=epoch;inFlight=true;controls.forEach(x=>x.disabled=true);v.status.textContent="Checking…";
+  try{
+   if(!v.attempt){
+    if(canceling)v.attempt={action:"cancel",reminderId:p.reminderId,approved:true};
+    else{
+     if(!reminderTextValid(message.value))throw Error("invalid_reminder_time");
+     const at=resolveReminderWallTime(date.value,time.value,zone.value);
+     if(!reminderTimeInRange(at,Date.now()))throw Error("invalid_reminder_time");
+     const sub=await currentReminderDevice();if(e!==epoch||reminderView!==v)return;
+     v.attempt={action:"schedule",reminderId:id,message:message.value.trim(),localDate:date.value,localTime:time.value,timezone:zone.value,subscription:sub,approved:true};
+    }
+   }
+   const b=v.attempt,r=await api(b,"flo-next-reminders");if(e!==epoch||reminderView!==v)return;
+   const receipt=r.data?.reminder;
+   const matches=validReminderRecord(receipt)&&receipt.reminderId===b.reminderId&&(canceling?receipt.state==="canceled":receipt.message===b.message&&receipt.timezone===b.timezone&&Date.parse(receipt.runAt)===Date.parse(resolveReminderWallTime(b.localDate,b.localTime,b.timezone)));
+   if(r.ok&&matches){
+    v.attempt=null;if(id)closeProposal(id);
+    const status=canceling?"Reminder canceled.":receipt.state==="scheduled"?"Scheduled for "+reminderWhen(receipt.runAt,receipt.timezone)+".":"Current reminder state: "+reminderStateLabels[receipt.state]+".";
+    retireReminder(status);bubble(status);return;
+   }
+   const code=r.data?.error;
+   if(code==="reminder_scheduler_offline"){v.attempt=null;v.status.textContent="Scheduling is not active. Nothing was scheduled.";return;}
+   if(code==="reminder_limit"){v.attempt=null;v.status.textContent="The private test allows only one scheduled reminder. Check Reminders.";return;}
+   if(code==="reminder_device_unverified"){v.attempt=null;v.status.textContent="Verify this device under Notifications, then try again.";return;}
+   if(r.status===400){v.attempt=null;v.status.textContent="Check the date, time and time zone.";return;}
+   if(r.status===409||r.status===404){v.status.textContent="Check Reminders for current state before making another request.";return;}
+   throw Error("reminder_save_unconfirmed");
+  }catch(err){if(e===epoch&&reminderView===v)v.status.textContent=err?.message==="device_unavailable"?"Open Flo Next on your enabled Home Screen device.":/reminder_time/.test(err?.message??"")?"Choose a valid, unambiguous future date and time.":"Save not confirmed. Retry the same request or check Reminders.";}
+  finally{if(e===epoch){inFlight=false;if(reminderView===v){controls.forEach(x=>x.disabled=false);if(v.attempt&&!canceling){message.disabled=date.disabled=time.disabled=zone.disabled=true;}save.textContent=v.attempt?"Retry same request":canceling?"Confirm cancellation":"Schedule reminder";}}}
+ }
+}
+async function showReminders(){
+ if(!assignmentReady()){setStatus("Finish your current request first, then open Reminders.");return;}
+ const v=reminderCard("Reminders");v.card.append(v.status);v.status.textContent="Checking reminders…";inFlight=true;
+ try{
+  const r=await api({action:"list"},"flo-next-reminders");
+  if(v.epoch!==epoch||reminderView!==v)return;
+  if(!r.ok||typeof r.data?.schedulerReady!=="boolean"||!Array.isArray(r.data?.reminders)||r.data.reminders.length>50||r.data.reminders.some(x=>!validReminderRecord(x)))throw Error("reminder_unavailable");
+  const rows=r.data.reminders;
+  v.status.textContent=r.data.schedulerReady?(rows.length?"":"No reminders."): "Timed delivery is not currently active.";
+  for(const item of rows){
+   const section=taskElement("div",undefined,"task-row");
+   section.append(taskElement("strong",item.message),taskElement("div",reminderWhen(item.runAt,item.timezone),"draft-note"),taskElement("div",reminderStateLabels[item.state],"draft-note"));
+   if(item.state==="scheduled")section.append(taskButton("Cancel",()=>{if(reminderView===v&&!inFlight)renderReminderProposal({kind:"reminder_cancel",reminderId:item.reminderId,message:item.message,runAt:item.runAt,timezone:item.timezone},null)},true));
+   v.card.append(section);
+  }
+  $("betaInfo").open=false;scrollReply();
+ }catch{if(v.epoch===epoch&&reminderView===v)v.status.textContent="Couldn't verify your reminders.";}
+ finally{if(v.epoch===epoch)inFlight=false;}
+}
+$("remindersOpen").addEventListener("click",()=>showReminders());
+// Notification taps are explicit read-only retrieval, not an AI turn or scheduling action.
+// Reuse the authenticated account-scoped list; show only the exact referenced record.
+function notificationReminderText(data,id){
+ if(!taskUUID.test(id??"")||!Array.isArray(data?.reminders)||data.reminders.length>50||data.reminders.some(x=>!validReminderRecord(x)))return null;
+ const rows=data.reminders.filter(x=>x.reminderId===id);
+ if(rows.length!==1||!["provider_accepted","sending","uncertain"].includes(rows[0].state))return null;
+ return "Hey boss, quick reminder: "+rows[0].message.trim();
+}
+
+const UUID_PATTERN=taskUUID;
+// Only opaque notification-click IDs and short-lived timestamps, never chat, credentials or reminder text.
+const CLICK_CACHE="flo-preview-click-inbox-v1",CLICK_TTL=15*60*1000,CLICK_CAP=20;
+function clickKey(scope,id){const u=new URL(scope);u.search="";u.hash="";u.searchParams.set("flo-click",id);return u.href;}
+function clickId(scope,raw){
+ try{const u=new URL(raw),s=new URL(scope),id=u.searchParams.get("flo-click");
+  return u.origin===s.origin&&u.pathname===s.pathname&&UUID_PATTERN.test(id??"")&&u.href===clickKey(scope,id)?id:null;
+ }catch{return null;}
+}
+async function readClickInbox(scope,cache,now=Date.now()){
+ const rows=[];
+ for(const req of await cache.keys()){
+  const id=clickId(scope,req.url);
+  const r=id?await cache.match(req):null,at=r?Number(await r.text()):NaN;
+  if(!id||!Number.isSafeInteger(at)||at<now-CLICK_TTL||at>now+5000){await cache.delete(req);continue;}
+  rows.push({id,at});
+ }
+ rows.sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
+ for(const row of rows.slice(0,Math.max(0,rows.length-CLICK_CAP)))await cache.delete(clickKey(scope,row.id));
+ return rows.slice(-CLICK_CAP);
+}
+
+function clearReminderOpenURL(id=null){
+ try{
+  const url=new URL(location.href);
+  if(url.searchParams.has("reminder")&&(id===null||url.searchParams.get("reminder")===id)){
+   url.searchParams.delete("reminder");
+   window.history.replaceState(window.history.state,"",url.href);
+  }
+ }catch{}
+}
+function reminderClickScope(){return new URL("./",location.href).href;}
+async function forgetClick(id){
+ try{if("caches" in window){const c=await caches.open(CLICK_CACHE);await c.delete(clickKey(reminderClickScope(),id));}}catch{}
+}
+function queueReminderOpen(id){
+ if(!taskUUID.test(id??""))return;
+ if(notificationSeen.has(id)){clearReminderOpenURL(id);void forgetClick(id);return;}
+ if(pendingReminderOpen?.id!==id&&!waitingReminderOpens.has(id)){
+  if(waitingReminderOpens.size>=CLICK_CAP)waitingReminderOpens.delete(waitingReminderOpens.keys().next().value);
+  waitingReminderOpens.set(id,{id,queuedAt:Date.now(),tries:0});
+ }
+ promoteReminderOpen();
+ scheduleReminderOpen();
+}
+function promoteReminderOpen(){
+ if(pendingReminderOpen||!waitingReminderOpens.size)return;
+ const id=waitingReminderOpens.keys().next().value;
+ pendingReminderOpen=waitingReminderOpens.get(id);waitingReminderOpens.delete(id);
+}
+function scheduleReminderOpen(delay=0){
+ clearTimeout(reminderOpenTimer);reminderOpenTimer=null;
+ if(!pendingReminderOpen||!session||document.hidden)return;
+ reminderOpenTimer=setTimeout(flushReminderOpen,delay);
+}
+async function recoverClickInbox(){
+ if(!session||document.hidden||clickInboxBusy||!("caches" in window))return;
+ const e=epoch;clickInboxBusy=true;
+ try{
+  const cache=await caches.open(CLICK_CACHE),rows=await readClickInbox(reminderClickScope(),cache);
+  if(e!==epoch||!session||document.hidden)return;
+  for(const row of rows)queueReminderOpen(row.id);
+ }catch{}finally{if(e===epoch)clickInboxBusy=false;}
+}
+function completeReminderOpen(pending){
+ notificationSeen.add(pending.id);
+ if(notificationSeen.size>50)notificationSeen.delete(notificationSeen.values().next().value);
+ pendingReminderOpen=null;clearReminderOpenURL(pending.id);void forgetClick(pending.id);
+ promoteReminderOpen();$("betaInfo").open=false;
+}
+async function flushReminderOpen(){
+ reminderOpenTimer=null;
+ const pending=pendingReminderOpen;
+ if(!pending||!session||document.hidden)return;
+ if(!assignmentReady()||pushBusy){scheduleReminderOpen(750);return;}
+ const e=epoch;inFlight=true;
+ try{
+  const r=await api({action:"list"},"flo-next-reminders");
+  if(e!==epoch||!session||pendingReminderOpen!==pending)return;
+  if(document.hidden){scheduleReminderOpen();return;}
+  if(!r.ok)throw Error("reminder_unavailable");
+  const message=notificationReminderText(r.data,pending.id);
+  if(!message){
+   const record=r.data?.reminders?.find?.(x=>x?.reminderId===pending.id);
+   if(record?.state==="scheduled"&&pending.tries<2){pending.tries++;scheduleReminderOpen(1200);return;}
+   bubble("I couldn't verify that reminder. You can check Reminders if you need to.");
+  }else{
+   const p=taskElement("div",message,"bubble");
+   $("messages").append(p);scrollReply();
+  }
+  completeReminderOpen(pending);
+ }catch{
+  if(e===epoch&&session&&pendingReminderOpen===pending){
+   if(pending.tries<2){pending.tries++;scheduleReminderOpen(1500);}
+   else{bubble("I couldn't open that reminder. Check your connection and open Reminders.");completeReminderOpen(pending);}
+  }
+ }finally{
+  if(e===epoch){inFlight=false;if(pendingReminderOpen&&pendingReminderOpen!==pending)scheduleReminderOpen();}
+ }
+}
+if("serviceWorker"in navigator){
+ navigator.serviceWorker.addEventListener("message",e=>{
+  if(e.data?.type==="flo_next_notification_open")queueReminderOpen(e.data.reminderId);
+ });
+ navigator.serviceWorker.addEventListener("controllerchange",()=>openNotificationReminder());
+ // Refresh the existing registration only; do not create or alter a push subscription.
+ void navigator.serviceWorker.getRegistration("./").then(reg=>{
+  if(reg?.scope===reminderClickScope())return reg.update();
+ }).catch(()=>{});
+}
+function openNotificationReminder(){
+ const id=new URL(location.href).searchParams.get("reminder");
+ if(taskUUID.test(id??""))queueReminderOpen(id);
+ else if(pendingReminderOpen)scheduleReminderOpen();
+ void recoverClickInbox();
+}
+window.addEventListener("focus",openNotificationReminder);
+window.addEventListener("pageshow",openNotificationReminder);
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden){clearTimeout(timeoutId);clearTimeout(reminderOpenTimer);reminderOpenTimer=null;}
+ else{if(active&&session)poll();openNotificationReminder();}
+});
+// Local-only recovery while visible catches a missed focus/message event. No server polling.
+setInterval(()=>{if(session&&!document.hidden)void recoverClickInbox();},4000);
+
+let screen="today",todayOffset=0,preparedBrief=null,legacyObserver=null,lastLegacyTab=null;
+const studioTabs=["schedule","studio","payroll"];
+function showBrief(ready,status){
+ preparedBrief=ready||null;
+ const body=$("briefBody");body.replaceChildren();
+ if(ready)renderReply(body,ready.result.answer);else body.textContent=status||"Your morning update hasn’t been prepared yet.";
+ $("discussBrief").disabled=!ready;
+}
+function view(name){
+ if(!session)return;
+ if(screen==="today")todayOffset=$("todayView").scrollTop;
+ screen=name;
+ $("todayView").hidden=name!=="today";$("legacyView").hidden=!studioTabs.includes(name);
+ $("chat").hidden=name!=="ask";$("settingsView").hidden=name!=="settings";$("memoryPanel").hidden=true;
+ $("backToday").hidden=name!=="ask";
+ for(const button of $("floNav").querySelectorAll("button")){
+  if(button.dataset.floTab===name)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
+ }
+ if(name==="today"){$("todayView").scrollTop=todayOffset;void morning();void todayTasks();}
+ if(studioTabs.includes(name)){
+  const frame=$("legacyFrame");
+  if(!frame.getAttribute("src"))frame.src="../app/";else syncStudioTab();
+ }
+ if(name==="ask")requestAnimationFrame(scrollReply);
+}
+function syncStudioTab(){
+ const frame=$("legacyFrame"),doc=frame.contentDocument;
+ if(!doc||!studioTabs.includes(screen)||!doc.getElementById("dashboard"))return;
+ const logged=!doc.getElementById("dashboard").hidden;
+ $("studioSignIn").hidden=logged;
+ if(!logged){lastLegacyTab=null;return}
+ if(lastLegacyTab!==screen||doc.getElementById({schedule:"viewSchedule",studio:"viewStudio",payroll:"viewPayroll"}[screen]).hidden){
+  lastLegacyTab=screen;frame.contentWindow.openFloTab(screen);
+ }
+}
+$("legacyFrame").onload=()=>{
+ const frame=$("legacyFrame"),doc=frame.contentDocument;
+ if(!doc?.getElementById("dashboard"))return;
+ const css=doc.createElement("style");css.textContent="header,#floNav,.foot{display:none!important}main{padding-top:16px!important;padding-bottom:22px!important}";doc.head.append(css);
+ legacyObserver?.disconnect();legacyObserver=new MutationObserver(syncStudioTab);
+ legacyObserver.observe(doc.getElementById("dashboard"),{attributes:true,attributeFilter:["hidden"]});
+ lastLegacyTab=null;syncStudioTab();
+};
+async function todayTasks(){
+ const e=epoch;try{
+  const r=await api({action:"list"},"flo-next-assignments");if(e!==epoch)return;
+  if(!r.ok||!Array.isArray(r.data?.tasks))throw Error();
+  const tasks=r.data.tasks.filter(t=>taskValid(t)&&!["completed","canceled"].includes(t.status)&&t.task_id!=="a04115b5-f84b-447b-9044-6c1287bea3d6").sort((a,b)=>(a.due_date||"9999").localeCompare(b.due_date||"9999")).slice(0,3);
+  const box=$("todayTasks");box.replaceChildren();
+  if(!tasks.length)box.textContent="You’re caught up.";
+  for(const t of tasks){
+   const b=document.createElement("button");b.className="task-link";b.textContent=t.title+(t.due_date?" · "+t.due_date:"");b.onclick=()=>discuss(t.title);box.append(b);
+  }
+ }catch{if(e===epoch)$("todayTasks").textContent="Assignments couldn’t load."}
+}
+function discuss(text){
+ view("ask");selectReply(replyPreview(text));$("question").focus();
+}
+$("discussBrief").onclick=()=>{if(preparedBrief)discuss(preparedBrief.result.answer)};
+$("startAsk").onclick=()=>{view("ask");$("question").focus()};
+$("backToday").onclick=()=>view("today");
+$("settingsButton").onclick=()=>view(screen==="settings"?"today":"settings");
+$("floNav").onclick=e=>{const b=e.target.closest("[data-flo-tab]");if(b)view(b.dataset.floTab)};
+function startPreview(){
+ $("floNav").hidden=false;$("settingsButton").hidden=false;
+ const clock=new Date(),opts={timeZone:"America/Chicago"};
+ $("todayDate").textContent=new Intl.DateTimeFormat("en-US",{...opts,weekday:"long",month:"long",day:"numeric"}).format(clock);
+ const h=Number(new Intl.DateTimeFormat("en-US",{...opts,hour:"numeric",hourCycle:"h23"}).format(clock));
+ $("greeting").textContent=h<12?"Good morning.":h<18?"Good afternoon.":"Good evening.";
+ todayOffset=0;screen="";view("today");
+}
+function clearPreview(){
+ for(const id of ["todayView","legacyView","settingsView","floNav","settingsButton","backToday"])$(id).hidden=true;
+ legacyObserver?.disconnect();lastLegacyTab=null;$("legacyFrame").removeAttribute("src");$("studioSignIn").hidden=false;
+ preparedBrief=null;$("briefBody").replaceChildren();$("todayTasks").replaceChildren();screen="";todayOffset=0;
+}
+
+for(const id of ["morningPanel","betaInfo","memoryOpen","assignmentsOpen","logout"])$("accountControls").append($(id));
+$("memoryOpen").addEventListener("click",()=>{$("settingsView").hidden=true;screen="memory"});
+$("memoryBack").addEventListener("click",()=>view("settings"));
+$("assignmentsOpen").addEventListener("click",()=>view("ask"),true);
+</script></body></html>
