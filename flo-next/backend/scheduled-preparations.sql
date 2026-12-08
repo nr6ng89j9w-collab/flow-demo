@@ -133,15 +133,15 @@ end $$;
 
 create function flo_next_stage.prep_authorize(p_account uuid,p_job uuid,p_lease uuid)
 returns jsonb language plpgsql security invoker
-set search_path=pg_catalog,flo_next_stage as $$
+set search_path=pg_catalog,flo_next_stage as $
 declare j flo_next_stage.preparations%rowtype;
 begin
  perform pg_advisory_xact_lock(hashtextextended('flo_next_assignments:'||p_account::text,0));
  perform 1 from flo_next_stage.account_gate where account_id=p_account for share;
  select * into j from flo_next_stage.preparations where account_id=p_account and job_id=p_job;
  if not found or j.state<>'running' or j.lease_id is distinct from p_lease or j.lease_until<=clock_timestamp() or j.deadline_at<=clock_timestamp() or not flo_next_stage.prep_current(p_account,p_job) then return null;end if;
- return jsonb_build_object('accountId',p_account,'epoch',j.access_epoch,'contextRevision',j.context_revision,'enabled',true,'background',true,'sources',jsonb_build_object('studio',true,'organizer',false,'email',false,'memory',j.include_memory),'backgroundSources',jsonb_build_object('studio',true,'organizer',false,'email',false,'memory',j.include_memory),'emailApproved',false);
-end $$;
+ return jsonb_build_object('accountId',p_account,'epoch',j.access_epoch,'contextRevision',j.context_revision,'kind',j.kind,'window',j.scope_window,'enabled',true,'background',true,'sources',jsonb_build_object('studio',true,'organizer',false,'email',false,'memory',j.include_memory),'backgroundSources',jsonb_build_object('studio',true,'organizer',false,'email',false,'memory',j.include_memory),'emailApproved',false);
+end $;
 
 create function flo_next_stage.prep_finish(p_account uuid,p_job uuid,p_lease uuid,p_out jsonb)
 returns jsonb language plpgsql security invoker
@@ -239,3 +239,19 @@ end $$;
 -- No public RPC wrappers: these private functions are not reachable by the running app.
 revoke all on function flo_next_stage.prep_current(uuid,uuid),flo_next_stage.prep_schedule(uuid,jsonb),flo_next_stage.prep_scan(integer),flo_next_stage.prep_lease(uuid,uuid),flo_next_stage.prep_authorize(uuid,uuid,uuid),flo_next_stage.prep_finish(uuid,uuid,uuid,jsonb),flo_next_stage.prep_release(uuid,uuid,uuid,boolean),flo_next_stage.prep_list(uuid),flo_next_stage.prep_ack(uuid,uuid),flo_next_stage.prep_cancel(uuid,uuid,boolean),flo_next_stage.prep_sweep() from public,anon,authenticated;
 grant execute on function flo_next_stage.prep_current(uuid,uuid),flo_next_stage.prep_schedule(uuid,jsonb),flo_next_stage.prep_scan(integer),flo_next_stage.prep_lease(uuid,uuid),flo_next_stage.prep_authorize(uuid,uuid,uuid),flo_next_stage.prep_finish(uuid,uuid,uuid,jsonb),flo_next_stage.prep_release(uuid,uuid,uuid,boolean),flo_next_stage.prep_list(uuid),flo_next_stage.prep_ack(uuid,uuid),flo_next_stage.prep_cancel(uuid,uuid,boolean),flo_next_stage.prep_sweep() to service_role;
+
+-- Worker memory is bound to the approved preparation lease, not a foreground read.
+-- Return only the explicit decision-preference categories; no note IDs or unrelated private data.
+create function flo_next_stage.prep_memory(p_account uuid,p_job uuid,p_lease uuid)
+returns jsonb language plpgsql security invoker
+set search_path=pg_catalog,flo_next_stage as $$
+declare g jsonb; out jsonb;
+begin
+ g:=flo_next_stage.prep_authorize(p_account,p_job,p_lease);
+ if g is null or g#>'{sources,memory}' is distinct from 'true'::jsonb or g#>'{backgroundSources,memory}' is distinct from 'true'::jsonb then return null;end if;
+ select coalesce(jsonb_agg(jsonb_build_object('category',n.category,'content',n.content,'updated_at',n.updated_at) order by n.updated_at,n.note_id),'[]'::jsonb) into out
+ from flo_next_stage.memory_notes n where n.account_id=p_account and n.category in ('business','preference');
+ return out;
+end $$;
+revoke all on function flo_next_stage.prep_memory(uuid,uuid,uuid) from public,anon,authenticated;
+grant execute on function flo_next_stage.prep_memory(uuid,uuid,uuid) to service_role;
