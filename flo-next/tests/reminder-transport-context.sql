@@ -69,4 +69,4 @@ begin
 end $context$;
 
 rollback;
-select '20 reminder transport/context assertions passed; all rolled back' as result;
+select '21 reminder transport/context assertions passed; all rolled back' as result;
