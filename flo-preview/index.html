@@ -253,7 +253,7 @@ main.chat-open{--page-gutter:clamp(14px,4vw,20px);padding-inline:var(--page-gutt
 <div id="messages" role="log" aria-live="polite"></div>
 <div id="status" role="status"></div>
 <div><button id="check" class="quiet" hidden>Check request</button><button id="dismiss" class="quiet" hidden>Stop tracking</button><button id="recoverOld" class="quiet" hidden>Check previous request</button></div>
-<form id="compose"><div id="quotedBar" hidden><div><strong>Replying to message</strong><span id="quotedText"></span></div><button type="button" class="quiet" id="cancelQuote" aria-label="Cancel reply">×</button></div><div class="composer"><textarea id="question" maxlength="2000" rows="1" required placeholder="Message Flo…" aria-label="Message Flo"></textarea><button id="send" type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></div></form>
+<form id="compose"><div id="quotedBar" hidden><div><strong>Replying to message</strong><span id="quotedText"></span></div><button type="button" class="quiet" id="cancelQuote" aria-label="Cancel reply">×</button></div><div class="composer"><textarea enterkeyhint="send" id="question" maxlength="2000" rows="1" required placeholder="Message Flo…" aria-label="Message Flo"></textarea><button id="send" type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></div></form>
 <details class="beta-info" id="morningPanel"><summary>Morning studio update</summary>
 <p class="hint">Choose when Flo prepares your next brief.</p>
 <button class="quiet" id="morningTest">In 2 minutes</button>
@@ -907,6 +907,23 @@ async function poll(){
  }catch{if(e===epoch){missing=true;setBusy();setStatus("Connection interrupted. Check again or dismiss the request reference.")}}
  finally{if(e===epoch){inFlight=false;if(!active&&pendingReminderOpen)scheduleReminderOpen();}}
 }
+// Both hardware Return and the software keyboard's Send action submit this form.
+let composerShiftReturn=false;
+$("question").addEventListener("keydown",event=>{
+ if(event.key!=="Enter")return;
+ composerShiftReturn=event.shiftKey;
+ if(event.shiftKey||event.isComposing||event.keyCode===229)return;
+ event.preventDefault();
+ if(!event.repeat)$("compose").requestSubmit();
+});
+$("question").addEventListener("keyup",()=>{composerShiftReturn=false;});
+$("question").addEventListener("blur",()=>{composerShiftReturn=false;});
+$("question").addEventListener("beforeinput",event=>{
+ if(!event.cancelable||event.isComposing||composerShiftReturn||
+    !["insertLineBreak","insertParagraph"].includes(event.inputType))return;
+ event.preventDefault();
+ if($("question").value.trim())$("compose").requestSubmit();
+});
 $("compose").addEventListener("submit",async e=>{
  e.preventDefault();const draft=$("question").value.trim(),quote=selectedReply;if(!session||!draft)return;
  const q=quote?"Replying to this message: "+JSON.stringify(quote)+"\n\n"+draft:draft;
