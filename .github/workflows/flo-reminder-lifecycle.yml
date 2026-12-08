@@ -1,0 +1,64 @@
+name: Flo isolated reminder lifecycle
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/flo-reminder-lifecycle.yml"
+      - "flo-next/tests/routine-ci-baseline.sql"
+      - "flo-next/tests/reminder-routine-lifecycle-ci.sql"
+      - "flo-next/backend/reminder-routine-persistent-candidate.sql"
+permissions:
+  contents: read
+concurrency:
+  group: flo-isolated-reminder-lifecycle
+  cancel-in-progress: false
+jobs:
+  lifecycle:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16.6
+        env:
+          POSTGRES_DB: flo_routine_ci
+          POSTGRES_USER: flo_ci
+          POSTGRES_PASSWORD: disposable_ci_only
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U flo_ci -d flo_routine_ci"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 15
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: ${{ job.services.postgres.ports[5432] }}
+      PGDATABASE: flo_routine_ci
+      PGUSER: flo_ci
+      PGPASSWORD: disposable_ci_only
+      PGCONNECT_TIMEOUT: 5
+    steps:
+      - name: Check out reviewed source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Load schema-only baseline and reviewed migrations
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$PGHOST" = 127.0.0.1
+          test "$PGDATABASE" = flo_routine_ci
+          psql -X -v ON_ERROR_STOP=1 -f flo-next/tests/routine-ci-baseline.sql
+          for file in push-pilot.sql reminders.sql reminder-transport-candidate.sql reminder-heartbeat-probe.sql reminder-validation-pilot.sql reminder-fixed-test-policy.sql reminder-conversation-acceptance-policy.sql reminder-autonomy-candidate.sql reminder-routine-persistent-candidate.sql; do
+            psql -X -v ON_ERROR_STOP=1 -f "flo-next/backend/$file"
+          done
+          printf 'Persistent SQL candidate blob: '
+          git hash-object flo-next/backend/reminder-routine-persistent-candidate.sql
+      - name: Verify persistent policy and lifecycle
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql -X -v ON_ERROR_STOP=1 -f flo-next/tests/reminder-routine-policy.sql
+          psql -X -v ON_ERROR_STOP=1 -f flo-next/tests/reminder-routine-lifecycle-ci.sql
