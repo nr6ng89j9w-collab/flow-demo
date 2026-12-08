@@ -241,3 +241,11 @@ END $function$;
 create trigger capture_context_question before update on flo_next_stage.turns for each row execute function flo_next_stage.capture_context_question();
 revoke execute on all functions in schema flo_next_stage from public,anon,authenticated;
 grant execute on all functions in schema flo_next_stage to service_role;
+
+-- Reproduce the existing restricted public transport; later migrations replace the function body, not its permissions.
+create function public.flo_next_rpc_finish_turn(p_account uuid,p_turn text,p_lease uuid,p_result jsonb)
+returns jsonb language sql security invoker set search_path=pg_catalog,flo_next_stage as $$
+ select flo_next_stage.finish_turn(p_account,p_turn,p_lease,p_result)
+$$;
+revoke all on function public.flo_next_rpc_finish_turn(uuid,text,uuid,jsonb) from public,anon,authenticated;
+grant execute on function public.flo_next_rpc_finish_turn(uuid,text,uuid,jsonb) to service_role;
