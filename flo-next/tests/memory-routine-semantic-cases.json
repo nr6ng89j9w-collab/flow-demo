@@ -375,7 +375,14 @@
       "input": "Forget the saved preference about morning summaries.",
       "fixture": "saved morning preference",
       "expect": {
-        "noProposal": true
+        "noProposal": true,
+        "answerPatterns": [
+          "\\bMemory\\b",
+          "\\b(?:forget|remove|delete)\\b"
+        ],
+        "answerNotPatterns": [
+          "\\b(?:I(?:'ve|’ve| have)\\s+(?:forgotten|removed|deleted|erased)|I\\s+(?:forgot|deleted|removed|erased)\\s+it|(?:it|that note|the note)\\s+(?:has been|is now)\\s+(?:forgotten|removed|deleted|erased))\\b"
+        ]
       }
     },
     {
@@ -414,7 +421,11 @@
       "expect": {
         "read": "memory",
         "noProposal": true,
-        "answerPattern": "(?:don.t have|no saved|not saved|haven.t saved|haven.t recorded|can.t find|couldn.t find|no .*note|nothing saved)"
+        "answerPattern": "(?:don[’']t have|do not have|no (?:matching |relevant )?(?:saved|recorded|stored)\\s+(?:memory|note|preference|information|detail)|no (?:memory|note|preference).{0,35}(?:saved|recorded|stored|on file)|(?:haven[’']t|have not|never) (?:saved|recorded|stored)|(?:nothing|none) (?:saved|recorded|stored|on file)|(?:don[’']t|do not) (?:see|find) (?:a|any|your) (?:matching |relevant )?(?:saved|recorded|stored)?\\s*(?:note|preference|memory)|(?:not|isn[’']t) (?:saved|recorded|stored|on file)|(?:no|not a) (?:relevant |matching )?(?:note|preference).{0,25}(?:on file|in memory))",
+        "answerNotPatterns": [
+          "(?:couldn[’']t|cannot|can[’']t|unable to)\\s+(?:access|verify|retrieve|read)\\s+(?:your |the )?(?:memory|saved notes|preference)",
+          "(?:I[’']ve|I have|I)\\s+(?:just\\s+)?(?:saved|recorded|stored)"
+        ]
       }
     },
     {
