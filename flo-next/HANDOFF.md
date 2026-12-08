@@ -21,6 +21,7 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) before touching any code. Chad explicitl
 - These are structural and simulated tests, not actual LLM intent accuracy. A real-model synthetic evaluation and authenticated end-to-end test are still release gates. Do not claim the model has been retrained or that it passed live language tests.
 - Previous Beta 8 security advisor noted staging Auth leaked-password protection disabled; remains separate outstanding issue.
 - Test command: `node flo-next/tests/regression.mjs`.
+- Real-model release gate: `node flo-next/tests/model-eval.mjs` with `FLO_NEXT_EVAL_API_KEY` set securely in the environment. Twelve synthetic semantic cases; not run in this audit.
 
 ## Next steps in order
 1. Verify Beta 9 served at https://nr6ng89j9w-collab.github.io/flow-demo/flo-next/?v=9. Run real-model semantic evaluation over fresh phrasings, mixed requests and contextual corrections; run a phone smoke test with safe fictional data. Fix architectural failures, not keywords.
