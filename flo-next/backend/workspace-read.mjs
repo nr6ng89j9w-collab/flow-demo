@@ -3,6 +3,9 @@ import {makeStageRpc} from "./stage-rpc.mjs";
 
 import {readFinancials} from "./studio-financials.ts";
 
+import {personalWeek} from "./personal-week.ts";
+import {teachingWeek,validWeek} from "./teaching-week.mjs";
+
 const origin = "https://nr6ng89j9w-collab.github.io";
 const headers = {"Access-Control-Allow-Origin":origin, "Access-Control-Allow-Methods":"POST, OPTIONS",
  "Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info", "Vary":"Origin",
@@ -14,7 +17,9 @@ Deno.serve(async req => {
  if(req.method!=="POST")return respond(405,{});
  try {
   const body=await req.json();
-  if(!body||Object.keys(body).length!==1||!["schedule","access","financials","classpass"].includes(body.action))return respond(400,{});
+  const weekly=["personal_week","teaching_week"].includes(body?.action);
+  if(weekly&&(!validWeek(body.week)||Object.keys(body).length!==2))return respond(400,{});
+  if(!weekly&&(!body||Object.keys(body).length!==1||!["schedule","access","financials","classpass"].includes(body.action)))return respond(400,{});
   const env=name=>Deno.env.get(name);
   const projectUrl=new URL(env("SUPABASE_URL")).origin, accountId=env("FLO_NEXT_BETA_USER_ID");
   if(projectUrl!=="https://imtxvyqiahgrnfjdnbma.supabase.co"||!accountId)throw Error();
@@ -31,6 +36,11 @@ Deno.serve(async req => {
   if(!await authorize())return respond(403,{});
   if(body.action==="access")return respond(200,{localPayroll:true});
   const credential={accountId,partnerId:env("FLO_NEXT_ARKETA_PARTNER_ID"),apiKey:env("FLO_NEXT_ARKETA_READ_KEY")};
+  if(weekly){
+   const report=body.action==="personal_week"?await personalWeek(accountId,body.week):await teachingWeek(credential,body.week);
+   if(!await authorize())return respond(403,{});
+   return respond(200,report);
+  }
   if(body.action==="financials"){
    const report=await readFinancials(credential.apiKey);
    if(!await authorize())return respond(403,{});

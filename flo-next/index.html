@@ -207,6 +207,8 @@ main.chat-open{--page-gutter:clamp(14px,4vw,20px);padding-inline:var(--page-gutt
 .health-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .health-metric{background:var(--wash);padding:10px 12px;border-radius:11px;min-width:0}
 .health-metric strong,.health-metric span{display:block}.health-metric strong{font-size:22px;letter-spacing:-.04em;overflow-wrap:anywhere}.health-metric span{font-size:13px;color:var(--muted)}
+.week-nav{display:flex;justify-content:space-between;align-items:center;gap:8px}.week-nav button{font-size:22px;min-width:44px}.week-nav strong{font-size:17px}
+#scheduleRows .empty-day{color:var(--muted);margin:5px 12px 12px;font-size:14px}
 </style><script src="../flo-preview/payroll.js?v=1"></script></head><body><main>
 <header class="flo-header"><div class="flo-masthead"><div class="flo-mark"><svg viewBox="0 0 489 860" role="img" aria-label="Flo."><path fill="#171717" fill-rule="evenodd" d="M484 477L478 473L469 475L459 485L459 492L471 494L478 491L484 484ZM272 454L280 471L293 483L311 488L326 485L344 473L359 450L382 451L404 445L431 430L462 401L467 392L466 387L460 382L455 382L433 404L412 420L387 431L368 433L364 431L364 384L357 362L349 352L343 349L332 348L326 350L315 359L308 370L303 370L295 375L279 394L270 421ZM304 392L309 410L318 425L341 443L335 454L325 464L315 469L305 468L300 465L294 458L289 445L288 428L291 413ZM334 367L340 370L345 383L345 423L332 412L324 395L326 377ZM202 122L192 122L180 131L168 149L154 179L127 261L101 367L92 370L49 373L43 380L44 387L49 391L94 388L95 391L54 567L14 765L4 832L5 849L11 855L18 855L24 850L33 829L32 822L25 817L33 765L69 586L114 389L116 386L188 378L194 372L194 366L189 360L121 367L120 364L126 341L159 286L182 240L200 196L211 153L210 132ZM191 149L189 167L181 193L167 228L146 270L145 266L163 208L177 173ZM341 4L331 5L323 11L312 26L298 54L273 125L251 208L199 430L159 624L145 712L146 732L154 738L165 732L174 711L172 703L166 699L180 614L217 435L266 225L292 183L321 127L347 58L352 20L349 10ZM332 31L328 56L318 86L287 152L287 144L305 87L319 53Z"/></svg></div><span class="flo-tagline">Flow · Logistics · Organization</span><button type="button" id="settingsButton" class="flo-build" hidden>Settings</button></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
 <section id="login" class="panel">
@@ -220,7 +222,9 @@ main.chat-open{--page-gutter:clamp(14px,4vw,20px);padding-inline:var(--page-gutt
 </section>
 <section id="memoryPanel" class="panel" hidden><h1>Saved memory</h1><p class="muted">Only notes you deliberately save are retained beyond the recent chat window. Flo can use relevant notes in her responses. Do not save passwords, financial details, or private client information.</p><div id="memoryStatus" role="status" class="muted"></div><div id="memoryRoutine" class="push-pilot" hidden><strong>Remember what I ask</strong><p class="hint">Optional: save preferences, communication style, and routine business policies you explicitly ask Flo to remember, without an approval card. This does not collect ordinary conversations, authorize other actions, or overwrite existing notes. Turn it off anytime. Existing saved notes remain until you choose to forget them.</p><div class="push-controls"><button type="button" class="quiet" id="memoryRoutineEnable" disabled>Allow routine memory</button><button type="button" class="quiet" id="memoryRoutineDisable" disabled>Turn off</button></div><p class="hint" id="memoryRoutineStatus" role="status"></p></div><div id="memoryNotes"></div><form id="memoryForm" hidden><label for="memoryCategory">Category</label><select id="memoryCategory"><option value="business">Business policy</option><option value="preference">Preference</option><option value="personality">Communication style</option><option value="identity">Role or identity</option><option value="experience">Experience</option></select><label for="memoryText">What should Flo remember?</label><textarea id="memoryText" maxlength="400" rows="3" required></textarea><button id="memorySave" type="submit">Save note</button></form><button id="memoryBack" class="quiet" type="button">Back to Settings</button></section>
 <section id="todayView" hidden><div id="todayDate"></div><h1 id="greeting">Welcome back.</h1><section id="todayAlerts" aria-label="Reminders" aria-live="polite" hidden><h2>Reminders</h2><div id="todayAlertRows"></div></section><button id="startAsk">Ask Flo anything <span aria-hidden="true">→</span></button><h2>Morning brief</h2><button id="discussBrief" disabled><div id="briefBody">Checking today’s update…</div><strong>Discuss with Flo →</strong></button><h2>Needs your attention</h2><div id="todayTasks">Checking assignments…</div></section>
-<section id="scheduleView" class="work-view" hidden><h1>Calendar</h1><h2>Upcoming studio classes</h2><p class="hint">Next seven days · Oklahoma City time</p><div id="scheduleRows" aria-live="polite"></div><button class="quiet" id="refreshSchedule">Refresh classes</button><h2>Assignments</h2><div id="calendarTasks"></div><button class="quiet" id="addTask">Add a task with Flo</button></section>
+<section id="scheduleView" class="work-view" hidden><h1>Devon’s calendar</h1>
+<div class="week-nav"><button class="quiet" id="prevWeek" aria-label="Previous week">‹</button><strong id="weekLabel"></strong><button class="quiet" id="nextWeek" aria-label="Next week">›</button></div>
+<p class="hint" id="calendarStatus" role="status"></p><div id="scheduleRows"></div><button class="quiet" id="thisWeek">This week</button> <button class="quiet" id="refreshSchedule">Refresh</button></section>
 <section id="studioView" class="work-view" hidden><h1>Studio health</h1>
 <h2>Capacity</h2><div id="studioRows" aria-live="polite"></div>
 <h2>Arketa financials</h2><div id="studioFinance" aria-live="polite"></div>
@@ -1358,8 +1362,8 @@ function view(name){
   if(button.dataset.floTab===name)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
  }
  if(name==="today"){$("todayView").scrollTop=todayOffset;void morning();void todayTasks();void refreshTodayReminders();}
- if(name==="schedule"||name==="studio")void loadWorkspace(name);
- if(name==="schedule")void calendarTasks();
+ if(name==="studio")void loadStudio();
+ if(name==="schedule")void loadWeek();
  if(name==="payroll"&&!payAllowed)void openPayroll();
  if(name==="ask")requestAnimationFrame(scrollReply);
 }
@@ -1375,16 +1379,61 @@ async function openPayroll(){
 function actionRow(parent,label,context){
  const b=document.createElement("button");b.className="task-link";b.textContent=label;b.onclick=()=>discuss(context);parent.append(b);
 }
-async function calendarTasks(){
- const e=epoch,box=$("calendarTasks");box.textContent="Checking assignments…";
- try{
-  const r=await api({action:"list"},"flo-next-assignments");if(e!==epoch)return;
-  if(!r.ok||!Array.isArray(r.data?.tasks))throw Error();
-  const tasks=r.data.tasks.filter(t=>taskValid(t)&&!["completed","canceled"].includes(t.status)).sort((a,b)=>(a.due_date||"9999").localeCompare(b.due_date||"9999"));
-  box.replaceChildren();if(!tasks.length)box.textContent="You’re caught up.";
-  for(const t of tasks)actionRow(box,t.title+(t.due_date?" · "+t.due_date:""),t.title);
- }catch{if(e===epoch)box.textContent="Assignments couldn’t load.";}
+const calendarZone="America/Chicago",dayMs=86400000;
+const okcDate=new Intl.DateTimeFormat("en-CA",{timeZone:calendarZone,year:"numeric",month:"2-digit",day:"2-digit"});
+const plusDays=(day,n)=>new Date(Date.parse(day+"T00:00:00Z")+n*dayMs).toISOString().slice(0,10);
+function weekStart(){
+ const today=okcDate.format(new Date());
+ return plusDays(today,-((new Date(today+"T12:00:00Z").getUTCDay()+6)%7));
 }
+let weekOffset=0,weekRequest=0,displayedWeek="";
+const weekDate=(day,opts)=>new Date(day+"T12:00:00Z").toLocaleDateString("en-US",{timeZone:"UTC",...opts});
+async function loadWeek(){
+ if(!session||screen!=="schedule"||document.hidden)return;
+ const e=epoch,seq=++weekRequest,first=plusDays(weekStart(),weekOffset*7),last=plusDays(first,6);
+ const short={month:"short",day:"numeric"};
+ $("weekLabel").textContent=weekDate(first,short)+" – "+weekDate(last,{...short,year:"numeric"});
+ $("prevWeek").disabled=weekOffset<=-51;$("nextWeek").disabled=weekOffset>=51;$("thisWeek").hidden=weekOffset===0;
+ const box=$("scheduleRows");
+ if(displayedWeek!==first){box.replaceChildren();displayedWeek=first;}
+ $("calendarStatus").textContent="Checking your week…";
+ const get=async action=>{
+  try{const r=await api({action,week:first},"flo-next-workspace");
+   if(r.ok&&Array.isArray(r.data?.events)&&["ready","partial","unlinked"].includes(r.data.status))return r.data;
+  }catch{}
+  return {status:"unavailable",events:[]};
+ };
+ const [classes,personal]=await Promise.all([get("teaching_week"),get("personal_week")]);
+ if(e!==epoch||seq!==weekRequest||screen!=="schedule")return;
+ const notes=["Oklahoma City time"];
+ if(personal.status==="unlinked")notes.push("Apple Calendar isn’t connected");
+ else if(personal.status!=="ready")notes.push(personal.status==="partial"?"Some personal events may be missing":"Personal calendar unavailable");
+ if(classes.status!=="ready")notes.push(classes.status==="partial"?"Some teaching times could not be verified":"Teaching schedule unavailable");
+ $("calendarStatus").textContent=notes.join(" · ");
+ const events=[...classes.events.map(x=>({...x,teaching:true})),...personal.events];
+ box.replaceChildren();
+ for(let i=0;i<7;i++){
+  const day=plusDays(first,i),heading=weekDate(day,{weekday:"long",...short});
+  orgText(box,"h3",heading);
+  const rows=events.filter(x=>x.start_day<=day&&x.last_day>=day).map(x=>{
+   let time=x.kind==="date"?"All day":x.start_day<day?"Continues":x.kind==="floating"?x.start.slice(11,16):new Date(x.start).toLocaleTimeString("en-US",{timeZone:calendarZone,hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+   return {time,x};
+  }).sort((a,b)=>(a.time==="All day"?"":a.time==="Continues"?"00:00":a.time).localeCompare(b.time==="All day"?"":b.time==="Continues"?"00:00":b.time));
+  if(!rows.length)orgText(box,"p",classes.status==="ready"&&personal.status==="ready"?"Nothing scheduled":"No events shown","empty-day");
+  for(const {time,x} of rows){
+   const clock=/^\d\d:\d\d$/.test(time)?(Number(time.slice(0,2))%12||12)+time.slice(2)+(Number(time.slice(0,2))<12?" AM":" PM"):time;
+   const label=clock+" · "+x.title+(x.teaching?" · Teaching":"");
+   if(x.teaching)actionRow(box,label,heading+" · "+label);else orgText(box,"p",label);
+  }
+ }
+}
+$("prevWeek").onclick=()=>{weekOffset--;void loadWeek();};
+$("nextWeek").onclick=()=>{weekOffset++;void loadWeek();};
+$("thisWeek").onclick=()=>{weekOffset=0;void loadWeek();};
+$("refreshSchedule").onclick=()=>void loadWeek();
+setInterval(()=>void loadWeek(),5*60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)void loadWeek();});
+window.addEventListener("pageshow",()=>void loadWeek());
 function metric(grid,label,value){
  const cell=taskElement("div",undefined,"health-metric");
  cell.append(taskElement("strong",String(value)),taskElement("span",label));grid.append(cell);
@@ -1420,39 +1469,24 @@ async function studioReport(action,id,seq){
   }
  }catch{if(e===epoch&&seq===workspaceRequest)box.textContent=action==="financials"?"Arketa financial report unavailable.":"ClassPass report unavailable.";}
 }
-async function loadWorkspace(tab){
- const seq=++workspaceRequest,e=epoch,box=$(tab==="schedule"?"scheduleRows":"studioRows");
+async function loadStudio(){
+ const seq=++workspaceRequest,e=epoch,box=$("studioRows");
  box.textContent="Checking bookings…";
- if(tab==="studio"){void studioReport("financials","studioFinance",seq);void studioReport("classpass","studioChannel",seq);}
+ void studioReport("financials","studioFinance",seq);void studioReport("classpass","studioChannel",seq);
  try{
   const r=await api({action:"schedule"},"flo-next-workspace");
   if(e!==epoch||seq!==workspaceRequest)return;
   if(!r.ok||!Array.isArray(r.data?.schedule?.records))throw Error();
   const data=r.data.schedule,tz={timeZone:"America/Chicago"};
   const day=d=>new Intl.DateTimeFormat("en-CA",{...tz,year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
-  const rows=data.records.filter(x=>tab==="schedule"||day(new Date(x.start_time))===day(new Date()));
+  const rows=data.records.filter(x=>day(new Date(x.start_time))===day(new Date()));
   box.replaceChildren();
   if(data.has_more!==false||data.invalid>0)orgText(box,"p","Partial schedule · some sessions may be missing.","hint");
-  if(tab==="studio"){
    capacitySummary(box,rows,"Today’s remaining classes");capacitySummary(box,data.records,"Next seven days");
    if(r.data.checkedAt)orgText(box,"p","Arketa · Updated "+new Date(r.data.checkedAt).toLocaleTimeString("en-US",{...tz,hour:"numeric",minute:"2-digit"})+" OKC","hint");
-   return;
-  }
-  if(!rows.length)orgText(box,"p","No upcoming sessions in the available schedule.");
-  let previous="";
-  for(const row of rows){
-   const d=new Date(row.start_time),date=d.toLocaleDateString("en-US",{...tz,weekday:"short",month:"short",day:"numeric"});
-   if(tab==="schedule"&&date!==previous)orgText(box,"h3",date);
-   previous=date;
-   const time=d.toLocaleTimeString("en-US",{...tz,hour:"numeric",minute:"2-digit"});
-   const line=time+" · "+(row.promotion_class||"Studio session")+" · "+row.booked+"/"+row.capacity+" booked";
-   actionRow(box,line,date+" · "+line);
-  }
  }catch{if(e===epoch&&seq===workspaceRequest)box.textContent="Bookings couldn’t load. Tap Refresh to try again.";}
 }
-$("refreshSchedule").onclick=()=>void loadWorkspace("schedule");
-$("refreshStudio").onclick=()=>void loadWorkspace("studio");
-$("addTask").onclick=()=>{view("ask");$("question").value="Add a task to ";$("question").focus();};
+$("refreshStudio").onclick=()=>void loadStudio();
 async function todayTasks(){
  const e=epoch;try{
   const r=await api({action:"list"},"flo-next-assignments");if(e!==epoch)return;
@@ -1484,7 +1518,7 @@ function startPreview(){
 function clearPreview(){
  todayRead=null;reminderTapBusy=false;shownToday.clear();clearedToday.clear();lastReminderRows=[];$("todayAlerts").hidden=true;$("todayAlertRows").replaceChildren();
  for(const id of ["todayView","scheduleView","studioView","payrollView","settingsView","floNav","settingsButton","backToday"])$(id).hidden=true;
- workspaceRequest++;resetPayroll();for(const id of ["calendarTasks","studioRows","studioFinance","studioChannel","scheduleRows"])$(id).replaceChildren();
+ weekRequest++;weekOffset=0;displayedWeek="";workspaceRequest++;resetPayroll();for(const id of ["studioRows","studioFinance","studioChannel","scheduleRows"])$(id).replaceChildren();
  preparedBrief=null;$("briefBody").replaceChildren();$("todayTasks").replaceChildren();screen="";todayOffset=0;
 }
 
