@@ -1,5 +1,5 @@
 import {readFileSync} from "node:fs";
-const bundle=JSON.parse(readFileSync(new URL("../backend/core-beta9.2.json",import.meta.url),"utf8"));
+const bundle=JSON.parse(readFileSync(new URL("../backend/memory-routine-core-candidate.json",import.meta.url),"utf8"));
 const source=readFileSync(new URL("../backend/preparation-adapters.mjs",import.meta.url),"utf8");
 
 async function testAdapters(bundle,source){

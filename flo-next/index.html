@@ -133,7 +133,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:#A
 }
 
 </style></head><body><main>
-<header class="flo-header"><div class="flo-masthead"><div class="flo-mark"><svg viewBox="0 0 489 860" role="img" aria-label="Flo."><path fill="#171717" fill-rule="evenodd" d="M484 477L478 473L469 475L459 485L459 492L471 494L478 491L484 484ZM272 454L280 471L293 483L311 488L326 485L344 473L359 450L382 451L404 445L431 430L462 401L467 392L466 387L460 382L455 382L433 404L412 420L387 431L368 433L364 431L364 384L357 362L349 352L343 349L332 348L326 350L315 359L308 370L303 370L295 375L279 394L270 421ZM304 392L309 410L318 425L341 443L335 454L325 464L315 469L305 468L300 465L294 458L289 445L288 428L291 413ZM334 367L340 370L345 383L345 423L332 412L324 395L326 377ZM202 122L192 122L180 131L168 149L154 179L127 261L101 367L92 370L49 373L43 380L44 387L49 391L94 388L95 391L54 567L14 765L4 832L5 849L11 855L18 855L24 850L33 829L32 822L25 817L33 765L69 586L114 389L116 386L188 378L194 372L194 366L189 360L121 367L120 364L126 341L159 286L182 240L200 196L211 153L210 132ZM191 149L189 167L181 193L167 228L146 270L145 266L163 208L177 173ZM341 4L331 5L323 11L312 26L298 54L273 125L251 208L199 430L159 624L145 712L146 732L154 738L165 732L174 711L172 703L166 699L180 614L217 435L266 225L292 183L321 127L347 58L352 20L349 10ZM332 31L328 56L318 86L287 152L287 144L305 87L319 53Z"/></svg></div><span class="flo-tagline">Flow · Logistics · Organization</span><span class="flo-build">9.6</span></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
+<header class="flo-header"><div class="flo-masthead"><div class="flo-mark"><svg viewBox="0 0 489 860" role="img" aria-label="Flo."><path fill="#171717" fill-rule="evenodd" d="M484 477L478 473L469 475L459 485L459 492L471 494L478 491L484 484ZM272 454L280 471L293 483L311 488L326 485L344 473L359 450L382 451L404 445L431 430L462 401L467 392L466 387L460 382L455 382L433 404L412 420L387 431L368 433L364 431L364 384L357 362L349 352L343 349L332 348L326 350L315 359L308 370L303 370L295 375L279 394L270 421ZM304 392L309 410L318 425L341 443L335 454L325 464L315 469L305 468L300 465L294 458L289 445L288 428L291 413ZM334 367L340 370L345 383L345 423L332 412L324 395L326 377ZM202 122L192 122L180 131L168 149L154 179L127 261L101 367L92 370L49 373L43 380L44 387L49 391L94 388L95 391L54 567L14 765L4 832L5 849L11 855L18 855L24 850L33 829L32 822L25 817L33 765L69 586L114 389L116 386L188 378L194 372L194 366L189 360L121 367L120 364L126 341L159 286L182 240L200 196L211 153L210 132ZM191 149L189 167L181 193L167 228L146 270L145 266L163 208L177 173ZM341 4L331 5L323 11L312 26L298 54L273 125L251 208L199 430L159 624L145 712L146 732L154 738L165 732L174 711L172 703L166 699L180 614L217 435L266 225L292 183L321 127L347 58L352 20L349 10ZM332 31L328 56L318 86L287 152L287 144L305 87L319 53Z"/></svg></div><span class="flo-tagline">Flow · Logistics · Organization</span><span class="flo-build">9.7</span></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
 <section id="login" class="panel">
 <h1>Meet the new Flo.</h1><p class="muted">Private studio beta. Studio access is read-only; assignments and saved notes are private tracker records. Sign in with the separate Flo Next beta account you created in Supabase — not your Supabase dashboard password or your original Flo account.</p>
 <form id="loginForm" autocomplete="on">
@@ -150,6 +150,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:#A
 <div id="status" role="status"></div>
 <div><button id="check" class="quiet" hidden>Check request</button><button id="dismiss" class="quiet" hidden>Stop tracking</button><button id="recoverOld" class="quiet" hidden>Check previous request</button></div>
 <form id="compose"><div class="composer"><textarea id="question" maxlength="2000" rows="1" required placeholder="Message Flo…" aria-label="Message Flo"></textarea><button id="send" type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></div></form>
+<details class="beta-info" id="morningPanel"><summary>Morning studio update</summary>
+<p class="hint">One update using today’s studio bookings and any approved studio preferences.</p>
+<button class="quiet" id="morningTest">Test in 2 minutes</button>
+<button class="quiet" id="morningSchedule">Tomorrow at 7 AM Central</button>
+<button class="quiet" id="morningCancel" hidden>Cancel update</button>
+<button class="quiet" id="morningCheck">Check</button>
+<p id="morningStatus" role="status"></p></details>
 <details class="beta-info" id="betaInfo"><summary>Intelligent chat · Private beta</summary><p class="hint">Studio reads, promotion drafts, saved notes and assignment tracking use one conversational intelligence. Recent conversation is retained for up to 24 hours. Saved notes require separate permission. No email or personal calendar yet.</p><div class="push-pilot"><strong>Notifications</strong><p class="hint">Routine reminders use this verified iPhone. You can allow ordinary reminder requests once, or keep individual approvals.</p><div class="push-controls"><button type="button" class="quiet" id="pushPrepare">Set up</button><button type="button" class="quiet" id="pushEnable" disabled>Enable</button><button type="button" class="quiet" id="pushTest" disabled>Send test</button><button type="button" class="quiet" id="pushDisable" disabled>Turn off</button></div><div id="pushStatus" role="status" class="hint"></div><button type="button" class="quiet" id="remindersOpen">Reminders</button><div class="push-pilot"><strong>Routine reminders</strong><p class="hint">Allow Flo to schedule one-time reminders you explicitly request on this verified iPhone, up to 30 days ahead, until you turn permission off or your account or device authorization changes. No recurring reminders or other actions are authorized. Limits: 20 pending, five automatic reminders per hour and 20 per day.</p><div class="push-controls"><button type="button" class="quiet" id="autoEnable" disabled>Allow routine reminders</button><button type="button" class="quiet" id="autoDisable">Turn off</button></div><div class="hint" id="autoStatus" role="status">Check availability in notification settings.</div></div></div></details>
 </section></main>
 <script>
@@ -492,7 +499,7 @@ function archiveActive(){
  clearActive();
 }
 function clearActive(){active=null;rendered=null;missing=false;clearTimeout(timeoutId);forget();setBusy()}
-function resetView(){memoryRoutineState=null;$("memoryRoutine").hidden=true;clearTimeout(reminderOpenTimer);reminderOpenTimer=null;pendingReminderOpen=null;notificationSeen.clear();clearReminderOpenURL();waitingReminderOpens.clear();clickInboxBusy=false;reminderView=null;resetPushPilot();assignmentView=null;$("assignmentsOpen").hidden=true;chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
+function resetView(){resetMorning();memoryRoutineState=null;$("memoryRoutine").hidden=true;clearTimeout(reminderOpenTimer);reminderOpenTimer=null;pendingReminderOpen=null;notificationSeen.clear();clearReminderOpenURL();waitingReminderOpens.clear();clickInboxBusy=false;reminderView=null;resetPushPilot();assignmentView=null;$("assignmentsOpen").hidden=true;chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
 async function jsonRequest(path,body,token=null){
  const headers={apikey:PUBLIC,"Content-Type":"application/json"};
  if(token)headers.Authorization="Bearer "+token;
@@ -512,14 +519,58 @@ async function api(body,endpoint="flo-next-user"){
   if(!refreshed.ok){resetView();$("loginError").textContent="Please sign in again to recover your request.";throw Error("signed_out")}
   session=acceptSession(refreshed.data);
  }
- if(!["flo-next-user","flo-next-assignments","flo-next-push","flo-next-reminders"].includes(endpoint))throw Error("invalid_endpoint");
- const r=await jsonRequest("/functions/v1/"+endpoint,body,session.access);
+ if(!["morning-rpc","flo-next-user","flo-next-assignments","flo-next-push","flo-next-reminders"].includes(endpoint))throw Error("invalid_endpoint");
+ const r=await jsonRequest(endpoint==="morning-rpc"?"/rest/v1/rpc/flo_next_morning_brief":"/functions/v1/"+endpoint,body,session.access);
  if(e!==epoch)throw Error("signed_out");
  if(r.status===401){resetView();$("loginError").textContent="Your session expired. Please sign in again.";throw Error("signed_out")}
  return r;
 }
 // The server restores its own delivered replies, and the browser refers to them
 // by opaque turn IDs. No private chat contents or session tokens in local storage.
+let morningPending=null,morningShown=null,morningRequest=0,morningTimer=null,morningBusy=false;
+function resetMorning(){
+ clearTimeout(morningTimer);morningRequest++;morningShown=null;morningPending=null;morningBusy=false;
+ $("morningStatus").textContent="";$("morningCancel").hidden=true;
+ $("morningTest").disabled=false;$("morningSchedule").disabled=false;
+}
+async function morning(action="list"){
+ if(!session||document.hidden||morningBusy)return;
+ const version=epoch,seq=++morningRequest;
+ clearTimeout(morningTimer);
+ const current=()=>seq===morningRequest&&version===epoch&&session;
+ const call=(p_action,p_id=null)=>api({p_action,p_id},"morning-rpc");
+ morningBusy=true;
+ try{
+  $("morningTest").disabled=true;$("morningSchedule").disabled=true;$("morningCancel").disabled=true;
+  if(action!=="list"){
+   const receipt=await call(action,action==="cancel"?morningPending:crypto.randomUUID());
+   if(!current())return;
+   if(!receipt.ok||!receipt.data)throw Error("schedule");
+  }
+  const r=await call("list");
+  if(!current())return;
+  if(!r.ok||!Array.isArray(r.data))throw Error("list");
+  const pending=r.data.find(row=>["scheduled","running"].includes(row.state));
+  morningPending=pending?.job_id||null;
+  const latest=r.data[0];
+  const localDate=t=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(t));
+  const ready=r.data.find(row=>row.state==="prepared"&&row.result?.answer&&localDate(row.run_at)===localDate(Date.now()));
+  if(ready&&morningShown!==ready.job_id){
+   morningShown=ready.job_id;bubble("Morning studio update\n\n"+ready.result.answer);
+  }
+  const when=pending?new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",weekday:"short",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(new Date(pending.run_at)):"";
+  $("morningStatus").textContent=pending?(pending.state==="running"?"Flo is preparing your update.":"Scheduled for "+when+". You can close Flo.") :
+   latest?.state==="failed"?"Flo couldn’t verify this update. You can try again.":latest?.state==="canceled"?"Preparation canceled.":ready?"Today’s update is in chat.":"";
+  if(pending)morningTimer=setTimeout(()=>morning(),30000);
+ }catch{if(current())$("morningStatus").textContent="Couldn’t confirm the update status. Tap Check to refresh."}
+ finally{if(current()){morningBusy=false;$("morningTest").disabled=!!morningPending;$("morningSchedule").disabled=!!morningPending;$("morningCancel").hidden=!morningPending;$("morningCancel").disabled=false;}}
+}
+$("morningTest").onclick=()=>morning("test");
+$("morningSchedule").onclick=()=>morning("morning");
+$("morningCancel").onclick=()=>morning("cancel");
+$("morningCheck").onclick=()=>morning();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)void morning()});
+
 async function syncRecent(display=false){
  const e=epoch;
  if(!session)return -1;
@@ -555,7 +606,7 @@ $("loginForm").addEventListener("submit",async e=>{
   if(version!==epoch||!session)return;
   inFlight=false;
   if(restored<=0)bubble(active?"Welcome back. I’ll check your last request.":"Hey boss. What’s on your mind?");
-  setBusy();if(active)poll();openNotificationReminder();
+  setBusy();if(active)poll();openNotificationReminder();void morning();
  }catch{$("loginError").textContent="Couldn't sign in. Check your Flo Next beta email and password, then try again."}
  finally{$("signin").disabled=false}
 });
