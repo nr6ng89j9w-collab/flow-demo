@@ -133,7 +133,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:#A
 }
 
 </style></head><body><main>
-<header class="flo-header"><div class="flo-masthead"><div class="flo-mark"><svg viewBox="0 0 489 860" role="img" aria-label="Flo."><path fill="#171717" fill-rule="evenodd" d="M484 477L478 473L469 475L459 485L459 492L471 494L478 491L484 484ZM272 454L280 471L293 483L311 488L326 485L344 473L359 450L382 451L404 445L431 430L462 401L467 392L466 387L460 382L455 382L433 404L412 420L387 431L368 433L364 431L364 384L357 362L349 352L343 349L332 348L326 350L315 359L308 370L303 370L295 375L279 394L270 421ZM304 392L309 410L318 425L341 443L335 454L325 464L315 469L305 468L300 465L294 458L289 445L288 428L291 413ZM334 367L340 370L345 383L345 423L332 412L324 395L326 377ZM202 122L192 122L180 131L168 149L154 179L127 261L101 367L92 370L49 373L43 380L44 387L49 391L94 388L95 391L54 567L14 765L4 832L5 849L11 855L18 855L24 850L33 829L32 822L25 817L33 765L69 586L114 389L116 386L188 378L194 372L194 366L189 360L121 367L120 364L126 341L159 286L182 240L200 196L211 153L210 132ZM191 149L189 167L181 193L167 228L146 270L145 266L163 208L177 173ZM341 4L331 5L323 11L312 26L298 54L273 125L251 208L199 430L159 624L145 712L146 732L154 738L165 732L174 711L172 703L166 699L180 614L217 435L266 225L292 183L321 127L347 58L352 20L349 10ZM332 31L328 56L318 86L287 152L287 144L305 87L319 53Z"/></svg></div><span class="flo-tagline">Flow · Logistics · Organization</span><span class="flo-build">9.5a</span></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
+<header class="flo-header"><div class="flo-masthead"><div class="flo-mark"><svg viewBox="0 0 489 860" role="img" aria-label="Flo."><path fill="#171717" fill-rule="evenodd" d="M484 477L478 473L469 475L459 485L459 492L471 494L478 491L484 484ZM272 454L280 471L293 483L311 488L326 485L344 473L359 450L382 451L404 445L431 430L462 401L467 392L466 387L460 382L455 382L433 404L412 420L387 431L368 433L364 431L364 384L357 362L349 352L343 349L332 348L326 350L315 359L308 370L303 370L295 375L279 394L270 421ZM304 392L309 410L318 425L341 443L335 454L325 464L315 469L305 468L300 465L294 458L289 445L288 428L291 413ZM334 367L340 370L345 383L345 423L332 412L324 395L326 377ZM202 122L192 122L180 131L168 149L154 179L127 261L101 367L92 370L49 373L43 380L44 387L49 391L94 388L95 391L54 567L14 765L4 832L5 849L11 855L18 855L24 850L33 829L32 822L25 817L33 765L69 586L114 389L116 386L188 378L194 372L194 366L189 360L121 367L120 364L126 341L159 286L182 240L200 196L211 153L210 132ZM191 149L189 167L181 193L167 228L146 270L145 266L163 208L177 173ZM341 4L331 5L323 11L312 26L298 54L273 125L251 208L199 430L159 624L145 712L146 732L154 738L165 732L174 711L172 703L166 699L180 614L217 435L266 225L292 183L321 127L347 58L352 20L349 10ZM332 31L328 56L318 86L287 152L287 144L305 87L319 53Z"/></svg></div><span class="flo-tagline">Flow · Logistics · Organization</span><span class="flo-build">9.6</span></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
 <section id="login" class="panel">
 <h1>Meet the new Flo.</h1><p class="muted">Private studio beta. Studio access is read-only; assignments and saved notes are private tracker records. Sign in with the separate Flo Next beta account you created in Supabase — not your Supabase dashboard password or your original Flo account.</p>
 <form id="loginForm" autocomplete="on">
@@ -143,7 +143,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:#A
 </form><p id="loginError" class="error" role="alert"></p>
 <p class="hint">Your login is sent only to the Flo Next Supabase Auth service. This test does not save passwords or session tokens in browser storage.</p>
 </section>
-<section id="memoryPanel" class="panel" hidden><h1>Saved memory</h1><p class="muted">Only notes you deliberately save are retained beyond the recent chat window. Flo can use relevant notes in her responses. Do not save passwords, financial details, or private client information.</p><div id="memoryStatus" role="status" class="muted"></div><div id="memoryNotes"></div><form id="memoryForm" hidden><label for="memoryCategory">Category</label><select id="memoryCategory"><option value="business">Business policy</option><option value="preference">Preference</option><option value="personality">Communication style</option><option value="identity">Role or identity</option><option value="experience">Experience</option></select><label for="memoryText">What should Flo remember?</label><textarea id="memoryText" maxlength="400" rows="3" required></textarea><button id="memorySave" type="submit">Save note</button></form><button id="memoryBack" class="quiet" type="button">Back to chat</button></section>
+<section id="memoryPanel" class="panel" hidden><h1>Saved memory</h1><p class="muted">Only notes you deliberately save are retained beyond the recent chat window. Flo can use relevant notes in her responses. Do not save passwords, financial details, or private client information.</p><div id="memoryStatus" role="status" class="muted"></div><div id="memoryRoutine" class="push-pilot" hidden><strong>Remember what I ask</strong><p class="hint">Optional: save preferences, communication style, and routine business policies you explicitly ask Flo to remember, without an approval card. This does not collect ordinary conversations, authorize other actions, or overwrite existing notes. Turn it off anytime. Existing saved notes remain until you choose to forget them.</p><div class="push-controls"><button type="button" class="quiet" id="memoryRoutineEnable" disabled>Allow routine memory</button><button type="button" class="quiet" id="memoryRoutineDisable" disabled>Turn off</button></div><p class="hint" id="memoryRoutineStatus" role="status"></p></div><div id="memoryNotes"></div><form id="memoryForm" hidden><label for="memoryCategory">Category</label><select id="memoryCategory"><option value="business">Business policy</option><option value="preference">Preference</option><option value="personality">Communication style</option><option value="identity">Role or identity</option><option value="experience">Experience</option></select><label for="memoryText">What should Flo remember?</label><textarea id="memoryText" maxlength="400" rows="3" required></textarea><button id="memorySave" type="submit">Save note</button></form><button id="memoryBack" class="quiet" type="button">Back to chat</button></section>
 <section id="chat" hidden>
 <div class="flo-chat-heading"><h1>Ask Flo</h1><p>Tell me what you need. I’ll help you take care of it.</p></div>
 <div id="messages" role="log" aria-live="polite"></div>
@@ -157,7 +157,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:#A
 const BASE="https://imtxvyqiahgrnfjdnbma.supabase.co", PUBLIC="sb_publishable_awP_kZNQyF04BXqGgpJYLQ_gk-vBFCo";
 const $=id=>document.getElementById(id);
 let session=null,active=null,history=[],historyRefs=[],historyReady=false,inFlight=false,rendered=null,timeoutId=null,epoch=0,missing=false;
-let memoryState=null,memoryBusy=false,memoryPending=null;
+let memoryState=null,memoryBusy=false,memoryPending=null,memoryRoutineState=null;
 let pushPilot=null,pushBusy=false,reminderView=null,autoState=null;
 let pendingReminderOpen=null,reminderOpenTimer=null,notificationSeen=new Set(),waitingReminderOpens=new Map(),clickInboxBusy=false;
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -492,7 +492,7 @@ function archiveActive(){
  clearActive();
 }
 function clearActive(){active=null;rendered=null;missing=false;clearTimeout(timeoutId);forget();setBusy()}
-function resetView(){clearTimeout(reminderOpenTimer);reminderOpenTimer=null;pendingReminderOpen=null;notificationSeen.clear();clearReminderOpenURL();waitingReminderOpens.clear();clickInboxBusy=false;reminderView=null;resetPushPilot();assignmentView=null;$("assignmentsOpen").hidden=true;chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
+function resetView(){memoryRoutineState=null;$("memoryRoutine").hidden=true;clearTimeout(reminderOpenTimer);reminderOpenTimer=null;pendingReminderOpen=null;notificationSeen.clear();clearReminderOpenURL();waitingReminderOpens.clear();clickInboxBusy=false;reminderView=null;resetPushPilot();assignmentView=null;$("assignmentsOpen").hidden=true;chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
 async function jsonRequest(path,body,token=null){
  const headers={apikey:PUBLIC,"Content-Type":"application/json"};
  if(token)headers.Authorization="Bearer "+token;
@@ -564,6 +564,36 @@ function setMemoryBusy(value){
  $("memorySave").disabled=value;
  $("memoryBack").disabled=value;
 }
+function showMemoryRoutine(v){
+ if(!v||typeof v.available!=="boolean"||typeof v.enabled!=="boolean"||typeof v.permissionGranted!=="boolean"||v.consentVersion!==1||v.enabled!==(v.available&&v.permissionGranted))throw Error("invalid_memory_permission");
+ memoryRoutineState=v;$("memoryRoutine").hidden=false;
+ $("memoryRoutineEnable").disabled=!v.available||v.permissionGranted;
+ $("memoryRoutineDisable").disabled=!v.permissionGranted;
+ $("memoryRoutineStatus").textContent=v.enabled?"Routine memory allowed.":v.permissionGranted?"Permission saved. Automatic saves temporarily unavailable.":v.available?"Off. You can still save individual notes.":"Routine memory not available.";
+}
+async function refreshMemoryRoutine(){
+ const e=epoch;if(!session)return;
+ try{const r=await api({action:"memory_permission",operation:"status"});
+  if(e!==epoch||!session)return;
+  if(!r.ok)throw Error("unavailable");showMemoryRoutine(r.data);
+ }catch{if(e===epoch){memoryRoutineState=null;$("memoryRoutine").hidden=true;}}
+}
+async function changeMemoryRoutine(enable){
+ if(!session||memoryBusy||inFlight||!memoryRoutineState)return;
+ if(enable&&(!memoryRoutineState.available||memoryRoutineState.permissionGranted)||!enable&&!memoryRoutineState.permissionGranted)return;
+ if(!window.confirm(enable?"Allow Flo to save non-sensitive preferences, communication style, and business policies you explicitly ask her to remember, without another approval? She won't automatically store ordinary conversation or replace/delete notes. You can turn this off anytime.":"Turn off routine memory saves? Existing saved notes stay available until you choose to forget them."))return;
+ const e=epoch;setMemoryBusy(true);
+ $("memoryRoutineEnable").disabled=true;$("memoryRoutineDisable").disabled=true;
+ try{
+  const r=await api({action:"memory_permission",operation:enable?"enable":"disable",approved:true,...(enable?{consentVersion:1}:{})});
+  if(e!==epoch)return;
+  if(!r.ok||r.data?.permissionGranted!==enable)throw Error("unconfirmed");
+  showMemoryRoutine(r.data);
+ }catch{if(e===epoch){$("memoryRoutineStatus").textContent="Permission change not confirmed. Reopen Memory to check.";memoryRoutineState=null;}}
+ finally{if(e===epoch)setMemoryBusy(false);}
+}
+$("memoryRoutineEnable").addEventListener("click",()=>changeMemoryRoutine(true));
+$("memoryRoutineDisable").addEventListener("click",()=>changeMemoryRoutine(false));
 async function loadMemory(){
  const e=epoch;
  setMemoryBusy(true);memoryState=null;$("memoryNotes").replaceChildren();$("memoryForm").hidden=true;$("memoryStatus").textContent="Checking saved notes…";
@@ -574,6 +604,7 @@ async function loadMemory(){
   if(!r.data.enabled){$("memoryStatus").textContent="Saved memory is off for this beta account. No durable notes are being collected.";return}
   if(!Number.isSafeInteger(r.data.epoch)||!Number.isSafeInteger(r.data.revision)||r.data.notes.some(n=>typeof n?.noteId!=="string"||!/^[a-f0-9-]{36}$/.test(n.noteId)||typeof n.content!=="string"||n.content.length>400||typeof n.category!=="string"))throw Error("invalid_memory_response");
   memoryState=r.data;
+  await refreshMemoryRoutine();if(e!==epoch||!session)return;
   $("memoryStatus").textContent=r.data.notes.length+" of 40 notes saved. "+(r.data.background?"Flo may use relevant saved notes in background assignments.":"Background access is off.");
   $("memoryForm").hidden=false;
   for(const n of r.data.notes){
