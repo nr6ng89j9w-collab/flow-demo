@@ -132,8 +132,21 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:#A
  .flo-utility .quiet{padding-left:5px;padding-right:5px}
 }
 
+.thread-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+main.chat-open #messages{flex:1 1 auto;padding-top:18px}
+.bubble .message-menu{display:block;margin:2px 0 -5px auto;background:transparent;color:#6b5664;border:0;border-radius:12px;font:700 15px/1 system-ui;letter-spacing:1px;min-height:24px;min-width:32px;padding:2px 6px}
+.reaction{display:inline-block;margin-top:4px;background:#fff;border:1px solid #e9e2e6;padding:2px 7px;border-radius:14px;font-size:14px}
+#messages blockquote,#quotedBar{border-left:3px solid #a55786;padding-left:10px}
+#messages blockquote{font-size:13px;color:#594353;margin:1px 0 7px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#quotedBar:not([hidden]){display:flex;align-items:center;justify-content:space-between;margin:5px 4px}
+#quotedBar>div{min-width:0}#quotedBar strong,#quotedText{display:block;font-size:12px}#quotedText,#actionExcerpt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#messageActions{width:min(320px,85vw);padding:18px;border:1px solid #e4dce1;border-radius:22px;color:#241e22;background:#fff;box-shadow:0 12px 48px #2520252a}
+#messageActions::backdrop{background:#261a252c}#actionExcerpt{margin:0 0 12px;color:#655861;font-size:14px}
+#emojiChoices,.action-row{display:flex;gap:5px;justify-content:space-between}
+#emojiChoices button{flex:1;background:#f6f3f5;padding:4px;min-height:44px;font-size:21px;border:0}
+.action-row{margin-top:12px;justify-content:flex-start}
 </style></head><body><main>
-<header class="flo-header"><div class="flo-masthead"><div class="flo-mark"><svg viewBox="0 0 489 860" role="img" aria-label="Flo."><path fill="#171717" fill-rule="evenodd" d="M484 477L478 473L469 475L459 485L459 492L471 494L478 491L484 484ZM272 454L280 471L293 483L311 488L326 485L344 473L359 450L382 451L404 445L431 430L462 401L467 392L466 387L460 382L455 382L433 404L412 420L387 431L368 433L364 431L364 384L357 362L349 352L343 349L332 348L326 350L315 359L308 370L303 370L295 375L279 394L270 421ZM304 392L309 410L318 425L341 443L335 454L325 464L315 469L305 468L300 465L294 458L289 445L288 428L291 413ZM334 367L340 370L345 383L345 423L332 412L324 395L326 377ZM202 122L192 122L180 131L168 149L154 179L127 261L101 367L92 370L49 373L43 380L44 387L49 391L94 388L95 391L54 567L14 765L4 832L5 849L11 855L18 855L24 850L33 829L32 822L25 817L33 765L69 586L114 389L116 386L188 378L194 372L194 366L189 360L121 367L120 364L126 341L159 286L182 240L200 196L211 153L210 132ZM191 149L189 167L181 193L167 228L146 270L145 266L163 208L177 173ZM341 4L331 5L323 11L312 26L298 54L273 125L251 208L199 430L159 624L145 712L146 732L154 738L165 732L174 711L172 703L166 699L180 614L217 435L266 225L292 183L321 127L347 58L352 20L349 10ZM332 31L328 56L318 86L287 152L287 144L305 87L319 53Z"/></svg></div><span class="flo-tagline">Flow · Logistics · Organization</span><span class="flo-build">9.7</span></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
+<header class="flo-header"><div class="flo-masthead"><div class="flo-mark"><svg viewBox="0 0 489 860" role="img" aria-label="Flo."><path fill="#171717" fill-rule="evenodd" d="M484 477L478 473L469 475L459 485L459 492L471 494L478 491L484 484ZM272 454L280 471L293 483L311 488L326 485L344 473L359 450L382 451L404 445L431 430L462 401L467 392L466 387L460 382L455 382L433 404L412 420L387 431L368 433L364 431L364 384L357 362L349 352L343 349L332 348L326 350L315 359L308 370L303 370L295 375L279 394L270 421ZM304 392L309 410L318 425L341 443L335 454L325 464L315 469L305 468L300 465L294 458L289 445L288 428L291 413ZM334 367L340 370L345 383L345 423L332 412L324 395L326 377ZM202 122L192 122L180 131L168 149L154 179L127 261L101 367L92 370L49 373L43 380L44 387L49 391L94 388L95 391L54 567L14 765L4 832L5 849L11 855L18 855L24 850L33 829L32 822L25 817L33 765L69 586L114 389L116 386L188 378L194 372L194 366L189 360L121 367L120 364L126 341L159 286L182 240L200 196L211 153L210 132ZM191 149L189 167L181 193L167 228L146 270L145 266L163 208L177 173ZM341 4L331 5L323 11L312 26L298 54L273 125L251 208L199 430L159 624L145 712L146 732L154 738L165 732L174 711L172 703L166 699L180 614L217 435L266 225L292 183L321 127L347 58L352 20L349 10ZM332 31L328 56L318 86L287 152L287 144L305 87L319 53Z"/></svg></div><span class="flo-tagline">Flow · Logistics · Organization</span><span class="flo-build">9.8</span></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
 <section id="login" class="panel">
 <h1>Meet the new Flo.</h1><p class="muted">Private studio beta. Studio access is read-only; assignments and saved notes are private tracker records. Sign in with the separate Flo Next beta account you created in Supabase — not your Supabase dashboard password or your original Flo account.</p>
 <form id="loginForm" autocomplete="on">
@@ -145,11 +158,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:#A
 </section>
 <section id="memoryPanel" class="panel" hidden><h1>Saved memory</h1><p class="muted">Only notes you deliberately save are retained beyond the recent chat window. Flo can use relevant notes in her responses. Do not save passwords, financial details, or private client information.</p><div id="memoryStatus" role="status" class="muted"></div><div id="memoryRoutine" class="push-pilot" hidden><strong>Remember what I ask</strong><p class="hint">Optional: save preferences, communication style, and routine business policies you explicitly ask Flo to remember, without an approval card. This does not collect ordinary conversations, authorize other actions, or overwrite existing notes. Turn it off anytime. Existing saved notes remain until you choose to forget them.</p><div class="push-controls"><button type="button" class="quiet" id="memoryRoutineEnable" disabled>Allow routine memory</button><button type="button" class="quiet" id="memoryRoutineDisable" disabled>Turn off</button></div><p class="hint" id="memoryRoutineStatus" role="status"></p></div><div id="memoryNotes"></div><form id="memoryForm" hidden><label for="memoryCategory">Category</label><select id="memoryCategory"><option value="business">Business policy</option><option value="preference">Preference</option><option value="personality">Communication style</option><option value="identity">Role or identity</option><option value="experience">Experience</option></select><label for="memoryText">What should Flo remember?</label><textarea id="memoryText" maxlength="400" rows="3" required></textarea><button id="memorySave" type="submit">Save note</button></form><button id="memoryBack" class="quiet" type="button">Back to chat</button></section>
 <section id="chat" hidden>
-<div class="flo-chat-heading"><h1>Ask Flo</h1><p>Tell me what you need. I’ll help you take care of it.</p></div>
+<h1 class="thread-title">Conversation with Flo</h1>
 <div id="messages" role="log" aria-live="polite"></div>
 <div id="status" role="status"></div>
 <div><button id="check" class="quiet" hidden>Check request</button><button id="dismiss" class="quiet" hidden>Stop tracking</button><button id="recoverOld" class="quiet" hidden>Check previous request</button></div>
-<form id="compose"><div class="composer"><textarea id="question" maxlength="2000" rows="1" required placeholder="Message Flo…" aria-label="Message Flo"></textarea><button id="send" type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></div></form>
+<form id="compose"><div id="quotedBar" hidden><div><strong>Replying to message</strong><span id="quotedText"></span></div><button type="button" class="quiet" id="cancelQuote" aria-label="Cancel reply">×</button></div><div class="composer"><textarea id="question" maxlength="2000" rows="1" required placeholder="Message Flo…" aria-label="Message Flo"></textarea><button id="send" type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></div></form>
 <details class="beta-info" id="morningPanel"><summary>Morning studio update</summary>
 <p class="hint">One update using today’s studio bookings and any approved studio preferences.</p>
 <button class="quiet" id="morningTest">Test in 2 minutes</button>
@@ -159,6 +172,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:#A
 <p id="morningStatus" role="status"></p></details>
 <details class="beta-info" id="betaInfo"><summary>Intelligent chat · Private beta</summary><p class="hint">Studio reads, promotion drafts, saved notes and assignment tracking use one conversational intelligence. Recent conversation is retained for up to 24 hours. Saved notes require separate permission. No email or personal calendar yet.</p><div class="push-pilot"><strong>Notifications</strong><p class="hint">Routine reminders use this verified iPhone. You can allow ordinary reminder requests once, or keep individual approvals.</p><div class="push-controls"><button type="button" class="quiet" id="pushPrepare">Set up</button><button type="button" class="quiet" id="pushEnable" disabled>Enable</button><button type="button" class="quiet" id="pushTest" disabled>Send test</button><button type="button" class="quiet" id="pushDisable" disabled>Turn off</button></div><div id="pushStatus" role="status" class="hint"></div><button type="button" class="quiet" id="remindersOpen">Reminders</button><div class="push-pilot"><strong>Routine reminders</strong><p class="hint">Allow Flo to schedule one-time reminders you explicitly request on this verified iPhone, up to 30 days ahead, until you turn permission off or your account or device authorization changes. No recurring reminders or other actions are authorized. Limits: 20 pending, five automatic reminders per hour and 20 per day.</p><div class="push-controls"><button type="button" class="quiet" id="autoEnable" disabled>Allow routine reminders</button><button type="button" class="quiet" id="autoDisable">Turn off</button></div><div class="hint" id="autoStatus" role="status">Check availability in notification settings.</div></div></div></details>
 </section></main>
+<dialog id="messageActions" aria-label="Message actions"><p id="actionExcerpt"></p><div id="emojiChoices"></div><div class="action-row"><button type="button" id="replyAction">Reply</button><button class="quiet" type="button" id="closeActions">Close</button></div></dialog>
 <script>
 "use strict";
 const BASE="https://imtxvyqiahgrnfjdnbma.supabase.co", PUBLIC="sb_publishable_awP_kZNQyF04BXqGgpJYLQ_gk-vBFCo";
@@ -237,9 +251,62 @@ function renderReply(root,text){
  }
 }
 function scrollReply(){const m=$("messages");m.scrollTop=m.scrollHeight}
-function bubble(text,me=false){
+let selectedReply=null,actionTarget=null;
+const reactions=["❤️","👍","😂","‼️","❓"];
+function replyPreview(text){return text.length>500?text.slice(0,499)+"…":text}
+function selectReply(text){
+ selectedReply=text;
+ $("quotedBar").hidden=!text;
+ $("quotedText").textContent=text||"";
+}
+function splitReply(text){
+ const lines=text.split("\n\n");
+ if(!lines[0].startsWith("Replying to this message: "))return null;
+ try{
+  const quote=JSON.parse(lines[0].slice("Replying to this message: ".length));
+  if(typeof quote==="string"&&quote.length<=500&&lines.length>1)return {quote,body:lines.slice(1).join("\n\n")};
+ }catch{}
+ return null;
+}
+function reactionKey(){return "flo-message-reactions:"+session.user.id}
+function reactionMap(){try{return JSON.parse(localStorage.getItem(reactionKey())||"{}")||{}}catch{return {}}}
+function showReaction(el,symbol){
+ el.querySelector(".reaction")?.remove();
+ if(symbol){const badge=document.createElement("span");badge.className="reaction";badge.textContent=symbol;el.append(badge)}
+}
+function openActions(el,text,key){
+ actionTarget={el,text,key};
+ $("actionExcerpt").textContent=replyPreview(text);
+ if(!$("messageActions").open)$("messageActions").showModal();
+}
+function chooseReaction(symbol){
+ if(!actionTarget||!session)return;
+ const {el,key}=actionTarget,map=reactionMap();
+ if(map[key]===symbol)delete map[key];else map[key]=symbol;
+ try{localStorage.setItem(reactionKey(),JSON.stringify(Object.fromEntries(Object.entries(map).slice(-80))))}catch{}
+ showReaction(el,map[key]);$("messageActions").close();
+}
+for(const symbol of reactions){
+ const btn=document.createElement("button");btn.type="button";btn.textContent=symbol;
+ btn.setAttribute("aria-label","React "+symbol);btn.onclick=()=>chooseReaction(symbol);$("emojiChoices").append(btn);
+}
+$("replyAction").onclick=()=>{if(actionTarget)selectReply(replyPreview(actionTarget.text));$("messageActions").close();$("question").focus()};
+$("closeActions").onclick=()=>$("messageActions").close();
+$("messageActions").onclose=()=>{actionTarget=null};
+$("cancelQuote").onclick=()=>{selectReply(null);$("question").focus()};
+function bubble(text,me=false,id=null){
  const p=document.createElement("div");p.className="bubble"+(me?" me":"");
- if(me)p.textContent=String(text);else renderReply(p,text);
+ const reply=me&&splitReply(text);
+ if(reply){
+  const q=document.createElement("blockquote");q.textContent=reply.quote;p.append(q,document.createTextNode(reply.body));
+ }else if(me)p.textContent=String(text);else renderReply(p,text);
+ if(id&&session){
+  const key=(me?"user:":"flo:")+id,content=reply?reply.body:text;
+  showReaction(p,reactionMap()[key]);
+  const actions=document.createElement("button");actions.type="button";actions.className="message-menu";actions.textContent="···";
+  actions.setAttribute("aria-label","Reply or react to this message");actions.onclick=()=>openActions(p,content,key);p.append(actions);
+  p.addEventListener("contextmenu",e=>{e.preventDefault();openActions(p,content,key)});
+ }
  $("messages").append(p);scrollReply();
 }
 function draftCard(draft){
@@ -499,7 +566,7 @@ function archiveActive(){
  clearActive();
 }
 function clearActive(){active=null;rendered=null;missing=false;clearTimeout(timeoutId);forget();setBusy()}
-function resetView(){resetMorning();memoryRoutineState=null;$("memoryRoutine").hidden=true;clearTimeout(reminderOpenTimer);reminderOpenTimer=null;pendingReminderOpen=null;notificationSeen.clear();clearReminderOpenURL();waitingReminderOpens.clear();clickInboxBusy=false;reminderView=null;resetPushPilot();assignmentView=null;$("assignmentsOpen").hidden=true;chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
+function resetView(){selectReply(null);if($("messageActions").open)$("messageActions").close();resetMorning();memoryRoutineState=null;$("memoryRoutine").hidden=true;clearTimeout(reminderOpenTimer);reminderOpenTimer=null;pendingReminderOpen=null;notificationSeen.clear();clearReminderOpenURL();waitingReminderOpens.clear();clickInboxBusy=false;reminderView=null;resetPushPilot();assignmentView=null;$("assignmentsOpen").hidden=true;chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
 async function jsonRequest(path,body,token=null){
  const headers={apikey:PUBLIC,"Content-Type":"application/json"};
  if(token)headers.Authorization="Bearer "+token;
@@ -556,7 +623,7 @@ async function morning(action="list"){
   const localDate=t=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(t));
   const ready=r.data.find(row=>row.state==="prepared"&&row.result?.answer&&localDate(row.run_at)===localDate(Date.now()));
   if(ready&&morningShown!==ready.job_id){
-   morningShown=ready.job_id;bubble("Morning studio update\n\n"+ready.result.answer);
+   morningShown=ready.job_id;bubble("Morning studio update · "+new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",timeZone:"America/Chicago"}).format(new Date(ready.run_at))+"\n\n"+ready.result.answer,false,ready.job_id);
   }
   const when=pending?new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",weekday:"short",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(new Date(pending.run_at)):"";
   $("morningStatus").textContent=pending?(pending.state==="running"?"Flo is preparing your update.":"Scheduled for "+when+". You can close Flo.") :
@@ -585,7 +652,7 @@ async function syncRecent(display=false){
   let shown=0;
   if(display)for(const row of rows){
     if(row.turnId===active?.id)continue;
-    bubble(row.question,true);bubble(row.result.answer);
+    bubble(row.question,true,row.turnId);bubble(row.result.answer,false,row.turnId);
     for(const draft of Array.isArray(row.result.drafts)?row.result.drafts.slice(0,2):[])draftCard(draft);
     if(!active&&row===rows.at(-1)&&row.result.proposal)renderProposal(row.result.proposal,row.turnId);
     shown++;
@@ -730,7 +797,7 @@ async function poll(){
   if(d?.state==="complete"){
    if(rendered!==id){
     if(document.hidden)return;
-    bubble(d.result?.answer||"The request completed but no readable reply was returned.");
+    bubble(d.result?.answer||"The request completed but no readable reply was returned.",false,id);
     for(const draft of Array.isArray(d.result?.drafts)?d.result.drafts:[]){draftCard(draft)}
     if(d.result?.proposal)renderProposal(d.result.proposal,id);
     rendered=id;
@@ -749,7 +816,9 @@ async function poll(){
  finally{if(e===epoch){inFlight=false;if(!active&&pendingReminderOpen)scheduleReminderOpen();}}
 }
 $("compose").addEventListener("submit",async e=>{
- e.preventDefault();const q=$("question").value.trim();if(!session||!q||q.length>2000)return;
+ e.preventDefault();const draft=$("question").value.trim(),quote=selectedReply;if(!session||!draft)return;
+ const q=quote?"Replying to this message: "+JSON.stringify(quote)+"\n\n"+draft:draft;
+ if(q.length>2000){setStatus("Shorten your reply by "+(q.length-2000)+" characters to send it with the quote.");return;}
  if(inFlight){setStatus("Still checking your last request. Your draft is safe.");return;}
  if(active){
   if(!missing){setStatus("Flo is still working or checking your last request. Your draft is safe. You can stop tracking it to start another.");return;}
@@ -758,16 +827,16 @@ $("compose").addEventListener("submit",async e=>{
   archiveActive();
  }
  const id=crypto.randomUUID(),version=epoch;
- active={id,question:q,notFound:0};missing=false;remember(id);setBusy();$("question").value="";bubble(q,true);setStatus("Sending…");inFlight=true;
+ active={id,question:q,notFound:0};missing=false;remember(id);setBusy();$("question").value="";selectReply(null);bubble(q,true,id);setStatus("Sending…");inFlight=true;
  try{
   const context=history.slice(-4);
   const r=await api({action:"submit",turnId:id,question:q,history:historyReady?[]:context,...(historyReady?{historyRefs:historyRefs.slice(-4)}:{})});
   if(version!==epoch||active?.id!==id)return;
   if(r.status===202&&r.data?.turnId===id){setStatus("Request accepted. Flo is working on it…");schedule(300);}
   else if(r.status===409&&r.data?.error==="Earlier conversation is no longer available. Send your question again."){
-   clearActive();$("question").value=q;await syncRecent(false);if(version===epoch)setStatus("Earlier context expired. Your question is ready to send again.");
+   clearActive();$("question").value=draft;selectReply(quote);await syncRecent(false);if(version===epoch)setStatus("Earlier context expired. Your question is ready to send again.");
   }
-  else if([400,403,409].includes(r.status)){bubble(r.status===403?"This beta account isn't authorized.":r.status===409?"A request is already active or the beta limit was reached.":"That request couldn't be accepted.");clearActive();$("question").value=q;setStatus("");}
+  else if([400,403,409].includes(r.status)){bubble(r.status===403?"This beta account isn't authorized.":r.status===409?"A request is already active or the beta limit was reached.":"That request couldn't be accepted.");clearActive();$("question").value=draft;selectReply(quote);setStatus("");}
   else{setStatus("Couldn't confirm acceptance. Check the existing request instead of sending it again.");schedule(1500);}
  }catch{if(version===epoch){setStatus("Connection interrupted. Checking your existing request…");schedule(1500)}}
  finally{if(version===epoch)inFlight=false}
