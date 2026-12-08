@@ -142,7 +142,7 @@ BEGIN
    IF j.epoch<>g.epoch OR j.fingerprint<>fp OR j.expires_at<=t THEN RAISE EXCEPTION 'turn_conflict'; END IF;
    RETURN jsonb_build_object('accountId',p_account,'turnId',p_turn,'state',j.state);
  END IF;
- IF (SELECT count(*) FROM flo_next_stage.turns WHERE account_id=p_account AND expires_at>t)>=48 THEN RAISE EXCEPTION 'retention_limit'; END IF;
+ IF (SELECT count(*) FROM flo_next_stage.turns WHERE account_id=p_account AND expires_at>t)>=96 THEN RAISE EXCEPTION 'retention_limit'; END IF;
  IF (SELECT count(*) FROM flo_next_stage.turns WHERE account_id=p_account AND state IN ('queued','running') AND deadline_at>t)>=2 THEN RAISE EXCEPTION 'active_limit'; END IF;
  INSERT INTO flo_next_stage.turns(account_id,turn_id,epoch,fingerprint,payload,created_at,deadline_at,expires_at)
  VALUES(p_account,p_turn,g.epoch,fp,p_payload,t,t+interval '15 minutes',t+interval '24 hours');

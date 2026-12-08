@@ -928,7 +928,7 @@ $("compose").addEventListener("submit",async e=>{
   else if(r.status===409&&r.data?.error==="Earlier conversation is no longer available. Send your question again."){
    clearActive();$("question").value=draft;selectReply(quote);await syncRecent(false);if(version===epoch)setStatus("Earlier context expired. Your question is ready to send again.");
   }
-  else if([400,403,409].includes(r.status)){bubble(r.status===403?"This beta account isn't authorized.":r.status===409?"A request is already active or the beta limit was reached.":"That request couldn't be accepted.");clearActive();$("question").value=draft;selectReply(quote);setStatus("");}
+  else if([400,403,409].includes(r.status)){bubble(r.status===403?"This beta account isn't authorized.":r.status===409?(r.data?.error||"Flo couldn’t accept this request. Try again."):"That request couldn't be accepted.");clearActive();$("question").value=draft;selectReply(quote);setStatus("");}
   else{setStatus("Couldn't confirm acceptance. Check the existing request instead of sending it again.");schedule(1500);}
  }catch{if(version===epoch){setStatus("Connection interrupted. Checking your existing request…");schedule(1500)}}
  finally{if(version===epoch)inFlight=false}
