@@ -59,6 +59,8 @@ main.chat-open #status{flex-shrink:0}
 .draft-card .draft-note{font-size:12px;color:var(--muted);white-space:pre-wrap;margin:6px 0}
 .draft-card .draft-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .draft-card button{padding:8px 12px;font-size:13px}
+.task-row{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+header>div:last-child{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0}
 .draft-card select{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:white;margin:8px 0}
 .draft-card .copy-status{font-size:12px;color:var(--muted)}
 @media(max-width:360px){.reply-table th,.reply-table td{padding:5px 4px;font-size:12px}}
@@ -67,9 +69,9 @@ main.chat-open #status{flex-shrink:0}
 #memoryNotes>div{padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 #memorySave{margin-top:8px}
 </style></head><body><main>
-<header><div><div class="brand">flo.</div><small>THE PILATES COLLECTIVE · NEXT BETA 7</small></div><div><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
+<header><div><div class="brand">flo.</div><small>THE PILATES COLLECTIVE · NEXT BETA 8</small></div><div><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
 <section id="login" class="panel">
-<h1>Meet the new Flo.</h1><p class="muted">Private, read-only studio test. Sign in with the separate Flo Next beta account you created in Supabase — not your Supabase dashboard password or your original Flo account.</p>
+<h1>Meet the new Flo.</h1><p class="muted">Private studio beta. Studio access is read-only; assignments and saved notes are private tracker records. Sign in with the separate Flo Next beta account you created in Supabase — not your Supabase dashboard password or your original Flo account.</p>
 <form id="loginForm" autocomplete="on">
 <label for="email">Beta account email</label><input id="email" type="email" autocomplete="username" required>
 <label for="password">Beta account password</label><input id="password" type="password" autocomplete="current-password" required>
@@ -83,7 +85,7 @@ main.chat-open #status{flex-shrink:0}
 <div id="status" role="status"></div>
 <div><button id="check" class="quiet" hidden>Check request</button><button id="dismiss" class="quiet" hidden>Stop tracking</button><button id="recoverOld" class="quiet" hidden>Check previous request</button></div>
 <form id="compose"><div class="composer"><textarea id="question" maxlength="2000" rows="2" required placeholder="Ask Flo about your studio…" aria-label="Ask Flo"></textarea><button id="send" type="submit">Send</button></div>
-<p class="hint">Beta: bookings, instructor schedules and promotion drafts. Recent conversation is retained for up to 24 hours. Saved notes require separate permission. No email, personal calendar or push yet.</p></form>
+<p class="hint">Beta: studio reads, promotion drafts, saved notes and assignment tracking. Recent conversation is retained for up to 24 hours. Saved notes require separate permission. No email, personal calendar or push yet.</p></form>
 </section></main>
 <script>
 "use strict";
@@ -262,6 +264,141 @@ function proposeChatMemory(content){
  $("messages").append(card);scrollReply();
 }
 
+function studioDate(now=new Date()){
+ const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now);
+ const get=t=>parts.find(p=>p.type===t).value;
+ return get("year")+"-"+get("month")+"-"+get("day");
+}
+function taskDate(text,today){
+ const d=new Date(today+"T12:00:00Z");
+ if(Number.isNaN(d.getTime()))return null;
+ const lower=text.toLowerCase();
+ if(/^\d{4}-\d{2}-\d{2}$/.test(lower)){
+  const x=new Date(lower+"T12:00:00Z");return !Number.isNaN(x.getTime())&&x.toISOString().slice(0,10)===lower&&lower>="2000-01-01"&&lower<="2100-12-31"?lower:null;
+ }
+ let offset=0;
+ if(lower==="today")offset=0;
+ else if(lower==="tomorrow")offset=1;
+ else{
+  const i=["sunday","monday","tuesday","wednesday","thursday","friday","saturday"].indexOf(lower);
+  if(i<0)return null;offset=(i-d.getUTCDay()+7)%7;
+ }
+ d.setUTCDate(d.getUTCDate()+offset);return d.toISOString().slice(0,10);
+}
+function parseTask(q,today=studioDate()){
+ const s=q.trim().replace(/^flo[,:]\s*/i,"").replace(/^please\s+/i,"");
+ if(/^(?:show (?:me )?(?:your|my|our|the) (?:open )?(?:tasks|assignments|task list|to-do list)|(?:what(?:'s| is| are) (?:on )?(?:your|my|our) (?:open )?(?:tasks|assignments|task list|list|plate))|what do you have (?:to do|pending)|(?:tasks|assignments))[\s?.!]*$/i.test(s))return {kind:"list"};
+ const m=/^(?:(?:add (?:a )?(?:task|assignment)(?: for (flo|devon))?\s*:\s*|(?:track this|put this on your list|add to your list)\s*:\s*|remember to\s+|remind me to\s+)(.+)|((?:follow up with|check back with)\s+.+))$/i.exec(s);
+ if(!m||/\?\s*$/.test(s))return null;
+ let title=(m[2]||m[3]||"").trim().replace(/[.!]$/,"").trim();
+ let due=null;
+ const date=/\s+(?:by|on)\s+(today|tomorrow|sunday|monday|tuesday|wednesday|thursday|friday|saturday|\d{4}-\d{2}-\d{2})$/i.exec(title);
+ if(date){due=taskDate(date[1],today);if(due)title=title.slice(0,date.index).trim()}
+ return {kind:"create",title,owner:m[1]?.toLowerCase()||(/^remind me to/i.test(s)?"devon":"flo"),dueDate:due,valid:!!title&&title.length<=400&&!/[\x00-\x1f\x7f]/.test(title)};
+}
+
+let assignmentView=null;
+const assignmentStates={open:"Open",in_progress:"In progress",waiting:"Waiting",completed:"Completed",canceled:"Canceled"};
+const taskUUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
+function taskValid(t){
+ return t&&taskUUID.test(t.task_id??"")&&typeof t.title==="string"&&t.title.trim()&&t.title.length<=400&&["flo","devon"].includes(t.owner_name)&&Object.hasOwn(assignmentStates,t.status)&&Number.isSafeInteger(t.revision)&&t.revision>=1&&(t.due_date===null||typeof t.due_date==="string"&&taskDate(t.due_date,"2026-01-01")===t.due_date);
+}
+function taskElement(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
+function taskButton(text,fn,quiet=false){const b=taskElement("button",text,quiet?"quiet":"");b.type="button";b.addEventListener("click",fn);return b}
+function taskSelect(values,selected,label){
+ const s=document.createElement("select");s.setAttribute("aria-label",label);
+ for(const [v,n] of Object.entries(values)){const o=taskElement("option",n);o.value=v;s.append(o)}
+ s.value=selected;return s;
+}
+function retireAssignment(message){
+ if(!assignmentView)return;
+ const v=assignmentView;assignmentView=null;
+ for(const el of v.card.querySelectorAll("button,input,textarea,select"))el.disabled=true;
+ v.status.textContent=v.attempt?"Previous write may have succeeded. Check Assignments before retrying.":message;
+}
+function assignmentReady(){return session&&!active&&!inFlight&&!memoryBusy&&!$("chat").hidden}
+function assignmentCard(label){
+ retireAssignment("Open Assignments for the current list.");
+ const card=taskElement("section",undefined,"draft-card");
+ const status=taskElement("div","","copy-status");status.setAttribute("role","status");
+ card.append(taskElement("div",label,"draft-label"));$("messages").append(card);
+ const v={card,status,attempt:null,epoch};assignmentView=v;return v;
+}
+async function showAssignments(){
+ if(!assignmentReady()){setStatus("Finish the current request and return to chat first.");return}
+ const v=assignmentCard("Assignments");v.card.append(v.status);v.status.textContent="Checking your list…";inFlight=true;scrollReply();
+ try{
+  const r=await api({action:"list"},"flo-next-assignments");
+  if(v.epoch!==epoch||assignmentView!==v)return;
+  const tasks=r.data?.tasks,today=r.data?.today;
+  if(!r.ok||!Array.isArray(tasks)||tasks.length>100||tasks.some(t=>!taskValid(t))||new Set(tasks.map(t=>t.task_id)).size!==tasks.length||typeof today!=="string"||taskDate(today,"2026-01-01")!==today)throw Error("invalid_list");
+  const open=tasks.filter(t=>!["completed","canceled"].includes(t.status));
+  v.card.insertBefore(taskElement("h3",open.length?open.length+" open assignment"+(open.length===1?"":"s"):"You're caught up."),v.status);
+  for(const t of tasks){
+   const row=taskElement("div",undefined,"task-row");
+   row.append(taskElement("strong",t.title));
+   const who=t.owner_name==="flo"?"Flo":"Devon",late=t.due_date&&t.due_date<today&&!["completed","canceled"].includes(t.status);
+   row.append(taskElement("div",who+" · "+assignmentStates[t.status]+(t.due_date?" · "+(late?"Overdue: ":"Due ")+t.due_date:" · No deadline"),"draft-note"));
+   row.append(taskButton("Edit",()=>{if(assignmentView===v&&assignmentReady())proposeAssignment(null,t)},true));
+   v.card.insertBefore(row,v.status);
+  }
+  const buttons=taskElement("div",undefined,"draft-actions");
+  buttons.append(taskButton("New assignment",()=>{if(assignmentView===v&&assignmentReady())proposeAssignment({title:"",owner:"flo",dueDate:null})}),taskButton("Refresh",()=>{if(assignmentView===v)showAssignments()},true));
+  v.card.insertBefore(buttons,v.status);v.status.textContent="This is a tracking list; no automatic follow-ups or reminders yet.";
+ }catch{if(v.epoch===epoch&&assignmentView===v){v.status.textContent="Couldn't verify your list.";v.card.insertBefore(taskButton("Try again",()=>{if(assignmentView===v)showAssignments()},true),v.status)}}
+ finally{if(v.epoch===epoch){inFlight=false;scrollReply()}}
+}
+function proposeAssignment(intent,t=null){
+ const v=assignmentCard(t?"Edit assignment":"New assignment • review first");
+ const initial=t?{title:t.title,owner:t.owner_name,dueDate:t.due_date}:intent;
+ const title=document.createElement("textarea");title.value=initial.title;title.maxLength=400;title.rows=2;title.setAttribute("aria-label","Assignment");
+ const owner=taskSelect({flo:"Flo",devon:"Devon"},initial.owner,"Assigned to");
+ const due=document.createElement("input");due.type="date";due.value=initial.dueDate||"";due.setAttribute("aria-label","Due date in Oklahoma City");due.min="2000-01-01";due.max="2100-12-31";
+ const state=taskSelect(assignmentStates,t?.status||"open","Status");
+ const taskId=t?.task_id||crypto.randomUUID();
+ v.card.append(taskElement("h3",t?"Update this responsibility":"I'll track this for you."),title,taskElement("div","Assigned to","draft-note"),owner,taskElement("div","Due date (optional, OKC time)","draft-note"),due);
+ if(t)v.card.append(taskElement("div","Status","draft-note"),state);
+ const hint=taskElement("div","Tracking only. Flo won’t contact anyone, perform the work, or send a notification automatically. Avoid private client information or credentials.","draft-note");
+ const actions=taskElement("div",undefined,"draft-actions");
+ const save=taskButton(t?"Save changes":"Add assignment",()=>write("save"));
+ const cancel=taskButton("Cancel",()=>{if(assignmentView===v&&!inFlight)retireAssignment("Canceled. Nothing changed.")},true);
+ const del=t?taskButton("Delete",()=>{if(assignmentView===v&&assignmentReady()&&window.confirm("Delete this assignment from the tracker?"))write("delete")},true):null;
+ actions.append(save,cancel);if(del)actions.append(del);v.card.append(hint,actions,v.status);scrollReply();
+ const controls=[title,owner,due,state,save,cancel,...(del?[del]:[])];
+ async function write(mode){
+  if(assignmentView!==v||v.epoch!==epoch||!assignmentReady())return;
+  const text=title.value.trim(),date=due.value||null;
+  if(!v.attempt){
+   if(mode==="delete"){v.attempt={action:"delete",taskId,revision:t.revision,confirmed:true}}
+   else{
+    if(!text||text.length>400||/[\x00-\x1f\x7f]/.test(text)||!["flo","devon"].includes(owner.value)||(date!==null&&taskDate(date,"2026-01-01")!==date)||t&&!Object.hasOwn(assignmentStates,state.value)){v.status.textContent="Enter a valid assignment and optional date.";return}
+    v.attempt={action:t?"update":"create",taskId,title:text,owner:owner.value,dueDate:date,confirmed:true,...(t?{revision:t.revision,status:state.value}:{})};
+   }
+  }
+  const b=v.attempt;
+  inFlight=true;for(const c of controls)c.disabled=true;v.status.textContent="Saving…";
+  try{
+   const r=await api(b,"flo-next-assignments");
+   if(v.epoch!==epoch||assignmentView!==v)return;
+   const task=r.data?.task;
+   const receipt=b.action==="delete"?r.data?.deleted===true&&r.data.taskId===taskId:taskValid(task)&&task.task_id===taskId&&task.title===b.title&&task.owner_name===b.owner&&task.due_date===b.dueDate&&task.status===(b.action==="create"?"open":b.status)&&task.revision===(b.action==="create"?1:b.revision+1);
+   if(r.ok&&receipt){
+    v.attempt=null;retireAssignment(b.action==="delete"?"Assignment deleted.":b.action==="create"?"Added to your assignment list.":"Assignment updated.");return;
+   }
+   if([400,403,404,409].includes(r.status)){
+    // A conflict may also mean the original receipt was lost. Never rebase automatically.
+    v.status.textContent=r.status===409?"Assignment changed or the limit was reached. Check Assignments before retrying.":r.status===403?"This account is not authorized.":r.status===404?"Assignment not found. Check Assignments.":"Invalid assignment. Check the details.";
+    if(r.status===400){v.attempt=null;return}
+    const message=v.status.textContent;retireAssignment(message);return;
+   }
+   throw Error("unverified");
+  }catch{if(v.epoch===epoch&&assignmentView===v)v.status.textContent="Save not confirmed. Retry the same request or check Assignments."}
+  finally{
+   if(v.epoch===epoch){inFlight=false;if(assignmentView===v){for(const c of controls)c.disabled=false;if(v.attempt){title.disabled=owner.disabled=due.disabled=state.disabled=true;if(del)del.disabled=true;save.textContent="Retry same request"}else save.textContent=t?"Save changes":"Add assignment";}}
+  }
+ }
+}
+
 function setBusy(){
  const busy=!!active;
  $("question").disabled=false;
@@ -289,7 +426,7 @@ function archiveActive(){
  clearActive();
 }
 function clearActive(){active=null;rendered=null;missing=false;clearTimeout(timeoutId);forget();setBusy()}
-function resetView(){chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
+function resetView(){assignmentView=null;$("assignmentsOpen").hidden=true;chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
 async function jsonRequest(path,body,token=null){
  const headers={apikey:PUBLIC,"Content-Type":"application/json"};
  if(token)headers.Authorization="Bearer "+token;
@@ -301,7 +438,7 @@ function acceptSession(data){
  if(!data?.access_token||!data?.refresh_token||!data.user?.id||data.user.is_anonymous)throw Error("invalid_session");
  return {access:data.access_token,refresh:data.refresh_token,user:{id:data.user.id},expires:Date.now()+Math.max(0,Number(data.expires_in||3600)-60)*1000};
 }
-async function api(body){
+async function api(body,endpoint="flo-next-user"){
  const e=epoch;if(!session)throw Error("signed_out");
  if(Date.now()>=session.expires){
   const refreshed=await jsonRequest("/auth/v1/token?grant_type=refresh_token",{refresh_token:session.refresh});
@@ -309,7 +446,8 @@ async function api(body){
   if(!refreshed.ok){resetView();$("loginError").textContent="Please sign in again to recover your request.";throw Error("signed_out")}
   session=acceptSession(refreshed.data);
  }
- const r=await jsonRequest("/functions/v1/flo-next-user",body,session.access);
+ if(!["flo-next-user","flo-next-assignments"].includes(endpoint))throw Error("invalid_endpoint");
+ const r=await jsonRequest("/functions/v1/"+endpoint,body,session.access);
  if(e!==epoch)throw Error("signed_out");
  if(r.status===401){resetView();$("loginError").textContent="Your session expired. Please sign in again.";throw Error("signed_out")}
  return r;
@@ -343,7 +481,7 @@ $("loginForm").addEventListener("submit",async e=>{
  try{
   const r=await jsonRequest("/auth/v1/token?grant_type=password",{email,password});
   if(!r.ok)throw Error("login_failed");session=acceptSession(r.data);epoch++;
-  document.querySelector("main").classList.add("chat-open");$("login").hidden=true;$("chat").hidden=false;$("logout").hidden=false;$("memoryOpen").hidden=false;$("messages").replaceChildren();history=[];historyRefs=[];historyReady=false;
+  document.querySelector("main").classList.add("chat-open");$("login").hidden=true;$("chat").hidden=false;$("logout").hidden=false;$("memoryOpen").hidden=false;$("assignmentsOpen").hidden=false;$("messages").replaceChildren();history=[];historyRefs=[];historyReady=false;
   const id=recover();active=id?{id,question:null,notFound:0}:null;missing=false;rendered=null;
   const version=epoch;setBusy();inFlight=true;
   const restored=await syncRecent(true);
@@ -382,7 +520,7 @@ async function loadMemory(){
      const r=await api({action:"memory_write",operation:"forget",epoch:old.epoch,revision:old.revision,note:n.noteId,confirmed:true});
      if(e!==epoch||!session)return;
      if(!r.ok||r.data?.removed!==true||r.data?.contextCleared!==true)throw Error("forget_not_confirmed");
-     memoryPending=null;chatMemoryCard=null;history=[];historyRefs=[];historyReady=true;savePrevious([]);clearActive();$("messages").replaceChildren();
+     memoryPending=null;chatMemoryCard=null;assignmentView=null;history=[];historyRefs=[];historyReady=true;savePrevious([]);clearActive();$("messages").replaceChildren();
      bubble("I've cleared the saved note and recent conversation.");
      await loadMemory();
      if(e===epoch)$("memoryStatus").textContent="Note removed. Recent conversation cleared.";
@@ -468,6 +606,13 @@ $("compose").addEventListener("submit",async e=>{
   // rather than silently canceling it or resubmitting it automatically.
   archiveActive();
  }
+ const taskRequest=parseTask(q);
+ if(taskRequest){
+  if(taskRequest.kind==="create"&&!taskRequest.valid){setStatus("Use a single assignment of 1–400 characters.");return;}
+  $("question").value="";bubble(q,true);setStatus("");
+  if(taskRequest.kind==="list")await showAssignments();else proposeAssignment(taskRequest);
+  return;
+ }
  const memoryRequest=parseMemoryRequest(q);
  if(memoryRequest){
   if(!memoryRequest.valid){setStatus("Use a single lasting note of 1–400 characters.");return;}
@@ -488,6 +633,7 @@ $("compose").addEventListener("submit",async e=>{
  }catch{if(version===epoch){setStatus("Connection interrupted. Checking your existing request…");schedule(1500)}}
  finally{if(version===epoch)inFlight=false}
 });
+$("assignmentsOpen").addEventListener("click",()=>{showAssignments()});
 $("check").addEventListener("click",()=>{if(active&&!inFlight){active.notFound=0;poll()}});
 $("dismiss").addEventListener("click",()=>{
  if(!active)return;
