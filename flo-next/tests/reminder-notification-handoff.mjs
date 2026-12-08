@@ -1,0 +1,51 @@
+// Node 20+; synthetic lifecycle mocks only.
+import {readFileSync} from "node:fs";
+async function testHandoff(bundle,URLImpl,ResponseImpl){
+ const script=bundle.index.split("<script>")[1].split("</script>")[0],worker=bundle.serviceWorker;
+ new Function(script);new Function(worker);
+ const scope="https://example.invalid/flow-demo/flo-next/",a="12345678-1234-4234-8234-123456789abc",b="12345678-1234-4234-8234-123456789abd",c="12345678-1234-4234-8234-123456789abe";
+ const checks=[],store=new Map(),events={},opened=[];
+ const check=(ok,name)=>{if(!ok)throw Error("FAIL "+name);checks.push(name);};
+ const cache={keys:async()=>[...store.keys()].map(url=>({url})),match:async r=>{const val=store.get(typeof r==="string"?r:r.url);return val===undefined?null:{text:async()=>val}},put:async(k,r)=>store.set(k,await r.text()),delete:async r=>store.delete(typeof r==="string"?r:r.url)};
+ const caches={open:async()=>cache};
+ const key=id=>scope+"?flo-click="+id;
+ let beforeFocus=false,focusCalls=0;
+ const client={url:scope,postMessage(){},focus:async()=>{focusCalls++;beforeFocus=store.has(key(a));return client}};
+ let windows=[client];
+ const self={registration:{scope},clients:{matchAll:async()=>windows,openWindow:async u=>opened.push(u)},addEventListener:(n,f)=>events[n]=f};
+ new Function("self","URL","Response","caches",worker)(self,URLImpl,ResponseImpl,caches);
+ async function click(id){let p;events.notificationclick({notification:{data:{type:"reminder",id},close(){}},waitUntil:v=>p=v});await p;}
+ await click(a);
+ check(focusCalls===1&&beforeFocus&&store.has(key(a)),"Store before focus; dropped message recoverable");
+ check(/^\d+$/.test(store.get(key(a))),"Only opaque identifier and timestamp stored");
+ await click(b);check(store.has(key(a))&&store.has(key(b)),"Multiple references retained");
+ windows=[];await click(c);
+ check(opened.at(-1)===scope+"?reminder="+c&&store.has(key(c)),"Cold-start reference preserved");
+ store.set(key(c),String(Date.now()-16*60000));store.set(scope+"?flo-click=bad",String(Date.now()));
+ const slice=(a,z)=>{const x=script.indexOf(a),y=script.indexOf(z,x);if(x<0||y<0)throw Error("missing test anchor");return script.slice(x,y)};
+ const code=slice("const taskUUID=","\nfunction taskValid")+"\n"+slice("const REMINDER_ZONES=","function resolveReminderWallTime")+slice("const reminderStateLabels=","function reminderWhen(");
+ const handlers=slice("function notificationReminderText(",'if("serviceWorker"in navigator){\n navigator.serviceWorker.addEventListener("message"');
+ const shown=[],doc={hidden:false},node={append:p=>shown.push(p.textContent),open:true},win={caches,history:{replaceState(){},state:null}},loc={href:scope};
+ let apiCalls=0;
+ const rows=[{reminderId:a,message:"First task",runAt:"2026-12-08T15:22:00Z",timezone:"America/Chicago",state:"provider_accepted"},{reminderId:b,message:"Second task",runAt:"2026-12-08T15:26:00Z",timezone:"America/Chicago",state:"provider_accepted"}];
+ const state="let pendingReminderOpen=null,reminderOpenTimer=null,notificationSeen=new Set(),waitingReminderOpens=new Map(),clickInboxBusy=false,session={},epoch=1,inFlight=false,pushBusy=false; function assignmentReady(){return session&&!inFlight;}";
+ const ret="return {recoverClickInbox,flushReminderOpen,queueReminderOpen,signOut(){session=null;epoch++;pendingReminderOpen=null;waitingReminderOpens.clear();},get pending(){return pendingReminderOpen?.id??null},get waiting(){return waitingReminderOpens.size}};";
+ const rt=new Function("URL","caches","window","document","location","$","taskElement","api","setTimeout","clearTimeout","scrollReply","bubble",code+"\n"+state+"\n"+handlers+"\n"+ret)(URLImpl,caches,win,doc,loc,()=>node,(tag,text)=>({textContent:text}),async()=>{apiCalls++;return {ok:true,data:{reminders:rows}}},()=>1,()=>{},()=>{},msg=>shown.push(msg));
+ doc.hidden=true;await rt.recoverClickInbox();
+ check(rt.pending===null&&apiCalls===0,"Hidden app does not read private reminders");
+ doc.hidden=false;await rt.recoverClickInbox();
+ check(rt.pending===a&&rt.waiting===1&&!store.has(key(c))&&!store.has(scope+"?flo-click=bad"),"Resume recovers both references and prunes invalid/expired");
+ await rt.flushReminderOpen();await Promise.resolve();await Promise.resolve();
+ check(shown[0]==="Hey boss, quick reminder: First task"&&rt.pending===b,"Exact first reminder displayed");
+ await rt.flushReminderOpen();await Promise.resolve();await Promise.resolve();
+ check(shown[1]==="Hey boss, quick reminder: Second task"&&rt.pending===null,"Second reminder not lost");
+ rt.queueReminderOpen(a);await rt.flushReminderOpen();await Promise.resolve();
+ check(shown.length===2&&apiCalls===2,"Duplicate wake hint suppressed");
+ check(!store.has(key(a))&&!store.has(key(b)),"Consumed references deleted");
+ rt.signOut();store.set(key(c),String(Date.now()));await rt.recoverClickInbox();
+ check(rt.pending===null&&apiCalls===2,"Unauthenticated inbox not read");
+ check(!worker.includes("fetch(")&&!worker.includes("Authorization"),"No private network access from worker");
+ return checks;
+}
+const bundle={index:readFileSync(new URL("../index.html",import.meta.url),"utf8"),serviceWorker:readFileSync(new URL("../sw.js",import.meta.url),"utf8")};
+for(const check of await testHandoff(bundle,URL,Response))console.log("PASS "+check);
