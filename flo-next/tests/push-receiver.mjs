@@ -5,7 +5,7 @@ async function testPush(source,URLImpl){
  let windows=[];
  const scope="https://nr6ng89j9w-collab.github.io/flow-demo/flo-next/";
  const self={registration:{scope,showNotification:async(title,options)=>notifications.push({title,options})},clients:{matchAll:async()=>windows,openWindow:async u=>opened.push(u),claim:async()=>{}},skipWaiting:async()=>{},addEventListener:(n,f)=>events[n]=f};
- new Function("self","URL",source)(self,URLImpl);
+ new Function("self","URL","caches",source)(self,URLImpl,{open:async()=>({put:async()=>{},keys:async()=>[]})});
  const check=(ok,name)=>{if(!ok)throw Error(name);checks.push(name)};
  async function fire(n,attrs){let work;events[n]({...attrs,waitUntil:p=>{work=p}});await work;}
  const id="12345678-1234-4234-8234-123456789abc";
@@ -18,15 +18,26 @@ async function testPush(source,URLImpl){
  check(notifications[2].options.tag==="flo-next-test","Test notification supported");
  windows=[{url:"https://nr6ng89j9w-collab.github.io/flow-demo/app/",focus:async()=>focused.push("original"),postMessage:m=>messages.push(m)}];
  let closed=false;await fire("notificationclick",{notification:{close:()=>closed=true,data:{type:"reminder",id,url:"https://example.com"}}});
- check(closed&&opened[0]===scope&&focused.length===0,"Never focuses the original Flo app");
- windows.push({url:scope+"?v=9.2",focus:async()=>focused.push("next"),postMessage:m=>messages.push(m)});
+ check(closed&&opened[0]===scope+"?reminder="+id&&focused.length===0,"Never focuses the original Flo app");
+ const next={url:scope+"?v=9.2",focus:async()=>{focused.push("next");return next},postMessage:m=>messages.push(m)};windows.push(next);
  await fire("notificationclick",{notification:{close:()=>{},data:{type:"reminder",id}}});
  check(focused.join()==="next"&&messages[0].reminderId===id&&opened.length===1,"Existing Flo Next window receives only opaque reminder reference");
  await fire("notificationclick",{notification:{close:()=>{},data:{type:"reminder",id:"not-a-uuid",url:"https://example.com"}}});
- check(!Object.hasOwn(messages[1],"reminderId")&&!Object.hasOwn(messages[1],"url"),"Invalid IDs and routes stripped");
+ check(!Object.hasOwn(messages.at(-1),"reminderId")&&!Object.hasOwn(messages.at(-1),"url"),"Invalid IDs and routes stripped");
  self.registration.scope="https://nr6ng89j9w-collab.github.io/flow-demo/app/";
  await fire("notificationclick",{notification:{close:()=>{},data:{type:"review"}}});
  check(focused.length===2&&opened.length===1,"Wrong registration scope fails closed");
+ self.registration.scope=scope;windows=[];
+ await fire("push",{data:{json:()=>({type:"review",turnId:id,body:"private"})}});
+ await fire("notificationclick",{notification:{data:notifications.at(-1).options.data,close(){}}});
+ const review=new URLImpl(opened.at(-1));
+ check(review.searchParams.get("open")==="ask"&&review.searchParams.get("turn")===id&&!review.href.includes("private"),"Cold reply tap opens Ask Flo with opaque turn reference");
+ await fire("push",{data:{json:()=>({type:"preparation_ready"})}});
+ await fire("notificationclick",{notification:{data:notifications.at(-1).options.data,close(){}}});
+ check(new URLImpl(opened.at(-1)).searchParams.get("open")==="today","Preparation tap opens Today");
+ windows=[next];
+ await fire("notificationclick",{notification:{data:{type:"review"},close(){}}});
+ check(messages.at(-1).destination==="ask","Warm reply tap restores Ask Flo");
  return checks;
 }
 const checks=await testPush(source,URL);for(const c of checks)console.log("PASS "+c);console.log(checks.length+" push-receiver checks passed");

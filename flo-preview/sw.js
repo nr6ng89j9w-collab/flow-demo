@@ -44,7 +44,7 @@ self.addEventListener("push",e=>{
  const test=p.type==="test";
  const body=test?"Your Flo Next notifications are working.":reminder?"A reminder from Flo is ready.":p.type==="preparation_ready"?"I've prepared something for you.":"Flo has something for you to review.";
  const tag=test?"flo-next-test":reminder?"flo-next-reminder-"+p.id:"flo-next-update";
- e.waitUntil(Promise.all([self.registration.showNotification("Flo Next",{body,tag,data:{type:reminder?"reminder":"review",...(reminder?{id:p.id}:{})}}),reminder?self.clients.matchAll({type:"window",includeUncontrolled:true}).then(list=>{
+ e.waitUntil(Promise.all([self.registration.showNotification("Flo Next",{body,tag,data:{...(p.type==="review"&&UUID.test(p.turnId??"")?{turnId:p.turnId}:{}),type:reminder?"reminder":test?"test":p.type==="preparation_ready"?"preparation":"review",...(reminder?{id:p.id}:{})}}),reminder?self.clients.matchAll({type:"window",includeUncontrolled:true}).then(list=>{
   for(const w of list)if(ownWindow(w.url))w.postMessage({type:"flo_reminder_arrived"});
  }).catch(()=>{}):Promise.resolve()]));
 });
@@ -56,7 +56,17 @@ self.addEventListener("notificationclick",e=>{
   const windows=await self.clients.matchAll({type:"window",includeUncontrolled:true});
   const client=windows.find(w=>ownWindow(w.url));
   const data=e.notification.data;
-  const message={type:"flo_next_notification_open",...(data?.type==="reminder"&&UUID.test(data.id??"")?{reminderId:data.id}:{})};
+  const destination=data?.type==="review"?"ask":data?.type==="preparation"?"today":null;
+  const at=Date.now();
+  const target=destination==="ask"&&UUID.test(data?.turnId??"")?{turnId:data.turnId}:{};
+  if(destination){
+   // A suspended standalone window can miss postMessage. Keep only a short-lived route hint.
+   try{
+    const routes=await caches.open("flo-launch-hints-v1");
+    await routes.put(new URL("notification-launch",scope).href,new Response(JSON.stringify({destination,at,...target})));
+   }catch{}
+  }
+  const message={type:"flo_next_notification_open",...(destination?{destination,at,...target}:{}),...(data?.type==="reminder"&&UUID.test(data.id??"")?{reminderId:data.id}:{})};
   // Persist before trying to wake a suspended iOS app. postMessage is only a hint.
   const saved=message.reminderId?await rememberClick(scope.href,message.reminderId):false;
   if(client){
@@ -70,6 +80,7 @@ self.addEventListener("notificationclick",e=>{
    }
   }
   if(message.reminderId)scope.searchParams.set("reminder",message.reminderId);
+  if(destination){scope.searchParams.set("open",destination);scope.searchParams.set("at",String(at));if(target.turnId)scope.searchParams.set("turn",target.turnId);}
   await self.clients.openWindow(scope.href);
  })());
 });

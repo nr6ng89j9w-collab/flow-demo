@@ -215,6 +215,65 @@ main.chat-open{--page-gutter:clamp(14px,4vw,20px);padding-inline:var(--page-gutt
 #settingsView summary small,#permissionsOpen span{float:right;margin-left:8px}#settingsView .pref-detail{padding:3px 0 14px}
 #settingsView .pref-detail input{width:100%;font-size:16px}#settingsView .pref-detail button,#permissionsBack{min-height:44px}
 #permissionsTitle:focus{outline:none}
+/* Ask Flo */
+#chat{--thread-muted:#70646c;--bubble-radius:1.25rem}
+main.chat-open:has(#chat:not([hidden])){height:var(--chat-height,100dvh)}
+main.chat-open.keyboard-up:has(#chat:not([hidden])){position:fixed;inset-inline:0;top:var(--chat-top,0);padding-bottom:0}
+main.keyboard-up:has(#chat:not([hidden])) #floNav{display:none}
+main.keyboard-up:has(#chat:not([hidden])) .flo-masthead{min-height:44px;padding-block:4px}
+main.keyboard-up:has(#chat:not([hidden])) .flo-mark svg{height:36px}
+.chat-bar{position:relative;display:flex;align-items:center;justify-content:center;flex:none;min-height:44px;border-bottom:1px solid #f1ebef}
+.chat-bar #backToday{position:absolute;inset-inline-start:0;top:0;min-height:44px;margin:0;padding:0 8px 0 2px;font-size:.94rem}
+.chat-bar h1{margin:0;color:#32272e;font:650 1rem/1.25 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:-.022em}
+.thread-viewport{position:relative;display:flex;min-height:0;flex:1}
+main.chat-open #messages{width:100%;flex:1;min-height:0;padding:18px 6px;gap:12px;scrollbar-width:thin}
+#messages>.bubble{flex:none;max-width:calc(100% - 42px);padding:.57em .82em;border-radius:var(--bubble-radius) var(--bubble-radius) var(--bubble-radius) .34rem;font-size:1.0625rem;line-height:1.44;letter-spacing:-.014em;color:#211e21;background:#f1f0f2;-webkit-user-select:text;user-select:text}
+#messages>.bubble.me{background:#fac4ed;border-radius:var(--bubble-radius) var(--bubble-radius) .34rem var(--bubble-radius)}
+#messages>.bubble:not(.me)+.bubble:not(.me),#messages>.bubble.me+.bubble.me{margin-top:-6px}
+#messages .message-body{white-space:pre-wrap}
+#messages .bubble:not(.me) .message-body{white-space:normal}
+#messages>.bubble .message-body>:last-child{margin-bottom:0}
+#messages .bubble a{color:#643257;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+#messages .bubble strong{font-weight:660}
+#messages .bubble code{font-size:.86em}
+#messages .bubble .reply-heading{font-size:1em;line-height:1.35}
+#messages .bubble .message-menu{position:absolute;inset-inline-start:100%;inset-block-end:0;display:grid;place-content:center;min-width:44px;height:44px;padding:0;margin:0;letter-spacing:1.2px;color:#82747d;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#messages .me .message-menu{inset-inline-start:auto;inset-inline-end:100%}
+#messages .message-menu:active{background:#f8f3f6}
+#messages .delivery-note{display:block;color:#694b61;font-size:.73rem;line-height:1.4;letter-spacing:0;margin:.28rem 0 0}
+#messages .reaction{margin:.3em 0 0;padding:.03em .36em;border-color:#e6dce3;font-size:.87rem}
+#latestMessage{position:absolute;bottom:8px;inset-inline-end:7px;border:1px solid #e3dae1;border-radius:24px;min-height:44px;padding:8px 15px;background:#fff;color:#653153;box-shadow:0 2px 12px #4320361a;font-size:.86rem}
+#status{align-self:flex-start;max-width:96%;display:flex;align-items:baseline;gap:9px;margin:3px 4px;padding:5px 8px;color:var(--thread-muted);font-size:.86rem;line-height:1.45}
+#status:empty{display:none}
+#status.in-thread{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;margin:0}
+#messages .working-note{align-self:flex-start;display:flex;align-items:center;gap:9px;max-width:90%;padding:.5em .8em;font-size:.88rem;line-height:1.4;color:#685b65;background:#f7f5f7;border-radius:16px 16px 16px 5px}
+#messages .working-note::before{content:"";width:6px;height:6px;flex:none;background:#a76a90;border-radius:100%}
+#status[data-state="working"]:not(:empty)::before,#status[data-state="sending"]:not(:empty)::before{content:"";display:inline-block;flex:0 0 7px;height:7px;align-self:center;border-radius:50%;background:#a76a90}
+#status[data-state="interrupted"]{color:#7b434c}
+.chat-recovery{display:flex;gap:6px;flex-wrap:wrap}
+.chat-recovery button:not([hidden]){min-height:44px;color:#79375f;font-size:.86rem}
+#chat #compose{padding:5px 0 8px;margin:0}
+#chat .composer{grid-template-columns:minmax(0,1fr) 44px;gap:4px;padding:2px 3px 2px 14px;border-color:#d8d1d6;box-shadow:0 1px 3px #29112309}
+#chat .composer:focus-within{border-color:#ad7598;box-shadow:0 0 0 2px #f8deee}
+#chat .composer textarea{field-sizing:fixed;min-height:44px;max-height:min(8.6rem,26dvh);padding:10px 0;font-size:max(16px,1.0625rem);line-height:1.4}
+#chat .composer textarea::placeholder{color:#817680}
+#chat #send{width:44px;height:44px;background:transparent;color:white;position:relative;isolation:isolate}
+#chat #send::before{content:"";position:absolute;inset:4px;background:#221f22;border-radius:50%;z-index:-1}
+#chat #send:active::before{background:#6e3c5e}
+#quotedBar{margin:2px 5px 7px;border-color:#b4759d}
+#quotedBar strong,#quotedText{font-size:.8rem}
+#cancelQuote{min-height:44px;min-width:44px;font-size:1.3rem}
+#messageActions{width:min(26rem,calc(100% - 32px));max-height:80dvh;overflow:auto;padding:18px;margin:auto;border-color:#ebe2e9}
+#messageActions::backdrop{background:#281c2538}
+#actionExcerpt{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:.94rem;line-height:1.4}
+#emojiChoices{gap:4px}
+#emojiChoices button{min-width:0;min-height:44px;font-size:1.3rem}
+#messageActions .action-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#messageActions .action-row button{min-height:44px;padding:9px 8px;font-size:.94rem;background:#f6f1f5;color:#663953}
+#messageActions .action-row #closeActions{color:#685d65;background:white}
+#messageActions .action-row #reviseAction{font-size:.87rem}
+#messageActions .copy-note{margin:8px 0 0;font-size:.86rem;color:#673751}
+#messageActions .copy-note:empty{display:none}
 </style><script src="../flo-preview/payroll.js?v=1"></script></head><body><main>
 <header class="flo-header"><div class="flo-masthead"><div class="flo-mark"><svg viewBox="0 0 489 860" role="img" aria-label="Flo."><path fill="#171717" fill-rule="evenodd" d="M484 477L478 473L469 475L459 485L459 492L471 494L478 491L484 484ZM272 454L280 471L293 483L311 488L326 485L344 473L359 450L382 451L404 445L431 430L462 401L467 392L466 387L460 382L455 382L433 404L412 420L387 431L368 433L364 431L364 384L357 362L349 352L343 349L332 348L326 350L315 359L308 370L303 370L295 375L279 394L270 421ZM304 392L309 410L318 425L341 443L335 454L325 464L315 469L305 468L300 465L294 458L289 445L288 428L291 413ZM334 367L340 370L345 383L345 423L332 412L324 395L326 377ZM202 122L192 122L180 131L168 149L154 179L127 261L101 367L92 370L49 373L43 380L44 387L49 391L94 388L95 391L54 567L14 765L4 832L5 849L11 855L18 855L24 850L33 829L32 822L25 817L33 765L69 586L114 389L116 386L188 378L194 372L194 366L189 360L121 367L120 364L126 341L159 286L182 240L200 196L211 153L210 132ZM191 149L189 167L181 193L167 228L146 270L145 266L163 208L177 173ZM341 4L331 5L323 11L312 26L298 54L273 125L251 208L199 430L159 624L145 712L146 732L154 738L165 732L174 711L172 703L166 699L180 614L217 435L266 225L292 183L321 127L347 58L352 20L349 10ZM332 31L328 56L318 86L287 152L287 144L305 87L319 53Z"/></svg></div><span class="flo-tagline">Flow · Logistics · Organization</span><button type="button" id="settingsButton" class="flo-build" hidden>Settings</button></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
 <section id="login" class="panel">
@@ -248,11 +307,10 @@ main.chat-open{--page-gutter:clamp(14px,4vw,20px);padding-inline:var(--page-gutt
 <button id="icloudConnect">Connect iCloud</button></form><p id="icloudResult" role="status"></p><button type="button" id="schoolTools" class="quiet" hidden></button><button id="icloudDisconnect" class="quiet" hidden>Disconnect iCloud</button></div></details><div class="pref-row"><strong>Google</strong><small>Coming later</small></div></div></section>
 <section class="prefs"><h2>Mail actions</h2><div><div class="pref-row"><strong>Save email drafts</strong><small>Unavailable</small></div><div class="pref-row"><strong>Send email</strong><small>Unavailable</small></div></div></section>
 <section class="prefs"><h2>Assistant</h2><div id="permissionControls"><details id="routinePrefs"><summary>Memory auto-save <small id="routineBadge"></small></summary><div class="pref-detail" id="routineMount"><p id="routineLoading" class="hint" role="status"></p></div></details></div></section></div></section>
-<section id="chat" hidden><button id="backToday" class="quiet" hidden>‹ Today</button>
-<h1 class="thread-title">Conversation with Flo</h1>
-<div id="messages" role="log" aria-live="polite"></div>
-<div id="status" role="status"></div>
-<div><button id="check" class="quiet" hidden>Check request</button><button id="dismiss" class="quiet" hidden>Stop tracking</button><button id="recoverOld" class="quiet" hidden>Check previous request</button></div>
+<section id="chat" hidden><div class="chat-bar"><button id="backToday" class="quiet" hidden>‹ Today</button><h1>Ask Flo</h1></div>
+<div class="thread-viewport"><div id="messages" role="log" aria-label="Conversation with Flo" aria-live="polite" aria-relevant="additions"></div><button id="latestMessage" type="button" aria-label="Go to latest message" hidden>↓ Latest</button></div>
+<div id="status" role="status" aria-atomic="true"></div>
+<div class="chat-recovery"><button id="check" class="quiet" hidden>Check request</button><button id="dismiss" class="quiet" hidden>Stop tracking</button><button id="recoverOld" class="quiet" hidden>Check previous request</button></div>
 <form id="compose"><div id="quotedBar" hidden><div><strong>Replying to message</strong><span id="quotedText"></span></div><button type="button" class="quiet" id="cancelQuote" aria-label="Cancel reply">×</button></div><div class="composer"><textarea enterkeyhint="send" id="question" maxlength="2000" rows="1" required placeholder="Message Flo…" aria-label="Message Flo"></textarea><button id="send" type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></div></form>
 <details class="beta-info" id="morningPanel"><summary>Morning studio update</summary>
 <p class="hint">Choose when Flo prepares your next brief.</p>
@@ -263,7 +321,7 @@ main.chat-open{--page-gutter:clamp(14px,4vw,20px);padding-inline:var(--page-gutt
 <p id="morningStatus" role="status"></p></details>
 <details class="beta-info" id="betaInfo"><summary>Notifications &amp; reminders</summary><div class="push-pilot"><p class="hint">Routine reminders use this verified iPhone. You can allow ordinary reminder requests once, or keep individual approvals.</p><div class="push-controls"><button type="button" class="quiet" id="pushPrepare">Set up</button><button type="button" class="quiet" id="pushEnable" disabled>Enable</button><button type="button" class="quiet" id="pushTest" disabled>Send test</button><button type="button" class="quiet" id="pushDisable" disabled>Turn off</button></div><div id="pushStatus" role="status" class="hint"></div><button type="button" class="quiet" id="remindersOpen">View reminders</button><div class="push-pilot"><strong>Routine reminders</strong><p class="hint">Allow Flo to schedule one-time reminders you explicitly request on this verified iPhone, up to 30 days ahead, until you turn permission off or your account or device authorization changes. No recurring reminders or other actions are authorized. Limits: 20 pending, five automatic reminders per hour and 20 per day.</p><div class="push-controls"><button type="button" class="quiet" id="autoEnable" disabled>Allow routine reminders</button><button type="button" class="quiet" id="autoDisable">Turn off</button></div><div class="hint" id="autoStatus" role="status">Check availability in notification settings.</div></div></div></details>
 </section><nav hidden class="nav" id="floNav" aria-label="Main navigation"><button data-flo-tab="today" class="active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v11H3z"></path><path d="M9 21v-8h6v8"></path></svg>Today</button><button data-flo-tab="schedule" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M7 3v4M17 3v4M3 10h18M8 14h2m4 0h2m-8 3h2"></path></svg>Calendar</button><button data-flo-tab="studio" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16V9m5 7V4m5 12v-6"></path></svg>Studio</button><button data-flo-tab="payroll" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4m4 0h2"/></svg>Payroll</button><button data-flo-tab="ask" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c0 5-3 8-8 8 5 0 8 3 8 8 0-5 3-8 8-8-5 0-8-3-8-8Z"></path><path d="M20 2v4m-2-2h4"></path></svg>Ask Flo</button></nav></main>
-<dialog id="messageActions" aria-label="Message actions"><p id="actionExcerpt"></p><div id="emojiChoices"></div><div class="action-row"><button type="button" id="replyAction">Reply</button><button class="quiet" type="button" id="closeActions">Close</button></div></dialog>
+<dialog id="messageActions" aria-label="Message actions"><p id="actionExcerpt"></p><div id="emojiChoices"></div><div class="action-row"><button type="button" id="replyAction">Reply</button><button type="button" id="copyAction">Copy</button><button type="button" id="reviseAction" hidden>Use as draft</button><button class="quiet" type="button" id="closeActions">Close</button></div><p class="copy-note" id="copyNote" role="status"></p></dialog>
 <script>
 "use strict";
 const BASE="https://imtxvyqiahgrnfjdnbma.supabase.co", PUBLIC="sb_publishable_awP_kZNQyF04BXqGgpJYLQ_gk-vBFCo";
@@ -275,16 +333,32 @@ let pendingReminderOpen=null,reminderOpenTimer=null,notificationSeen=new Set(),w
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const setStatus=s=>{$("status").textContent=s};
 // Model text is untrusted. Render a small Markdown subset with DOM text nodes only.
-// No innerHTML, external links, remote images or execution of model-supplied markup.
+// Links are ordinary user-activated HTTPS or HTTP anchors. No raw HTML or embedded remote content.
+function appendLink(node,label,value){
+ try{
+  const url=new URL(value);
+  if(!["https:","http:"].includes(url.protocol)||url.username||url.password)return false;
+  const a=document.createElement("a");a.href=url.href;a.textContent=label;
+  a.target="_blank";a.rel="noopener noreferrer";node.append(a);return true;
+ }catch{return false}
+}
 function inlineText(node,text){
- const parts=String(text).split(/(\*\*[^*\n]+\*\*|__[^_\n]+__|\x60[^\x60\n]+\x60)/g);
- for(const part of parts){
+ const pattern=/(\*\*[^*\n]+\*\*|__[^_\n]+__|`[^`\n]+`|\[[^\]\n]+\]\(https?:\/\/[^\s<>]+?\)(?=\s|[.,!?;:]|$)|https?:\/\/[^\s<>"']+|\*[^*\n]+\*)/gi;
+ for(const part of String(text).split(pattern)){
   if(!part)continue;
   const bold=(part.startsWith("**")&&part.endsWith("**"))||(part.startsWith("__")&&part.endsWith("__"));
-  const code=part.startsWith("\x60")&&part.endsWith("\x60");
-  if(bold||code){
-   const child=document.createElement(bold?"strong":"code");
-   child.textContent=part.slice(bold?2:1,bold?-2:-1);node.append(child);
+  const code=part.startsWith("`")&&part.endsWith("`");
+  const italic=!bold&&part.startsWith("*")&&part.endsWith("*");
+  const markdown=/^\[([^\]\n]+)\]\((.+)\)$/.exec(part);
+  if(markdown&&appendLink(node,markdown[1],markdown[2]))continue;
+  if(/^https?:\/\//i.test(part)){
+   let clean=part.replace(/[.,;:!?]+$/,"");
+   while(clean.endsWith(")")&&(clean.match(/\)/g)||[]).length>(clean.match(/\(/g)||[]).length)clean=clean.slice(0,-1);
+   if(appendLink(node,clean,clean)){node.append(part.slice(clean.length));continue}
+  }
+  if(bold||code||italic){
+   const el=document.createElement(bold?"strong":code?"code":"em");
+   el.textContent=part.slice(bold?2:1,bold?-2:-1);node.append(el);
   }else node.append(document.createTextNode(part));
  }
 }
@@ -341,7 +415,83 @@ function renderReply(root,text){
   add("p","reply-paragraph",para.join("\n"));
  }
 }
-function scrollReply(){const m=$("messages");m.scrollTop=m.scrollHeight}
+let followingThread=true,threadEpoch=-1;
+const thread=$("messages");
+function followLatest(){
+ followingThread=true;
+ thread.scrollTop=thread.scrollHeight;
+ $("latestMessage").hidden=true;
+}
+function updateThreadPosition(){
+ if(!thread.clientHeight)return;
+ followingThread=thread.scrollHeight-thread.scrollTop-thread.clientHeight<=30;
+ $("latestMessage").hidden=followingThread;
+}
+function scrollReply(){
+ if(!$("chat").hidden&&followingThread)followLatest();
+}
+thread.addEventListener("scroll",updateThreadPosition,{passive:true});
+$("latestMessage").onclick=followLatest;
+new ResizeObserver(()=>{if(followingThread)scrollReply();else updateThreadPosition()}).observe(thread);
+function fitComposer(){
+ const field=$("question");
+ if(!field.clientWidth)return;
+ field.style.height="auto";
+ field.style.height=Math.max(44,field.scrollHeight)+"px";
+}
+$("question").addEventListener("input",fitComposer);
+new ResizeObserver(entries=>{
+ const width=entries[0].contentRect.width;
+ if(width!==lastComposerWidth){lastComposerWidth=width;fitComposer()}
+}).observe($("compose"));
+let lastComposerWidth=0;
+function sizeChatViewport(){
+ const vv=window.visualViewport,main=document.querySelector("main");
+ if(!vv)return;
+ const adjust=vv.scale===1&&!$("chat").hidden;
+ const keyboard=adjust&&window.innerHeight-vv.height>100;
+ main.classList.toggle("keyboard-up",keyboard);
+ if(adjust){
+  main.style.setProperty("--chat-height",vv.height+"px");
+  main.style.setProperty("--chat-top",vv.offsetTop+"px");
+ }else main.style.removeProperty("--chat-height");
+}
+window.visualViewport?.addEventListener("resize",sizeChatViewport);
+window.visualViewport?.addEventListener("scroll",sizeChatViewport);
+new MutationObserver(sizeChatViewport).observe($("chat"),{attributes:true,attributeFilter:["hidden"]});
+function findBubble(id,me){
+ return id?thread.querySelector('.bubble'+(me?'.me':':not(.me)')+'[data-turn-id="'+CSS.escape(id)+'"]'):null;
+}
+// Mirror the live status at its turn. Keep one polite announcement for VoiceOver.
+const workingNote=document.createElement("div");
+workingNote.className="working-note";workingNote.setAttribute("aria-hidden","true");
+function placeWorkingNote(){
+ const status=$("status");
+ const waiting=["working","sending"].includes(status.dataset.state)&&status.textContent.trim();
+ const outgoing=waiting&&active&&findBubble(active.id,true);
+ if(!outgoing||findBubble(active.id,false)){
+  if(workingNote.isConnected)workingNote.remove();
+  status.classList.remove("in-thread");
+  return;
+ }
+ if(outgoing.nextElementSibling!==workingNote)outgoing.after(workingNote);
+ if(workingNote.textContent!==status.textContent)workingNote.textContent=status.textContent;
+ status.classList.add("in-thread");
+ scrollReply();
+}
+new MutationObserver(placeWorkingNote).observe($("status"),{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:["data-state"]});
+new MutationObserver(placeWorkingNote).observe(thread,{childList:true});
+function renderReplyExtras(id,render){
+ const anchor=findBubble(id,false);
+ const previous=new Set(thread.children);
+ render();
+ if(anchor){
+  const added=[...thread.children].filter(el=>!previous.has(el));
+  if(added.length)anchor.after(...added);
+ }
+ scrollReply();
+}
+
 let selectedReply=null,actionTarget=null;
 const reactions=["❤️","👍","😂","‼️","❓"];
 function replyPreview(text){return text.length>500?text.slice(0,499)+"…":text}
@@ -349,6 +499,7 @@ function selectReply(text){
  selectedReply=text;
  $("quotedBar").hidden=!text;
  $("quotedText").textContent=text||"";
+ if(typeof saveChatState==="function")saveChatState();
 }
 function splitReply(text){
  const lines=text.split("\n\n");
@@ -367,6 +518,8 @@ function showReaction(el,symbol){
 }
 function openActions(el,text,key){
  actionTarget={el,text,key};
+ $("copyNote").textContent="";
+ $("reviseAction").hidden=!el.classList.contains("me")||!!$("question").value.trim();
  $("actionExcerpt").textContent=replyPreview(text);
  if(!$("messageActions").open)$("messageActions").showModal();
 }
@@ -382,23 +535,46 @@ for(const symbol of reactions){
  btn.setAttribute("aria-label","React "+symbol);btn.onclick=()=>chooseReaction(symbol);$("emojiChoices").append(btn);
 }
 $("replyAction").onclick=()=>{if(actionTarget)selectReply(replyPreview(actionTarget.text));$("messageActions").close();$("question").focus()};
+$("copyAction").onclick=async()=>{
+ if(!actionTarget)return;
+ const target=actionTarget;
+ try{
+  await navigator.clipboard.writeText(target.text);
+  if(actionTarget===target){$("copyNote").textContent="Copied";setTimeout(()=>{if(actionTarget===target)$("messageActions").close()},500)}
+ }catch{if(actionTarget===target)$("copyNote").textContent="Close this menu, then touch and hold the text to select and copy."}
+};
+$("reviseAction").onclick=()=>{
+ if(!actionTarget||!actionTarget.el.classList.contains("me")||$("question").value.trim())return;
+ const field=$("question");field.value=actionTarget.text;selectReply(null);
+ field.dispatchEvent(new Event("input",{bubbles:true}));
+ $("messageActions").close();field.focus();field.setSelectionRange(field.value.length,field.value.length);
+};
 $("closeActions").onclick=()=>$("messageActions").close();
 $("messageActions").onclose=()=>{actionTarget=null};
 $("cancelQuote").onclick=()=>{selectReply(null);$("question").focus()};
 function bubble(text,me=false,id=null){
+ const existing=findBubble(id,me);if(existing)return existing;
  const p=document.createElement("div");p.className="bubble"+(me?" me":"");
- const reply=me&&splitReply(text);
+ if(id)p.dataset.turnId=id;
+ const reply=me&&splitReply(text),body=document.createElement("div");body.className="message-body";
  if(reply){
-  const q=document.createElement("blockquote");q.textContent=reply.quote;p.append(q,document.createTextNode(reply.body));
- }else if(me)p.textContent=String(text);else renderReply(p,text);
+  const q=document.createElement("blockquote");q.textContent=reply.quote;body.append(q,document.createTextNode(reply.body));
+ }else if(me)body.textContent=String(text);else renderReply(body,text);
+ p.append(body);
  if(id&&session){
   const key=(me?"user:":"flo:")+id,content=reply?reply.body:text;
   showReaction(p,reactionMap()[key]);
   const actions=document.createElement("button");actions.type="button";actions.className="message-menu";actions.textContent="···";
-  actions.setAttribute("aria-label","Reply or react to this message");actions.onclick=()=>openActions(p,content,key);p.append(actions);
-  p.addEventListener("contextmenu",e=>{e.preventDefault();openActions(p,content,key)});
+  actions.setAttribute("aria-label","Message actions");actions.setAttribute("aria-haspopup","dialog");
+  actions.onclick=()=>openActions(p,content,key);p.append(actions);
  }
- $("messages").append(p);scrollReply();
+ const parent=!me&&findBubble(id,true);
+ if(parent)parent.after(p);else thread.append(p);
+ if(followingThread&&thread.clientHeight&&p.offsetHeight>thread.clientHeight&&p===thread.lastElementChild){
+  thread.scrollTop+=p.getBoundingClientRect().top-thread.getBoundingClientRect().top-8;
+  updateThreadPosition();
+ }else scrollReply();
+ return p;
 }
 function draftCard(draft){
  if(!draft||typeof draft.body!=="string"||!draft.body.trim())return;
@@ -630,18 +806,74 @@ function proposeAssignment(intent,t=null,proposalId=null){
  }
 }
 
+// Keep unfinished text in this account's tab session. Only an opaque submitted
+// turn ID survives closing the tab, for recovery through the server's receipts.
+const chatLifetime=24*60*60*1000;
+let outbox=[],outboxTimer=null,restoringChat=false;
+const stateKey=()=>"flo-chat-session:"+session.user.id;
+function saveChatState(){
+ if(!session||restoringChat)return;
+ try{
+  const draft=$("question").value;
+  if(!draft&&!selectedReply&&!outbox.length&&!active){sessionStorage.removeItem(stateKey());return}
+  sessionStorage.setItem(stateKey(),JSON.stringify({at:Date.now(),draft,quote:selectedReply,
+   pending:active&&{id:active.id,question:active.question,stage:active.stage,started:active.started},
+   outbox:outbox.map(({id,question,review})=>({id,question,review:!!review}))}));
+ }catch{}
+}
+function restoreChat(){
+ let data;
+ try{data=JSON.parse(sessionStorage.getItem(stateKey())||"null")}catch{}
+ const now=Date.now();
+ if(!data)return;
+ if(!Number.isFinite(data.at)||data.at<now-chatLifetime||data.at>now+60000){
+  try{sessionStorage.removeItem(stateKey())}catch{}
+  return;
+ }
+ const valid=item=>item&&typeof item.id==="string"&&/^[A-Za-z0-9_-]{1,100}$/.test(item.id)&&typeof item.question==="string"&&item.question.trim()&&item.question.length<=2000;
+ restoringChat=true;
+ try{
+  $("question").value=typeof data.draft==="string"?data.draft.slice(0,2000):"";
+  selectReply(typeof data.quote==="string"?data.quote.slice(0,500):null);
+  $("question").dispatchEvent(new Event("input"));
+  if(valid(data.pending)){
+   active={id:data.pending.id,question:data.pending.question,notFound:0};
+   active.stage=["rejected","review","ready"].includes(data.pending.stage)?data.pending.stage:"checking";
+  }
+  const ids=new Set(active?[active.id]:[]);
+  outbox=Array.isArray(data.outbox)?data.outbox.slice(0,12).filter(item=>{
+   if(!valid(item)||ids.has(item.id))return false;
+   ids.add(item.id);return true;
+  }):[];
+ }finally{restoringChat=false}
+}
+function discardChatState(){
+ if(session)try{sessionStorage.removeItem(stateKey())}catch{}
+ clearTimeout(outboxTimer);outbox=[];
+}
+function updateDelivery(id,note){
+ const el=$("messages").querySelector('.me[data-turn-id="'+CSS.escape(id)+'"]');
+ if(!el)return;
+ let label=el.querySelector(".delivery-note");
+ if(!note){label?.remove();delete el.dataset.delivery;return}
+ if(!label){label=document.createElement("small");label.className="delivery-note";el.insertBefore(label,el.querySelector(".message-menu"));}
+ label.textContent=note;el.dataset.delivery=note;
+}
+function chatStatus(text,state="idle"){$("status").dataset.state=state;setStatus(text)}
 function setBusy(){
- const busy=!!active;
  $("question").disabled=false;
- $("send").disabled=false;
- $("check").hidden=!busy;
- $("dismiss").hidden=!busy;
- $("recoverOld").hidden=busy||!session||previousRefs().length===0;
+ $("send").disabled=!$("question").value.trim();
+ const interrupted=!!active&&(missing||["review","rejected"].includes(active.stage));
+ $("check").hidden=!interrupted;
+ $("dismiss").hidden=!interrupted;
+ $("check").textContent=active?.stage==="review"?"Send this message":active?.stage==="rejected"?"Retry send":"Check again";
+ $("dismiss").textContent=["review","rejected"].includes(active?.stage)?"Discard message":"Stop checking";
+ $("recoverOld").hidden=!!active||!session||previousRefs().length===0;
 }
 const storageKey=id=>"flo-next:v1:pending:"+id;
 function remember(id){try{localStorage.setItem(storageKey(session.user.id),id)}catch{}}
 function recover(){try{const v=localStorage.getItem(storageKey(session.user.id));return v&&/^[A-Za-z0-9_-]{1,100}$/.test(v)?v:null}catch{return null}}
-function forget(){try{localStorage.removeItem(storageKey(session.user.id))}catch{}}
+function forget(expected){try{if(recover()===expected)localStorage.removeItem(storageKey(session.user.id))}catch{}}
 const previousKey=id=>"flo-next:v1:previous:"+id;
 function previousRefs(){
  if(!session)return [];
@@ -656,8 +888,8 @@ function archiveActive(){
  savePrevious([active.id,...previousRefs().filter(x=>x!==active.id)]);
  clearActive();
 }
-function clearActive(){active=null;rendered=null;missing=false;clearTimeout(timeoutId);forget();setBusy()}
-function resetView(){clearPreview();selectReply(null);if($("messageActions").open)$("messageActions").close();resetMorning();memoryRoutineState=null;$("memoryRoutine").hidden=true;clearTimeout(reminderOpenTimer);reminderOpenTimer=null;pendingReminderOpen=null;notificationSeen.clear();clearReminderOpenURL();waitingReminderOpens.clear();clickInboxBusy=false;reminderView=null;resetPushPilot();assignmentView=null;$("assignmentsOpen").hidden=true;chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
+function clearActive(){forget(active?.id);active=null;rendered=null;missing=false;clearTimeout(timeoutId);setBusy();saveChatState()}
+function resetView(){clearTimeout(outboxTimer);outbox=[];restoringChat=true;clearPreview();selectReply(null);restoringChat=false;if($("messageActions").open)$("messageActions").close();resetMorning();memoryRoutineState=null;$("memoryRoutine").hidden=true;clearTimeout(reminderOpenTimer);reminderOpenTimer=null;pendingReminderOpen=null;notificationSeen.clear();clearReminderOpenURL();waitingReminderOpens.clear();clickInboxBusy=false;reminderView=null;resetPushPilot();assignmentView=null;$("assignmentsOpen").hidden=true;chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
 async function jsonRequest(path,body,token=null){
  const headers={apikey:PUBLIC,"Content-Type":"application/json"};
  if(token)headers.Authorization="Bearer "+token;
@@ -730,7 +962,7 @@ $("morningCancel").onclick=()=>morning("cancel");
 $("morningCheck").onclick=()=>morning();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)void morning()});
 
-async function syncRecent(display=false){
+async function syncRecent(display=false,backfillId=null){
  const e=epoch;
  if(!session)return -1;
  try{
@@ -741,16 +973,20 @@ async function syncRecent(display=false){
    rows.some(x=>typeof x?.turnId!=="string"||!/^[A-Za-z0-9_-]{1,100}$/.test(x.turnId)||typeof x.question!=="string"||!x.question.trim()||x.question.length>2000||typeof x.result?.answer!=="string"||!x.result.answer.trim()||x.result.answer.length>4000))throw Error("invalid_history_response");
   historyRefs=rows.map(x=>x.turnId);historyReady=true;
   history=rows.map(x=>({role:"user",content:x.question}));
+  if(backfillId){
+   const row=rows.find(x=>x.turnId===backfillId),reply=findBubble(backfillId,false);
+   if(row&&reply&&!findBubble(backfillId,true))reply.before(bubble(row.question,true,backfillId));
+  }
   let shown=0;
   if(display)for(const row of rows){
-    if(row.turnId===active?.id)continue;
+    if(row.turnId===active?.id){active.question??=row.question;continue;}
     bubble(row.question,true,row.turnId);bubble(row.result.answer,false,row.turnId);
     for(const draft of Array.isArray(row.result.drafts)?row.result.drafts.slice(0,2):[])draftCard(draft);
     if(!active&&row===rows.at(-1)&&row.result.proposal)renderProposal(row.result.proposal,row.turnId);
     shown++;
   }
   return shown;
- }catch{if(e===epoch){historyReady=false;historyRefs=[];}return -1;}
+ }catch{if(display&&e===epoch){historyReady=false;historyRefs=[];}return -1;}
 }
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();$("signin").disabled=true;$("loginError").textContent="";
@@ -759,13 +995,16 @@ $("loginForm").addEventListener("submit",async e=>{
   const r=await jsonRequest("/auth/v1/token?grant_type=password",{email,password});
   if(!r.ok)throw Error("login_failed");session=acceptSession(r.data);epoch++;
   document.querySelector("main").classList.add("chat-open");$("login").hidden=true;$("chat").hidden=false;$("logout").hidden=false;$("memoryOpen").hidden=false;$("assignmentsOpen").hidden=false;$("messages").replaceChildren();history=[];historyRefs=[];historyReady=false;
-  const id=recover();active=id?{id,question:null,notFound:0}:null;missing=false;rendered=null;
+  const id=recover();active=id?{id,question:null,notFound:0,stage:"checking"}:null;missing=false;rendered=null;restoreChat();
   const version=epoch;setBusy();inFlight=true;
   const restored=await syncRecent(true);
   if(version!==epoch||!session)return;
   inFlight=false;
-  if(restored<=0)bubble(active?"Welcome back. I’ll check your last request.":"Hey boss. What’s on your mind?");
-  setBusy();startPreview();if(active)poll();openNotificationReminder();
+  if(restored<=0&&!active&&!outbox.length)bubble("Hey boss. What’s on your mind?");
+  if(active?.question)bubble(active.question,true,active.id);
+  for(const item of outbox){bubble(item.question,true,item.id);updateDelivery(item.id,"Waiting to send")}
+  setBusy();startPreview();if(active||outbox.length)view("ask");
+  resumeChat();openNotificationReminder();
  }catch{$("loginError").textContent="Couldn't sign in. Check your Flo Next beta email and password, then try again."}
  finally{$("signin").disabled=false}
 });
@@ -828,7 +1067,7 @@ async function loadMemory(){
      const r=await api({action:"memory_write",operation:"forget",epoch:old.epoch,revision:old.revision,note:n.noteId,confirmed:true});
      if(e!==epoch||!session)return;
      if(!r.ok||r.data?.removed!==true||r.data?.contextCleared!==true)throw Error("forget_not_confirmed");
-     memoryPending=null;chatMemoryCard=null;assignmentView=null;history=[];historyRefs=[];historyReady=true;savePrevious([]);clearActive();$("messages").replaceChildren();
+     memoryPending=null;chatMemoryCard=null;assignmentView=null;history=[];historyRefs=[];historyReady=true;discardChatState();$("question").value="";selectReply(null);savePrevious([]);clearActive();$("messages").replaceChildren();
      bubble("I've cleared the saved note and recent conversation.");
      await loadMemory();
      if(e===epoch)$("memoryStatus").textContent="Note removed. Recent conversation cleared.";
@@ -872,97 +1111,179 @@ $("memoryForm").addEventListener("submit",async event=>{
  finally{if(e===epoch)setMemoryBusy(false)}
 });
 $("logout").addEventListener("click",async()=>{
- const token=session?.access;resetView();$("loginError").textContent="";
+ const token=session?.access;discardChatState();if(session&&["review","rejected","ready"].includes(active?.stage))forget(active.id);resetView();$("loginError").textContent="";
  try{if("caches" in window)await caches.delete(CLICK_CACHE);}catch{}
  if(token)try{await jsonRequest("/auth/v1/logout?scope=local",{},token)}catch{}
 });
-function schedule(ms=1800){clearTimeout(timeoutId);if(active&&session&&!document.hidden)timeoutId=setTimeout(poll,ms);}
-async function poll(){
- if(!active||!session||inFlight||document.hidden)return;
- const e=epoch,id=active.id;inFlight=true;
- try{
-  const r=await api({action:"status",turnId:id});
-  if(e!==epoch||active?.id!==id)return;
-  if(r.status===404){active.notFound=(active.notFound||0)+1;if(active.notFound>=3){missing=true;setBusy();setStatus("No accepted request found. Check again, or dismiss this reference. Nothing will be resubmitted automatically.");return;}setStatus("Checking whether the request was accepted…");schedule(3000);return}
-  if(!r.ok){missing=true;setBusy();setStatus(r.status===403?"This account is not authorized for the beta.":"Flo couldn't connect to the server. Check again or dismiss this request reference. You can type while you recover.");return}
-  const d=r.data;
-  if(d?.state==="complete"){
-   if(rendered!==id){
-    if(document.hidden)return;
-    bubble(d.result?.answer||"The request completed but no readable reply was returned.",false,id);
-    for(const draft of Array.isArray(d.result?.drafts)?d.result.drafts:[]){draftCard(draft)}
-    if(d.result?.proposal)renderProposal(d.result.proposal,id);
-    rendered=id;
-    if(active.question)history=[...history,{role:"user",content:active.question}].slice(-4);
-   }
-   await wait(250);
-   if(document.hidden||e!==epoch||active?.id!==id)return;
-   const ack=await api({action:"acknowledge",turnId:id});
-   if(e!==epoch||active?.id!==id)return;
-   if(ack.ok&&ack.data?.acknowledged){clearActive();setStatus("");await syncRecent(false);}
-   else{setStatus("Reply shown. Receipt not confirmed; check again.");schedule(4000)}
-  }else if(d?.state==="failed"){bubble("I couldn't finish that request. Nothing was changed.");clearActive();setStatus("");}
-  else if(d?.state==="queued"||d?.state==="running"){missing=false;setBusy();setStatus("Flo is working on your request…");schedule(2000);}
-  else{missing=true;setBusy();setStatus("Couldn't verify request status. Check again or dismiss this reference.");}
- }catch{if(e===epoch){missing=true;setBusy();setStatus("Connection interrupted. Check again or dismiss the request reference.")}}
- finally{if(e===epoch){inFlight=false;if(!active&&pendingReminderOpen)scheduleReminderOpen();}}
+function schedule(ms=1800){
+ clearTimeout(timeoutId);
+ if(active&&session&&!document.hidden)timeoutId=setTimeout(poll,ms);
 }
-// Both hardware Return and the software keyboard's Send action submit this form.
-let composerShiftReturn=false;
-$("question").addEventListener("keydown",event=>{
- if(event.key!=="Enter")return;
- composerShiftReturn=event.shiftKey;
- if(event.shiftKey||event.isComposing||event.keyCode===229)return;
- event.preventDefault();
- if(!event.repeat)$("compose").requestSubmit();
-});
-$("question").addEventListener("keyup",()=>{composerShiftReturn=false;});
-$("question").addEventListener("blur",()=>{composerShiftReturn=false;});
-$("question").addEventListener("beforeinput",event=>{
- if(!event.cancelable||event.isComposing||composerShiftReturn||
-    !["insertLineBreak","insertParagraph"].includes(event.inputType))return;
- event.preventDefault();
- if($("question").value.trim())$("compose").requestSubmit();
-});
-$("compose").addEventListener("submit",async e=>{
- e.preventDefault();const draft=$("question").value.trim(),quote=selectedReply;if(!session||!draft)return;
- const q=quote?"Replying to this message: "+JSON.stringify(quote)+"\n\n"+draft:draft;
- if(q.length>2000){setStatus("Shorten your reply by "+(q.length-2000)+" characters to send it with the quote.");return;}
- if(inFlight){setStatus("Still checking your last request. Your draft is safe.");return;}
- if(active){
-  if(!missing){setStatus("Flo is still working or checking your last request. Your draft is safe. You can stop tracking it to start another.");return;}
-  // A new explicit Send is allowed after a failed status check. Preserve the old reference,
-  // rather than silently canceling it or resubmitting it automatically.
-  archiveActive();
+function pumpSoon(){
+ clearTimeout(outboxTimer);
+ if(!active&&session&&outbox.length&&!document.hidden)outboxTimer=setTimeout(pump,0);
+}
+function reviewRemaining(){for(const item of outbox)item.review=true;saveChatState()}
+function pump(){
+ if(active||!session||!outbox.length||document.hidden)return;
+ if(inFlight){outboxTimer=setTimeout(pump,300);return}
+ const item=outbox.shift();
+ active={...item,started:Date.now(),notFound:0,stage:item.review?"review":"ready"};
+ remember(active.id);saveChatState();setBusy();
+ if(item.review){showHeld();return}
+ void transmit();
+}
+function showHeld(){
+ setBusy();
+ updateDelivery(active.id,active.stage==="rejected"?"Not sent":"Waiting for you");
+ chatStatus(active.stage==="rejected"?"Flo couldn’t accept this message.":"Read Flo’s last reply before sending this follow-up.","interrupted");
+}
+async function transmit(){
+ if(!session||!active||inFlight||!["ready","rejected","review"].includes(active.stage))return;
+ const version=epoch,id=active.id,q=active.question;
+ if(!q)return;
+ if(navigator.onLine===false){
+  active.stage="rejected";showHeld();saveChatState();chatStatus("You’re offline. Reconnect to send this message.","interrupted");return;
  }
- const id=crypto.randomUUID(),version=epoch;
- active={id,question:q,notFound:0};missing=false;remember(id);setBusy();$("question").value="";selectReply(null);bubble(q,true,id);setStatus("Sending…");inFlight=true;
+ active.stage="sending";active.started=Date.now();missing=false;inFlight=true;
+ updateDelivery(id,"");chatStatus("Sending…","sending");setBusy();saveChatState();
  try{
   const context=history.slice(-4);
   const r=await api({action:"submit",turnId:id,question:q,history:historyReady?[]:context,...(historyReady?{historyRefs:historyRefs.slice(-4)}:{})});
   if(version!==epoch||active?.id!==id)return;
-  if(r.status===202&&r.data?.turnId===id){setStatus("Request accepted. Flo is working on it…");schedule(300);}
-  else if(r.status===409&&r.data?.error==="Earlier conversation is no longer available. Send your question again."){
-   clearActive();$("question").value=draft;selectReply(quote);await syncRecent(false);if(version===epoch)setStatus("Earlier context expired. Your question is ready to send again.");
+  if(r.status===202&&r.data?.turnId===id){
+   active.stage="waiting";chatStatus(r.data.jobState==="running"?"Flo is working…":"Sent · Waiting for Flo","working");schedule(250);
+  }else if([400,403,409,429].includes(r.status)){
+   active.stage="rejected";reviewRemaining();showHeld();
+   if(r.status===403)chatStatus("This account doesn’t have permission to send.","interrupted");
+   if(r.status===409||r.status===429){
+    chatStatus("Flo couldn’t accept this message yet. You can retry it here.","interrupted");
+    await syncRecent(false);
+   }
+  }else{
+   active.stage="checking";chatStatus("Checking whether your message arrived…","working");schedule(700);
   }
-  else if([400,403,409].includes(r.status)){bubble(r.status===403?"This beta account isn't authorized.":r.status===409?(r.data?.error||"Flo couldn’t accept this request. Try again."):"That request couldn't be accepted.");clearActive();$("question").value=draft;selectReply(quote);setStatus("");}
-  else{setStatus("Couldn't confirm acceptance. Check the existing request instead of sending it again.");schedule(1500);}
- }catch{if(version===epoch){setStatus("Connection interrupted. Checking your existing request…");schedule(1500)}}
- finally{if(version===epoch)inFlight=false}
+ }catch{
+  if(version===epoch&&active?.id===id){active.stage="checking";chatStatus("Checking whether your message arrived…","working");schedule(800)}
+ }finally{if(version===epoch){inFlight=false;saveChatState();setBusy()}}
+}
+function interruptCheck(message){
+ missing=true;setBusy();chatStatus(message,"interrupted");
+}
+function resumeChat(){
+ if(!session||document.hidden)return;
+ if(!active){pumpSoon();return}
+ if(["review","rejected"].includes(active.stage)){showHeld();return}
+ if(active.stage==="ready"){void transmit();return}
+ if(!missing)void poll();
+}
+async function poll(){
+ if(!active||!session||document.hidden||["review","rejected","ready"].includes(active.stage))return;
+ if(inFlight){schedule(500);return}
+ const e=epoch,id=active.id;inFlight=true;
+ try{
+  const r=await api({action:"status",turnId:id});
+  if(e!==epoch||active?.id!==id)return;
+  if(r.status===404){
+   active.notFound=(active.notFound||0)+1;
+   if(active.notFound>=3){interruptCheck("Flo couldn’t find this request. You can check it again.");return}
+   chatStatus("Checking whether your message arrived…","working");schedule(2000);return;
+  }
+  if(!r.ok||r.data?.turnId!==id){interruptCheck("Couldn’t check this request. Reconnect and check again.");return}
+  const d=r.data;
+  if(d.state==="complete"){
+   if(document.hidden)return;
+   missing=false;
+   if(rendered!==id){
+    const alreadyShown=!!findBubble(id,false);
+    bubble(d.result?.answer||"Flo’s reply wasn’t readable.",false,id);
+    if(!alreadyShown)renderReplyExtras(id,()=>{
+     for(const draft of Array.isArray(d.result?.drafts)?d.result.drafts:[])draftCard(draft);
+     if(d.result?.proposal)renderProposal(d.result.proposal,id);
+    });
+    rendered=id;
+    // A message typed before an approval prompt cannot authorize that prompt.
+    if(d.result?.proposal||d.result?.sources?.some(s=>s.offeredDocument))reviewRemaining();
+   }
+   // Only acknowledge an answer that had a chance to be displayed in Ask Flo.
+   await wait(100);
+   if(e!==epoch||active?.id!==id)return;
+   if(document.hidden||screen!=="ask"){active.stage="delivered";chatStatus("");setBusy();return}
+   const ack=d.seen?{ok:true,data:{acknowledged:true}}:await api({action:"acknowledge",turnId:id});
+   if(e!==epoch||active?.id!==id)return;
+   if(!ack.ok||!ack.data?.acknowledged){interruptCheck("Reply received. Reconnect to finish syncing.");return}
+   // The next question needs the verified preceding turn, even if history refresh is delayed.
+   historyRefs=[...historyRefs.filter(ref=>ref!==id),id].slice(-4);historyReady=true;
+   if(active.question)history=[...history,{role:"user",content:active.question}].slice(-4);
+   if(!active.question)await syncRecent(false,id);
+   if(e!==epoch||active?.id!==id)return;
+   clearActive();chatStatus("");
+  }else if(d.state==="failed"){
+   bubble("I couldn’t finish this request. Check the result before asking me to try the task again.",false,id);
+   reviewRemaining();clearActive();chatStatus("");
+  }else if(["queued","running"].includes(d.state)){
+   active.stage="waiting";active.started??=Date.now();
+   if(Date.now()-active.started>120000){interruptCheck("This is taking longer than usual. Check for Flo’s reply.");return}
+   missing=false;setBusy();chatStatus(d.state==="running"?"Flo is working…":"Sent · Waiting for Flo","working");schedule(1800);
+  }else interruptCheck("This request’s status is unavailable. Check again.");
+ }catch{if(e===epoch&&active?.id===id)interruptCheck("Connection interrupted. Reconnect to check your message.")}
+ finally{if(e===epoch){inFlight=false;if(!active){pumpSoon();if(pendingReminderOpen)scheduleReminderOpen()}}}
+}
+let composerShiftReturn=false,softReturn=null;
+const field=$("question");
+function sendFromKeyboard(){if(field.value.trim())$("compose").requestSubmit()}
+field.addEventListener("keydown",event=>{
+ if(event.key!=="Enter")return;
+ composerShiftReturn=event.shiftKey;
+ if(event.shiftKey||event.isComposing||event.keyCode===229)return;
+ event.preventDefault();if(!event.repeat)sendFromKeyboard();
+});
+field.addEventListener("keyup",()=>{composerShiftReturn=false});
+field.addEventListener("blur",()=>{composerShiftReturn=false;softReturn=null});
+field.addEventListener("beforeinput",event=>{
+ if(event.isComposing||composerShiftReturn||!["insertLineBreak","insertParagraph"].includes(event.inputType))return;
+ if(event.cancelable){event.preventDefault();sendFromKeyboard()}
+ else softReturn={value:field.value};
+});
+field.addEventListener("input",event=>{
+ if(softReturn){
+  const prior=softReturn;softReturn=null;
+  if(!event.isComposing&&["insertLineBreak","insertParagraph"].includes(event.inputType)){field.value=prior.value;sendFromKeyboard()}
+ }
+ setBusy();saveChatState();
+});
+$("compose").addEventListener("submit",e=>{
+ e.preventDefault();const draft=field.value.trim(),quote=selectedReply;
+ if(!session||!draft)return;
+ const q=quote?"Replying to this message: "+JSON.stringify(quote)+"\n\n"+draft:draft;
+ if(q.length>2000){chatStatus("Shorten your reply by "+(q.length-2000)+" characters to send it with the quote.","interrupted");return}
+ if(outbox.length>=12){chatStatus("Your messages are waiting. Let Flo catch up before sending another.","interrupted");return}
+ const item={id:crypto.randomUUID(),question:q,review:false};
+ outbox.push(item);field.value="";selectReply(null);field.dispatchEvent(new Event("input"));
+ bubble(q,true,item.id);if(active||outbox.length>1)updateDelivery(item.id,"Waiting to send");
+ field.focus({preventScroll:true});saveChatState();pump();
 });
 $("assignmentsOpen").addEventListener("click",()=>{showAssignments()});
-$("check").addEventListener("click",()=>{if(active&&!inFlight){active.notFound=0;poll()}});
-$("dismiss").addEventListener("click",()=>{
- if(!active)return;
- if(inFlight){setStatus("Checking your last request. Try again when the check finishes.");return;}
- archiveActive();setStatus("You can send a new question. Previous request saved for recovery.");$("question").focus();
-});
-$("recoverOld").addEventListener("click",()=>{
+$("check").onclick=()=>{
+ if(!active||inFlight)return;
+ if(["rejected","review"].includes(active.stage)){void transmit();return}
+ active.notFound=0;active.started=Date.now();missing=false;setBusy();chatStatus("Checking for Flo’s reply…","working");void poll();
+};
+$("dismiss").onclick=()=>{
+ if(!active||inFlight)return;
+ reviewRemaining();
+ const unsent=["rejected","review"].includes(active.stage);
+ updateDelivery(active.id,unsent?"Not sent":"Checking stopped");
+ if(unsent)clearActive();else archiveActive();
+ chatStatus(unsent?"Message discarded.":"You can recover this request in Settings.");field.focus();pumpSoon();
+};
+$("recoverOld").onclick=()=>{
  if(active||!session||inFlight)return;
  const ids=previousRefs(),id=ids.shift();if(!id)return;
- savePrevious(ids);active={id,question:null,notFound:0};missing=false;rendered=null;
- remember(id);setBusy();setStatus("Checking your previous request…");poll();
-});
+ savePrevious(ids);active={id,question:null,notFound:0,stage:"checking",started:Date.now()};missing=false;rendered=null;
+ remember(id);setBusy();chatStatus("Checking for Flo’s reply…","working");void poll();
+};
+window.addEventListener("online",()=>{if(active&&missing&&!["rejected","review"].includes(active.stage))void poll();else resumeChat()});
 // Explicit device-management controls only. Never route conversational text here.
 function pushStatus(text){$("pushStatus").textContent=text;}
 function resetPushPilot(){pushPilot=null;pushBusy=false;autoState=null;$("autoStatus").textContent="Check availability in notification settings.";$("betaInfo").open=false;pushStatus("");pushControls();}
@@ -1307,16 +1628,81 @@ async function flushReminderOpen(){
   if(e===epoch){reminderTapBusy=false;if(pendingReminderOpen&&pendingReminderOpen!==pending)scheduleReminderOpen();}
  }
 }
+let lastLaunchTime=0, pendingLaunch=null;
+async function revealChatNotification(intent){
+ const id=intent.turnId,version=epoch;
+ const current=()=>version===epoch&&lastLaunchTime===intent.at&&screen==="ask"&&!document.hidden;
+ const reveal=()=>findBubble(id,false)?.scrollIntoView({block:"nearest"});
+ if(!current())return;
+ if(!id){followLatest();if(active)resumeChat();return}
+ if(findBubble(id,false)){reveal();if(active?.id===id)resumeChat();return}
+ if(active?.id===id){followLatest();void poll();return}
+ // A tap can arrive after the user has moved to a later turn. Read the
+ // identified result through the same account gate, without replaying the task.
+ try{
+  const r=await api({action:"status",turnId:id});
+  if(!current())return;
+  if(!r.ok||r.data?.turnId!==id||r.data.state!=="complete"||!r.data.result?.answer){
+   if(!active)chatStatus("That reply is no longer available.","interrupted");
+   return;
+  }
+  if(!findBubble(id,false))bubble(r.data.result.answer,false,id);
+  reveal();
+  if(!r.data.seen)await api({action:"acknowledge",turnId:id});
+  if(!current()||findBubble(id,true))return;
+  const history=await api({action:"history"});
+  if(!current())return;
+  const row=history.data?.turns?.find(t=>t.turnId===id);
+  if(row?.question&&!findBubble(id,true)){findBubble(id,false).before(bubble(row.question,true,id));reveal()}
+ }catch{if(current()&&!active)chatStatus("Couldn’t load that reply. Tap the notification again when connected.","interrupted")}
+}
+function launchIntent(destination,at,turnId=null){
+ if(!["ask","today"].includes(destination)||!Number.isSafeInteger(at)||at<=lastLaunchTime||
+    at<Date.now()-15*60000||at>Date.now()+5000)return;
+ if(!pendingLaunch||at>pendingLaunch.at)pendingLaunch={destination,at,turnId:taskUUID.test(turnId??"")?turnId:null};
+ if(!session||!screen||document.hidden)return;
+ const intent=pendingLaunch;
+ lastLaunchTime=intent.at;pendingLaunch=null;
+ const url=new URL(location.href);
+ if(url.searchParams.has("open")){
+  url.searchParams.delete("open");url.searchParams.delete("at");url.searchParams.delete("turn");window.history.replaceState(null,"",url.href);
+ }
+ view(intent.destination);
+ if(intent.destination==="ask"){
+  requestAnimationFrame(()=>void revealChatNotification(intent));
+ }
+}
+async function recoverLaunchIntent(){
+ if(document.hidden)return;
+ const url=new URL(location.href);
+ if(url.searchParams.has("open"))launchIntent(url.searchParams.get("open"),Number(url.searchParams.get("at")),url.searchParams.get("turn"));
+ if(pendingLaunch)launchIntent(pendingLaunch.destination,pendingLaunch.at,pendingLaunch.turnId);
+ if(!session||!screen||!("caches" in window))return;
+ const version=epoch;
+ try{
+  const cache=await caches.open("flo-launch-hints-v1"),key=new URL("notification-launch",reminderClickScope()).href;
+  const receipt=await cache.match(key);
+  if(!receipt)return;
+  const hint=await receipt.json();
+  if(version!==epoch||!session||document.hidden)return;
+  launchIntent(hint.destination,hint.at,hint.turnId);
+  if(hint.at<=lastLaunchTime||hint.at<Date.now()-15*60000)await cache.delete(key);
+ }catch{}
+}
 if("serviceWorker"in navigator){
  navigator.serviceWorker.addEventListener("message",e=>{
   if(e.data?.type==="flo_reminder_arrived"&&session&&screen==="today"&&!document.hidden)void refreshTodayReminders();
-  if(e.data?.type==="flo_next_notification_open")queueReminderOpen(e.data.reminderId);
+  if(e.data?.type==="flo_next_notification_open"){
+   if(e.data.reminderId)queueReminderOpen(e.data.reminderId);
+   else launchIntent(e.data.destination,e.data.at,e.data.turnId);
+  }
  });
  navigator.serviceWorker.addEventListener("controllerchange",()=>openNotificationReminder());
  // Keep installed navigation fresh even when push has never been enabled.
  void navigator.serviceWorker.register("./sw.js",{scope:"./",updateViaCache:"none"}).catch(()=>{});
 }
 function openNotificationReminder(){
+ void recoverLaunchIntent();
  const id=new URL(location.href).searchParams.get("reminder");
  if(taskUUID.test(id??""))queueReminderOpen(id);
  else if(pendingReminderOpen)scheduleReminderOpen();
@@ -1326,7 +1712,7 @@ window.addEventListener("focus",openNotificationReminder);
 window.addEventListener("pageshow",openNotificationReminder);
 document.addEventListener("visibilitychange",()=>{
  if(document.hidden){clearTimeout(timeoutId);clearTimeout(reminderOpenTimer);reminderOpenTimer=null;}
- else{if(active&&session)poll();openNotificationReminder();if(session)void refreshTodayReminders(true);}
+ else{resumeChat();openNotificationReminder();if(session)void refreshTodayReminders(true);}
 });
 // Local-only recovery while visible catches a missed focus/message event. No server polling.
 setInterval(()=>{if(session&&!document.hidden)void recoverClickInbox();},4000);
@@ -1399,7 +1785,10 @@ function view(name){
  if(name==="permissions"){void refreshPermissionStatus();$("permissionsTitle").focus();}
  if(name==="schedule")void loadWeek();
  if(name==="payroll"&&!payAllowed)void openPayroll();
- if(name==="ask")requestAnimationFrame(scrollReply);
+ if(name==="ask"){requestAnimationFrame(()=>{
+  if($("chat").hidden)return;
+  if(threadEpoch!==epoch){threadEpoch=epoch;followLatest()}else scrollReply();
+ });if(active?.stage==="delivered")void poll();}
 }
 async function openPayroll(){
  const e=epoch, note=$("payrollAccessNote");note.hidden=false;note.textContent="Checking access…";

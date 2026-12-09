@@ -1,0 +1,203 @@
+"""Mobile chat regressions. Install Python Playwright and its WebKit browser, then
+run python flo-next/tests/chat_browser.py. All backend traffic is simulated.
+"""
+
+import argparse
+import asyncio
+from pathlib import Path
+from uuid import UUID
+
+from playwright.async_api import async_playwright, expect
+
+
+APP = "http://localhost:4173/flow-demo/"
+REPO = Path(__file__).resolve().parents[2]
+ACCOUNT = "bdac3402-0740-4994-8997-6c8621fb9c00"
+
+
+class Backend:
+    def __init__(self):
+        self.jobs = {}
+        self.submissions = []
+        self.seen = []
+        self.complete = set()
+        self.reject_once = True
+
+    async def serve(self, route):
+        request = route.request
+        data = request.post_data_json or {}
+        action = data.get("action")
+        turn = data.get("turnId")
+        payload = {}
+        status = 200
+        if request.method == "OPTIONS":
+            pass
+        elif "/auth/v1/token" in request.url:
+            payload = {"access_token": "fixture", "refresh_token": "fixture",
+                       "expires_in": 3600, "user": {"id": ACCOUNT}}
+        elif action == "submit":
+            self.submissions.append(data)
+            if data["question"] == "Busy server" and self.reject_once:
+                self.reject_once = False
+                status, payload = 409, {"error": "Busy"}
+            else:
+                self.jobs[turn] = data["question"]
+                if data["question"] == "Uncertain receipt":
+                    # The worker accepted the turn; the HTTP response never arrived.
+                    await route.abort("failed")
+                    return
+                status, payload = 202, {"turnId": turn, "state": "queued"}
+        elif action == "status":
+            if turn in self.complete:
+                result = {"answer": "Reply to " + self.jobs[turn]}
+                if self.jobs[turn] == "School schedule":
+                    result["sources"] = [{"tool": "email_review", "offeredDocument": "a" * 64}]
+                payload = {"turnId": turn, "state": "complete", "result": result}
+            elif turn in self.jobs:
+                payload = {"turnId": turn, "state": "running"}
+            else:
+                status = 404
+        elif action == "acknowledge":
+            if turn not in self.seen:
+                self.seen.append(turn)
+            payload = {"acknowledged": True}
+        elif action == "history":
+            payload = {"turns": [
+                {"turnId": k, "question": self.jobs[k], "result": {"answer": "Reply to " + self.jobs[k]}}
+                for k in self.seen[-4:]
+            ]}
+        elif "morning_brief" in request.url:
+            payload = []
+        elif "reminders" in request.url:
+            payload = {"reminders": []}
+        await route.fulfill(status=status, json=payload, headers={
+            "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*",
+            "Access-Control-Allow-Methods": "POST, OPTIONS",
+        })
+
+
+async def eventually(predicate):
+    async with asyncio.timeout(12):
+        while not predicate():
+            await asyncio.sleep(0.03)
+
+
+async def run(browser, device):
+    ctx = await browser.new_context(**device, service_workers="block")
+    page = await ctx.new_page()
+    backend = Backend()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+
+    async def route_all(route):
+        url = route.request.url
+        if url.startswith(APP):
+            relative = url[len(APP):].split("?", 1)[0]
+            file = REPO / (relative + "index.html" if relative.endswith("/") else relative)
+            if file.is_file() and file.resolve().is_relative_to(REPO):
+                await route.fulfill(path=file)
+            else:
+                await route.fulfill(status=404, body="")
+        elif ".supabase.co/" in url:
+            await backend.serve(route)
+        else:
+            await route.abort()
+
+    await ctx.route("**/*", route_all)
+    field = page.locator("#question")
+
+    async def login():
+        await page.locator("#email").fill("fixture@example.invalid")
+        await page.locator("#password").fill("synthetic")
+        await page.locator("#signin").click()
+        await page.locator("[data-flo-tab=ask]").click()
+
+    async def send(message, soft=False):
+        await field.fill(message)
+        if soft:
+            await field.evaluate("""el => el.dispatchEvent(new InputEvent('beforeinput',
+                {inputType:'insertParagraph', cancelable:true, bubbles:true}))""")
+        else:
+            await field.press("Enter")
+        await expect(field).to_have_value("")
+
+    async def wait_for_submission(question):
+        await eventually(lambda: any(s["question"] == question for s in backend.submissions))
+        return next(s["turnId"] for s in backend.submissions if s["question"] == question)
+
+    async def wait_for_ack(turn):
+        await eventually(lambda: turn in backend.seen)
+
+    try:
+        await page.goto(APP + "flo-next/?home=2")
+        await login()
+        await send("Uncertain receipt")
+        original = await wait_for_submission("Uncertain receipt")
+        await page.reload()
+        backend.complete.add(original)
+        await login()
+        await wait_for_ack(original)
+        await expect(page.locator(".bubble.me")).to_have_count(1)
+        await expect(page.locator(".bubble:not(.me)")).to_have_count(1)
+        assert len(backend.submissions) == 1
+
+        await send("School schedule")
+        first = await wait_for_submission("School schedule")
+        await send("Yes", soft=True)
+        await send("Third grade only")
+        await expect(page.locator(".bubble.me")).to_have_count(4)
+        assert len(backend.submissions) == 2
+        backend.complete.add(first)
+        await wait_for_ack(first)
+        await expect(page.locator("#check")).to_have_text("Send this message")
+        assert len(backend.submissions) == 2
+        await page.locator("#check").click()
+        second = await wait_for_submission("Yes")
+        assert backend.submissions[-1]["historyRefs"][-1] == first
+        backend.complete.add(second)
+        await wait_for_ack(second)
+        await expect(page.locator("#check")).to_have_text("Send this message")
+        await page.locator("#check").click()
+        third = await wait_for_submission("Third grade only")
+        assert backend.submissions[-1]["historyRefs"][-1] == second
+        backend.complete.add(third)
+        await wait_for_ack(third)
+
+        await send("Busy server")
+        rejected = await wait_for_submission("Busy server")
+        await expect(page.locator("#check")).to_have_text("Retry send")
+        await field.fill("A draft\nfor later")
+        await page.reload()
+        await login()
+        await expect(field).to_have_value("A draft\nfor later")
+        await expect(page.locator("#check")).to_have_text("Retry send")
+        await page.locator("#check").click()
+        await eventually(lambda: rejected in backend.jobs)
+        assert backend.submissions[-1]["turnId"] == rejected
+        await expect(field).to_have_value("A draft\nfor later")
+        backend.complete.add(rejected)
+        await wait_for_ack(rejected)
+        await expect(page.locator(f'.bubble.me[data-turn-id="{rejected}"]')).to_have_count(1)
+        assert len({UUID(k) for k in backend.jobs}) == 5
+        assert len(backend.submissions) == 6
+        assert not errors, errors
+    finally:
+        await ctx.close()
+
+
+async def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--browser", choices=["webkit", "chromium"], default="webkit")
+    parser.add_argument("--executable-path")
+    args = parser.parse_args()
+    async with async_playwright() as playwright:
+        browser = await getattr(playwright, args.browser).launch(executable_path=args.executable_path)
+        try:
+            await run(browser, playwright.devices["iPhone 14"])
+        finally:
+            await browser.close()
+    print("Passed mobile chat queue, recovery, contextual approval, and retry checks.")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

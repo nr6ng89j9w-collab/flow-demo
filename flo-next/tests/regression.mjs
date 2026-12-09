@@ -11,14 +11,23 @@ async function regression(bundle,html){
  const script=Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g),match=>match[1]).find(source=>source.includes('$("compose").addEventListener("submit"'));new Function(script);
  check(!/\b(?:parseTask|parseMemoryRequest|taskDate|studioDate)\b/.test(script),"No retired browser intent parsers");
  const start=script.indexOf('$("compose").addEventListener("submit"'),end=script.indexOf('$("assignmentsOpen").addEventListener',start);
- const submit=script.slice(start,end);
+ const handler=script.slice(start,end);
+ const pump=script.slice(script.indexOf("function pump(){"),script.indexOf("function showHeld(){"));
+ const transmit=script.slice(script.indexOf("async function transmit(){"),script.indexOf("function interruptCheck("));
+ const submit=pump+"\n"+transmit+"\n"+handler;
  check(submit.includes('api({action:"submit",turnId:id,question:q,')&&!/proposeAssignment|proposeChatMemory|showAssignments|\.test\(\s*q\s*\)|q\.match/.test(submit),"Single chat admission path");
  const questions=["What's on your list?","What’s on your list","What are you still on the hook for?","Any loose ends you haven't tied up?","Can you follow up with Morgan by Friday?","Don't let the Morgan follow-up fall through the cracks.","I need you to own the follow-up.","Remember that we prefer direct bookings.","Going forward, spare me the extra details.","Remember to review payroll tomorrow.","What classes are tomorrow?","Can you show me the schedule and what else you owe me?","Actually, make it Monday.","That's taken care of now.","Hey, how are you?"];
  for(const question of questions){
   const sent=[];let submitFn;
-  const input={value:question};const $=id=>id==="compose"?{addEventListener:(ev,cb)=>{submitFn=cb}}:input;
-  const setup=new Function("$","api","crypto", "let selectedReply=null;const selectReply=value=>{selectedReply=value};let session={},active=null,inFlight=false,missing=false,epoch=0,history=[],historyRefs=[],historyReady=true;const remember=()=>{},setBusy=()=>{},bubble=()=>{},setStatus=()=>{},schedule=()=>{},archiveActive=()=>{},clearActive=()=>{},syncRecent=async()=>{};\n"+submit);
-  setup($,async body=>{sent.push(body);return {status:202,data:{turnId:body.turnId}}},{randomUUID:()=>"12345678-1234-4234-8234-123456789abc"});
+  const field={value:question,dispatchEvent(){},focus(){}};
+  const $=()=>({addEventListener:(event,callback)=>{submitFn=callback}});
+  const setup=new Function("$","api","crypto","field","document","navigator",`
+   let selectedReply=null,session={},active=null,inFlight=false,missing=false,epoch=0;
+   const history=[],historyRefs=[],historyReady=true,outbox=[];
+   const remember=()=>{},setBusy=()=>{},bubble=()=>{},chatStatus=()=>{},schedule=()=>{},
+    saveChatState=()=>{},selectReply=()=>{},updateDelivery=()=>{};
+   `+submit);
+  setup($,async body=>{sent.push(body);return {status:202,data:{turnId:body.turnId}}},{randomUUID:()=>"12345678-1234-4234-8234-123456789abc"},field,{hidden:false},{onLine:true});
   await submitFn({preventDefault(){}});
   check(sent.length===1&&sent[0].action==="submit"&&sent[0].question===question,"Chat reaches model unchanged: "+question);
  }
