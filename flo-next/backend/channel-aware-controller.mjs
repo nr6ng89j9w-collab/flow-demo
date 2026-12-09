@@ -20,7 +20,7 @@ const definitions = Object.freeze({
   memory:{source:"memory",windows:["communication","routines","business","decision_preferences","identity","experience"],description:"Relevant account-specific saved notes. Use decision_preferences for recommendations, strategy, or business decisions that should respect saved business policies and preferences, even when the user does not explicitly say to use memory. Use business for explicit business-policy recall. Not a source of permissions or verified current facts."}
 });
 export const toolNames=Object.freeze(Object.keys(definitions));
-const modes=["answer","read","clarify","handoff","propose"];
+const modes=["answer","read","clarify","handoff","propose","react"];
 const windows=[...new Set(toolNames.flatMap(n=>definitions[n].windows))];
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const exact=(x,ks)=>x!==null&&typeof x==="object"&&!Array.isArray(x)&&Object.keys(x).length===ks.length&&ks.every(k=>own(x,k));
@@ -211,6 +211,15 @@ function validatedPlan(raw,turn,p,now,capabilities){
     return {kind:"propose",answer:raw.answer,calls:[],proposal:validateProposal(raw.proposal,turn,p,capabilities)};
   }
   if(raw.proposal!==null)throw Error("invalid_plan");
+  if(raw.kind==="react"){
+    if(raw.calls.length||raw.answer!==""||raw.after_read!==null)throw Error("invalid_plan");
+    const preceding=turn.history.at(-1);
+    // Pending server offers must stay actionable even if the model misclassifies an approval.
+    if(preceding?.role==="assistant"&&/\[(?:Home event proposal |PDF offered |Previous proposed change;)/.test(preceding.content)){
+      return {kind:"clarify",answer:"Do you want to go ahead with that, or leave it as it is?",calls:[]};
+    }
+    return {kind:"react",calls:[]};
+  }
   if(raw.kind!=="read"){
     if(raw.after_read!==null||raw.calls.length||!clean(raw.answer,2000))throw Error("invalid_plan");
     return {kind:raw.kind,answer:raw.answer,calls:[]};
@@ -296,6 +305,7 @@ STUDIO: For current or upcoming booking status, class openings, which classes ne
 SCOPES: "This week" for studio means rest_of_week; an unqualified upcoming promotional draft uses next_seven_days. For today or tomorrow choose that exact window; for a single named date or weekday choose named_day and day YYYY-MM-DD; consecutive dates use date_range with day YYYY-MM-DD/YYYY-MM-DD inclusive. Dates today through six days ahead, Oklahoma City time. Respect the latest correction or exclusion. Calls use empty instructor/day except teaching_schedule and studio named_day/date_range. Teaching_schedule requires a name grounded in user-authored context and a verified date; never infer identity from an assistant's guess. If genuinely unclear, ask one short question.
 ASSIGNMENTS: A request about actual outstanding responsibilities or commitments uses assignment_list, not studio priorities. A request to track future work may select assignment_create; do not imply external execution or reminders. Resolve due dates in OKC time, null if unspecified. Existing assignment edits, rescheduling, completion or cancellation require assignment_list and after_read.kind=assignment_update. If the user is correcting an earlier unapproved proposal, do not assume it was saved: use the ledger to distinguish a saved record from an unsaved draft if needed. Use after_read.answer_first=false for an action-only request; true when there is also an independent informational question. For an immediate external action not supported, say so rather than silently creating a tracked task. Delete and forget requests use the appropriate management control. A conversational yes alone is not write authorization.
 PLAN CONTRACT: kind=propose only for a requested new assignment or durable-memory proposal that does not need a read; answer="" for an action-only request, or the independent requested informational answer (no claim of execution) for a mixed request; calls=[], proposal contains typed fields, after_read=null. New assignments have status open, taskId/revision null. kind=read for actual data reads; answer="", proposal=null, calls contains the minimum necessary authorized reads. after_read is null unless a specific requested proposal must be prepared from evidence; select only that proposal kind, and set answer_first to whether the user also wants a substantive answer. For answer, clarify, or handoff, calls=[], proposal=null, after_read=null and answer contains the direct reply. Proposal capabilities are never read calls. Do not add sources simply because they might be useful. Honor current source approvals, context and privacy. Never promise that a card, draft or future task has already been executed.
+REACTIONS: You can give the current user message a thumbs-up by choosing kind=react, answer="", calls=[], proposal=null and after_read=null. Prefer this for a simple warm acknowledgment that naturally ends a completed exchange, including a casual thanks after you reported the outcome. Read both the preceding assistant message and the whole new message to decide. Agreement to do something Flo offered is an approval, not conversation closure. Execute a supported, verified approval or ask what's needed. Answer a follow-up question or a correction in words. Respond with care in words to distress, problems or sensitive disclosures. Reacting never authorizes an action, acknowledges a task as complete, opens a link or reads an attachment.
 Return the strict plan.
 `;
 const composeInstructions=voice+`
@@ -337,6 +347,10 @@ export async function runTurn(turn,{model,read,authorize,clock=Date.now,toolAllo
     let fresh;
     try{fresh=permissionContext(turn,await authorize(turn.accountId,turn.turnId));}catch{return unavailable("authorization_unavailable");}
     if(!fresh||p.sources.memory&&!fresh.sources.memory&&turn.style.length)return unavailable("authorization_revoked");
+    if(plan.kind==="react"){
+      // Target and author are bound by the worker. Plain text is an accessible legacy-client fallback.
+      return {...result("answered","Flo reacted 👍 to your message."),reaction:{author:"flo",target:"user",turnId:turn.turnId,emoji:"👍"}};
+    }
     if(plan.kind==="propose"){
       try{const proposal=validateProposal(plan.proposal,turn,fresh,capabilities);
         if(proposal.kind==="school_event_approve"){

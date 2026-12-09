@@ -1,0 +1,25 @@
+name: Ask Flo conversation checks
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic-model:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[verify chat model]'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Read a sample photo and school PDF, then answer a follow-up
+        env:
+          FLO_NEXT_EVAL_API_KEY: ${{ secrets.FLO_NEXT_EVAL_API_KEY }}
+        run: node flo-next/tests/chat-media-model.mjs
+      - name: Distinguish acknowledgments from calendar approvals and new requests
+        if: success() || failure()
+        env:
+          FLO_NEXT_EVAL_API_KEY: ${{ secrets.FLO_NEXT_EVAL_API_KEY }}
+        run: node flo-next/tests/chat-reactions.mjs --live
