@@ -16,7 +16,7 @@ const model=({phase})=>phase==="plan"?readPlan:{answer:"The program is Thursday.
 const deps={model,read:()=>({status:"available",summary:"School mail",facts:{messages:[{key,excerpt:quote}]}}),authorize:()=>permission,clock:()=>now,toolAllowlist:tools};
 const offer=await runTurn(make("When’s the program? Put it on my calendar if it’s for third grade."),deps);
 assert.deepEqual(offer.proposal,proposal);
-assert.match(offer.answer,/Home on 2026-12-10 at 14:00/);
+assert.match(offer.answer,/Winter program · Dec 10, 2026 at 2 PM CT/);
 const noEvidence=await runTurn(make("What's happening at school?"),{...deps,read:()=>({status:"available",summary:"No matching mail",facts:{messages:[]}})});
 assert.equal(noEvidence.proposal,undefined);
 const group={kind:"school_event",events:[proposal,{...proposal,title:"Field trip",day:"2026-12-11",quote:"Field trip on December 11"}]};
@@ -24,12 +24,17 @@ const groupDeps={...deps,model:({phase})=>phase==="plan"?readPlan:{answer:"Two u
  read:()=>({status:"available",summary:"Schedule",facts:{messages:[{key,excerpt:quote+" Field trip on December 11"}]}})};
 const grouped=await runTurn(make("Find the dates for Home"),groupDeps);
 assert.equal(grouped.proposal.events.length,2);
-assert.match(grouped.answer,/Add these 2 events to Home/);
+assert.match(grouped.answer,/Add them all to Home/);
 assert.match(grouped.answer,/Field trip/);
 assert.equal((await runTurn(make("Find dates"),{...groupDeps,read:deps.read})).proposal,undefined);
 const groupedHistory=[{role:"user",content:"Find the dates"},{role:"assistant",content:grouped.answer+"\n[Home event proposal "+id+"]"}];
 const partial=await runTurn(make("Add them all",groupedHistory),{...deps,model:()=>consentPlan,approveSchoolEvent:()=>({status:"group",confirmed:["Winter program"],unconfirmed:["Field trip"]})});
 assert.equal(partial.status,"partial");assert.match(partial.answer,/1 of 2.*Field trip/);
+const bill={...proposal,title:"OG&E bill due",time:null,quote:"Payment is due December 10."};
+const billOffer=await runTurn(make("Anything I need to handle?"),{...deps,
+ read:()=>({status:"available",summary:"Utility bill",facts:{messages:[{key,excerpt:bill.quote}]}}),
+ model:({phase})=>phase==="plan"?readPlan:{answer:"There’s a bill.",proposal:bill}});
+assert.equal(billOffer.answer,"OG&E bill due · Dec 10, 2026. Add it to Home?");
 let writes=0;
 const execute={...deps,model:()=>consentPlan,approveSchoolEvent:async()=>{writes++;return {status:"created",title:proposal.title}}};
 assert.equal((await runTurn(make("Sure"),execute)).status,"unavailable");
