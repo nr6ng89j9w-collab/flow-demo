@@ -21,6 +21,15 @@ begin
  begin perform public.flo_next_school(a,'claim',args);raise exception 'second claim accepted';exception when raise_exception then if sqlerrm<>'creation_unconfirmed' then raise;end if;end;
  perform public.flo_next_school(a,'finish',args);
  assert public.flo_next_school(a,'claim',args)->>'state'='created';
+ update flo_next_stage.turns set result='{"proposal":{"kind":"school_event","events":[{"title":"One"},{"title":"Two"}]}}' where account_id=a and turn_id=p;
+ assert public.flo_next_school(a,'items',args)->'titles'='["One","Two"]'::jsonb;
+ for i in 0..1 loop
+  args:=args||jsonb_build_object('index',i);
+  v:=public.flo_next_school(a,'claim',args);
+  assert v#>>'{event,title}'=(array['One','Two'])[i+1];
+  perform public.flo_next_school(a,'finish',args);
+  assert public.flo_next_school(a,'claim',args)->>'state'='created';
+ end loop;
  perform public.flo_next_school(a,'disable');
  begin perform public.flo_next_school(a,'check',args);raise exception 'revoked write accepted';exception when raise_exception then if sqlerrm<>'denied' then raise;end if;end;
 end $$;

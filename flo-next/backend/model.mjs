@@ -33,7 +33,7 @@ export function makeModel({apiKey,model,request=fetch,timeout=ms=>AbortSignal.ti
     const response=await request("https://api.openai.com/v1/responses",{
       method:"POST",redirect:"error",signal:timeout(23000),
       headers:{Authorization:"Bearer "+apiKey,"Content-Type":"application/json"},
-      body:JSON.stringify({model,store:false,reasoning:{effort:"low"},max_output_tokens:phase==="plan"?900:1500,
+      body:JSON.stringify({model,store:false,reasoning:{effort:"low"},max_output_tokens:phase==="plan"?900:input?.after_read?.kind==="school_event"?3200:1500,
         instructions,text:{format:{type:"json_schema",name:"flo_next_"+phase,strict:true,schema}},input:modelInput(input,media)})
     });
     if(!response.ok){try{await response.body?.cancel();}catch{}throw Error(withFiles && [400,413,415,422].includes(response.status) ? "media_unreadable" : "model_unavailable");}

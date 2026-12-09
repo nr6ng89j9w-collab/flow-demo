@@ -15,7 +15,7 @@ function allDayObject(uid,title,start,end,now){
 
 // The caller resolves the authenticated binding and a server-held, approved event.
 // Calendar URLs and account identity are never taken from a model tool argument.
-export async function putApprovedHomeEvent({calendar, credentials, event, accountId, authorize, request=fetch}) {
+export async function putApprovedHomeEvent({calendar, credentials, event, accountId, authorize, verifyExisting=false, request=fetch}) {
   const base = new URL(calendar.url);
   if (calendar.name.trim().toLowerCase() !== "home" || base.protocol !== "https:" ||
       !/^(?:p[0-9]+-)?caldav\.icloud\.com$/.test(base.hostname) ||
@@ -40,6 +40,21 @@ export async function putApprovedHomeEvent({calendar, credentials, event, accoun
     redirect:"error",signal:AbortSignal.timeout(12000),body});
   await result.body?.cancel();
   if (result.status === 201) return {status:"created",uid};
+  if(result.status===412&&verifyExisting){
+    if(!await authorize())throw Error("permission_revoked");
+    const existing=await request(url,{method:"GET",headers:{Authorization:auth},redirect:"error",signal:AbortSignal.timeout(8000)});
+    if(existing.ok){
+      const lines=(await existing.text()).replace(/\r?\n[ \t]/g,"").split(/\r?\n/);
+      const expected=body.replace(/\r?\n[ \t]/g,"").split(/\r?\n/);
+      const fields=lines.filter(s=>/^(UID|DTSTART|DTEND|SUMMARY)[:;]/.test(s));
+      const wanted=expected.filter(s=>/^(UID|DTSTART|DTEND|SUMMARY)[:;]/.test(s));
+      if(wanted.length===fields.length&&wanted.every(s=>fields.includes(s)))return {status:"verified",uid};
+      // Two events in the same source can occupy exactly the same time slot.
+      if(lines.includes("UID:"+uid)&&fields.some(s=>s.startsWith("SUMMARY:"))&&!fields.includes("SUMMARY:"+escapeIcs(title))&&!event.slotDisambiguated){
+        return putApprovedHomeEvent({calendar,credentials,event:{...event,messageKey:eventSource+"|"+title,slotDisambiguated:true},accountId,authorize,verifyExisting,request});
+      }
+    }
+  }
   if (result.status === 412) return {status:"existing_unverified",uid};
   throw Error("creation_unconfirmed");
 }

@@ -19,6 +19,17 @@ assert.deepEqual(offer.proposal,proposal);
 assert.match(offer.answer,/Home on 2026-12-10 at 14:00/);
 const noEvidence=await runTurn(make("What's happening at school?"),{...deps,read:()=>({status:"available",summary:"No matching mail",facts:{messages:[]}})});
 assert.equal(noEvidence.proposal,undefined);
+const group={kind:"school_event",events:[proposal,{...proposal,title:"Field trip",day:"2026-12-11",quote:"Field trip on December 11"}]};
+const groupDeps={...deps,model:({phase})=>phase==="plan"?readPlan:{answer:"Two upcoming dates.",proposal:group},
+ read:()=>({status:"available",summary:"Schedule",facts:{messages:[{key,excerpt:quote+" Field trip on December 11"}]}})};
+const grouped=await runTurn(make("Find the dates for Home"),groupDeps);
+assert.equal(grouped.proposal.events.length,2);
+assert.match(grouped.answer,/Add these 2 events to Home/);
+assert.match(grouped.answer,/Field trip/);
+assert.equal((await runTurn(make("Find dates"),{...groupDeps,read:deps.read})).proposal,undefined);
+const groupedHistory=[{role:"user",content:"Find the dates"},{role:"assistant",content:grouped.answer+"\n[Home event proposal "+id+"]"}];
+const partial=await runTurn(make("Add them all",groupedHistory),{...deps,model:()=>consentPlan,approveSchoolEvent:()=>({status:"group",confirmed:["Winter program"],unconfirmed:["Field trip"]})});
+assert.equal(partial.status,"partial");assert.match(partial.answer,/1 of 2.*Field trip/);
 let writes=0;
 const execute={...deps,model:()=>consentPlan,approveSchoolEvent:async()=>{writes++;return {status:"created",title:proposal.title}}};
 assert.equal((await runTurn(make("Sure"),execute)).status,"unavailable");
@@ -41,6 +52,21 @@ assert.equal(result.status,"created");
 result=await putApprovedHomeEvent({...fixture,request:async url=>{urls.push(url.href);return new Response(null,{status:412})}});
 assert.equal(result.status,"existing_unverified");assert.equal(urls[0],urls[1]);
 await assert.rejects(putApprovedHomeEvent({...fixture,authorize:()=>false,request:()=>assert.fail()}),/permission_revoked/);
+
+const objects=new Map();
+const provider=async(url,options)=>{
+ const key=url.href;
+ if(options.method==="GET")return new Response(objects.get(key),{status:200});
+ if(objects.has(key))return new Response(null,{status:412});
+ objects.set(key,options.body);return new Response(null,{status:201});
+};
+for(const expected of ["created","verified"]){
+ for(const title of ["School play","Field trip"]){
+  const receipt=await putApprovedHomeEvent({...fixture,event:{...fixture.event,messageKey:key,title},verifyExisting:true,request:provider});
+  assert.equal(receipt.status,expected);
+ }
+}
+assert.equal(objects.size,2);
 
 const header="From: Equipment Supplier\r\nSubject: Third grade\r\nContent-Type: text/plain\r\n\r\n";
 const replies=["* OK Ready\r\n","F01 OK done\r\n","* 3 EXISTS\r\n* OK [UIDVALIDITY 111] stable\r\nF02 OK done\r\n",

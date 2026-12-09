@@ -56,18 +56,30 @@ export function makeSchoolTools(project:string,key:string){
   },
   async approve(account:string,turn:string,lease:string,proposal:string,allowed:()=>Promise<boolean>){
    const args={turn,lease,proposal};
-   const record=await call(account,"claim",args);
-   if(record.state==="created")return {status:"created",title:record.title};
-   const p=record.event,b=await call(account,"binding");
+   const list=await call(account,"items",args);
+   const b=await call(account,"binding");
    const cal=(await discover(b.email,b.password)).find(c=>c.id===b.calendar_id);
    if(!cal)throw Error("home_unavailable");
-   const instant=(time:string)=>resolveReminderWallTime(p.day,time,"America/Chicago");
-   const event={messageKey:p.messageKey,title:p.title,start:p.time?instant(p.time):p.day,end:p.endTime?instant(p.endTime):p.time?null:new Date(Date.parse(p.day+"T00:00:00Z")+86400000).toISOString().slice(0,10)};
-   const receipt=await putApprovedHomeEvent({accountId:account,calendar:cal,credentials:b,event,
-    authorize:async()=>await allowed()&&(await call(account,"check",args)).ready===true});
-   if(receipt.status!=="created")throw Error("creation_unconfirmed");
-   await call(account,"finish",args);
-   return {status:"created",title:p.title};
+   const confirmed:string[]=[],unconfirmed:string[]=[];
+   for(const [index,title] of list.titles.entries()){
+    const itemArgs={...args,index};
+    try{
+     const record=await call(account,"claim",itemArgs);
+     if(record.state!=="created"){
+      const p=record.event;
+      const instant=(time:string)=>resolveReminderWallTime(p.day,time,"America/Chicago");
+      const event={messageKey:p.messageKey,title:p.title,start:p.time?instant(p.time):p.day,end:p.endTime?instant(p.endTime):p.time?null:new Date(Date.parse(p.day+"T00:00:00Z")+86400000).toISOString().slice(0,10)};
+      const receipt=await putApprovedHomeEvent({accountId:account,calendar:cal,credentials:b,event,verifyExisting:true,
+       authorize:async()=>await allowed()&&(await call(account,"check",itemArgs)).ready===true});
+      if(receipt.status!=="created"&&receipt.status!=="verified")throw Error("creation_unconfirmed");
+      await call(account,"finish",itemArgs);
+     }
+     confirmed.push(title);
+    }catch{unconfirmed.push(title);}
+   }
+   if(list.titles.length>1)return {status:"group",confirmed,unconfirmed};
+   if(!confirmed.length)throw Error("creation_unconfirmed");
+   return {status:"created",title:confirmed[0]};
   }
  };
 }
