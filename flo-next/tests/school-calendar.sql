@@ -30,6 +30,13 @@ begin
   perform public.flo_next_school(a,'finish',args);
   assert public.flo_next_school(a,'claim',args)->>'state'='created';
  end loop;
+ perform public.flo_next_approved_mail_document(a,'store',jsonb_build_object('id',repeat('c',64),'key',repeat('d',64),'label','Westminster calendar','subject','Schedule','excerpt','December 18: concert'));
+ assert public.flo_next_approved_mail_document(a,'lookup','{"name":"Westminster"}')->>'excerpt'='December 18: concert';
+ assert public.flo_next_approved_mail_document(a,'lookup','{"name":"Other school"}') is null;
+ perform public.flo_next_school(a,'disable');
+ assert not exists(select from flo_next_stage.approved_mail_documents where account_id=a);
+ perform public.flo_next_school(a,'enable_inbox');
+ assert public.flo_next_approved_mail_document(a,'lookup','{"name":"Westminster"}') is null;
  perform public.flo_next_school(a,'disable');
  begin perform public.flo_next_school(a,'check',args);raise exception 'revoked write accepted';exception when raise_exception then if sqlerrm<>'denied' then raise;end if;end;
 end $$;

@@ -138,7 +138,7 @@ export function makeStudioService({query,authenticate,credentialFor,model,sendNo
    if(call.call.tool==="email_review"){
     const allowed=async()=>{const g=await authorize();return !!g?.permissions.backgroundSources.email&&g.permissions.emailApproved&&uuid(lease());};
     if(!personal||!await allowed())return {status:"unavailable"};
-    const data=await personal.recentMail(accountId,call.call.window==="approved_pdf"?call.call.day:null,allowed,call.call.window==="requested_pdf"?call.call.day:null);
+    const data=await personal.recentMail(accountId,call.call.window==="approved_pdf"?call.call.day:null,allowed,["requested_pdf","saved_pdf"].includes(call.call.window)?call.call.day:null,call.call.window==="saved_pdf");
     return await allowed()?data:{status:"unavailable"};
    }
    if(call.call.tool==="memory"){
