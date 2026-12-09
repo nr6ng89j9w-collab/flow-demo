@@ -1,3 +1,4 @@
+import {findDocuments} from "./mail-document.mjs";
 function quote(s:string){if(/[\x00-\x1f\x7f]/.test(s))throw Error("bad_input");return '"'+s.replace(/["\\]/g,"\\$&")+'"';}
 function inboxCount(lines:string[]){
  const matches=lines.map(s=>/^\* (\d+) EXISTS$/i.exec(s)).filter((m):m is RegExpExecArray=>m!==null);
@@ -16,7 +17,7 @@ function decodeWords(s:string){
   try{const bytes=mode.toLowerCase()==="b"?Uint8Array.from(atob(data),c=>c.charCodeAt(0)):Uint8Array.from(data.replace(/_/g," ").replace(/=([a-f0-9]{2})/gi,(_,h)=>String.fromCharCode(parseInt(h,16))),c=>c.charCodeAt(0));return new TextDecoder(charset).decode(bytes);}catch{return "[encoded text]";}
  }).replace(/[\x00-\x1f\x7f]/g," ").trim();
 }
-function previewText(raw:Uint8Array,h:Record<string,string>){
+function previewText(raw:Uint8Array,h:Record<string,string>,links?:Map<string,any>){
  const type=h["content-type"]||"text/plain";
  if(!/^text\/(?:plain|html)(?:\s*;|$)/i.test(type))return "";
  const charset=/charset\s*=\s*"?([a-z0-9_-]+)/i.exec(type)?.[1]||"utf-8";
@@ -27,6 +28,7 @@ function previewText(raw:Uint8Array,h:Record<string,string>){
   else if(encoding==="quoted-printable"){const v=new TextDecoder("iso-8859-1").decode(raw).replace(/=\r?\n/g,"").replace(/=([a-f0-9]{2})/gi,(_,x)=>String.fromCharCode(parseInt(x,16)));bytes=Uint8Array.from(v,c=>c.charCodeAt(0)&255);}
   else if(!["7bit","8bit","binary"].includes(encoding))return "";
   let content=new TextDecoder(charset).decode(bytes);
+  if(links)for(const doc of findDocuments(content))links.set(doc.url,doc);
   if(/^text\/html/i.test(type))content=content
    .replace(/<!--[^]*?(?:-->|$)/g," ").replace(/<(script|style|head)\b[^>]*>[^]*?(?:<\/\1\s*>|$)/gi," ")
    .replace(/<[^>]*(?:>|$)/g," ").replace(/&(amp|lt|gt|quot|nbsp|apos);/gi,(_,n)=>({amp:"&",lt:"<",gt:">",quot:'"',nbsp:" ",apos:"'"}[n.toLowerCase()]||" "))
@@ -43,7 +45,7 @@ async function messageKey(email:string,epoch:string,uid:string){
  return Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,"0")).join("");
 }
 
-export async function checkInbox(c:{email:string,password:string},readRecent=false){
+export async function checkInbox(c:{email:string,password:string},readRecent=false,includeLinks=false){
  let conn:Deno.TlsConn|null=null,expired=false,stage="transport";
  let timer:number|undefined;
  const close=()=>{try{conn?.close();}catch{}};
@@ -106,15 +108,29 @@ export async function checkInbox(c:{email:string,password:string},readRecent=fal
   let n=0;
   for(const row of rows){
    const type=row.h["content-type"]||"text/plain";
-   let part="TEXT",meta=row.h;
+   const links=new Map<string,any>();
+   const parts:{part:string,meta:Record<string,string>}[]=[];
    if(/^multipart\//i.test(type)){
-    const mime=await command("F"+(100+n++),"UID FETCH "+row.id+" (BODY.PEEK[1.MIME])");
-    if(!mime.ok||mime.literals.length!==1)continue;
-    meta=mailHeaders(decoder.decode(mime.literals[0].data));if(!meta["content-type"]||!/^text\/(?:plain|html)(?:\s*;|$)/i.test(meta["content-type"])||/attachment/i.test(meta["content-disposition"]||""))continue;
-    part="1";
-   }else if(/attachment/i.test(meta["content-disposition"]||"")||!/^text\/(?:plain|html)(?:\s*;|$)/i.test(type))continue;
-   const body=await command("F"+(100+n++),"UID FETCH "+row.id+" (BODY.PEEK["+part+"]<0.4096>)");
-   if(body.ok&&body.literals.length===1)row.preview=previewText(body.literals[0].data,meta);
+    const queue=["1"];
+    if(includeLinks&&/^multipart\/alternative/i.test(type))queue.push("2");
+    while(queue.length){
+     const part=queue.shift()!;
+     const mime=await command("F"+(100+n++),"UID FETCH "+row.id+" (BODY.PEEK["+part+".MIME])");
+     if(!mime.ok||mime.literals.length!==1)continue;
+     const meta=mailHeaders(decoder.decode(mime.literals[0].data));
+     if(/attachment/i.test(meta["content-disposition"]||""))continue;
+     if(includeLinks&&part==="1"&&/^multipart\/alternative/i.test(meta["content-type"]||""))queue.push("1.1","1.2");
+     if(/^text\/(?:plain|html)(?:\s*;|$)/i.test(meta["content-type"]||""))parts.push({part,meta});
+    }
+   }else if(!/attachment/i.test(row.h["content-disposition"]||"")&&/^text\/(?:plain|html)(?:\s*;|$)/i.test(type))parts.push({part:"TEXT",meta:row.h});
+   for(const {part,meta} of parts){
+    const body=await command("F"+(100+n++),"UID FETCH "+row.id+" (BODY.PEEK["+part+"]<0."+(includeLinks?10000:4096)+">)");
+    if(body.ok&&body.literals.length===1){
+     const preview=previewText(body.literals[0].data,meta,includeLinks?links:undefined);
+     if(!row.preview)row.preview=preview;
+    }
+   }
+   if(includeLinks)row.documents=[...links.values()].slice(0,4);
   }
   if(!rows.length&&head.literals.some(l=>!(/\bUID \d+\b/i.test(l.line))))throw Error("unidentified_message");
   const clean=rows.map(({h,...row})=>row);

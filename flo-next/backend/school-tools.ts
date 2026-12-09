@@ -1,3 +1,15 @@
+import {documentId,readDocument} from "./mail-document.mjs";
+
+
+async function extractSchedule(bytes:Uint8Array){
+ const {extractText,getDocumentProxy}=await import("npm:unpdf@1.4.0");
+ const pdf=await getDocumentProxy(bytes);
+ try {
+  if(pdf.numPages>12)throw Error("document_too_long");
+  const {text}=await extractText(pdf,{mergePages:false});
+  return text.join("\n");
+ } finally {await pdf.destroy();}
+}
 import {checkInbox} from "./icloud-inbox.ts";
 import {discover} from "./personal-week.ts";
 import {putApprovedHomeEvent} from "./home-event.mjs";
@@ -13,15 +25,34 @@ export function makeSchoolTools(project:string,key:string){
  const call=(account:string,op:string,args={})=>rpc("flo_next_school",{p_account:account,p_op:op,p_args:args});
  return {
   enabled:async(account:string)=>(await call(account,"status"))?.enabled===true,
-  async recentMail(account:string){
+  async recentMail(account:string,approvedDocument:string|null=null,allowed=async()=>false,requestedName:string|null=null){
    const b=await call(account,"binding");
-   const r=await checkInbox({email:b.mail_email,password:b.password},true);
+   const r=await checkInbox({email:b.mail_email,password:b.password},true,true);
    if(r.status!=="mail_preview"||!Array.isArray(r.rows))return {status:"unavailable"};
    const excerptLimit=Math.min(1600,Math.floor(8000/Math.max(1,r.rows.length)));
    const messages=r.rows.map((m:any)=>({key:m.message_key,from:m.from.slice(0,120),subject:m.subject.slice(0,140),date:m.date.slice(0,48),excerpt:m.preview.slice(0,excerptLimit)}));
    const context=account===Deno.env.get("FLO_NEXT_BETA_USER_ID")?
     {child:"Shepard (Shep)",school:"Westminster",grade:"third",studio:"The Pilates Collective",studioOwner:"Devon"}:{};
-   return {status:messages.some((m:any)=>!m.excerpt)?"partial":"available",summary:"Reviewed the newest "+Math.min(20,r.inbox_count??0)+" inbox messages. Authentication notices are excluded.",facts:{accountContext:context,messages},drafts:[]};
+   const matches=requestedName?r.rows.flatMap((row:any)=>(row.documents??[]).filter((doc:any)=>
+    [row.subject,doc.label,new URL(doc.url).hostname].some(s=>s.normalize("NFKC").toLowerCase().includes(requestedName.normalize("NFKC").trim().toLowerCase())))
+    .map((doc:any)=>({row,doc}))):[];
+   if(matches.length===1)approvedDocument=await documentId(matches[0].row.message_key,matches[0].doc.url);
+   const documents=[];
+   for(const row of r.rows){
+    for(const doc of row.documents??[]){
+     const id=await documentId(row.message_key,doc.url);
+     if(approvedDocument===id){
+      if(!await allowed())return {status:"unavailable"};
+      try{
+       const excerpt=await readDocument(doc.url,extractSchedule);
+       return {status:"available",summary:"Read "+doc.label+" from Westminster.",facts:{accountContext:context,messages:[{key:row.message_key,subject:row.subject,date:row.date,document:doc.label,excerpt}]},drafts:[]};
+      }catch{return {status:"partial",summary:"I couldn’t read that school PDF. I haven’t verified its dates.",facts:{messages:[]},drafts:[]};}
+     }
+     if(documents.length<12)documents.push({id,label:doc.label,messageKey:row.message_key});
+    }
+   }
+   if(approvedDocument)return {status:"partial",summary:"That exact PDF is no longer in the recent messages I can verify.",facts:{messages:[]},drafts:[]};
+   return {status:messages.some((m:any)=>!m.excerpt)?"partial":"available",summary:"Reviewed the newest "+Math.min(20,r.inbox_count??0)+" inbox messages. Authentication notices are excluded.",facts:{accountContext:context,messages,documents},drafts:[]};
   },
   async approve(account:string,turn:string,lease:string,proposal:string,allowed:()=>Promise<boolean>){
    const args={turn,lease,proposal};

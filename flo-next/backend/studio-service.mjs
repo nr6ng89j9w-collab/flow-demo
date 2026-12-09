@@ -58,7 +58,9 @@ function hydrateContext(rows,question){
   else if(state?.state==="record_current")annotation="\n[Server-verified current record at history retrieval; the earlier approval proposal is obsolete: "+JSON.stringify(state)+"]";
   else if(state?.state==="record_missing")annotation="\n[Server-verified: the previous target no longer exists. The earlier proposal is obsolete; its execution is not verified.]";
   else if(p&&["assignment_create","assignment_update","memory_save","reminder_create","reminder_cancel"].includes(p.kind))annotation="\n[Previous proposed change; save not verified, do not repeat approval unless the user requests it: "+JSON.stringify(p).slice(0,1000)+"]";
-  return [{role:"user",content:x.question},{role:"assistant",content:x.result.answer.slice(0,Math.max(0,2000-annotation.length))+annotation}];
+  const offered=x.result.sources?.find(s=>s.tool==="email_review"&&/^[a-f0-9]{64}$/.test(s.offeredDocument));
+  if(offered&&!annotation)annotation="\n[PDF offered "+offered.offeredDocument+"]";
+  return [{role:"user",content:x.question},{role:"assistant",content:x.result.answer.replace(/\[PDF offered/gi,"(PDF offered").slice(0,Math.max(0,2000-annotation.length))+annotation}];
  });
  while(pairs.length&&pairs.flat().reduce((n,m)=>n+m.content.length,question.length)>10000)pairs.shift();
  return pairs.flat();
@@ -134,7 +136,7 @@ export function makeStudioService({query,authenticate,credentialFor,model,sendNo
    if(call.call.tool==="email_review"){
     const allowed=async()=>{const g=await authorize();return !!g?.permissions.backgroundSources.email&&g.permissions.emailApproved&&uuid(lease());};
     if(!personal||!await allowed())return {status:"unavailable"};
-    const data=await personal.recentMail(accountId);
+    const data=await personal.recentMail(accountId,call.call.window==="approved_pdf"?call.call.day:null,allowed,call.call.window==="requested_pdf"?call.call.day:null);
     return await allowed()?data:{status:"unavailable"};
    }
    if(call.call.tool==="memory"){
