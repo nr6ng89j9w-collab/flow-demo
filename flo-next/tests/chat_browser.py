@@ -182,9 +182,10 @@ async def run(browser, device):
         rects = await field.evaluate("""async field => {
           const vv=window.visualViewport,main=document.querySelector('main');
           const frame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-          const initial=getComputedStyle(main).position,out=[];
+          const initial=getComputedStyle(main).position,out=[],originalHeight=Object.getOwnPropertyDescriptor(window,'innerHeight');
           try {
             for(const [top,height] of [[0,490],[160,402],[160,0],[76,450],[0,innerHeight]]){
+              if(height)Object.defineProperty(window,'innerHeight',{configurable:true,value:height});
               Object.defineProperties(vv,{pageTop:{configurable:true,value:top},
                 height:{configurable:true,value:height}});
               vv.dispatchEvent(new Event('resize'));vv.dispatchEvent(new Event('scroll'));
@@ -192,15 +193,19 @@ async def run(browser, device):
               const box=main.getBoundingClientRect(),header=document.querySelector('.chat-bar').getBoundingClientRect();
               const input=field.getBoundingClientRect();
               out.push({same:getComputedStyle(main).position===initial, height:box.height, top:box.top+scrollY,
-                inside:header.top>=box.top-1 && input.bottom<=box.bottom+1 && input.top>=header.bottom-1,
+                inside:input.bottom<=box.bottom+1 && input.top>=box.top-1,
+                headerVisible:header.height>0, tabsVisible:!!document.querySelector('#floNav').offsetHeight,
                 focused:document.activeElement===field});
             }
             return out;
           } finally {
+            Object.defineProperty(window,'innerHeight',originalHeight);
             delete vv.pageTop;delete vv.height;vv.dispatchEvent(new Event('resize'));await frame();
           }
         }""")
         assert all(row["same"] and row["inside"] and row["focused"] for row in rects), rects
+        assert all(not r["tabsVisible"] and not r["headerVisible"] for r in rects[:-1]), rects
+        assert rects[-1]["tabsVisible"] and rects[-1]["headerVisible"], rects
         assert abs(rects[1]["top"]-160)<2 and abs(rects[1]["height"]-402)<2, rects
         assert rects[1]["height"] == rects[2]["height"], rects
         await send("Uncertain receipt")
