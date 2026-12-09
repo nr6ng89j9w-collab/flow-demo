@@ -176,6 +176,33 @@ async def run(browser, device):
           }
         }""")
         assert stats == {"keys": [0, 0], "draft": "Morning thoughts"}, stats
+        # Standalone iOS can pan and shrink its visual viewport independently
+        # of the layout viewport. Exercise those coordinates without a real IME.
+        await field.focus()
+        rects = await field.evaluate("""async field => {
+          const vv=window.visualViewport,main=document.querySelector('main');
+          const frame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+          const initial=getComputedStyle(main).position,out=[];
+          try {
+            for(const [top,height] of [[0,490],[160,402],[160,0],[76,450],[0,innerHeight]]){
+              Object.defineProperties(vv,{pageTop:{configurable:true,value:top},
+                height:{configurable:true,value:height}});
+              vv.dispatchEvent(new Event('resize'));vv.dispatchEvent(new Event('scroll'));
+              await frame();
+              const box=main.getBoundingClientRect(),header=document.querySelector('.chat-bar').getBoundingClientRect();
+              const input=field.getBoundingClientRect();
+              out.push({same:getComputedStyle(main).position===initial, height:box.height, top:box.top+scrollY,
+                inside:header.top>=box.top-1 && input.bottom<=box.bottom+1 && input.top>=header.bottom-1,
+                focused:document.activeElement===field});
+            }
+            return out;
+          } finally {
+            delete vv.pageTop;delete vv.height;vv.dispatchEvent(new Event('resize'));await frame();
+          }
+        }""")
+        assert all(row["same"] and row["inside"] and row["focused"] for row in rects), rects
+        assert abs(rects[1]["top"]-160)<2 and abs(rects[1]["height"]-402)<2, rects
+        assert rects[1]["height"] == rects[2]["height"], rects
         await send("Uncertain receipt")
         original = await wait_for_submission("Uncertain receipt")
         await page.reload()

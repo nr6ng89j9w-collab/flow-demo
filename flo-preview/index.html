@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.08.3">
+<meta name="flo-release" content="2026.12.08.4">
 <meta name="theme-color" content="#272228">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="../app/flo-icon-brand-180.png">
@@ -218,8 +218,11 @@ main.chat-open{--page-gutter:clamp(14px,4vw,20px);padding-inline:var(--page-gutt
 #permissionsTitle:focus{outline:none}
 /* Ask Flo */
 #chat{--thread-muted:#70646c;--bubble-radius:1.25rem}
-main.chat-open:has(#chat:not([hidden])){height:var(--chat-height,100dvh)}
-main.chat-open.keyboard-up:has(#chat:not([hidden])){position:fixed;inset-inline:0;top:var(--chat-top,0);padding-bottom:0}
+/* Keep one document-positioned shell throughout focus and keyboard animation.
+   pageTop and height describe the same visible rectangle in document coordinates. */
+html:has(main.chat-open #chat:not([hidden])),body:has(main.chat-open #chat:not([hidden])){overflow:clip;overscroll-behavior:none}
+main.chat-open:has(#chat:not([hidden])){position:absolute;inset-inline:0;top:var(--chat-page-top,0px);width:100%;height:var(--chat-height,100dvh);overflow:clip}
+main.chat-open #chat:not([hidden]){overflow:clip}
 main.keyboard-up:has(#chat:not([hidden])) #floNav{display:none}
 main.keyboard-up:has(#chat:not([hidden])) .flo-masthead{min-height:44px;padding-block:4px}
 main.keyboard-up:has(#chat:not([hidden])) .flo-mark svg{height:36px}
@@ -466,7 +469,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 <h2>ClassPass</h2><div id="studioChannel" aria-live="polite"></div>
 <button class="quiet" id="refreshStudio">Refresh studio health</button></section>
 <section id="payrollView" class="work-view" hidden=""><div class="flo-ask-heading"><h1>Payroll</h1></div><div id="payrollAccessNote" class="flo-paper" hidden="">Payroll is available to the studio owner and development collaborator for local review.</div><div id="payrollWork" hidden=""><div id="payrollImport" class="flo-paper"><h2>Prepare payroll</h2><p>Choose an Arketa payroll report to review instructor payments.</p><label for="payFile">Payroll report (.xlsx or .csv)</label><input id="payFile" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><button id="payOpenFile" type="button" disabled="">Open report</button><p id="payFileName" class="caption" role="status"></p><button type="button" id="paySample" class="flo-link" hidden="">Try a sample</button><p class="caption">Your report stays on this device for this session. It is not uploaded or sent to AI.</p><p id="payImportStatus" role="status" class="caption"></p></div><div id="payMap" class="flo-paper" hidden=""><h2>Report opened, but needs setup</h2><p>Flo can read this file, but could not confidently identify the final instructor payments. No checks have been prepared.</p><p class="caption" id="payMapStatus" role="status"></p><button type="button" id="payChooseAnother" class="secondary">Choose another report</button><details id="payManualOptions" class="flo-details"><summary>Advanced import setup</summary><p>Only use this if you know which fields contain the final compensation totals.</p><label for="paySheet">Summary sheet</label><select id="paySheet"></select><label for="payHeaderRow">Header row number</label><input id="payHeaderRow" type="number" min="1" max="50" step="1" value="1"><div class="flo-quick-actions"><div><label for="payNameColumn">Instructor</label><select id="payNameColumn"></select></div><div><label for="payAmountColumn">Final pay amount</label><select id="payAmountColumn"></select></div></div><div class="flo-quick-actions"><div><label for="payStart">Period starts</label><input type="date" id="payStart"></div><div><label for="payEnd">Period ends</label><input type="date" id="payEnd"></div></div><label for="payExpected">Arketa's report total ($)</label><input id="payExpected" inputmode="decimal" placeholder="0.00" autocomplete="off"><label class="studio-toggle"><input id="payFinalConfirm" type="checkbox"><span>I selected final compensation totals, including adjustments, and excluded session detail.</span></label><button id="payReview" type="button">Review payroll</button></details></div><div id="payReviewPanel" hidden=""><div class="flo-brief"><div class="eyebrow" id="payReviewPeriod"></div><h2 class="pay-total" id="payReviewTotal"></h2><p id="payReviewCount"></p><p class="caption" id="payReconcile"></p></div><div class="flo-paper" id="payReviewRows"></div><div class="flo-paper" id="payReviewDates" hidden=""><h3>Pay period</h3><p id="payReviewRange" class="pay-period-range" hidden=""></p><div id="payReviewDateFields"><p class="caption">Confirm the dates from the report.</p><div class="pay-date-fields"><div><label for="payReviewStart">Starts</label><input type="date" id="payReviewStart"></div><div><label for="payReviewEnd">Ends</label><input type="date" id="payReviewEnd"></div></div></div></div><label class="studio-toggle"><input id="payApproveConfirm" type="checkbox"><span>I checked these amounts against the original report.</span></label><button type="button" id="payApprove" disabled="">Approve print proof</button><p class="caption">Pilot: unsigned, non-negotiable proof only. Actual check stock, tax treatment, payment history and remote printer are not verified.</p><button type="button" id="payStartOver" class="flo-link">Start over</button></div><div id="payApprovedPanel" class="flo-paper" hidden=""><h2>Ready to print</h2><p id="payApprovedText"></p><div id="payProofPreview" class="pay-proof-preview"></div><button id="payPrint" type="button">Share / print PDF</button><button id="paySavePDF" type="button" class="secondary">Save PDF</button><p class="caption">Choose Print in the iPhone share menu. If it isn't available, save the PDF to Files, open it, then tap Share → Print. Plain paper proof only; no payment is made.</p><button id="payBack" type="button" class="flo-link">Back to review</button></div><p id="payActionStatus" role="status" class="caption"></p></div></section><div id="payrollPrintProof" hidden></div>
-<section id="settingsView" hidden><div id="settingsHome"><h1>Settings</h1><section class="prefs"><h2>Assistant</h2><div id="assistantControls"></div></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.08.3</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
+<section id="settingsView" hidden><div id="settingsHome"><h1>Settings</h1><section class="prefs"><h2>Assistant</h2><div id="assistantControls"></div></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.08.4</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
 <section class="prefs"><h2>Connections</h2><div><details id="icloudSetup"><summary>iCloud <small id="icloudBadge">Check connection</small></summary><div class="pref-detail"><strong>Home calendar and Mail</strong>
 <p>Connect your Home calendar and iCloud Mail. You choose whether Flo can review recent inbox messages and suggest events.</p>
 <form id="icloudForm"><label for="appleAddress">Apple Account email</label><input type="email" id="appleAddress" required autocomplete="off">
@@ -632,24 +635,40 @@ if(!CSS.supports("field-sizing","content")){
   if(entry.contentRect.width!==lastWidth){lastWidth=entry.contentRect.width;scheduleFit()}
  }).observe($("compose"));
 }
+const chatShell=document.querySelector("main");
+let viewportFrame=0,settleViewport=null;
 function sizeChatViewport(){
- const vv=window.visualViewport,main=document.querySelector("main");
- if(!vv)return;
- const adjust=vv.scale===1&&!$("chat").hidden;
- const keyboard=adjust&&window.innerHeight-vv.height>100;
- main.classList.toggle("keyboard-up",keyboard);
- if(adjust){
-  main.style.setProperty("--chat-height",vv.height+"px");
-  main.style.setProperty("--chat-top",vv.offsetTop+"px");
- }else main.style.removeProperty("--chat-height");
+ const vv=window.visualViewport;
+ if($("chat").hidden||!vv||Math.abs(vv.scale-1)>.02){
+  chatShell.classList.remove("keyboard-up");
+  chatShell.style.removeProperty("--chat-page-top");
+  chatShell.style.removeProperty("--chat-height");
+  return;
+ }
+ // Some keyboard transitions report a transient empty viewport. Retain the
+ // last usable rectangle until the next resize, scroll, or settled focus event.
+ if(!Number.isFinite(vv.height)||vv.height<80||!Number.isFinite(vv.pageTop))return;
+ const height=Math.round(vv.height)+"px",top=Math.max(0,Math.round(vv.pageTop))+"px";
+ if(chatShell.style.getPropertyValue("--chat-height")!==height)chatShell.style.setProperty("--chat-height",height);
+ if(chatShell.style.getPropertyValue("--chat-page-top")!==top)chatShell.style.setProperty("--chat-page-top",top);
+ chatShell.classList.toggle("keyboard-up",window.innerHeight-vv.height>100);
 }
-let viewportFrame=0;
 function scheduleChatViewport(){
  if(viewportFrame||$("chat").hidden)return;
  viewportFrame=requestAnimationFrame(()=>{viewportFrame=0;sizeChatViewport()});
 }
+function settleChatViewport(){
+ scheduleChatViewport();
+ clearTimeout(settleViewport);
+ settleViewport=setTimeout(scheduleChatViewport,350);
+}
 window.visualViewport?.addEventListener("resize",scheduleChatViewport,{passive:true});
 window.visualViewport?.addEventListener("scroll",scheduleChatViewport,{passive:true});
+window.addEventListener("resize",scheduleChatViewport,{passive:true});
+window.addEventListener("scroll",scheduleChatViewport,{passive:true});
+window.addEventListener("pageshow",settleChatViewport);
+$("question").addEventListener("focus",settleChatViewport);
+$("question").addEventListener("blur",settleChatViewport);
 new MutationObserver(sizeChatViewport).observe($("chat"),{attributes:true,attributeFilter:["hidden"]});
 function findBubble(id,me){
  return id?thread.querySelector('.bubble'+(me?'.me':':not(.me)')+'[data-turn-id="'+CSS.escape(id)+'"]'):null;

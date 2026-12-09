@@ -2,7 +2,9 @@
 
 ## Ask Flo on iPhone · December 8, 2026
 
-Build `2026.12.08.3` uses the installed manifest start URL `/flow-demo/flo-next/?home=2`. Keep `flo-preview/` and `flo-next/` in sync, including the versioned chat-media script. Settings displays the build. Launch navigation revalidates HTML with the network. A suspended iPhone window can resume an older document until it is closed and reopened.
+Build `2026.12.08.4` uses the installed manifest start URL `/flow-demo/flo-next/?home=2`. Keep `flo-preview/` and `flo-next/` in sync, including the versioned chat-media script. Settings displays the build. Launch navigation revalidates HTML with the network. A suspended iPhone window can resume an older document until it is closed and reopened.
+
+The Ask Flo shell stays in document coordinates when the phone keyboard opens. Its height and top follow the visible viewport. The mobile chat regression exercises keyboard pan, resize and dismissal.
 
 Today displays the prepared morning brief as a Flo bubble. Discuss with Flo opens a quoted draft. Loading or refreshing a brief does not insert a message into Ask Flo. Drafts save after a pause in typing, on blur, and when the page is hidden.
 
