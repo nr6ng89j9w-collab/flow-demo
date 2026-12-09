@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.08.2">
+<meta name="flo-release" content="2026.12.08.3">
 <meta name="theme-color" content="#272228">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="../app/flo-icon-brand-180.png">
@@ -256,7 +256,7 @@ main.chat-open #messages{width:100%;flex:1;min-height:0;padding:18px 6px;gap:12p
 #chat #compose{padding:5px 0 8px;margin:0}
 #chat .composer{grid-template-columns:minmax(0,1fr) 44px;gap:4px;padding:2px 3px 2px 14px;border-color:#d8d1d6;box-shadow:0 1px 3px #29112309}
 #chat .composer:focus-within{border-color:#ad7598;box-shadow:0 0 0 2px #f8deee}
-#chat .composer textarea{field-sizing:fixed;min-height:44px;max-height:min(8.6rem,26dvh);padding:10px 0;font-size:max(16px,1.0625rem);line-height:1.4}
+#chat .composer textarea{field-sizing:content;min-height:44px;max-height:min(8.6rem,26dvh);padding:10px 0;font-size:max(16px,1.0625rem);line-height:1.4}
 #chat .composer textarea::placeholder{color:#817680}
 #chat #send{width:44px;height:44px;background:transparent;color:white;position:relative;isolation:isolate}
 #chat #send::before{content:"";position:absolute;inset:4px;background:#221f22;border-radius:50%;z-index:-1}
@@ -438,6 +438,10 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
  .flo-brief,.flo-paper,.flo-details,.reply-table th,.reply-table td,.task-link,#discussBrief,.draft-card select,#quotedBar{border-color:var(--chat-edge)}
  .reply-table th{background:var(--chat-wash);color:var(--chat-ink)}
 }
+#todayView #discussBrief{width:fit-content;max-width:100%;background:var(--chat-flo);color:var(--chat-ink);border:0;border-radius:20px 20px 20px 5px;padding:13px 16px;box-shadow:none}
+#todayView #discussBrief:disabled{opacity:1}
+#briefBody .reply-paragraph{margin:0}
+#briefBody .reply-paragraph+.reply-paragraph{margin-top:.65em}
 </style></head><body><main>
 <header class="flo-header"><div class="flo-masthead"><div class="flo-mark"><svg viewBox="0 0 489 860" role="img" aria-label="Flo."><path fill="#171717" fill-rule="evenodd" d="M484 477L478 473L469 475L459 485L459 492L471 494L478 491L484 484ZM272 454L280 471L293 483L311 488L326 485L344 473L359 450L382 451L404 445L431 430L462 401L467 392L466 387L460 382L455 382L433 404L412 420L387 431L368 433L364 431L364 384L357 362L349 352L343 349L332 348L326 350L315 359L308 370L303 370L295 375L279 394L270 421ZM304 392L309 410L318 425L341 443L335 454L325 464L315 469L305 468L300 465L294 458L289 445L288 428L291 413ZM334 367L340 370L345 383L345 423L332 412L324 395L326 377ZM202 122L192 122L180 131L168 149L154 179L127 261L101 367L92 370L49 373L43 380L44 387L49 391L94 388L95 391L54 567L14 765L4 832L5 849L11 855L18 855L24 850L33 829L32 822L25 817L33 765L69 586L114 389L116 386L188 378L194 372L194 366L189 360L121 367L120 364L126 341L159 286L182 240L200 196L211 153L210 132ZM191 149L189 167L181 193L167 228L146 270L145 266L163 208L177 173ZM341 4L331 5L323 11L312 26L298 54L273 125L251 208L199 430L159 624L145 712L146 732L154 738L165 732L174 711L172 703L166 699L180 614L217 435L266 225L292 183L321 127L347 58L352 20L349 10ZM332 31L328 56L318 86L287 152L287 144L305 87L319 53Z"/></svg></div><span class="flo-tagline">Flow · Logistics · Organization</span><button type="button" id="settingsButton" class="flo-build" hidden>Settings</button></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
 <section id="login" class="panel">
@@ -462,7 +466,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 <h2>ClassPass</h2><div id="studioChannel" aria-live="polite"></div>
 <button class="quiet" id="refreshStudio">Refresh studio health</button></section>
 <section id="payrollView" class="work-view" hidden=""><div class="flo-ask-heading"><h1>Payroll</h1></div><div id="payrollAccessNote" class="flo-paper" hidden="">Payroll is available to the studio owner and development collaborator for local review.</div><div id="payrollWork" hidden=""><div id="payrollImport" class="flo-paper"><h2>Prepare payroll</h2><p>Choose an Arketa payroll report to review instructor payments.</p><label for="payFile">Payroll report (.xlsx or .csv)</label><input id="payFile" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><button id="payOpenFile" type="button" disabled="">Open report</button><p id="payFileName" class="caption" role="status"></p><button type="button" id="paySample" class="flo-link" hidden="">Try a sample</button><p class="caption">Your report stays on this device for this session. It is not uploaded or sent to AI.</p><p id="payImportStatus" role="status" class="caption"></p></div><div id="payMap" class="flo-paper" hidden=""><h2>Report opened, but needs setup</h2><p>Flo can read this file, but could not confidently identify the final instructor payments. No checks have been prepared.</p><p class="caption" id="payMapStatus" role="status"></p><button type="button" id="payChooseAnother" class="secondary">Choose another report</button><details id="payManualOptions" class="flo-details"><summary>Advanced import setup</summary><p>Only use this if you know which fields contain the final compensation totals.</p><label for="paySheet">Summary sheet</label><select id="paySheet"></select><label for="payHeaderRow">Header row number</label><input id="payHeaderRow" type="number" min="1" max="50" step="1" value="1"><div class="flo-quick-actions"><div><label for="payNameColumn">Instructor</label><select id="payNameColumn"></select></div><div><label for="payAmountColumn">Final pay amount</label><select id="payAmountColumn"></select></div></div><div class="flo-quick-actions"><div><label for="payStart">Period starts</label><input type="date" id="payStart"></div><div><label for="payEnd">Period ends</label><input type="date" id="payEnd"></div></div><label for="payExpected">Arketa's report total ($)</label><input id="payExpected" inputmode="decimal" placeholder="0.00" autocomplete="off"><label class="studio-toggle"><input id="payFinalConfirm" type="checkbox"><span>I selected final compensation totals, including adjustments, and excluded session detail.</span></label><button id="payReview" type="button">Review payroll</button></details></div><div id="payReviewPanel" hidden=""><div class="flo-brief"><div class="eyebrow" id="payReviewPeriod"></div><h2 class="pay-total" id="payReviewTotal"></h2><p id="payReviewCount"></p><p class="caption" id="payReconcile"></p></div><div class="flo-paper" id="payReviewRows"></div><div class="flo-paper" id="payReviewDates" hidden=""><h3>Pay period</h3><p id="payReviewRange" class="pay-period-range" hidden=""></p><div id="payReviewDateFields"><p class="caption">Confirm the dates from the report.</p><div class="pay-date-fields"><div><label for="payReviewStart">Starts</label><input type="date" id="payReviewStart"></div><div><label for="payReviewEnd">Ends</label><input type="date" id="payReviewEnd"></div></div></div></div><label class="studio-toggle"><input id="payApproveConfirm" type="checkbox"><span>I checked these amounts against the original report.</span></label><button type="button" id="payApprove" disabled="">Approve print proof</button><p class="caption">Pilot: unsigned, non-negotiable proof only. Actual check stock, tax treatment, payment history and remote printer are not verified.</p><button type="button" id="payStartOver" class="flo-link">Start over</button></div><div id="payApprovedPanel" class="flo-paper" hidden=""><h2>Ready to print</h2><p id="payApprovedText"></p><div id="payProofPreview" class="pay-proof-preview"></div><button id="payPrint" type="button">Share / print PDF</button><button id="paySavePDF" type="button" class="secondary">Save PDF</button><p class="caption">Choose Print in the iPhone share menu. If it isn't available, save the PDF to Files, open it, then tap Share → Print. Plain paper proof only; no payment is made.</p><button id="payBack" type="button" class="flo-link">Back to review</button></div><p id="payActionStatus" role="status" class="caption"></p></div></section><div id="payrollPrintProof" hidden></div>
-<section id="settingsView" hidden><div id="settingsHome"><h1>Settings</h1><section class="prefs"><h2>Assistant</h2><div id="assistantControls"></div></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.08.2</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
+<section id="settingsView" hidden><div id="settingsHome"><h1>Settings</h1><section class="prefs"><h2>Assistant</h2><div id="assistantControls"></div></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.08.3</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
 <section class="prefs"><h2>Connections</h2><div><details id="icloudSetup"><summary>iCloud <small id="icloudBadge">Check connection</small></summary><div class="pref-detail"><strong>Home calendar and Mail</strong>
 <p>Connect your Home calendar and iCloud Mail. You choose whether Flo can review recent inbox messages and suggest events.</p>
 <form id="icloudForm"><label for="appleAddress">Apple Account email</label><input type="email" id="appleAddress" required autocomplete="off">
@@ -610,18 +614,24 @@ function scrollReply(){
 thread.addEventListener("scroll",updateThreadPosition,{passive:true});
 $("latestMessage").onclick=followLatest;
 new ResizeObserver(()=>{if(followingThread)scrollReply();else updateThreadPosition()}).observe(thread);
-function fitComposer(){
+// Current iPhones can grow the field with CSS, without measuring the page on input.
+if(!CSS.supports("field-sizing","content")){
  const field=$("question");
- if(!field.clientWidth)return;
- field.style.height="auto";
- field.style.height=Math.max(44,field.scrollHeight)+"px";
+ let frame=0,lastWidth=0;
+ const scheduleFit=()=>{
+  if(frame)return;
+  frame=requestAnimationFrame(()=>{
+   frame=0;
+   if(!field.clientWidth)return;
+   field.style.height="auto";
+   field.style.height=Math.max(44,field.scrollHeight)+"px";
+  });
+ };
+ field.addEventListener("input",scheduleFit);
+ new ResizeObserver(([entry])=>{
+  if(entry.contentRect.width!==lastWidth){lastWidth=entry.contentRect.width;scheduleFit()}
+ }).observe($("compose"));
 }
-$("question").addEventListener("input",fitComposer);
-new ResizeObserver(entries=>{
- const width=entries[0].contentRect.width;
- if(width!==lastComposerWidth){lastComposerWidth=width;requestAnimationFrame(fitComposer)}
-}).observe($("compose"));
-let lastComposerWidth=0;
 function sizeChatViewport(){
  const vv=window.visualViewport,main=document.querySelector("main");
  if(!vv)return;
@@ -633,8 +643,13 @@ function sizeChatViewport(){
   main.style.setProperty("--chat-top",vv.offsetTop+"px");
  }else main.style.removeProperty("--chat-height");
 }
-window.visualViewport?.addEventListener("resize",sizeChatViewport);
-window.visualViewport?.addEventListener("scroll",sizeChatViewport);
+let viewportFrame=0;
+function scheduleChatViewport(){
+ if(viewportFrame||$("chat").hidden)return;
+ viewportFrame=requestAnimationFrame(()=>{viewportFrame=0;sizeChatViewport()});
+}
+window.visualViewport?.addEventListener("resize",scheduleChatViewport,{passive:true});
+window.visualViewport?.addEventListener("scroll",scheduleChatViewport,{passive:true});
 new MutationObserver(sizeChatViewport).observe($("chat"),{attributes:true,attributeFilter:["hidden"]});
 function findBubble(id,me){
  return id?thread.querySelector('.bubble'+(me?'.me':':not(.me)')+'[data-turn-id="'+CSS.escape(id)+'"]'):null;
@@ -1168,7 +1183,18 @@ function proposeAssignment(intent,t=null,proposalId=null){
 const chatLifetime=24*60*60*1000;
 let outbox=[],outboxTimer=null,restoringChat=false;
 const stateKey=()=>"flo-chat-session:"+session.user.id;
+let draftSaveTimer=null;
+function scheduleDraftSave(){
+ if(!session||restoringChat)return;
+ clearTimeout(draftSaveTimer);
+ draftSaveTimer=setTimeout(saveChatState,250);
+}
+function flushDraft(){if(draftSaveTimer!==null)saveChatState()}
+window.addEventListener("pagehide",flushDraft);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)flushDraft()});
+$("question").addEventListener("blur",flushDraft);
 function saveChatState(){
+ clearTimeout(draftSaveTimer);draftSaveTimer=null;
  if(!session||restoringChat)return;
  try{
   const draft=$("question").value;
@@ -1207,6 +1233,7 @@ function restoreChat(){
  }finally{restoringChat=false}
 }
 function discardChatState(){
+ clearTimeout(draftSaveTimer);draftSaveTimer=null;
  floMedia.reset(true);
  if(session)try{sessionStorage.removeItem(stateKey())}catch{}
  clearTimeout(outboxTimer);outbox=[];
@@ -1220,9 +1247,13 @@ function updateDelivery(id,note){
  label.textContent=note;el.dataset.delivery=note;
 }
 function chatStatus(text,state="idle"){$("status").dataset.state=state;setStatus(text)}
+function updateSendButton(){
+ const send=$("send"),disabled=floMedia.busy||(!floMedia.stage.length&&!$("question").value.trim());
+ if(send.disabled!==disabled)send.disabled=disabled;
+}
 function setBusy(){
  $("question").disabled=false;
- $("send").disabled=floMedia.busy||(!floMedia.stage.length&&!$("question").value.trim());
+ updateSendButton();
  const interrupted=!!active&&(missing||["review","rejected","upload_failed"].includes(active.stage));
  $("check").hidden=!interrupted;
  $("dismiss").hidden=!interrupted;
@@ -1287,9 +1318,9 @@ async function api(body,endpoint="flo-next-user"){
 }
 // The server restores its own delivered replies, and the browser refers to them
 // by opaque turn IDs. No private chat contents or session tokens in local storage.
-let morningPending=null,morningShown=null,morningRequest=0,morningTimer=null,morningBusy=false;
+let morningPending=null,morningRequest=0,morningTimer=null,morningBusy=false;
 function resetMorning(){
- clearTimeout(morningTimer);morningRequest++;morningShown=null;morningPending=null;morningBusy=false;
+ clearTimeout(morningTimer);morningRequest++;morningPending=null;morningBusy=false;
  $("morningStatus").textContent="";$("morningCancel").hidden=true;
  $("morningTest").disabled=false;$("morningSchedule").disabled=false;
 }
@@ -1316,12 +1347,9 @@ async function morning(action="list"){
   const localDate=t=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(t));
   const ready=r.data.find(row=>row.state==="prepared"&&row.result?.answer&&localDate(row.run_at)===localDate(Date.now()));
   showBrief(ready,pending?"Your update is being prepared.":latest?.state==="failed"?"Flo couldn’t finish this update.":"Your morning update hasn’t been prepared yet.");
-  if(ready&&morningShown!==ready.job_id){
-   morningShown=ready.job_id;bubble("Morning studio update · "+new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",timeZone:"America/Chicago"}).format(new Date(ready.run_at))+"\n\n"+ready.result.answer,false,ready.job_id);void refreshReactions([ready.job_id]);
-  }
   const when=pending?new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",weekday:"short",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(new Date(pending.run_at)):"";
   $("morningStatus").textContent=pending?(pending.state==="running"?"Flo is preparing your update.":"Scheduled for "+when+". You can close Flo.") :
-   latest?.state==="failed"?"Flo couldn’t verify this update. You can try again.":latest?.state==="canceled"?"Preparation canceled.":ready?"Today’s update is in chat.":"";
+   latest?.state==="failed"?"Flo couldn’t verify this update. You can try again.":latest?.state==="canceled"?"Preparation canceled.":ready?"Your morning brief is ready on Today.":"";
   if(pending)morningTimer=setTimeout(()=>morning(),30000);
  }catch{if(current())showBrief(null,"Couldn’t load your morning brief. Reopen Today to try again.");if(current())$("morningStatus").textContent="Couldn’t confirm the update status. Tap Check to refresh."}
  finally{if(current()){morningBusy=false;$("morningTest").disabled=!!morningPending;$("morningSchedule").disabled=!!morningPending;$("morningCancel").hidden=!morningPending;$("morningCancel").disabled=false;}}
@@ -1699,7 +1727,7 @@ field.addEventListener("input",event=>{
   const prior=softReturn;softReturn=null;
   if(!event.isComposing&&["insertLineBreak","insertParagraph"].includes(event.inputType)){field.value=prior.value;sendFromKeyboard()}
  }
- setBusy();saveChatState();
+ updateSendButton();scheduleDraftSave();
 });
 $("compose").addEventListener("submit",e=>{
  e.preventDefault();const draft=field.value.trim(),quote=selectedReply;

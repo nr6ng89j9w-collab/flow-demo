@@ -2,7 +2,9 @@
 
 ## Ask Flo on iPhone · December 8, 2026
 
-Build `2026.12.08.2` uses the installed manifest start URL `/flow-demo/flo-next/?home=2`. Keep `flo-preview/` and `flo-next/` in sync, including the versioned chat-media script. Settings displays the build. Launch navigation revalidates HTML with the network. A suspended iPhone window can resume an older document until it is closed and reopened.
+Build `2026.12.08.3` uses the installed manifest start URL `/flow-demo/flo-next/?home=2`. Keep `flo-preview/` and `flo-next/` in sync, including the versioned chat-media script. Settings displays the build. Launch navigation revalidates HTML with the network. A suspended iPhone window can resume an older document until it is closed and reopened.
+
+Today displays the prepared morning brief as a Flo bubble. Discuss with Flo opens a quoted draft. Loading or refreshing a brief does not insert a message into Ask Flo. Drafts save after a pause in typing, on blur, and when the page is hidden.
 
 The composer stages photos and PDFs before sending. Private files travel with their turn and follow the chat’s 24-hour retention. The current limits are three files per message and 4 MiB per transmitted file. The model may return a structured thumbs-up on the current user message. A pending Home event uses the existing approval and receipt path. Sending a message or retrying an upload retains its original turn UUID.
 

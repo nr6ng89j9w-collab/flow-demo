@@ -4,6 +4,7 @@ run python flo-next/tests/chat_browser.py. All backend traffic is simulated.
 
 import argparse
 import asyncio
+from datetime import datetime, timezone
 from pathlib import Path
 from uuid import UUID
 
@@ -77,7 +78,9 @@ class Backend:
                 for k in self.seen[-4:]
             ]}
         elif "morning_brief" in request.url:
-            payload = []
+            payload = [{"job_id": "7d01e442-9629-4085-9b58-58e9f91cfa1b", "state": "prepared",
+                        "run_at": datetime.now(timezone.utc).isoformat(),
+                        "result": {"answer": "Your morning fixture is ready."}}]
         elif "reminders" in request.url:
             payload = {"reminders": []}
         await route.fulfill(status=status, json=payload, headers={
@@ -141,6 +144,38 @@ async def run(browser, device):
     try:
         await page.goto(APP + "flo-next/?home=2")
         await login()
+        await page.locator("[data-flo-tab=today]").click()
+        await expect(page.locator("#briefBody")).to_have_text("Your morning fixture is ready.")
+        await page.locator("#discussBrief").click()
+        await expect(page.locator("#quotedText")).to_contain_text("Your morning fixture")
+        await expect(page.locator("#messages .bubble")).to_have_count(0)
+        await page.locator("#quotedBar button").click()
+        # Exercise the input path with a long thread. Draft storage should be
+        # deferred during a burst of typing and flushed immediately on blur.
+        stats = await field.evaluate("""field => {
+          const thread=document.getElementById('messages'),rows=[];
+          for(let i=0;i<200;i++){
+            const p=document.createElement('div');p.className='bubble';p.textContent='Earlier message '+i;
+            rows.push(p);
+          }
+          thread.append(...rows);
+          let writes=0, reads=0;
+          const put=Storage.prototype.setItem,get=Storage.prototype.getItem;
+          Storage.prototype.setItem=function(...args){writes++;return put.apply(this,args)};
+          Storage.prototype.getItem=function(...args){reads++;return get.apply(this,args)};
+          try {
+            field.focus();writes=0;reads=0;
+            for(const ch of 'Morning thoughts'){field.value+=ch;field.dispatchEvent(new Event('input'))}
+            const keys=[reads,writes];
+            field.blur();
+            const draft=JSON.parse(get.call(sessionStorage,'flo-chat-session:'+session.user.id)).draft;
+            return {keys,draft};
+          } finally {
+            Storage.prototype.getItem=get;Storage.prototype.setItem=put;
+            rows.forEach(p=>p.remove());
+          }
+        }""")
+        assert stats == {"keys": [0, 0], "draft": "Morning thoughts"}, stats
         await send("Uncertain receipt")
         original = await wait_for_submission("Uncertain receipt")
         await page.reload()
