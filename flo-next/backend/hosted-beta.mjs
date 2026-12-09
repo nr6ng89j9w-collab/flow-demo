@@ -12,6 +12,8 @@ const statusFor=e=>{
  if(code==="not_authorized"||code==="background_not_authorized"||code==="memory_not_authorized")return [403,"This beta account is not authorized."];
  if(["invalid_request","invalid_history","invalid_turn","invalid_turn_key","invalid_json","body_too_large","unsupported_route","background_not_allowed","invalid_memory_request"].includes(code))return [400,"That request could not be accepted."];
  if(["memory_context_changed","memory_note_conflict","memory_limit"].includes(code))return [409,"Memory changed or its limit was reached. Refresh saved notes."];
+ if(code==="invalid_media"||code==="media_missing"||code==="media_expired")return [400,"That attachment is unavailable. Please attach it again."];
+ if(code==="media_conflict")return [409,"The saved attachments differ from this request."];
  if(code==="history_unavailable")return [409,"Earlier conversation is no longer available. Send your question again."];
  if(code==="retention_limit")return [409,"You’ve reached the beta limit of 96 requests in 24 hours. Try again as older requests expire."];
  if(code==="active_limit")return [409,"Two requests are still running. Try again when one finishes."];
@@ -84,11 +86,11 @@ export function makeBetaHandlers({service,clientOrigin,workerKey,waitUntil,kick=
    if(exact(body,["action"])&&body.action==="history"){
     return json({turns:await service.history(token)},200,cors);
    }
-   if(exact(body,["action","turnId","question","history"])||exact(body,["action","turnId","question","history","historyRefs"])){
-    if(body.action!=="submit")throw Error("unsupported_route");
+   const submitKeys=["action","turnId","question","history"];
+   if(body?.action==="submit"&&exact(body,[...submitKeys,...["historyRefs","attachmentIds"].filter(k=>Object.hasOwn(body,k))])){
     // A single durable path for this beta, even while the chat is open. Explicit beta
     // background consent is checked by the service and database gate.
-    const result=await service.submit(token,{turnId:body.turnId,question:body.question,history:body.history,background:true,...(Object.hasOwn(body,"historyRefs")?{historyRefs:body.historyRefs}:{})});
+    const result=await service.submit(token,{turnId:body.turnId,question:body.question,history:body.history,background:true,...(Object.hasOwn(body,"attachmentIds")?{attachmentIds:body.attachmentIds}:{}),...(Object.hasOwn(body,"historyRefs")?{historyRefs:body.historyRefs}:{})});
     if(result?.state!=="accepted"||result.turnId!==body.turnId||!["queued","running","complete","failed"].includes(result.jobState))throw Error("invalid_receipt");
     if(result.jobState==="queued"||result.jobState==="running"){
      // The database claim has committed before acceptance. A scheduled worker also recovers
@@ -102,7 +104,7 @@ export function makeBetaHandlers({service,clientOrigin,workerKey,waitUntil,kick=
     const result=await service.get(token,body.turnId);
     if(result===null)return json({error:"Request not found or no longer available."},404,cors);
     // Never return account IDs, stored context, leases or provider credentials.
-    return json({turnId:body.turnId,state:result.state,result:result.result??null,failure:result.failure??null,seen:result.seen===true},200,cors);
+    return json({turnId:body.turnId,state:result.state,...(typeof result.question==="string"?{question:result.question}:{}),...(Array.isArray(result.attachments)?{attachments:result.attachments}:{}),result:result.result??null,failure:result.failure??null,seen:result.seen===true},200,cors);
    }
    if(body.action==="acknowledge"){
     const acknowledged=await service.acknowledge(token,body.turnId);

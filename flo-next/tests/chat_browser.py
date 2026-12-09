@@ -61,6 +61,16 @@ class Backend:
             if turn not in self.seen:
                 self.seen.append(turn)
             payload = {"acknowledged": True}
+        elif request.url.endswith("/flo_next_earlier_messages"):
+            older = self.seen[:self.seen.index(data["p_before"])]
+            rows = [] if data["p_probe"] else [{
+                "turnId": k, "question": self.jobs[k], "reactions": {"user": "❤️"},
+                "attachments": [{"id": "fc96f06f-ef4b-4bfc-9662-e0454f900133", "mime": "application/pdf",
+                                 "name": "Earlier schedule.pdf", "size": 1400}],
+                "result": {"answer": "Acknowledged", "drafts": [{"body": "Old draft", "title": "Invitation"}],
+                           "reaction": {"author": "flo", "target": "user", "turnId": k, "emoji": "👍"}},
+            } for k in older[-12:]]
+            payload = {"turns": rows, "hasMore": bool(older) if data["p_probe"] else len(older) > 12}
         elif action == "history":
             payload = {"turns": [
                 {"turnId": k, "question": self.jobs[k], "result": {"answer": "Reply to " + self.jobs[k]}}
@@ -180,6 +190,19 @@ async def run(browser, device):
         await expect(page.locator(f'.bubble.me[data-turn-id="{rejected}"]')).to_have_count(1)
         assert len({UUID(k) for k in backend.jobs}) == 5
         assert len(backend.submissions) == 6
+        await page.reload()
+        await login()
+        await expect(page.locator(".me")).to_have_count(4)
+        await page.get_by_role("button", name="Earlier messages", exact=True).click()
+        restored = page.locator(f'.bubble.me[data-turn-id="{original}"]')
+        await expect(restored).to_have_count(1)
+        await expect(restored.locator("[data-author]")).to_have_count(2)
+        await expect(restored.get_by_role("button", name="Preview Earlier schedule.pdf")).to_have_count(1)
+        await expect(page.locator(".draft-card textarea")).to_have_value("Old draft")
+        await expect(page.locator("#earlierMessages")).to_have_count(0)
+        await send("After looking back")
+        await wait_for_submission("After looking back")
+        assert backend.submissions[-1]["historyRefs"] == [first, second, third, rejected]
         assert not errors, errors
     finally:
         await ctx.close()
@@ -196,7 +219,7 @@ async def main():
             await run(browser, playwright.devices["iPhone 14"])
         finally:
             await browser.close()
-    print("Passed mobile chat queue, recovery, contextual approval, and retry checks.")
+    print("Passed mobile chat queue, recovery, contextual approval, retry, and earlier-history checks.")
 
 
 if __name__ == "__main__":

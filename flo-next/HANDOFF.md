@@ -1,5 +1,13 @@
 # Flo Next — development handoff
 
+## Ask Flo on iPhone · December 8, 2026
+
+Build `2026.12.08.2` uses the installed manifest start URL `/flow-demo/flo-next/?home=2`. Keep `flo-preview/` and `flo-next/` in sync, including the versioned chat-media script. Settings displays the build. Launch navigation revalidates HTML with the network. A suspended iPhone window can resume an older document until it is closed and reopened.
+
+The composer stages photos and PDFs before sending. Private files travel with their turn and follow the chat’s 24-hour retention. The current limits are three files per message and 4 MiB per transmitted file. The model may return a structured thumbs-up on the current user message. A pending Home event uses the existing approval and receipt path. Sending a message or retrying an upload retains its original turn UUID.
+
+Run `flo-next/tests/chat_browser.py` and `flo-next/tests/chat_media_browser.py` for the phone-sized browser scenarios. The Ask Flo conversation checks workflow uses synthetic fixtures to verify actual model reading and reaction selection. A physical phone is still required to verify the system pickers, keyboard, Home Screen relaunch and Apple push delivery.
+
 ## Account ownership and rollout · December 8, 2026
 
 Chad owns the private beta login. Use Chad’s calendar, email, phone and notification permissions for personal integration tests. Devon’s instructor schedule comes from studio data and can be used as a beta test case. A studio instructor name does not identify the personal calendar or mailbox owner.

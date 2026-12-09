@@ -66,7 +66,7 @@ function hydrateContext(rows,question){
  return pairs.flat();
 }
 function browserInput(body){
- if(!exact(body,["turnId","question","history","background","historyRefs"])||!turnKey(body.turnId)||typeof body.question!=="string"||
+ if(!exact(body,["turnId","question","history","background","historyRefs","attachmentIds"])||!turnKey(body.turnId)||typeof body.question!=="string"||
   !body.question.trim()||body.question.length>2000||typeof body.background!=="boolean")throw Error("invalid_request");
  // Old clients may send user-authored context only. New clients send opaque
  // references to completed, acknowledged results, reconstructed by the server.
@@ -75,7 +75,9 @@ function browserInput(body){
  history.reduce((n,x)=>n+x.content.length,body.question.length)>10000)throw Error("invalid_history");
  const refs=Object.hasOwn(body,"historyRefs")?historyRefs(body.historyRefs,body.turnId):null;
  if(refs!==null&&history.length)throw Error("invalid_history");
- return {turnId:body.turnId,question:body.question,history:history.map(x=>({role:"user",content:x.content})),background:body.background,historyRefs:refs};
+ const ids=Object.hasOwn(body,"attachmentIds")?body.attachmentIds:[];
+ if(!Array.isArray(ids)||ids.length>3||!ids.every(uuid)||new Set(ids).size!==ids.length||ids.length&&!body.background)throw Error("invalid_request");
+ return {attachmentIds:ids,turnId:body.turnId,question:body.question,history:history.map(x=>({role:"user",content:x.content})),background:body.background,historyRefs:refs};
 }
 // Supabase Auth user endpoint is checked server-to-server, never trust a decoded JWT or user_metadata.
 export function makeSupabaseAuthenticator({projectUrl,publishableKey,request=fetch,timeout=ms=>AbortSignal.timeout(ms)}){
@@ -90,7 +92,7 @@ export function makeSupabaseAuthenticator({projectUrl,publishableKey,request=fet
   return uuid(user?.id)&&user.email_confirmed_at&&!user.is_anonymous?{accountId:user.id}:null;
  };
 }
-export function makeStudioService({query,authenticate,credentialFor,model,sendNotification,personal,request=fetch,clock=Date.now,timeout=ms=>AbortSignal.timeout(ms)}){
+export function makeStudioService({query,authenticate,credentialFor,model,sendNotification,personal,media=null,request=fetch,clock=Date.now,timeout=ms=>AbortSignal.timeout(ms)}){
  if([query,authenticate,credentialFor,model,sendNotification].some(fn=>typeof fn!=="function"))throw Error("invalid_service_config");
  const one=async(sql,args)=>{
   const r=await query(sql,args);
@@ -191,6 +193,7 @@ export function makeStudioService({query,authenticate,credentialFor,model,sendNo
  // Public-facing methods: identity checked at each request; no server internals exposed.
  async function submit(token,body){
   const accountId=await identity(token),input=browserInput(body),g=narrowGate(await gate(accountId),accountId);
+  if(input.attachmentIds.length&&!media)throw Error("media_unavailable");
   if(!g||input.background&&!g.permissions.background||g.permissions.sources.memory&&!input.background)throw denied();
   if(g.permissions.sources.memory&&input.history.length)throw Error("history_unavailable");
   // Verify this account is configured for the studio before accepting a durable job.
@@ -203,14 +206,20 @@ export function makeStudioService({query,authenticate,credentialFor,model,sendNo
   const current=async()=>narrowGate(await gate(accountId),accountId,g.epoch,g.revision);
   const authorize=async(a,t)=>a===accountId&&t===turnId?(await current())?.permissions??null:null;
   return submitTurn({turnId:input.turnId,question:input.question,history,background:input.background,accountId,style:[]},g.permissions,{clock,model,authorize,...await activeTools(accountId),
-    read:reader(accountId,turnId,current),claim:turn=>one("select flo_next_stage.claim_context_turn($1::uuid,$2::text,$3::bigint,$4::jsonb) as value",[accountId,turnId,g.epoch,JSON.stringify({revision:g.revision,payload:turn})])});
+    read:reader(accountId,turnId,current),claim:turn=>media?media.claim(accountId,turnId,g.epoch,{revision:g.revision,payload:turn},input.attachmentIds,input.historyRefs??[]):one("select flo_next_stage.claim_context_turn($1::uuid,$2::text,$3::bigint,$4::jsonb) as value",[accountId,turnId,g.epoch,JSON.stringify({revision:g.revision,payload:turn})])});
  }
  async function history(token){
   const accountId=await identity(token),g=narrowGate(await gate(accountId),accountId);
   if(!g)throw denied();
   const rows=await recent(accountId,null);
   if(!narrowGate(await gate(accountId),accountId,g.epoch,g.revision))throw Error("history_unavailable");
-  return rows.map(x=>({turnId:x.turnId,question:x.question,result:{answer:x.result.answer,drafts:Array.isArray(x.result.drafts)?x.result.drafts:[],...(x.result.proposal&&!reconciledProposal(x)?{proposal:x.result.proposal}:{})},createdAt:x.createdAt}));
+  return Promise.all(rows.map(async x=>({
+   turnId:x.turnId,question:x.question,createdAt:x.createdAt,
+   ...(media?{attachments:await media.list(accountId,x.turnId)}:{}),
+   result:{answer:x.result.answer,drafts:Array.isArray(x.result.drafts)?x.result.drafts:[],
+    ...(x.result.reaction?.author==="flo"&&x.result.reaction.turnId===x.turnId?{reaction:x.result.reaction}:{}),
+    ...(x.result.proposal&&!reconciledProposal(x)?{proposal:x.result.proposal}:{})}
+  })));
  }
  // Management routes only. Model can read but cannot invoke these mutations.
  async function memoryList(token){
@@ -246,7 +255,9 @@ export function makeStudioService({query,authenticate,credentialFor,model,sendNo
  }
  async function get(token,turnId){
   const accountId=await identity(token);
-  return makeQueueStore({query,accountId}).get(key(accountId,turnId));
+  const row=await makeQueueStore({query,accountId}).get(key(accountId,turnId));
+  if(row?.state==="complete"&&media)row.attachments=await media.list(accountId,turnId);
+  return row;
  }
  async function acknowledge(token,turnId){
   const accountId=await identity(token);
@@ -257,7 +268,14 @@ export function makeStudioService({query,authenticate,credentialFor,model,sendNo
   const k=key(accountId,turnId),store=makeQueueStore({query,accountId});
   let leaseId=null;
   const current=async()=>leaseId?narrowGate(await leaseGate(accountId,turnId,leaseId),accountId):null;
-  return executeQueuedTurn(k,{clock,model,...await activeTools(accountId),
+  // The worker resolves retained bytes only after acquiring the account's lease.
+  let mediaPromise;
+  const workerModel=media?async request=>{
+   mediaPromise??=media.forWorker(accountId,turnId,leaseId);
+   const attachmentContext=await mediaPromise;
+   return model({...request,media:attachmentContext});
+  }:model;
+  return executeQueuedTurn(k,{clock,model:workerModel,...await activeTools(accountId),
    lease:async x=>{
     const l=await store.lease(x);
     if(l){if(!uuid(l.leaseId))throw Error("invalid_lease");leaseId=l.leaseId;}

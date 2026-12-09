@@ -288,6 +288,15 @@ function evidenceRecord(c,value){
     return {...base,status:value.status,summary:value.summary,facts:JSON.parse(raw),drafts:drafts.map(d=>({...d}))};
   }catch{return {...base,status:"unavailable",summary:"",facts:null,drafts:[]};}
 }
+function attachmentFailure(error) {
+  if (error?.message === "media_unreadable") {
+    return {...unavailable("media_unreadable"), answer:"I couldn’t read the attachment. Try an unlocked PDF or a fresh screenshot."};
+  }
+  if (error?.message === "media_expired" || error?.message === "media_missing") {
+    return {...unavailable("media_missing"), answer:"That attachment is no longer available in this chat. Please attach it again."};
+  }
+  return null;
+}
 const result=(status,answer,evidence=[],drafts=[])=>({status,answer,sources:evidence.map(({tool,window,status})=>({tool,window,status})),drafts});
 function permissionContext(turn,current){
   const p=snapshotPermissions(current);
@@ -340,7 +349,7 @@ export async function runTurn(turn,{model,read,authorize,clock=Date.now,toolAllo
     // A valid read of an unconfirmed instructor is a question for the user, not a data outage.
     // All other invalid plans continue to fail closed before any provider reads.
     if(["ambiguous_reminder_time","nonexistent_reminder_time","invalid_reminder_time"].includes(e?.message))return result("clarify","That time doesn’t work unambiguously. What exact date, time and time zone should I use?");
-    if(e?.message!=="instructor_identity_unverified")return unavailable("planning_failed");
+    if(e?.message!=="instructor_identity_unverified")return attachmentFailure(e) ?? unavailable("planning_failed");
     plan={kind:"clarify",answer:"Which instructor do you mean?",calls:[]};
   }
   if(plan.kind!=="read"){
@@ -400,7 +409,9 @@ export async function runTurn(turn,{model,read,authorize,clock=Date.now,toolAllo
       offered=documents.find(d=>d.id===response.offerDocument);
       if(offered)answer=answer.slice(0,2600)+"\n\nWant me to open Westminster’s “"+offered.label+"” and check the dates?";
     }
-  }catch{
+  }catch(error){
+    const fileIssue=attachmentFailure(error);
+    if(fileIssue)return fileIssue;
     // An explicit partial response from the requested tools, never another legacy workflow.
     proposal=null;if(promotion)drafts=[];answer=promotion?"I couldn’t finish that invite. Please try again.":"I couldn’t finish the full reply, but here’s what I verified:\n\n"+usable.map(e=>e.summary).join("\n\n");
   }

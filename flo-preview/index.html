@@ -2,8 +2,9 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="theme-color" content="#FFC2F9">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="flo-release" content="2026.12.08.2">
+<meta name="theme-color" content="#272228">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="../app/flo-icon-brand-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -274,7 +275,170 @@ main.chat-open #messages{width:100%;flex:1;min-height:0;padding:18px 6px;gap:12p
 #messageActions .action-row #reviseAction{font-size:.87rem}
 #messageActions .copy-note{margin:8px 0 0;font-size:.86rem;color:#673751}
 #messageActions .copy-note:empty{display:none}
-</style><script src="../flo-preview/payroll.js?v=1"></script></head><body><main>
+</style><script src="../flo-preview/payroll.js?v=1"></script><style>#mediaTray:not([hidden]),.sent-media{display:flex;flex-wrap:wrap;gap:7px}
+#attachmentAnnouncement{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#mediaTray:not([hidden]){padding:5px 6px 9px;max-height:145px;overflow:auto}
+#mediaIssues:not([hidden]){padding:5px 9px;font-size:.82rem}
+.media-issue{color:#7e344c;display:flex;align-items:center;gap:5px;overflow-wrap:anywhere;line-height:1.4}
+.media-issue span{flex:1}.media-dismiss{color:inherit;background:none;min-width:44px;min-height:44px;font-size:1.25rem}
+.sent-media{margin:0 0 .4rem;max-width:100%}.bubble:has(.message-body[hidden]) .sent-media{margin:0}
+.media-tile{position:relative;min-width:0}
+.media-open{display:flex;align-items:center;gap:9px;background:none;color:inherit;margin:0;border:0;text-align:left;padding:0;border-radius:13px;overflow:hidden}
+.photo-tile .media-open{background:#e7dce4;height:76px;width:76px}
+.photo-tile img{width:100%;height:100%;object-fit:cover;display:block}
+.file-tile{max-width:100%}.file-tile .media-open{background:rgba(255,255,255,.65);border:1px solid #ddc9d7;padding:8px 12px 8px 8px;max-width:100%;min-height:52px}
+.doc-mark{display:grid;place-content:center;height:37px;min-width:32px;flex:none;border-radius:6px 10px 6px 6px;color:#763953;background:#f6dce7;font-size:.66rem;font-weight:700;letter-spacing:.035em}
+.doc-meta{display:grid;min-width:0;line-height:1.3;max-width:16rem}.doc-meta strong{font-weight:600;font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.doc-meta small{color:#69505d;font-size:.75rem}
+.sent-media[data-count="1"] .photo-tile .media-open{width:min(52vw,240px);height:clamp(148px,43vw,205px)}
+.sent-media:not([data-count="1"]) .photo-tile .media-open{width:clamp(64px,17vw,96px);height:clamp(72px,20vw,108px)}
+.media-tile:has(.media-remove).file-tile .media-open{padding-right:44px}
+.photo-tile:has(.media-remove){padding:4px 9px 0 0}
+.media-remove{position:absolute;top:0;right:0;width:44px;min-height:44px;display:grid;place-items:start end;padding:3px;color:#fff;background:transparent;border-radius:0;font:700 20px/24px system-ui;isolation:isolate}
+.media-remove:before{position:absolute;right:2px;top:3px;width:23px;height:23px;border-radius:50%;background:#33262ce8;z-index:-1;content:""}
+.media-remove{padding-right:7px}
+#attachmentSheet,#mediaPreview{background:var(--chat-surface,#fff);color:var(--chat-ink,#251f23);border:1px solid var(--chat-edge,#e6dce2);box-shadow:0 8px 40px #33132625}
+#attachmentSheet::backdrop,#mediaPreview::backdrop{background:#25171f38}
+#attachmentSheet{position:fixed;inset:auto auto auto auto;margin:0;padding:7px;border-radius:20px;width:min(285px,calc(100vw - 28px));max-height:70dvh;overflow:auto}
+.picker-head{display:flex;align-items:center;justify-content:space-between;padding:1px 2px 1px 12px}.picker-head strong{font-size:.86rem;font-weight:600;color:var(--chat-muted,#695b64)}
+.picker-head button,#closeMediaPreview{color:var(--chat-accent,#813f68);background:none;min-height:44px;min-width:44px;padding:0 8px;font-weight:600}
+.picker-head button{font-size:1.4rem}
+.picker-surface>button{width:100%;background:none;color:inherit;padding:8px 12px;display:flex;align-items:center;gap:11px;min-height:46px;font-size:1rem;font-weight:500;border-radius:12px}
+.picker-surface>button:active{background:#f6e6f1}.picker-surface svg{width:22px;height:22px;stroke:#794164;stroke-width:1.6;fill:none;stroke-linejoin:round;stroke-linecap:round}
+#mediaPreview{padding:0;border-radius:20px;width:min(92vw,620px);max-height:88dvh;margin:auto;overflow:auto}
+.preview-bar{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:4px 10px 4px 16px;border-bottom:1px solid var(--chat-edge,#e6dce2)}
+#mediaPreviewTitle{font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mediaPreviewBody{display:grid;place-items:center;gap:8px;padding:14px;max-width:100%;min-height:100px}
+
+@media(prefers-color-scheme:dark){
+ .media-issue{color:#ffb5c5}.doc-meta small{color:#d9c2d3}
+ .file-tile .media-open{background:#342b33;color:#f9f1f7;border-color:#695767}
+ .picker-surface svg{stroke:#e4a9ce}.picker-surface>button:active{background:#40313d}
+}
+#mediaPreviewBody img{max-height:70dvh;max-width:100%;object-fit:contain}
+#mediaPreviewBody .doc-mark{margin-top:14px;height:52px;width:42px}.document-title{max-width:100%;overflow-wrap:anywhere;text-align:center;margin:4px 0}
+.open-document,.save-document{display:grid;place-content:center;min-height:44px;padding:0 16px;border-radius:24px;color:var(--chat-accent,#813f68);font-size:.95rem;font-weight:600}
+.open-document{background:#252125;color:#fff;text-decoration:none}.media-hint{font-size:.86rem;color:var(--chat-muted,#695b64)}
+</style>
+<style id="conversationTheme">
+/* Shared iPhone workspace surfaces and conversation controls. */
+:root {
+ --chat-ink:#211e23; --chat-muted:#6b626d; --chat-surface:#fff;
+ --chat-edge:#e5dfe5; --chat-accent:#8c376d; --chat-wash:#f8f4f7;
+ --chat-flo:#f0eff2; --chat-user:#f8cbea; --chat-nav:#fff;
+ --ink:var(--chat-ink); --muted:var(--chat-muted); --berry:var(--chat-accent);
+ --edge:var(--chat-edge); --wash:var(--chat-wash)
+}
+body,html,main,#compose{background:var(--chat-surface);color:var(--chat-ink)}
+main.chat-open{--page-gutter:clamp(14px,4vw,24px)}
+.flo-masthead{background:#272228;color:white;min-height:62px;padding:calc(6px + env(safe-area-inset-top)) 18px 6px}
+.flo-mark svg{height:45px;width:29px}.flo-mark path{fill:#f7c8ee}
+.flo-tagline{color:#eacfe4;font-size:.61rem;letter-spacing:.15em}
+.flo-masthead .flo-build{border-radius:999px;min-height:44px;background:#393039;color:#f7d8ef}
+#floNav{border-top:1px solid var(--chat-edge);padding:4px 4px max(3px,env(safe-area-inset-bottom));background:var(--chat-nav)}
+#floNav button{position:relative;min-height:48px;min-width:0;gap:1px;align-content:center;color:var(--chat-muted);font-size:.68rem;line-height:1.2;font-weight:550}
+#floNav{overflow-x:auto;scrollbar-width:none}
+#floNav button{flex:1 0 auto;min-width:max-content;padding-inline:3px}
+#floNav svg{width:43px;height:25px;padding:2px 10px;box-sizing:content-box;padding-inline:0;stroke-width:1.75}
+#floNav button[aria-current]{color:var(--chat-accent);font-weight:700}
+#floNav button[aria-current] svg{background:var(--chat-user);border-radius:999px}
+#studioView h2,#settingsView .prefs h2,#scheduleRows h3,#scheduleView h2:last-of-type,#todayAlerts h2{background:var(--chat-wash);color:var(--chat-accent);padding:.58em .8em;border-radius:10px}
+#startAsk{border-radius:16px;min-height:54px}
+#settingsView .prefs summary{list-style:none}
+#settingsView .prefs summary::-webkit-details-marker{display:none}
+#settingsView .prefs summary::before{content:"";display:inline-block;width:6px;height:6px;border-right:1.6px solid currentColor;border-top:1.6px solid currentColor;transform:rotate(45deg);margin-right:.65em;vertical-align:.1em}
+#settingsView .prefs details[open]>summary::before{transform:rotate(135deg)}
+#todayView h1,.work-view h1,#settingsView h1{font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:clamp(1.85rem,6vw,2.2rem);font-weight:720;letter-spacing:-.052em}
+#chat{--thread-muted:var(--chat-muted)}
+main:has(#chat:not([hidden])).chat-open .flo-header{display:none}
+main.chat-open #chat{margin-inline:calc(-1 * var(--page-gutter))}
+.chat-bar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) max(14px,var(--page-gutter)) 11px;background:#272228;color:#fff;border:0}
+.chat-bar #backToday,.chat-bar #chatSettings{position:static;align-self:center;border-radius:50%;display:grid;place-content:center;height:44px;width:44px;color:#f5dceF;background:transparent;padding:0;margin:0}
+.chat-bar #backToday{font-size:0;grid-column:1;grid-row:1}
+.chat-bar #backToday::before{content:"";width:11px;height:11px;transform:rotate(45deg);border-left:2px solid currentColor;border-bottom:2px solid currentColor}
+.chat-bar #chatSettings{grid-column:3;grid-row:1}
+.chat-bar #chatSettings:hover,.chat-bar #backToday:hover{background:#3e363d}
+.chat-bar .chat-contact{grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;gap:10px;min-width:0}
+.chat-avatar{width:43px;height:43px;object-fit:cover;border-radius:50%;flex:none}
+.chat-bar h1{color:#fff;margin:0;font-size:1.1rem;letter-spacing:-.028em;font-weight:700;line-height:1.18}
+.chat-contact span{display:block;color:#dfc5d8;font-size:.73rem;line-height:1.35}
+.chat-icon{width:21px;height:21px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:1.7;display:block}
+main.keyboard-up .chat-bar{padding-block:max(3px,env(safe-area-inset-top)) 3px}
+.thread-viewport{isolation:isolate;min-width:0;background:var(--chat-surface)}
+main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px;scrollbar-width:thin;overflow-anchor:auto}
+#earlierMessages{align-self:center;background:transparent;color:var(--chat-accent);font-family:inherit;font-size:.82rem;font-weight:600;line-height:1.3;min-height:44px;padding:8px 14px;margin:0 auto}
+#chatWelcome{display:none;position:absolute;inset:0;z-index:1;overflow:auto;padding:24px max(20px,7%);align-items:center;justify-content:safe center;flex-direction:column;text-align:center}
+.thread-viewport:has(#messages:empty) #chatWelcome{display:flex}
+.flo-wink{display:block;position:relative;flex:none;width:63px;height:63px;border-radius:50%;background:#f6a4df;border:1px solid #e388c9;color:#46263d;transform:rotate(-8deg)}
+.flo-wink::before,.flo-wink::after{content:"";position:absolute;top:34%;background:currentColor}
+.flo-wink::before{width:5px;height:6px;left:29%;border-radius:50%}.flo-wink::after{width:11px;height:2px;right:23%;top:38%;border-radius:2px}
+.flo-wink i{position:absolute;left:21%;top:44%;width:58%;height:31%;border:1.7px solid currentColor;border-top:0;border-radius:1px 1px 45px 45px}
+#chatWelcome h2{font-size:clamp(1.45rem,7vw,2rem);letter-spacing:-.055em;line-height:1.16;margin:16px 0;color:var(--chat-ink)}
+.starter-choices{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
+.starter-choices button{font-size:.87rem;font-weight:560;min-height:44px;padding:6px 13px;background:var(--chat-wash);color:var(--chat-accent);border-radius:999px}
+#messages>.bubble{max-width:min(87%,37rem);padding:.59em .85em;color:var(--chat-ink);background:var(--chat-flo);font-size:1.02rem;line-height:1.46;letter-spacing:-.01em;border-radius:1.32rem 1.32rem 1.32rem .32rem;border:1px solid transparent}
+#messages>.bubble.me{background:var(--chat-user);color:var(--chat-ink);border-radius:1.32rem 1.32rem .32rem 1.32rem}
+#messages>.bubble:has(+.bubble.me):is(.me),#messages>.bubble:not(.me):has(+.bubble:not(.me)){border-bottom-left-radius:1.25rem;border-bottom-right-radius:1.25rem}
+#messages .bubble.menu-target{border-color:var(--chat-accent)}
+#messages .bubble a{color:var(--chat-accent)}
+#messages .bubble .message-menu{opacity:0;width:1px;min-width:1px;height:1px;clip-path:inset(50%);pointer-events:none}
+#messages .bubble .message-menu:focus-visible{opacity:1;width:44px;min-width:44px;height:44px;clip-path:none;pointer-events:auto;inset-inline-start:auto;inset-inline-end:0;z-index:1;border-radius:22px;background:var(--chat-surface);color:var(--chat-accent)}
+#messages .reaction-tray{display:flex;align-items:center;gap:3px;flex-wrap:wrap;margin:4px 0 -2px}
+#messages .me .reaction-tray{justify-content:flex-end}
+#messages .reaction{display:inline-flex;align-items:center;gap:3px;background:var(--chat-surface);color:var(--chat-ink);border:1px solid var(--chat-edge);border-radius:999px;line-height:1.4;padding:1px 6px;margin:0;font-size:.83rem}
+#messages .reaction[data-author="flo"]::after{content:"Flo";font-size:.62rem;font-weight:650;color:var(--chat-accent)}
+#messages .delivery-note{color:var(--chat-muted)}
+#messages .working-note{background:transparent;color:var(--chat-muted);padding:4px 8px}
+#messages .working-note::before{background:var(--chat-accent);box-shadow:0 0 0 3px var(--chat-user);animation:flo-waiting 1.8s ease-in-out infinite}
+@keyframes flo-waiting{50%{opacity:.45}}
+#chat #compose{position:relative;flex:none;background:var(--chat-surface);padding:7px max(9px,calc(var(--page-gutter) - 6px)) 8px}
+#chat .composer{display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px;align-items:end;gap:0;padding:2px;isolation:isolate;border-radius:25px;background:var(--chat-surface);border:1px solid var(--chat-edge);box-shadow:0 2px 7px #32152b0d}
+#chat .composer:focus-within{border-color:#b480a5;box-shadow:0 0 0 2px #dba4cb27}
+#chat .composer textarea{font-size:max(16px,1rem);line-height:1.45;padding:10px 2px 9px;min-height:44px;max-height:min(8.25rem,24dvh);color:var(--chat-ink);overflow-y:auto;caret-color:var(--chat-accent)}
+#chat .composer textarea::placeholder{color:var(--chat-muted)}
+#addMedia,#emojiToggle,#chat #send{height:44px;width:44px;min-height:44px;margin:0;position:relative;isolation:isolate;border:0;padding:0;display:grid;place-content:center;border-radius:50%;background:transparent;color:var(--chat-muted)}
+#addMedia{color:var(--chat-accent)}
+#addMedia::before,#chat #send::before{content:"";position:absolute;inset:4px;border-radius:50%;z-index:-1;background:var(--chat-user)}
+#emojiToggle[aria-expanded="true"]{color:var(--chat-accent);background:var(--chat-wash)}
+#addMedia .chat-icon{width:22px;height:22px}
+#chat #send::before{background:var(--chat-ink)}#chat #send{color:var(--chat-surface)}
+#chat #send:disabled{opacity:1;color:var(--chat-muted)}#chat #send:disabled::before{background:var(--chat-flo)}
+#chat #send:active:not(:disabled)::before{background:var(--chat-accent)}
+#chat .chat-recovery,#chat #status:not(.in-thread){margin-inline:var(--page-gutter)}
+#latestMessage{z-index:2;background:var(--chat-surface);color:var(--chat-accent);border-color:var(--chat-edge)}
+#draftEmojiPicker{position:absolute;inset-inline-end:max(10px,var(--page-gutter));bottom:100%;background:var(--chat-surface);color:var(--chat-ink);border:1px solid var(--chat-edge);border-radius:19px;padding:7px;box-shadow:0 6px 26px #30102626;z-index:6;max-height:min(230px,42dvh);overflow:auto}
+#draftEmojiChoices{display:grid;grid-template-columns:repeat(5,44px)}
+#draftEmojiChoices button,#insertNewline{border:0;color:var(--chat-ink);background:transparent;min-height:44px;padding:4px;font-size:1.3rem}
+#draftEmojiChoices button:hover,#draftEmojiChoices button:focus-visible{background:var(--chat-wash)}
+#insertNewline{display:block;width:100%;border-top:1px solid var(--chat-edge);border-radius:0;font-size:.88rem;font-weight:550}
+#messageActions{position:fixed;inset:auto;box-sizing:border-box;margin:0;background:var(--chat-surface);color:var(--chat-ink);border:1px solid var(--chat-edge);border-radius:20px;padding:5px;width:min(290px,calc(100% - 16px));max-width:none;box-shadow:0 7px 27px #23141f29;overscroll-behavior:contain}
+#messageActions::backdrop{background:#26141e13}
+#actionExcerpt{display:none}#emojiChoices{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0}
+#emojiChoices button{padding:0;line-height:1.1;background:transparent;min-height:44px;font-size:1.4rem;border-radius:12px;color:var(--chat-ink)}
+#emojiChoices button[aria-pressed="true"],#emojiChoices button:hover,#messageActions .action-row button:hover{background:var(--chat-wash)}
+#messageActions .action-row{display:flex;flex-direction:column;margin:2px 0 0;gap:0;border-top:1px solid var(--chat-edge);padding:3px 0}
+#messageActions .action-row button{display:flex;align-items:center;gap:11px;background:transparent;color:var(--chat-ink);text-align:left;padding:7px 12px;font-size:.94rem;font-weight:550;border-radius:10px}
+#messageActions .action-row button+button{border-top:0}#messageActions .action-row .chat-icon{width:17px;height:17px;color:var(--chat-muted)}
+#actionStamp{display:block;color:var(--chat-muted);font-size:.72rem;line-height:1.3;margin:0;padding:4px 12px 6px}
+#actionStamp:empty{display:none}
+@media(max-width:345px){.chat-contact span{display:none}}
+#messageActions[open]{z-index:20}
+#messageActions #closeActions{position:absolute;width:1px;height:1px;min-height:0;padding:0;clip-path:inset(50%)}
+#messageActions #closeActions:focus-visible{position:static;clip-path:none;width:100%;height:44px}
+#messageActions .copy-note{color:var(--chat-accent);padding:4px 10px}
+#quotedBar{color:var(--chat-ink);background:var(--chat-wash);border-radius:8px}
+@media(max-height:480px){.chat-bar{padding-block:3px}.flo-wink{width:40px;height:40px}#chatWelcome{padding-block:8px}#chatWelcome h2{margin:6px 0}#draftEmojiPicker{max-height:38dvh}}
+@media(prefers-reduced-motion:reduce){#messages .working-note::before{animation:none}}
+@media(prefers-color-scheme:dark){
+ :root{color-scheme:dark;--chat-ink:#f4edf2;--chat-muted:#bfb2bc;--chat-surface:#19161a;--chat-edge:#49404a;--chat-accent:#f0adde;--chat-wash:#332a32;--chat-flo:#322e35;--chat-user:#58374f;--chat-nav:#211c22;--green:#754665;--line:var(--chat-edge);--bg:var(--chat-surface);--flo-accent:var(--chat-accent)}
+ .panel,.draft-card,#settingsView .prefs>div>button,#settingsView .prefs>div>details,#settingsView .pref-row,#chat .chat-recovery,input,select,textarea,#memoryPanel select,.reminder-line button{color:var(--chat-ink);background:var(--chat-surface);border-color:var(--chat-edge)}
+ #todayDate,#todayTasks,.task-link,#discussBrief,.health-metric strong,.work-view strong,#messages .draft-card textarea{color:var(--chat-ink)}
+ #floNav button[aria-current] svg{color:#ffd5f2}
+ #startAsk{background:#f7c5e9;color:#362230}
+ #discussBrief strong,#messageActions .action-row #closeActions,#memoryPanel button.quiet,.quiet,#messageActions .action-row #reviseAction{color:var(--chat-accent)}
+ .flo-brief,.flo-paper,.flo-details,.reply-table th,.reply-table td,.task-link,#discussBrief,.draft-card select,#quotedBar{border-color:var(--chat-edge)}
+ .reply-table th{background:var(--chat-wash);color:var(--chat-ink)}
+}
+</style></head><body><main>
 <header class="flo-header"><div class="flo-masthead"><div class="flo-mark"><svg viewBox="0 0 489 860" role="img" aria-label="Flo."><path fill="#171717" fill-rule="evenodd" d="M484 477L478 473L469 475L459 485L459 492L471 494L478 491L484 484ZM272 454L280 471L293 483L311 488L326 485L344 473L359 450L382 451L404 445L431 430L462 401L467 392L466 387L460 382L455 382L433 404L412 420L387 431L368 433L364 431L364 384L357 362L349 352L343 349L332 348L326 350L315 359L308 370L303 370L295 375L279 394L270 421ZM304 392L309 410L318 425L341 443L335 454L325 464L315 469L305 468L300 465L294 458L289 445L288 428L291 413ZM334 367L340 370L345 383L345 423L332 412L324 395L326 377ZM202 122L192 122L180 131L168 149L154 179L127 261L101 367L92 370L49 373L43 380L44 387L49 391L94 388L95 391L54 567L14 765L4 832L5 849L11 855L18 855L24 850L33 829L32 822L25 817L33 765L69 586L114 389L116 386L188 378L194 372L194 366L189 360L121 367L120 364L126 341L159 286L182 240L200 196L211 153L210 132ZM191 149L189 167L181 193L167 228L146 270L145 266L163 208L177 173ZM341 4L331 5L323 11L312 26L298 54L273 125L251 208L199 430L159 624L145 712L146 732L154 738L165 732L174 711L172 703L166 699L180 614L217 435L266 225L292 183L321 127L347 58L352 20L349 10ZM332 31L328 56L318 86L287 152L287 144L305 87L319 53Z"/></svg></div><span class="flo-tagline">Flow · Logistics · Organization</span><button type="button" id="settingsButton" class="flo-build" hidden>Settings</button></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
 <section id="login" class="panel">
 <h1>Welcome to Flo.</h1><button type="button" class="quiet" id="previousLogin" hidden>Return to previous app</button><p class="muted">Sign in with your Flo Next account to open Today.</p>
@@ -298,7 +462,7 @@ main.chat-open #messages{width:100%;flex:1;min-height:0;padding:18px 6px;gap:12p
 <h2>ClassPass</h2><div id="studioChannel" aria-live="polite"></div>
 <button class="quiet" id="refreshStudio">Refresh studio health</button></section>
 <section id="payrollView" class="work-view" hidden=""><div class="flo-ask-heading"><h1>Payroll</h1></div><div id="payrollAccessNote" class="flo-paper" hidden="">Payroll is available to the studio owner and development collaborator for local review.</div><div id="payrollWork" hidden=""><div id="payrollImport" class="flo-paper"><h2>Prepare payroll</h2><p>Choose an Arketa payroll report to review instructor payments.</p><label for="payFile">Payroll report (.xlsx or .csv)</label><input id="payFile" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><button id="payOpenFile" type="button" disabled="">Open report</button><p id="payFileName" class="caption" role="status"></p><button type="button" id="paySample" class="flo-link" hidden="">Try a sample</button><p class="caption">Your report stays on this device for this session. It is not uploaded or sent to AI.</p><p id="payImportStatus" role="status" class="caption"></p></div><div id="payMap" class="flo-paper" hidden=""><h2>Report opened, but needs setup</h2><p>Flo can read this file, but could not confidently identify the final instructor payments. No checks have been prepared.</p><p class="caption" id="payMapStatus" role="status"></p><button type="button" id="payChooseAnother" class="secondary">Choose another report</button><details id="payManualOptions" class="flo-details"><summary>Advanced import setup</summary><p>Only use this if you know which fields contain the final compensation totals.</p><label for="paySheet">Summary sheet</label><select id="paySheet"></select><label for="payHeaderRow">Header row number</label><input id="payHeaderRow" type="number" min="1" max="50" step="1" value="1"><div class="flo-quick-actions"><div><label for="payNameColumn">Instructor</label><select id="payNameColumn"></select></div><div><label for="payAmountColumn">Final pay amount</label><select id="payAmountColumn"></select></div></div><div class="flo-quick-actions"><div><label for="payStart">Period starts</label><input type="date" id="payStart"></div><div><label for="payEnd">Period ends</label><input type="date" id="payEnd"></div></div><label for="payExpected">Arketa's report total ($)</label><input id="payExpected" inputmode="decimal" placeholder="0.00" autocomplete="off"><label class="studio-toggle"><input id="payFinalConfirm" type="checkbox"><span>I selected final compensation totals, including adjustments, and excluded session detail.</span></label><button id="payReview" type="button">Review payroll</button></details></div><div id="payReviewPanel" hidden=""><div class="flo-brief"><div class="eyebrow" id="payReviewPeriod"></div><h2 class="pay-total" id="payReviewTotal"></h2><p id="payReviewCount"></p><p class="caption" id="payReconcile"></p></div><div class="flo-paper" id="payReviewRows"></div><div class="flo-paper" id="payReviewDates" hidden=""><h3>Pay period</h3><p id="payReviewRange" class="pay-period-range" hidden=""></p><div id="payReviewDateFields"><p class="caption">Confirm the dates from the report.</p><div class="pay-date-fields"><div><label for="payReviewStart">Starts</label><input type="date" id="payReviewStart"></div><div><label for="payReviewEnd">Ends</label><input type="date" id="payReviewEnd"></div></div></div></div><label class="studio-toggle"><input id="payApproveConfirm" type="checkbox"><span>I checked these amounts against the original report.</span></label><button type="button" id="payApprove" disabled="">Approve print proof</button><p class="caption">Pilot: unsigned, non-negotiable proof only. Actual check stock, tax treatment, payment history and remote printer are not verified.</p><button type="button" id="payStartOver" class="flo-link">Start over</button></div><div id="payApprovedPanel" class="flo-paper" hidden=""><h2>Ready to print</h2><p id="payApprovedText"></p><div id="payProofPreview" class="pay-proof-preview"></div><button id="payPrint" type="button">Share / print PDF</button><button id="paySavePDF" type="button" class="secondary">Save PDF</button><p class="caption">Choose Print in the iPhone share menu. If it isn't available, save the PDF to Files, open it, then tap Share → Print. Plain paper proof only; no payment is made.</p><button id="payBack" type="button" class="flo-link">Back to review</button></div><p id="payActionStatus" role="status" class="caption"></p></div></section><div id="payrollPrintProof" hidden></div>
-<section id="settingsView" hidden><div id="settingsHome"><h1>Settings</h1><section class="prefs"><h2>Assistant</h2><div id="assistantControls"></div></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
+<section id="settingsView" hidden><div id="settingsHome"><h1>Settings</h1><section class="prefs"><h2>Assistant</h2><div id="assistantControls"></div></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.08.2</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
 <section class="prefs"><h2>Connections</h2><div><details id="icloudSetup"><summary>iCloud <small id="icloudBadge">Check connection</small></summary><div class="pref-detail"><strong>Home calendar and Mail</strong>
 <p>Connect your Home calendar and iCloud Mail. You choose whether Flo can review recent inbox messages and suggest events.</p>
 <form id="icloudForm"><label for="appleAddress">Apple Account email</label><input type="email" id="appleAddress" required autocomplete="off">
@@ -307,11 +471,11 @@ main.chat-open #messages{width:100%;flex:1;min-height:0;padding:18px 6px;gap:12p
 <button id="icloudConnect">Connect iCloud</button></form><p id="icloudResult" role="status"></p><button type="button" id="schoolTools" class="quiet" hidden></button><button id="icloudDisconnect" class="quiet" hidden>Disconnect iCloud</button></div></details><div class="pref-row"><strong>Google</strong><small>Coming later</small></div></div></section>
 <section class="prefs"><h2>Mail actions</h2><div><div class="pref-row"><strong>Save email drafts</strong><small>Unavailable</small></div><div class="pref-row"><strong>Send email</strong><small>Unavailable</small></div></div></section>
 <section class="prefs"><h2>Assistant</h2><div id="permissionControls"><details id="routinePrefs"><summary>Memory auto-save <small id="routineBadge"></small></summary><div class="pref-detail" id="routineMount"><p id="routineLoading" class="hint" role="status"></p></div></details></div></section></div></section>
-<section id="chat" hidden><div class="chat-bar"><button id="backToday" class="quiet" hidden>‹ Today</button><h1>Ask Flo</h1></div>
-<div class="thread-viewport"><div id="messages" role="log" aria-label="Conversation with Flo" aria-live="polite" aria-relevant="additions"></div><button id="latestMessage" type="button" aria-label="Go to latest message" hidden>↓ Latest</button></div>
+<section id="chat" hidden><div class="chat-bar"><button id="backToday" class="quiet" hidden>‹ Today</button><div class="chat-contact"><img class="chat-avatar" src="../app/flo-icon-brand-180.png" alt="" width="43" height="43"><div><h1>Ask Flo</h1><span>Personal assistant</span></div></div><button id="chatSettings" type="button" aria-label="Settings" title="Settings"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7m5 0h4M4 17h3m5 0h8"/><circle cx="13.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg></button></div>
+<div class="thread-viewport"><div id="chatWelcome"><span class="flo-wink" aria-hidden="true"><i></i></span><h2>What’s on your mind?</h2><div class="starter-choices"><button type="button" data-start="What’s on my calendar this week?">My week</button><button type="button" data-start="How is the studio doing today?">Studio update</button></div></div><div id="messages" role="log" aria-label="Conversation with Flo" aria-live="polite" aria-relevant="additions"></div><button id="latestMessage" type="button" aria-label="Go to latest message" hidden>↓ Latest</button></div>
 <div id="status" role="status" aria-atomic="true"></div>
 <div class="chat-recovery"><button id="check" class="quiet" hidden>Check request</button><button id="dismiss" class="quiet" hidden>Stop tracking</button><button id="recoverOld" class="quiet" hidden>Check previous request</button></div>
-<form id="compose"><div id="quotedBar" hidden><div><strong>Replying to message</strong><span id="quotedText"></span></div><button type="button" class="quiet" id="cancelQuote" aria-label="Cancel reply">×</button></div><div class="composer"><textarea enterkeyhint="send" id="question" maxlength="2000" rows="1" required placeholder="Message Flo…" aria-label="Message Flo"></textarea><button id="send" type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></div></form>
+<form id="compose"><div id="mediaTray" role="group" aria-label="Staged attachments" hidden></div><span id="attachmentAnnouncement" role="status" aria-atomic="true"></span><div id="mediaIssues" role="status" hidden></div><div id="quotedBar" hidden><div><strong>Replying to message</strong><span id="quotedText"></span></div><button type="button" class="quiet" id="cancelQuote" aria-label="Cancel reply">×</button></div><div class="composer"><button type="button" id="addMedia" aria-label="Add photos or files" title="Add photos or files" aria-haspopup="dialog"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><textarea enterkeyhint="send" id="question" maxlength="2000" rows="1" placeholder="Message Flo" aria-label="Message Flo"></textarea><button type="button" id="emojiToggle" aria-label="Insert emoji" aria-expanded="false" aria-controls="draftEmojiPicker" title="Insert emoji"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14.1c.9 1.6 2.2 2.4 4 2.4s3.1-.8 4-2.4"/><circle cx="9" cy="10" r=".45"/><circle cx="15" cy="10" r=".45"/></svg></button><button id="send" type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></div><div id="draftEmojiPicker" role="group" aria-label="Insert into message" hidden><div id="draftEmojiChoices"></div><button id="insertNewline" type="button">New line ↵</button></div></form>
 <details class="beta-info" id="morningPanel"><summary>Morning studio update</summary>
 <p class="hint">Choose when Flo prepares your next brief.</p>
 <button class="quiet" id="morningTest">In 2 minutes</button>
@@ -321,11 +485,24 @@ main.chat-open #messages{width:100%;flex:1;min-height:0;padding:18px 6px;gap:12p
 <p id="morningStatus" role="status"></p></details>
 <details class="beta-info" id="betaInfo"><summary>Notifications &amp; reminders</summary><div class="push-pilot"><p class="hint">Routine reminders use this verified iPhone. You can allow ordinary reminder requests once, or keep individual approvals.</p><div class="push-controls"><button type="button" class="quiet" id="pushPrepare">Set up</button><button type="button" class="quiet" id="pushEnable" disabled>Enable</button><button type="button" class="quiet" id="pushTest" disabled>Send test</button><button type="button" class="quiet" id="pushDisable" disabled>Turn off</button></div><div id="pushStatus" role="status" class="hint"></div><button type="button" class="quiet" id="remindersOpen">View reminders</button><div class="push-pilot"><strong>Routine reminders</strong><p class="hint">Allow Flo to schedule one-time reminders you explicitly request on this verified iPhone, up to 30 days ahead, until you turn permission off or your account or device authorization changes. No recurring reminders or other actions are authorized. Limits: 20 pending, five automatic reminders per hour and 20 per day.</p><div class="push-controls"><button type="button" class="quiet" id="autoEnable" disabled>Allow routine reminders</button><button type="button" class="quiet" id="autoDisable">Turn off</button></div><div class="hint" id="autoStatus" role="status">Check availability in notification settings.</div></div></div></details>
 </section><nav hidden class="nav" id="floNav" aria-label="Main navigation"><button data-flo-tab="today" class="active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v11H3z"></path><path d="M9 21v-8h6v8"></path></svg>Today</button><button data-flo-tab="schedule" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M7 3v4M17 3v4M3 10h18M8 14h2m4 0h2m-8 3h2"></path></svg>Calendar</button><button data-flo-tab="studio" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16V9m5 7V4m5 12v-6"></path></svg>Studio</button><button data-flo-tab="payroll" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4m4 0h2"/></svg>Payroll</button><button data-flo-tab="ask" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c0 5-3 8-8 8 5 0 8 3 8 8 0-5 3-8 8-8-5 0-8-3-8-8Z"></path><path d="M20 2v4m-2-2h4"></path></svg>Ask Flo</button></nav></main>
-<dialog id="messageActions" aria-label="Message actions"><p id="actionExcerpt"></p><div id="emojiChoices"></div><div class="action-row"><button type="button" id="replyAction">Reply</button><button type="button" id="copyAction">Copy</button><button type="button" id="reviseAction" hidden>Use as draft</button><button class="quiet" type="button" id="closeActions">Close</button></div><p class="copy-note" id="copyNote" role="status"></p></dialog>
+<dialog id="attachmentSheet" class="media-sheet" aria-labelledby="attachHeading"><div class="picker-surface">
+<div class="picker-head"><strong id="attachHeading">Add to message</strong><button type="button" id="cancelMedia" aria-label="Close attachment picker">×</button></div>
+<button type="button" id="libraryPick"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.4"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg>Photo Library</button>
+<button type="button" id="cameraPick"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.5"/></svg>Take Photo</button>
+<button type="button" id="filesPick"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7V5h6l2.5 2H21v12H3z"/></svg>Choose File</button></div></dialog>
+<input id="libraryInput" hidden type="file" accept="image/*" multiple><input id="cameraInput" hidden type="file" accept="image/*" capture="environment"><input id="filesInput" hidden type="file" accept="application/pdf,.pdf,image/*,.heic,.heif" multiple>
+<dialog id="mediaPreview" aria-labelledby="mediaPreviewTitle"><div class="preview-bar"><strong id="mediaPreviewTitle"></strong><button id="closeMediaPreview" type="button" aria-label="Close preview">Done</button></div><div id="mediaPreviewBody"></div></dialog>
+<dialog id="messageActions" aria-label="Message actions"><p id="actionExcerpt"></p><div id="emojiChoices"></div><div class="action-row"><button type="button" id="previewMessageFile" hidden>Preview file</button><button type="button" id="replyAction"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6-6 6 6 6M5 12h8c4 0 6 2 7 5"/></svg>Reply</button><button type="button" id="copyAction"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg>Copy text</button><button type="button" id="reviseAction" hidden><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 16-1 4 4-1L20 7l-3-3Z"/></svg>Use as draft</button><button class="quiet" type="button" id="closeActions">Close</button></div><p id="actionStamp"></p><p class="copy-note" id="copyNote" role="status"></p></dialog>
+<script src="./chat-media.js?v=20261208a"></script>
 <script>
 "use strict";
 const BASE="https://imtxvyqiahgrnfjdnbma.supabase.co", PUBLIC="sb_publishable_awP_kZNQyF04BXqGgpJYLQ_gk-vBFCo";
 const $=id=>document.getElementById(id);
+const floMedia=createFloMedia({account:()=>session?.user.id,token:mediaToken,
+ endpoint:BASE+"/functions/v1/flo-next-media",publicKey:PUBLIC,
+ changed:()=>{if(session){setBusy();saveChatState()}},
+ removePending:id=>active?.id===id&&active.stage==="upload_failed"});
+floMedia.bind();
 let session=null,active=null,history=[],historyRefs=[],historyReady=false,inFlight=false,rendered=null,timeoutId=null,epoch=0,missing=false;
 let memoryState=null,memoryBusy=false,memoryPending=null,memoryRoutineState=null;
 let pushPilot=null,pushBusy=false,reminderView=null,autoState=null;
@@ -442,7 +619,7 @@ function fitComposer(){
 $("question").addEventListener("input",fitComposer);
 new ResizeObserver(entries=>{
  const width=entries[0].contentRect.width;
- if(width!==lastComposerWidth){lastComposerWidth=width;fitComposer()}
+ if(width!==lastComposerWidth){lastComposerWidth=width;requestAnimationFrame(fitComposer)}
 }).observe($("compose"));
 let lastComposerWidth=0;
 function sizeChatViewport(){
@@ -493,7 +670,46 @@ function renderReplyExtras(id,render){
 }
 
 let selectedReply=null,actionTarget=null;
-const reactions=["❤️","👍","😂","‼️","❓"];
+const reactions=["👍","❤️","😂","😮","😢","👎"];
+const draftEmojis=[["👍","Thumbs up"],["❤️","Heart"],["😊","Smiling face"],["😂","Laughing"],["🙌","Raised hands"],["👍🏽","Thumbs up, medium skin tone"],["✨","Sparkles"],["👨‍👩‍👦","Family"],["🙏","Folded hands"],["🎉","Party popper"]];
+function closeEmojiPicker(){
+ $("draftEmojiPicker").hidden=true;
+ $("emojiToggle").setAttribute("aria-expanded","false");
+}
+function insertInComposer(value){
+ const field=$("question"),start=field.selectionStart,end=field.selectionEnd;
+ if(field.value.length-(end-start)+value.length>field.maxLength)return;
+ field.setRangeText(value,start,end,"end");
+ field.focus({preventScroll:true});
+ field.dispatchEvent(new Event("input",{bubbles:true}));
+ closeEmojiPicker();
+}
+for(const [symbol,label] of draftEmojis){
+ const button=document.createElement("button");
+ button.type="button";button.textContent=symbol;button.setAttribute("aria-label",label);
+ button.onclick=()=>insertInComposer(symbol);$("draftEmojiChoices").append(button);
+}
+$("insertNewline").onclick=()=>insertInComposer("\n");
+$("emojiToggle").onclick=()=>{
+ const picker=$("draftEmojiPicker");
+ picker.hidden=!picker.hidden;$("emojiToggle").setAttribute("aria-expanded",String(!picker.hidden));
+};
+for(const control of [$("emojiToggle"),$("draftEmojiPicker")]){
+ control.addEventListener("mousedown",event=>{if(document.activeElement===$("question"))event.preventDefault()});
+}
+document.addEventListener("pointerdown",event=>{
+ if(!event.target.closest("#draftEmojiPicker,#emojiToggle"))closeEmojiPicker();
+});
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape"&&!$("draftEmojiPicker").hidden){closeEmojiPicker();$("emojiToggle").focus({preventScroll:true})}
+});
+$("chatWelcome").addEventListener("click",event=>{
+ const button=event.target.closest("button[data-start]");if(!button)return;
+ const field=$("question");
+ if(!field.value){field.value=button.dataset.start;field.dispatchEvent(new Event("input",{bubbles:true}))}
+ field.focus({preventScroll:true});
+});
+new MutationObserver(()=>{if($("chat").hidden)closeEmojiPicker()}).observe($("chat"),{attributes:true,attributeFilter:["hidden"]});
 function replyPreview(text){return text.length>500?text.slice(0,499)+"…":text}
 function selectReply(text){
  selectedReply=text;
@@ -512,23 +728,125 @@ function splitReply(text){
 }
 function reactionKey(){return "flo-message-reactions:"+session.user.id}
 function reactionMap(){try{return JSON.parse(localStorage.getItem(reactionKey())||"{}")||{}}catch{return {}}}
-function showReaction(el,symbol){
- el.querySelector(".reaction")?.remove();
- if(symbol){const badge=document.createElement("span");badge.className="reaction";badge.textContent=symbol;el.append(badge)}
+const reactionWrites=new Map();
+let reactionRevision=0;
+function saveReactionRecord(key,value){
+ const map=reactionMap();if(value)map[key]=value;else delete map[key];
+ try{localStorage.setItem(reactionKey(),JSON.stringify(Object.fromEntries(Object.entries(map).slice(-160))))}catch{}
+}
+function reactionEmoji(record){return typeof record==="string"?record:record?.emoji||null}
+function renderReaction(el,symbol,author="user"){
+ if(!el)return;
+ let tray=el.querySelector(".reaction-tray"),badge=tray?.querySelector('[data-author="'+author+'"]');
+ if(!symbol){badge?.remove();if(tray&&!tray.childElementCount)tray.remove();return}
+ if(!tray){tray=document.createElement("div");tray.className="reaction-tray";el.append(tray)}
+ if(!badge){badge=document.createElement("span");badge.className="reaction";badge.dataset.author=author;tray.append(badge)}
+ badge.textContent=symbol;badge.setAttribute("role","img");
+ const description=(author==="flo"?"Flo":"You")+" reacted "+symbol;
+ badge.setAttribute("aria-label",description);badge.title=description;
+}
+function restoreUserReaction(el,key){renderReaction(el,reactionEmoji(reactionMap()[key]),"user")}
+function hasFloReaction(result,id){
+ const r=result?.reaction;return r?.author==="flo"&&r.target==="user"&&r.emoji==="👍"&&r.turnId===id;
+}
+function renderTurnResult(result,id){
+ if(!hasFloReaction(result,id))return bubble(result?.answer||"Flo’s reply wasn’t readable.",false,id);
+ const target=findBubble(id,true);renderReaction(target,result.reaction.emoji,"flo");
+ return target;
+}
+function writeReaction(key){
+ const e=epoch,scope=e+":"+key;
+ if(!session||reactionWrites.has(scope))return;
+ const [p_target,p_turn]=key.split(":");
+ const send=async()=>{
+  while(e===epoch&&session){
+   const record=reactionMap()[key];
+   if(!record?.pending)return;
+   const res=await api({p_turn,p_target,p_emoji:record.emoji},"reaction-set");
+   if(e!==epoch||!res.ok||res.data!==true)return;
+   const latest=reactionMap()[key];
+   if(latest?.pending&&latest.emoji===record.emoji){
+    saveReactionRecord(key,record.emoji?{emoji:record.emoji}:null);return;
+   }
+  }
+ };
+ reactionWrites.set(scope,true);
+ void send().catch(()=>{}).finally(()=>reactionWrites.delete(scope));
+}
+async function refreshReactions(ids){
+ const e=epoch,rev=reactionRevision;
+ if(!session||!ids.length)return;
+ try{
+  const r=await api({p_turns:[...new Set(ids)].slice(-100)},"reaction-get");
+  if(e!==epoch||!session||!r.ok||!r.data||Array.isArray(r.data)||typeof r.data!=="object")return;
+  for(const id of ids){
+   const row=r.data[id];if(!row||typeof row!=="object")continue;
+   for(const side of ["user","flo"]){
+    const key=side+":"+id,local=reactionMap()[key];
+    if(local?.pending){writeReaction(key);continue}
+    if(rev!==reactionRevision)continue;
+    const symbol=reactions.includes(row[side])?row[side]:null;
+    // Migrate reactions originally saved only on this device.
+    if(!symbol&&typeof local==="string"){if(reactions.includes(local)){saveReactionRecord(key,{emoji:local,pending:true});writeReaction(key)}continue}
+    saveReactionRecord(key,symbol?{emoji:symbol}:null);
+    renderReaction(findBubble(id,side==="user"),symbol,"user");
+   }
+  }
+ }catch{}
+}
+window.addEventListener("online",()=>{if(session)void refreshReactions([...thread.querySelectorAll("[data-turn-id]")].map(b=>b.dataset.turnId))});
+function positionMessageMenu(){
+ const dialog=$("messageActions");
+ if(!dialog.open||!actionTarget)return;
+ const viewport=window.visualViewport;
+ const left=viewport?.offsetLeft||0,top=viewport?.offsetTop||0;
+ const width=viewport?.width||window.innerWidth,height=viewport?.height||window.innerHeight;
+ const anchor=actionTarget.el.getBoundingClientRect(),pad=8;
+ dialog.style.width=Math.min(290,width-2*pad)+"px";
+ dialog.style.maxHeight=Math.max(44,height-2*pad)+"px";
+ const {width:menuWidth,height:menuHeight}=dialog.getBoundingClientRect();
+ const preferredX=actionTarget.el.classList.contains("me")?anchor.right-menuWidth:anchor.left;
+ const above=anchor.top-top-pad,below=top+height-pad-anchor.bottom;
+ const y=above>=menuHeight+pad||above>below?anchor.top-menuHeight-pad:anchor.bottom+pad;
+ dialog.style.left=Math.max(left+pad,Math.min(preferredX,left+width-menuWidth-pad))+"px";
+ dialog.style.top=Math.max(top+pad,Math.min(y,top+height-menuHeight-pad))+"px";
 }
 function openActions(el,text,key){
+ if(window.getSelection()?.toString())return;
+ closeEmojiPicker();
  actionTarget={el,text,key};
  $("copyNote").textContent="";
  $("reviseAction").hidden=!el.classList.contains("me")||!!$("question").value.trim();
  $("actionExcerpt").textContent=replyPreview(text);
- if(!$("messageActions").open)$("messageActions").showModal();
+ el.classList.add("menu-target");
+ const body=el.querySelector(".message-body");
+ const hasCaption=!!text.trim()&&!body?.hidden&&body?.dataset.attachmentOnly!=="true";
+ $("copyAction").hidden=!hasCaption;
+ $("reviseAction").hidden=$("reviseAction").hidden||!hasCaption;
+ const files=el.querySelectorAll(".media-open");
+ $("previewMessageFile").hidden=files.length!==1;
+ if(files.length===1)$("previewMessageFile").textContent=files[0].closest(".photo-tile")?"View photo":"Open document";
+ const original=findBubble(el.dataset.turnId,true);
+ const created=original?.dataset.createdAt;
+ $("actionStamp").textContent=created?(el===original?"Sent ":"In reply to ")+
+  new Intl.DateTimeFormat(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}).format(new Date(created)):"";
+ for(const button of $("emojiChoices").children){
+  button.setAttribute("aria-pressed",String(reactionEmoji(reactionMap()[key])===button.textContent));
+ }
+ const menu=$("messageActions");
+ if(!menu.open){
+  // Modal autofocus would dismiss the iOS keyboard mid-draft.
+  if(document.activeElement===$("question"))menu.setAttribute("open","");
+  else menu.showModal();
+ }
+ positionMessageMenu();
 }
 function chooseReaction(symbol){
- if(!actionTarget||!session)return;
- const {el,key}=actionTarget,map=reactionMap();
- if(map[key]===symbol)delete map[key];else map[key]=symbol;
- try{localStorage.setItem(reactionKey(),JSON.stringify(Object.fromEntries(Object.entries(map).slice(-80))))}catch{}
- showReaction(el,map[key]);$("messageActions").close();
+ if(!actionTarget||!session||!reactions.includes(symbol))return;
+ const {el,key}=actionTarget,current=reactionEmoji(reactionMap()[key]);
+ const emoji=current===symbol?null:symbol;
+ reactionRevision++;saveReactionRecord(key,{emoji,pending:true});
+ renderReaction(el,emoji,"user");$("messageActions").close();writeReaction(key);
 }
 for(const symbol of reactions){
  const btn=document.createElement("button");btn.type="button";btn.textContent=symbol;
@@ -550,33 +868,72 @@ $("reviseAction").onclick=()=>{
  $("messageActions").close();field.focus();field.setSelectionRange(field.value.length,field.value.length);
 };
 $("closeActions").onclick=()=>$("messageActions").close();
-$("messageActions").onclose=()=>{actionTarget=null};
+$("messageActions").onclose=()=>{actionTarget?.el.classList.remove("menu-target");actionTarget=null};
+$("previewMessageFile").onclick=()=>{
+ const file=actionTarget?.el.querySelector(".media-open");$("messageActions").close();file?.click();
+};
+$("messageActions").addEventListener("mousedown",event=>{if(document.activeElement===$("question"))event.preventDefault()});
+document.addEventListener("pointerdown",event=>{
+ const menu=$("messageActions");
+ if(menu.open&&!menu.matches(":modal")&&!menu.contains(event.target))menu.close();
+},true);
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape"&&$("messageActions").open&&!$("messageActions").matches(":modal"))$("messageActions").close();
+});
+thread.addEventListener("mousedown",event=>{
+ if(document.activeElement===$("question")&&event.target.closest(".bubble")&&!event.target.closest("a,button,input,textarea"))event.preventDefault();
+});
+$("messageActions").addEventListener("click",event=>{
+ if(event.target!==$("messageActions"))return;
+ const box=event.currentTarget.getBoundingClientRect();
+ if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)event.currentTarget.close();
+});
+window.addEventListener("resize",positionMessageMenu);
+window.visualViewport?.addEventListener("resize",positionMessageMenu);
+window.visualViewport?.addEventListener("scroll",positionMessageMenu);
+thread.addEventListener("scroll",positionMessageMenu,{passive:true});
 $("cancelQuote").onclick=()=>{selectReply(null);$("question").focus()};
-function bubble(text,me=false,id=null){
- const existing=findBubble(id,me);if(existing)return existing;
+function bubble(text,me=false,id=null,createdAt=null,before=null){
+ const existing=findBubble(id,me);
+ const timestamp=createdAt?Date.parse(createdAt):NaN;
+ if(existing){
+  if(Number.isFinite(timestamp))existing.dataset.createdAt=new Date(timestamp).toISOString();
+  return existing;
+ }
  const p=document.createElement("div");p.className="bubble"+(me?" me":"");
  if(id)p.dataset.turnId=id;
+ if(Number.isFinite(timestamp))p.dataset.createdAt=new Date(timestamp).toISOString();
  const reply=me&&splitReply(text),body=document.createElement("div");body.className="message-body";
  if(reply){
   const q=document.createElement("blockquote");q.textContent=reply.quote;body.append(q,document.createTextNode(reply.body));
  }else if(me)body.textContent=String(text);else renderReply(body,text);
- p.append(body);
+ p.append(body);if(me)floMedia.render(p,id,text);
  if(id&&session){
-  const key=(me?"user:":"flo:")+id,content=reply?reply.body:text;
-  showReaction(p,reactionMap()[key]);
+  const key=(me?"user:":"flo:")+id,content=body.dataset.attachmentOnly==="true"?floMedia.description(id):reply?reply.body:text;
+  restoreUserReaction(p,key);
   const actions=document.createElement("button");actions.type="button";actions.className="message-menu";actions.textContent="···";
   actions.setAttribute("aria-label","Message actions");actions.setAttribute("aria-haspopup","dialog");
   actions.onclick=()=>openActions(p,content,key);p.append(actions);
+  p.addEventListener("click",event=>{
+   if(event.target.closest("a,button,input,textarea,select,summary,[data-attachment]"))return;
+   if((window.getSelection()?.toString()||"").length)return;
+   openActions(p,content,key);
+  });
+  p.addEventListener("contextmenu",event=>{
+   // Keep the system’s text selection, link, and attachment menus intact.
+   if(event.target!==p&&!event.target.closest(".reaction-tray"))return;
+   event.preventDefault();openActions(p,content,key);
+  });
  }
  const parent=!me&&findBubble(id,true);
- if(parent)parent.after(p);else thread.append(p);
+ if(parent)parent.after(p);else thread.insertBefore(p,before);
  if(followingThread&&thread.clientHeight&&p.offsetHeight>thread.clientHeight&&p===thread.lastElementChild){
   thread.scrollTop+=p.getBoundingClientRect().top-thread.getBoundingClientRect().top-8;
   updateThreadPosition();
  }else scrollReply();
  return p;
 }
-function draftCard(draft){
+function draftCard(draft,before=null){
  if(!draft||typeof draft.body!=="string"||!draft.body.trim())return;
  const card=document.createElement("section");card.className="draft-card";
  const label=document.createElement("div");label.className="draft-label";label.textContent="Editable draft";
@@ -593,7 +950,7 @@ function draftCard(draft){
   try{await navigator.clipboard.writeText(edit.value);status.textContent="Copied"}
   catch{edit.focus();edit.select();edit.setSelectionRange(0,edit.value.length);status.textContent="Selected — use Copy on your phone."}
  });
- actions.append(copy,status);card.append(actions);$("messages").append(card);scrollReply();
+ actions.append(copy,status);card.append(actions);thread.insertBefore(card,before);scrollReply();
 }
 let chatMemoryCard=null;
 function retireChatMemory(message){
@@ -815,10 +1172,10 @@ function saveChatState(){
  if(!session||restoringChat)return;
  try{
   const draft=$("question").value;
-  if(!draft&&!selectedReply&&!outbox.length&&!active){sessionStorage.removeItem(stateKey());return}
-  sessionStorage.setItem(stateKey(),JSON.stringify({at:Date.now(),draft,quote:selectedReply,
-   pending:active&&{id:active.id,question:active.question,stage:active.stage,started:active.started},
-   outbox:outbox.map(({id,question,review})=>({id,question,review:!!review}))}));
+  if(!draft&&!floMedia.stage.length&&!selectedReply&&!outbox.length&&!active){sessionStorage.removeItem(stateKey());return}
+  sessionStorage.setItem(stateKey(),JSON.stringify({at:Date.now(),draft,quote:selectedReply,staged:floMedia.stage,
+   pending:active&&{id:active.id,question:active.question,stage:active.stage,started:active.started,attachments:active.attachments},
+   outbox:outbox.map(({id,question,review,attachments})=>({id,question,review:!!review,attachments}))}));
  }catch{}
 }
 function restoreChat(){
@@ -833,21 +1190,24 @@ function restoreChat(){
  const valid=item=>item&&typeof item.id==="string"&&/^[A-Za-z0-9_-]{1,100}$/.test(item.id)&&typeof item.question==="string"&&item.question.trim()&&item.question.length<=2000;
  restoringChat=true;
  try{
+  floMedia.restore(data.staged);
   $("question").value=typeof data.draft==="string"?data.draft.slice(0,2000):"";
   selectReply(typeof data.quote==="string"?data.quote.slice(0,500):null);
   $("question").dispatchEvent(new Event("input"));
   if(valid(data.pending)){
-   active={id:data.pending.id,question:data.pending.question,notFound:0};
-   active.stage=["rejected","review","ready"].includes(data.pending.stage)?data.pending.stage:"checking";
+   active={id:data.pending.id,question:data.pending.question,attachments:data.pending.attachments||[],notFound:0};
+   floMedia.register(active.id,active.attachments);
+   active.stage=["uploading","upload_failed"].includes(data.pending.stage)?"upload_failed":["rejected","review","ready"].includes(data.pending.stage)?data.pending.stage:"checking";
   }
   const ids=new Set(active?[active.id]:[]);
   outbox=Array.isArray(data.outbox)?data.outbox.slice(0,12).filter(item=>{
    if(!valid(item)||ids.has(item.id))return false;
-   ids.add(item.id);return true;
+   ids.add(item.id);floMedia.register(item.id,item.attachments);return true;
   }):[];
  }finally{restoringChat=false}
 }
 function discardChatState(){
+ floMedia.reset(true);
  if(session)try{sessionStorage.removeItem(stateKey())}catch{}
  clearTimeout(outboxTimer);outbox=[];
 }
@@ -862,12 +1222,12 @@ function updateDelivery(id,note){
 function chatStatus(text,state="idle"){$("status").dataset.state=state;setStatus(text)}
 function setBusy(){
  $("question").disabled=false;
- $("send").disabled=!$("question").value.trim();
- const interrupted=!!active&&(missing||["review","rejected"].includes(active.stage));
+ $("send").disabled=floMedia.busy||(!floMedia.stage.length&&!$("question").value.trim());
+ const interrupted=!!active&&(missing||["review","rejected","upload_failed"].includes(active.stage));
  $("check").hidden=!interrupted;
  $("dismiss").hidden=!interrupted;
- $("check").textContent=active?.stage==="review"?"Send this message":active?.stage==="rejected"?"Retry send":"Check again";
- $("dismiss").textContent=["review","rejected"].includes(active?.stage)?"Discard message":"Stop checking";
+ $("check").textContent=active?.stage==="upload_failed"?"Retry upload":active?.stage==="review"?"Send this message":active?.stage==="rejected"?"Retry send":"Check again";
+ $("dismiss").textContent=["review","rejected","upload_failed"].includes(active?.stage)?"Discard message":"Stop checking";
  $("recoverOld").hidden=!!active||!session||previousRefs().length===0;
 }
 const storageKey=id=>"flo-next:v1:pending:"+id;
@@ -889,7 +1249,7 @@ function archiveActive(){
  clearActive();
 }
 function clearActive(){forget(active?.id);active=null;rendered=null;missing=false;clearTimeout(timeoutId);setBusy();saveChatState()}
-function resetView(){clearTimeout(outboxTimer);outbox=[];restoringChat=true;clearPreview();selectReply(null);restoringChat=false;if($("messageActions").open)$("messageActions").close();resetMorning();memoryRoutineState=null;$("memoryRoutine").hidden=true;clearTimeout(reminderOpenTimer);reminderOpenTimer=null;pendingReminderOpen=null;notificationSeen.clear();clearReminderOpenURL();waitingReminderOpens.clear();clickInboxBusy=false;reminderView=null;resetPushPilot();assignmentView=null;$("assignmentsOpen").hidden=true;chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
+function resetView(){resetEarlier();floMedia.reset(false);clearTimeout(outboxTimer);outbox=[];restoringChat=true;clearPreview();selectReply(null);restoringChat=false;if($("messageActions").open)$("messageActions").close();resetMorning();memoryRoutineState=null;$("memoryRoutine").hidden=true;clearTimeout(reminderOpenTimer);reminderOpenTimer=null;pendingReminderOpen=null;notificationSeen.clear();clearReminderOpenURL();waitingReminderOpens.clear();clickInboxBusy=false;reminderView=null;resetPushPilot();assignmentView=null;$("assignmentsOpen").hidden=true;chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
 async function jsonRequest(path,body,token=null){
  const headers={apikey:PUBLIC,"Content-Type":"application/json"};
  if(token)headers.Authorization="Bearer "+token;
@@ -901,16 +1261,26 @@ function acceptSession(data){
  if(!data?.access_token||!data?.refresh_token||!data.user?.id||data.user.is_anonymous)throw Error("invalid_session");
  return {access:data.access_token,refresh:data.refresh_token,user:{id:data.user.id},expires:Date.now()+Math.max(0,Number(data.expires_in||3600)-60)*1000};
 }
-async function api(body,endpoint="flo-next-user"){
+let authRefresh=null;
+async function mediaToken(){
  const e=epoch;if(!session)throw Error("signed_out");
- if(Date.now()>=session.expires){
-  const refreshed=await jsonRequest("/auth/v1/token?grant_type=refresh_token",{refresh_token:session.refresh});
+ if(Date.now()<session.expires)return session.access;
+ // Several private thumbnails and a status poll can require the same rotated token.
+ if(authRefresh?.epoch===e)return authRefresh.promise;
+ const refresh=session.refresh;
+ const promise=(async()=>{
+  const refreshed=await jsonRequest("/auth/v1/token?grant_type=refresh_token",{refresh_token:refresh});
   if(e!==epoch)throw Error("signed_out");
   if(!refreshed.ok){resetView();$("loginError").textContent="Please sign in again to recover your request.";throw Error("signed_out")}
-  session=acceptSession(refreshed.data);
- }
- if(!["morning-rpc","flo-next-user","flo-next-assignments","flo-next-push","flo-next-reminders","flo-next-workspace"].includes(endpoint))throw Error("invalid_endpoint");
- const r=await jsonRequest(endpoint==="morning-rpc"?"/rest/v1/rpc/flo_next_morning_brief":"/functions/v1/"+endpoint,body,session.access);
+  session=acceptSession(refreshed.data);return session.access;
+ })();
+ authRefresh={epoch:e,promise};
+ try{return await promise}finally{if(authRefresh?.promise===promise)authRefresh=null}
+}
+async function api(body,endpoint="flo-next-user"){
+ const e=epoch,access=await mediaToken();
+ if(!["earlier-messages","reaction-set","reaction-get","morning-rpc","flo-next-user","flo-next-assignments","flo-next-push","flo-next-reminders","flo-next-workspace"].includes(endpoint))throw Error("invalid_endpoint");
+ const r=await jsonRequest(endpoint==="earlier-messages"?"/rest/v1/rpc/flo_next_earlier_messages":endpoint==="reaction-set"?"/rest/v1/rpc/flo_next_set_chat_reaction":endpoint==="reaction-get"?"/rest/v1/rpc/flo_next_get_chat_reactions":endpoint==="morning-rpc"?"/rest/v1/rpc/flo_next_morning_brief":"/functions/v1/"+endpoint,body,access);
  if(e!==epoch)throw Error("signed_out");
  if(r.status===401){resetView();$("loginError").textContent="Your session expired. Please sign in again.";throw Error("signed_out")}
  return r;
@@ -947,7 +1317,7 @@ async function morning(action="list"){
   const ready=r.data.find(row=>row.state==="prepared"&&row.result?.answer&&localDate(row.run_at)===localDate(Date.now()));
   showBrief(ready,pending?"Your update is being prepared.":latest?.state==="failed"?"Flo couldn’t finish this update.":"Your morning update hasn’t been prepared yet.");
   if(ready&&morningShown!==ready.job_id){
-   morningShown=ready.job_id;bubble("Morning studio update · "+new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",timeZone:"America/Chicago"}).format(new Date(ready.run_at))+"\n\n"+ready.result.answer,false,ready.job_id);
+   morningShown=ready.job_id;bubble("Morning studio update · "+new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",timeZone:"America/Chicago"}).format(new Date(ready.run_at))+"\n\n"+ready.result.answer,false,ready.job_id);void refreshReactions([ready.job_id]);
   }
   const when=pending?new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",weekday:"short",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(new Date(pending.run_at)):"";
   $("morningStatus").textContent=pending?(pending.state==="running"?"Flo is preparing your update.":"Scheduled for "+when+". You can close Flo.") :
@@ -962,6 +1332,57 @@ $("morningCancel").onclick=()=>morning("cancel");
 $("morningCheck").onclick=()=>morning();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)void morning()});
 
+const earlierButton=document.createElement("button");
+earlierButton.type="button";earlierButton.id="earlierMessages";earlierButton.textContent="Earlier messages";
+let earlierCursor=null,earlierBusy=false,earlierGeneration=0;
+function resetEarlier(){
+ earlierGeneration++;earlierCursor=null;earlierBusy=false;earlierButton.remove();earlierButton.disabled=false;
+ earlierButton.textContent="Earlier messages";
+}
+async function probeEarlier(rows){
+ resetEarlier();
+ if(rows.length<4)return;
+ const version=earlierGeneration,accountEpoch=epoch,id=rows[0].turnId;
+ try{
+  const r=await api({p_before:id,p_probe:true},"earlier-messages");
+  if(version!==earlierGeneration||accountEpoch!==epoch||!session||!r.ok||r.data?.hasMore!==true)return;
+  earlierCursor=id;thread.prepend(earlierButton);scrollReply();
+ }catch{}
+}
+earlierButton.addEventListener("mousedown",e=>e.preventDefault());
+earlierButton.onclick=async()=>{
+ if(!earlierCursor||earlierBusy||!session)return;
+ const version=earlierGeneration,accountEpoch=epoch;
+ earlierBusy=true;earlierButton.disabled=true;earlierButton.textContent="Loading…";
+ try{
+  const r=await api({p_before:earlierCursor,p_probe:false},"earlier-messages");
+  if(accountEpoch!==epoch||version!==earlierGeneration||!session)return;
+  const rows=r.data?.turns;
+  if(!r.ok||!Array.isArray(rows)||rows.length>12||typeof r.data?.hasMore!=="boolean"||
+    rows.some(row=>typeof row?.turnId!=="string"||typeof row.question!=="string"||typeof row.result?.answer!=="string"))throw Error("history");
+  const anchor=earlierButton.nextElementSibling;
+  const priorTop=anchor?.getBoundingClientRect().top;
+  followingThread=false;
+  for(const row of rows){
+   if(findBubble(row.turnId,true))continue;
+   floMedia.register(row.turnId,row.attachments);
+   bubble(row.question,true,row.turnId,row.createdAt,anchor);
+   renderTurnResult(row.result,row.turnId);
+   for(const draft of row.result.drafts??[])draftCard(draft,anchor);
+   for(const side of ["user","flo"]){
+    const local=reactionMap()[side+":"+row.turnId];
+    const symbol=local?.pending||typeof local==="string"?reactionEmoji(local):row.reactions?.[side];
+    renderReaction(findBubble(row.turnId,side==="user"),reactions.includes(symbol)?symbol:null,"user");
+   }
+  }
+  earlierCursor=r.data.hasMore&&rows.length?rows[0].turnId:null;
+  if(!earlierCursor)earlierButton.remove();
+  earlierButton.textContent="Earlier messages";
+  if(anchor?.isConnected)thread.scrollTop+=anchor.getBoundingClientRect().top-priorTop;
+  updateThreadPosition();
+ }catch{if(version===earlierGeneration&&accountEpoch===epoch)earlierButton.textContent="Retry earlier messages"}
+ finally{if(version===earlierGeneration&&accountEpoch===epoch){earlierBusy=false;earlierButton.disabled=false}}
+};
 async function syncRecent(display=false,backfillId=null){
  const e=epoch;
  if(!session)return -1;
@@ -971,20 +1392,23 @@ async function syncRecent(display=false,backfillId=null){
   const rows=r.data?.turns;
   if(!r.ok||!Array.isArray(rows)||rows.length>4||new Set(rows.map(x=>x?.turnId)).size!==rows.length||
    rows.some(x=>typeof x?.turnId!=="string"||!/^[A-Za-z0-9_-]{1,100}$/.test(x.turnId)||typeof x.question!=="string"||!x.question.trim()||x.question.length>2000||typeof x.result?.answer!=="string"||!x.result.answer.trim()||x.result.answer.length>4000))throw Error("invalid_history_response");
+  for(const row of rows)floMedia.register(row.turnId,row.attachments);
   historyRefs=rows.map(x=>x.turnId);historyReady=true;
   history=rows.map(x=>({role:"user",content:x.question}));
   if(backfillId){
    const row=rows.find(x=>x.turnId===backfillId),reply=findBubble(backfillId,false);
-   if(row&&reply&&!findBubble(backfillId,true))reply.before(bubble(row.question,true,backfillId));
+   if(row&&reply&&!findBubble(backfillId,true))reply.before(bubble(row.question,true,backfillId,row.createdAt));
   }
   let shown=0;
   if(display)for(const row of rows){
     if(row.turnId===active?.id){active.question??=row.question;continue;}
-    bubble(row.question,true,row.turnId);bubble(row.result.answer,false,row.turnId);
+    bubble(row.question,true,row.turnId,row.createdAt);renderTurnResult(row.result,row.turnId);
     for(const draft of Array.isArray(row.result.drafts)?row.result.drafts.slice(0,2):[])draftCard(draft);
     if(!active&&row===rows.at(-1)&&row.result.proposal)renderProposal(row.result.proposal,row.turnId);
     shown++;
   }
+  if(display)void probeEarlier(rows);
+  if(display||backfillId)void refreshReactions(rows.map(row=>row.turnId));
   return shown;
  }catch{if(display&&e===epoch){historyReady=false;historyRefs=[];}return -1;}
 }
@@ -1000,7 +1424,7 @@ $("loginForm").addEventListener("submit",async e=>{
   const restored=await syncRecent(true);
   if(version!==epoch||!session)return;
   inFlight=false;
-  if(restored<=0&&!active&&!outbox.length)bubble("Hey boss. What’s on your mind?");
+  if(restored<0&&!active&&!outbox.length)setStatus("Conversation history couldn’t be loaded.");
   if(active?.question)bubble(active.question,true,active.id);
   for(const item of outbox){bubble(item.question,true,item.id);updateDelivery(item.id,"Waiting to send")}
   setBusy();startPreview();if(active||outbox.length)view("ask");
@@ -1067,7 +1491,7 @@ async function loadMemory(){
      const r=await api({action:"memory_write",operation:"forget",epoch:old.epoch,revision:old.revision,note:n.noteId,confirmed:true});
      if(e!==epoch||!session)return;
      if(!r.ok||r.data?.removed!==true||r.data?.contextCleared!==true)throw Error("forget_not_confirmed");
-     memoryPending=null;chatMemoryCard=null;assignmentView=null;history=[];historyRefs=[];historyReady=true;discardChatState();$("question").value="";selectReply(null);savePrevious([]);clearActive();$("messages").replaceChildren();
+     memoryPending=null;chatMemoryCard=null;assignmentView=null;history=[];historyRefs=[];historyReady=true;discardChatState();resetEarlier();$("question").value="";selectReply(null);savePrevious([]);clearActive();$("messages").replaceChildren();
      bubble("I've cleared the saved note and recent conversation.");
      await loadMemory();
      if(e===epoch)$("memoryStatus").textContent="Note removed. Recent conversation cleared.";
@@ -1111,7 +1535,7 @@ $("memoryForm").addEventListener("submit",async event=>{
  finally{if(e===epoch)setMemoryBusy(false)}
 });
 $("logout").addEventListener("click",async()=>{
- const token=session?.access;discardChatState();if(session&&["review","rejected","ready"].includes(active?.stage))forget(active.id);resetView();$("loginError").textContent="";
+ const token=session?.access;discardChatState();if(session&&["review","rejected","ready","upload_failed"].includes(active?.stage))forget(active.id);resetView();$("loginError").textContent="";
  try{if("caches" in window)await caches.delete(CLICK_CACHE);}catch{}
  if(token)try{await jsonRequest("/auth/v1/logout?scope=local",{},token)}catch{}
 });
@@ -1135,23 +1559,43 @@ function pump(){
 }
 function showHeld(){
  setBusy();
+ if(active.stage==="upload_failed"){
+  updateDelivery(active.id,"Upload paused");
+  floMedia.render(findBubble(active.id,true),active.id,active.question);
+  chatStatus(active.uploadIssue||"Retry the upload or remove an attachment.","interrupted");
+  return;
+ }
  updateDelivery(active.id,active.stage==="rejected"?"Not sent":"Waiting for you");
  chatStatus(active.stage==="rejected"?"Flo couldn’t accept this message.":"Read Flo’s last reply before sending this follow-up.","interrupted");
 }
 async function transmit(){
- if(!session||!active||inFlight||!["ready","rejected","review"].includes(active.stage))return;
+ if(!session||!active||inFlight||!["ready","rejected","review","upload_failed"].includes(active.stage))return;
  const version=epoch,id=active.id,q=active.question;
  if(!q)return;
  if(navigator.onLine===false){
-  active.stage="rejected";showHeld();saveChatState();chatStatus("You’re offline. Reconnect to send this message.","interrupted");return;
+  active.stage=active.attachments?.length?"upload_failed":"rejected";showHeld();saveChatState();chatStatus("You’re offline. Reconnect to send this message.","interrupted");return;
  }
- active.stage="sending";active.started=Date.now();missing=false;inFlight=true;
+ active.stage=active.attachments?.length?"uploading":"sending";active.started=Date.now();missing=false;inFlight=true;
  updateDelivery(id,"");chatStatus("Sending…","sending");setBusy();saveChatState();
  try{
+  if(active.attachments?.length){
+   try{
+    let last=-1;chatStatus("Uploading…","working");
+    await floMedia.upload(id,active.attachments,n=>{
+     if(version===epoch&&active?.id===id&&n!==last){last=n;chatStatus(n===100?"Finishing upload…":"Uploading · "+n+"%","working")}
+    });
+   }catch(err){
+    if(version===epoch&&active?.id===id){active.stage="upload_failed";active.uploadIssue=err.message;showHeld()}
+    return;
+   }
+   if(version!==epoch||active?.id!==id)return;
+   active.stage="sending";saveChatState();chatStatus("Sending…","sending");
+  }
   const context=history.slice(-4);
-  const r=await api({action:"submit",turnId:id,question:q,history:historyReady?[]:context,...(historyReady?{historyRefs:historyRefs.slice(-4)}:{})});
+  const r=await api({action:"submit",turnId:id,question:q,history:historyReady?[]:context,...(historyReady?{historyRefs:historyRefs.slice(-4)}:{}),...(active.attachments?.length?{attachmentIds:active.attachments.map(f=>f.id)}:{})});
   if(version!==epoch||active?.id!==id)return;
   if(r.status===202&&r.data?.turnId===id){
+   floMedia.sent(active.attachments);floMedia.render(findBubble(id,true),id,q);
    active.stage="waiting";chatStatus(r.data.jobState==="running"?"Flo is working…":"Sent · Waiting for Flo","working");schedule(250);
   }else if([400,403,409,429].includes(r.status)){
    active.stage="rejected";reviewRemaining();showHeld();
@@ -1173,12 +1617,12 @@ function interruptCheck(message){
 function resumeChat(){
  if(!session||document.hidden)return;
  if(!active){pumpSoon();return}
- if(["review","rejected"].includes(active.stage)){showHeld();return}
+ if(["review","rejected","upload_failed"].includes(active.stage)){showHeld();return}
  if(active.stage==="ready"){void transmit();return}
  if(!missing)void poll();
 }
 async function poll(){
- if(!active||!session||document.hidden||["review","rejected","ready"].includes(active.stage))return;
+ if(!active||!session||document.hidden||["review","rejected","ready","upload_failed","uploading"].includes(active.stage))return;
  if(inFlight){schedule(500);return}
  const e=epoch,id=active.id;inFlight=true;
  try{
@@ -1196,7 +1640,12 @@ async function poll(){
    missing=false;
    if(rendered!==id){
     const alreadyShown=!!findBubble(id,false);
-    bubble(d.result?.answer||"Flo’s reply wasn’t readable.",false,id);
+    if(d.attachments?.length)floMedia.register(id,d.attachments);
+    const target=findBubble(id,true);
+    if(!target&&d.question)bubble(d.question,true,id);
+    else if(target&&d.attachments?.length)floMedia.render(target,id,d.question||active.question);
+    renderTurnResult(d.result,id);void refreshReactions([id]);
+    chatStatus("");
     if(!alreadyShown)renderReplyExtras(id,()=>{
      for(const draft of Array.isArray(d.result?.drafts)?d.result.drafts:[])draftCard(draft);
      if(d.result?.proposal)renderProposal(d.result.proposal,id);
@@ -1231,7 +1680,7 @@ async function poll(){
 }
 let composerShiftReturn=false,softReturn=null;
 const field=$("question");
-function sendFromKeyboard(){if(field.value.trim())$("compose").requestSubmit()}
+function sendFromKeyboard(){if(field.value.trim()||floMedia.stage.length)$("compose").requestSubmit()}
 field.addEventListener("keydown",event=>{
  if(event.key!=="Enter")return;
  composerShiftReturn=event.shiftKey;
@@ -1254,26 +1703,32 @@ field.addEventListener("input",event=>{
 });
 $("compose").addEventListener("submit",e=>{
  e.preventDefault();const draft=field.value.trim(),quote=selectedReply;
- if(!session||!draft)return;
- const q=quote?"Replying to this message: "+JSON.stringify(quote)+"\n\n"+draft:draft;
+ if(!session||floMedia.busy||(!draft&&!floMedia.stage.length))return;
+ const caption=draft||floMedia.autoQuestion;
+ const q=quote?"Replying to this message: "+JSON.stringify(quote)+"\n\n"+caption:caption;
  if(q.length>2000){chatStatus("Shorten your reply by "+(q.length-2000)+" characters to send it with the quote.","interrupted");return}
  if(outbox.length>=12){chatStatus("Your messages are waiting. Let Flo catch up before sending another.","interrupted");return}
  const item={id:crypto.randomUUID(),question:q,review:false};
+ item.attachments=floMedia.consume(item.id);
  outbox.push(item);field.value="";selectReply(null);field.dispatchEvent(new Event("input"));
- bubble(q,true,item.id);if(active||outbox.length>1)updateDelivery(item.id,"Waiting to send");
+ bubble(q,true,item.id,new Date().toISOString());if(active||outbox.length>1)updateDelivery(item.id,"Waiting to send");
  field.focus({preventScroll:true});saveChatState();pump();
 });
 $("assignmentsOpen").addEventListener("click",()=>{showAssignments()});
 $("check").onclick=()=>{
  if(!active||inFlight)return;
- if(["rejected","review"].includes(active.stage)){void transmit();return}
+ if(["rejected","review","upload_failed"].includes(active.stage)){void transmit();return}
  active.notFound=0;active.started=Date.now();missing=false;setBusy();chatStatus("Checking for Flo’s reply…","working");void poll();
 };
 $("dismiss").onclick=()=>{
  if(!active||inFlight)return;
  reviewRemaining();
- const unsent=["rejected","review"].includes(active.stage);
+ const unsent=["rejected","review","upload_failed"].includes(active.stage);
  updateDelivery(active.id,unsent?"Not sent":"Checking stopped");
+ if(unsent&&active.attachments?.length){
+  for(const item of active.attachments)void floMedia.drop(active.id,item.id);
+  findBubble(active.id,true)?.remove();
+ }
  if(unsent)clearActive();else archiveActive();
  chatStatus(unsent?"Message discarded.":"You can recover this request in Settings.");field.focus();pumpSoon();
 };
@@ -1283,7 +1738,17 @@ $("recoverOld").onclick=()=>{
  savePrevious(ids);active={id,question:null,notFound:0,stage:"checking",started:Date.now()};missing=false;rendered=null;
  remember(id);setBusy();chatStatus("Checking for Flo’s reply…","working");void poll();
 };
-window.addEventListener("online",()=>{if(active&&missing&&!["rejected","review"].includes(active.stage))void poll();else resumeChat()});
+floMedia.setFailedRemove((id,fileId)=>{
+ if(!active||active.id!==id||active.stage!=="upload_failed"||inFlight)return;
+ active.attachments=active.attachments.filter(item=>item.id!==fileId);
+ void floMedia.drop(id,fileId);
+ if(!active.attachments.length&&(active.question===floMedia.autoQuestion||splitReply(active.question)?.body===floMedia.autoQuestion)){
+  findBubble(id,true)?.remove();clearActive();chatStatus("");pumpSoon();return;
+ }
+ floMedia.render(findBubble(id,true),id,active.question);
+ active.uploadIssue="Attachment removed. Retry when ready.";saveChatState();showHeld();
+});
+window.addEventListener("online",()=>{if(active&&missing&&!["rejected","review","upload_failed"].includes(active.stage))void poll();else resumeChat()});
 // Explicit device-management controls only. Never route conversational text here.
 function pushStatus(text){$("pushStatus").textContent=text;}
 function resetPushPilot(){pushPilot=null;pushBusy=false;autoState=null;$("autoStatus").textContent="Check availability in notification settings.";$("betaInfo").open=false;pushStatus("");pushControls();}
@@ -1632,7 +2097,7 @@ let lastLaunchTime=0, pendingLaunch=null;
 async function revealChatNotification(intent){
  const id=intent.turnId,version=epoch;
  const current=()=>version===epoch&&lastLaunchTime===intent.at&&screen==="ask"&&!document.hidden;
- const reveal=()=>findBubble(id,false)?.scrollIntoView({block:"nearest"});
+ const reveal=()=>(findBubble(id,false)||findBubble(id,true))?.scrollIntoView({block:"nearest"});
  if(!current())return;
  if(!id){followLatest();if(active)resumeChat();return}
  if(findBubble(id,false)){reveal();if(active?.id===id)resumeChat();return}
@@ -1646,14 +2111,20 @@ async function revealChatNotification(intent){
    if(!active)chatStatus("That reply is no longer available.","interrupted");
    return;
   }
-  if(!findBubble(id,false))bubble(r.data.result.answer,false,id);
+  if(r.data.attachments?.length)floMedia.register(id,r.data.attachments);
+  const target=findBubble(id,true);
+  if(!target&&r.data.question)bubble(r.data.question,true,id);
+  else if(target&&r.data.attachments?.length)floMedia.render(target,id,r.data.question);
+  renderTurnResult(r.data.result,id);void refreshReactions([id]);
   reveal();
   if(!r.data.seen)await api({action:"acknowledge",turnId:id});
   if(!current()||findBubble(id,true))return;
   const history=await api({action:"history"});
   if(!current())return;
   const row=history.data?.turns?.find(t=>t.turnId===id);
-  if(row?.question&&!findBubble(id,true)){findBubble(id,false).before(bubble(row.question,true,id));reveal()}
+  if(row?.question&&!findBubble(id,true)){
+   const target=bubble(row.question,true,id);findBubble(id,false)?.before(target);renderTurnResult(row.result,id);reveal();
+  }
  }catch{if(current()&&!active)chatStatus("Couldn’t load that reply. Tap the notification again when connected.","interrupted")}
 }
 function launchIntent(destination,at,turnId=null){
@@ -1774,11 +2245,16 @@ function view(name){
  screen=name;
  $("todayView").hidden=name!=="today";for(const tab of ["schedule","studio","payroll"])$(tab+"View").hidden=name!==tab;
  $("chat").hidden=name!=="ask";$("settingsView").hidden=!["settings","permissions"].includes(name);$("settingsHome").hidden=name!=="settings";$("permissionsPage").hidden=name!=="permissions";$("memoryPanel").hidden=true;
- $("backToday").textContent="‹ "+({today:"Today",studio:"Studio",schedule:"Calendar"}[askOrigin]||"Today");$("backToday").hidden=name!=="ask"||!["today","studio","schedule"].includes(askOrigin);
+ const backName={today:"Today",studio:"Studio",schedule:"Calendar",payroll:"Payroll",settings:"Settings"}[askOrigin];
+ $("backToday").textContent="Back to "+(backName||"Today");$("backToday").hidden=name!=="ask"||!backName;
  $("settingsButton").textContent=["settings","memory","permissions"].includes(name)?"Done":"Settings";
  $("settingsButton").setAttribute("aria-label",$("settingsButton").textContent);
- for(const button of $("floNav").querySelectorAll("button")){
-  if(button.dataset.floTab===name)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
+ const nav=$("floNav");
+ for(const button of nav.querySelectorAll("button")){
+  if(button.dataset.floTab===name){
+   button.setAttribute("aria-current","page");
+   if(nav.scrollWidth>nav.clientWidth)nav.scrollLeft+=button.getBoundingClientRect().left-nav.getBoundingClientRect().left-(nav.clientWidth-button.clientWidth)/2;
+  }else button.removeAttribute("aria-current");
  }
  if(name==="today"){$("todayView").scrollTop=todayOffset;void morning();void todayTasks();void refreshTodayReminders();}
  if(name==="studio")void loadStudio();
@@ -1996,6 +2472,7 @@ function discuss(text){
 $("discussBrief").onclick=()=>{if(preparedBrief)discuss(preparedBrief.result.answer)};
 $("startAsk").onclick=()=>{view("ask");$("question").focus()};
 $("backToday").onclick=()=>view(askOrigin||"today");
+$("chatSettings").onclick=()=>$("settingsButton").click();
 $("settingsButton").onclick=()=>view(["settings","memory","permissions"].includes(screen)?settingsOrigin:"settings");
 $("floNav").onclick=e=>{const b=e.target.closest("[data-flo-tab]");if(b)view(b.dataset.floTab)};
 function startPreview(){

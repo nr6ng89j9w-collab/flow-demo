@@ -24,6 +24,7 @@ async function regression(bundle,html){
   const setup=new Function("$","api","crypto","field","document","navigator",`
    let selectedReply=null,session={},active=null,inFlight=false,missing=false,epoch=0;
    const history=[],historyRefs=[],historyReady=true,outbox=[];
+   const floMedia={busy:false,stage:[],consume:()=>[],sent(){},render(){}},findBubble=()=>null;
    const remember=()=>{},setBusy=()=>{},bubble=()=>{},chatStatus=()=>{},schedule=()=>{},
     saveChatState=()=>{},selectReply=()=>{},updateDelivery=()=>{};
    `+submit);

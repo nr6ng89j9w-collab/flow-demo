@@ -3,6 +3,7 @@
 import { makeBetaHandlers } from "./hosted-beta.mjs";
 import { makeStudioService, makeSupabaseAuthenticator } from "./studio-service.mjs";
 import { makeSchoolTools } from "./school-tools.ts";
+import { makeChatMedia } from "./chat-media-service.mjs";
 import { makeModel } from "./model.mjs";
 import { makeStageRpc } from "./stage-rpc.mjs";
 const STAGE_REF="imtxvyqiahgrnfjdnbma";
@@ -40,7 +41,7 @@ export function createHostedBeta(){
    }catch(e){console.warn("FLO_NEXT_API_QUERY failed");throw e;}
  };
  // Consent gates and queue operations remain database-enforced. Push stays disabled in this beta.
- const service=makeStudioService({query,authenticate,credentialFor,model,personal:makeSchoolTools(STAGE_URL,env("SUPABASE_SERVICE_ROLE_KEY")),sendNotification:async()=>({accepted:false})});
+ const service=makeStudioService({query,authenticate,credentialFor,model,media:makeChatMedia(STAGE_URL,env("SUPABASE_SERVICE_ROLE_KEY")),personal:makeSchoolTools(STAGE_URL,env("SUPABASE_SERVICE_ROLE_KEY")),sendNotification:async()=>({accepted:false})});
  return makeBetaHandlers({service,clientOrigin:CLIENT_ORIGIN,workerKey,
   waitUntil:promise=>globalThis.EdgeRuntime.waitUntil(promise)});
 }
