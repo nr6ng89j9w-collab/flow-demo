@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.14.6">
+<meta name="flo-release" content="2026.12.14.7">
 <meta name="theme-color" content="#171D3A">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="../app/flo-icon-brand-180.png">
@@ -71,7 +71,11 @@ header>div:last-child{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0
 @media(max-width:360px){.reply-table th,.reply-table td{padding:5px 4px;font-size:12px}}
 #memoryPanel{min-height:0;overflow-y:auto;margin:12px 0;flex:1}
 #memoryPanel select{font:inherit;width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:white}
-#memoryNotes>div{padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#memoryNotes details,#memoryAdd{border-bottom:1px solid var(--chat-edge);padding:4px 0}
+#memoryNotes summary,#memoryAdd summary{cursor:pointer;font-weight:650;padding:14px 2px}
+#memoryNotes summary small{float:right;font:inherit;font-weight:500;color:var(--muted)}
+#memoryNotes p{white-space:pre-wrap;margin:0 0 8px}
+#memoryNotes details>div{padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 #memorySave{margin-top:8px}
 
 /* Beta 9.1 presentation-only refresh. Original Flo visual identity, no routing changes. */
@@ -471,7 +475,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 </form><p id="loginError" class="error" role="alert"></p>
 <p class="hint">Use the same sign-in you used for the morning update.</p>
 </section>
-<section id="memoryPanel" class="panel" hidden><h1>Saved memory</h1><p class="muted">Only notes you deliberately save are retained beyond the recent chat window. Flo can use relevant notes in her responses. Do not save passwords, financial details, or private client information.</p><div id="memoryStatus" role="status" class="muted"></div><div id="memoryRoutine" class="push-pilot" hidden><strong>Remember what I ask</strong><p class="hint">Optional: save preferences, communication style, and routine business policies you explicitly ask Flo to remember, without an approval card. This does not collect ordinary conversations, authorize other actions, or overwrite existing notes. Turn it off anytime. Existing saved notes remain until you choose to forget them.</p><div class="push-controls"><button type="button" class="quiet" id="memoryRoutineEnable" disabled>Allow routine memory</button><button type="button" class="quiet" id="memoryRoutineDisable" disabled>Turn off</button></div><p class="hint" id="memoryRoutineStatus" role="status"></p></div><div id="memoryNotes"></div><form id="memoryForm" hidden><label for="memoryCategory">Category</label><select id="memoryCategory"><option value="business">Business policy</option><option value="preference">Preference</option><option value="personality">Communication style</option><option value="identity">Role or identity</option><option value="experience">Experience</option></select><label for="memoryText">What should Flo remember?</label><textarea id="memoryText" maxlength="400" rows="3" required></textarea><button id="memorySave" type="submit">Save note</button></form><button id="memoryBack" class="quiet" type="button">Back to Settings</button></section>
+<section id="memoryPanel" class="panel" hidden><h1>Memory</h1><p class="muted">Flo uses relevant details you’ve asked her to remember. Your studio reports stay separate.</p><div id="memoryStatus" role="status" class="muted"></div><div id="memoryRoutine" class="push-pilot" hidden><strong>Remember what I ask</strong><p class="hint">Optional: save preferences, communication style, and routine business policies you explicitly ask Flo to remember, without an approval card. This does not collect ordinary conversations, authorize other actions, or overwrite existing notes. Turn it off anytime. Existing saved notes remain until you choose to forget them.</p><div class="push-controls"><button type="button" class="quiet" id="memoryRoutineEnable" disabled>Allow routine memory</button><button type="button" class="quiet" id="memoryRoutineDisable" disabled>Turn off</button></div><p class="hint" id="memoryRoutineStatus" role="status"></p></div><div id="memoryNotes"></div><details id="memoryAdd" hidden><summary>Add a memory</summary><form id="memoryForm" hidden><p class="hint">Keep passwords, payment details and private client information out of notes.</p><label for="memoryCategory">Category</label><select id="memoryCategory"><option value="business">Business policy</option><option value="preference">Preference</option><option value="personality">Communication style</option><option value="identity">Role or identity</option><option value="experience">Experience</option></select><label for="memoryText">What should Flo remember?</label><textarea id="memoryText" maxlength="400" rows="3" required></textarea><button id="memorySave" type="submit">Save note</button></form></details><button id="memoryBack" class="quiet" type="button">Back to Settings</button></section>
 <section id="todayView" hidden>
 <div id="notice" role="status" tabindex="-1" hidden></div><div id="todayDate"></div><h1 id="greeting">Welcome back.</h1>
 <div class="hello"><div><div id="digest" role="status">Checking today’s update…</div>
@@ -512,7 +516,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 <button id="sendFreddy" type="button">Send request</button></div>
 <div id="exchangeRows"></div>
 </details>
-<button class="quiet" id="askSettings">Ask Flo about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.14.6</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
+<button class="quiet" id="askSettings">Ask Flo about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.14.7</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
 <section class="prefs"><h2>Connections</h2><div><details id="icloudSetup"><summary>iCloud <small id="icloudBadge">Check connection</small></summary><div class="pref-detail"><strong>Home calendar and Mail</strong>
 <p>Connect your Home calendar and iCloud Mail. You choose whether Flo can review recent inbox messages and suggest events.</p>
 <form id="icloudForm"><label for="appleAddress">Apple Account email</label><input type="email" id="appleAddress" required autocomplete="off">
@@ -1370,7 +1374,7 @@ function archiveActive(){
  clearActive();
 }
 function clearActive(){forget(active?.id);active=null;rendered=null;missing=false;clearTimeout(timeoutId);setBusy();saveChatState()}
-function resetView(){clearExchange();resetEarlier();floMedia.reset(false);clearTimeout(outboxTimer);outbox=[];restoringChat=true;clearPreview();selectReply(null);restoringChat=false;if($("messageActions").open)$("messageActions").close();resetMorning();memoryRoutineState=null;$("memoryRoutine").hidden=true;clearTimeout(reminderOpenTimer);reminderOpenTimer=null;pendingReminderOpen=null;notificationSeen.clear();clearReminderOpenURL();waitingReminderOpens.clear();clickInboxBusy=false;reminderView=null;resetPushPilot();assignmentView=null;$("assignmentsOpen").hidden=true;chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
+function resetView(){$("memoryText").value="";$("memoryAdd").open=false;clearExchange();resetEarlier();floMedia.reset(false);clearTimeout(outboxTimer);outbox=[];restoringChat=true;clearPreview();selectReply(null);restoringChat=false;if($("messageActions").open)$("messageActions").close();resetMorning();memoryRoutineState=null;$("memoryRoutine").hidden=true;clearTimeout(reminderOpenTimer);reminderOpenTimer=null;pendingReminderOpen=null;notificationSeen.clear();clearReminderOpenURL();waitingReminderOpens.clear();clickInboxBusy=false;reminderView=null;resetPushPilot();assignmentView=null;$("assignmentsOpen").hidden=true;chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
 async function jsonRequest(path,body,token=null){
  const headers={apikey:PUBLIC,"Content-Type":"application/json"};
  if(token)headers.Authorization="Bearer "+token;
@@ -1672,7 +1676,7 @@ $("memoryRoutineEnable").addEventListener("click",()=>changeMemoryRoutine(true))
 $("memoryRoutineDisable").addEventListener("click",()=>changeMemoryRoutine(false));
 async function loadMemory(){
  const e=epoch;
- setMemoryBusy(true);memoryState=null;$("memoryNotes").replaceChildren();$("memoryForm").hidden=true;$("memoryStatus").textContent="Checking saved notes…";
+ setMemoryBusy(true);memoryState=null;$("memoryAdd").hidden=true;$("memoryAdd").open=false;$("memoryNotes").replaceChildren();$("memoryForm").hidden=true;$("memoryStatus").textContent="Checking saved notes…";
  try{
   const r=await api({action:"memory_list"});
   if(e!==epoch||!session)return;
@@ -1681,11 +1685,18 @@ async function loadMemory(){
   if(!Number.isSafeInteger(r.data.epoch)||!Number.isSafeInteger(r.data.revision)||r.data.notes.some(n=>typeof n?.noteId!=="string"||!/^[a-f0-9-]{36}$/.test(n.noteId)||typeof n.content!=="string"||n.content.length>400||typeof n.category!=="string"))throw Error("invalid_memory_response");
   memoryState=r.data;
   await refreshMemoryRoutine();if(e!==epoch||!session)return;
-  $("memoryStatus").textContent=r.data.notes.length+" of 40 notes saved. "+(r.data.background?"Flo may use relevant saved notes in background assignments.":"Background access is off.");
-  $("memoryForm").hidden=false;
+  const groups=new Map(),labels={business:"Studio policies",preference:"Preferences",personality:"Communication style",identity:"About you",experience:"Experience"};
+  $("memoryStatus").textContent=!r.data.notes.length?"No saved memories yet.":r.data.notes.length===40?"Memory is full. Open a category to manage it.":"Open a category to review or forget a memory.";
+  $("memoryAdd").hidden=false;$("memoryForm").hidden=false;
   for(const n of r.data.notes){
-   const row=document.createElement("div"),category=document.createElement("small"),body=document.createElement("p"),forget=document.createElement("button");
-   category.textContent=n.category;body.textContent=n.content;forget.textContent="Forget";forget.className="quiet";forget.type="button";
+   const key=Object.hasOwn(labels,n.category)?n.category:"other";
+   if(!groups.has(key)){
+    const group=taskElement("details"),summary=taskElement("summary",labels[key]||"Other");
+    summary.append(taskElement("small",String(r.data.notes.filter(note=>note.category===n.category).length)));
+    group.append(summary);groups.set(key,group);$("memoryNotes").append(group);
+   }
+   const row=taskElement("div"),body=taskElement("p",n.content),forget=taskElement("button","Forget","quiet");
+   forget.type="button";
    forget.addEventListener("click",async()=>{
     if(memoryBusy||!memoryState||!window.confirm("Forget this saved note? For privacy, this also clears all retained conversations and cancels unfinished beta requests for this account."))return;
     const old=memoryState;
@@ -1701,7 +1712,7 @@ async function loadMemory(){
     }catch{if(e===epoch)$("memoryStatus").textContent="Couldn't confirm deletion. Reopen Memory to check the saved notes."}
     finally{if(e===epoch)setMemoryBusy(false)}
    });
-   row.append(category,body,forget);$("memoryNotes").append(row);
+   row.append(body,forget);groups.get(key).append(row);
   }
  }catch{if(e===epoch)$("memoryStatus").textContent="Couldn't load memory. Close and reopen to try again."}
  finally{if(e===epoch)setMemoryBusy(false)}
@@ -2970,7 +2981,7 @@ async function refreshPermissionStatus(){
 }
 
 $("accountControls").append($("logout"),$("returnOriginal"));
-$("memoryOpen").textContent="Saved memory";
+$("memoryOpen").textContent="Memory";
 $("recoverOld").textContent="Recover previous request";
 $("recoverOld").addEventListener("click",()=>view("ask"),true);
 $("remindersOpen").addEventListener("click",()=>view("ask"),true);
