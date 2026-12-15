@@ -3,13 +3,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.15.7">
-<meta name="theme-color" content="#171D3A">
+<meta name="flo-release" content="2026.12.15.8">
+<meta name="theme-color" content="#072422">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="../app/flo-icon-brand-180.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./brand/cora-180.png">
+<link rel="icon" href="./brand/cora.svg" type="image/svg+xml">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Flo Next">
-<title>Flo · Studio</title>
+<meta name="apple-mobile-web-app-title" content="Cora">
+<title>Cora · Studio</title>
 <style>
 *{box-sizing:border-box} [hidden]{display:none!important}
 :root{color-scheme:light;--bg:#f7f5ef;--ink:#30362d;--muted:#6a7165;--green:#53664d;--line:#dedfd5}
@@ -86,7 +87,7 @@ main{padding:0 20px max(16px,env(safe-area-inset-bottom));background:#fff}
 .flo-header{display:block;min-width:0;margin:0 -20px;padding:0;border:0;gap:0}
 .flo-masthead{display:grid;grid-template-columns:55px minmax(0,1fr) 66px;align-items:center;gap:8px;background:var(--flo-pink);min-height:76px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
 .flo-mark{display:flex;align-items:center;justify-content:flex-start}
-.flo-mark svg{display:block;width:34px;height:57px}
+.cora-wordmark{color:inherit;font:700 24px/1 Georgia,serif;letter-spacing:-.03em;white-space:nowrap}
 .flo-tagline{font-size:9px;font-weight:700;letter-spacing:1px;line-height:1.4;text-transform:uppercase;text-align:center;color:#171717}
 .flo-build{display:inline-flex;justify-content:center;align-items:center;white-space:nowrap;color:var(--flo-pink);background:#171717;border-radius:22px;padding:8px 9px;font-size:11px;font-weight:650;letter-spacing:.15px}
 .flo-header>.flo-utility{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:3px;padding:0 12px}
@@ -220,7 +221,7 @@ main.chat-open{--page-gutter:clamp(14px,4vw,20px);padding-inline:var(--page-gutt
 #settingsView summary small,#permissionsOpen span{float:right;margin-left:8px}#settingsView .pref-detail{padding:3px 0 14px}
 #settingsView .pref-detail input{width:100%;font-size:16px}#settingsView .pref-detail button,#permissionsBack{min-height:44px}
 #permissionsTitle:focus{outline:none}
-/* Ask Flo */
+/* Ask Cora */
 #chat{--thread-muted:#70646c;--bubble-radius:1.25rem}
 /* Keep one document-positioned shell throughout focus and keyboard animation.
    pageTop and height describe the same visible rectangle in document coordinates. */
@@ -335,8 +336,8 @@ main.chat-open #messages{width:100%;flex:1;min-height:0;padding:18px 6px;gap:12p
 }
 body,html,main,#compose{background:var(--chat-surface);color:var(--chat-ink)}
 main.chat-open{--page-gutter:clamp(14px,4vw,24px)}
-.flo-masthead{background:#171D3A;color:white;min-height:62px;padding:calc(6px + env(safe-area-inset-top)) 18px 6px}
-.flo-mark svg{height:45px;width:29px}.flo-mark path{fill:#f7c8ee}
+.flo-masthead{background:#072422;color:white;min-height:62px;padding:calc(6px + env(safe-area-inset-top)) 18px 6px}
+.flo-mark{color:#fff}
 .flo-tagline{color:#eacfe4;font-size:.61rem;letter-spacing:.15em}
 .flo-masthead .flo-build{border-radius:999px;min-height:44px;background:#393039;color:#f7d8ef}
 #floNav{border-top:1px solid var(--chat-edge);padding:4px 4px max(3px,env(safe-area-inset-bottom));background:var(--chat-nav)}
@@ -390,7 +391,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 #messages .reaction-tray{display:flex;align-items:center;gap:3px;flex-wrap:wrap;margin:4px 0 -2px}
 #messages .me .reaction-tray{justify-content:flex-end}
 #messages .reaction{display:inline-flex;align-items:center;gap:3px;background:var(--chat-surface);color:var(--chat-ink);border:1px solid var(--chat-edge);border-radius:999px;line-height:1.4;padding:1px 6px;margin:0;font-size:.83rem}
-#messages .reaction[data-author="flo"]::after{content:"Flo";font-size:.62rem;font-weight:650;color:var(--chat-accent)}
+#messages .reaction[data-author="flo"]::after{content:"Cora";font-size:.62rem;font-weight:650;color:var(--chat-accent)}
 #messages .delivery-note{color:var(--chat-muted)}
 #messages .working-note{background:transparent;color:var(--chat-muted);padding:4px 8px}
 #messages .working-note::before{background:var(--chat-accent);box-shadow:0 0 0 3px var(--chat-user);animation:flo-waiting 1.8s ease-in-out infinite}
@@ -520,7 +521,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 #tracker label,#tracker article{display:block;margin:14px 0;overflow-wrap:anywhere}
 #tracker article{border-top:1px solid #d9deea;padding-top:14px}
 </style></head><body><main>
-<header class="flo-header"><div class="flo-masthead"><div class="flo-mark"><svg viewBox="0 0 489 860" role="img" aria-label="Flo."><path fill="#171717" fill-rule="evenodd" d="M484 477L478 473L469 475L459 485L459 492L471 494L478 491L484 484ZM272 454L280 471L293 483L311 488L326 485L344 473L359 450L382 451L404 445L431 430L462 401L467 392L466 387L460 382L455 382L433 404L412 420L387 431L368 433L364 431L364 384L357 362L349 352L343 349L332 348L326 350L315 359L308 370L303 370L295 375L279 394L270 421ZM304 392L309 410L318 425L341 443L335 454L325 464L315 469L305 468L300 465L294 458L289 445L288 428L291 413ZM334 367L340 370L345 383L345 423L332 412L324 395L326 377ZM202 122L192 122L180 131L168 149L154 179L127 261L101 367L92 370L49 373L43 380L44 387L49 391L94 388L95 391L54 567L14 765L4 832L5 849L11 855L18 855L24 850L33 829L32 822L25 817L33 765L69 586L114 389L116 386L188 378L194 372L194 366L189 360L121 367L120 364L126 341L159 286L182 240L200 196L211 153L210 132ZM191 149L189 167L181 193L167 228L146 270L145 266L163 208L177 173ZM341 4L331 5L323 11L312 26L298 54L273 125L251 208L199 430L159 624L145 712L146 732L154 738L165 732L174 711L172 703L166 699L180 614L217 435L266 225L292 183L321 127L347 58L352 20L349 10ZM332 31L328 56L318 86L287 152L287 144L305 87L319 53Z"/></svg></div><span class="flo-tagline">Flow · Logistics · Organization</span><button type="button" id="settingsButton" class="flo-build" hidden>Settings</button></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
+<header class="flo-header"><div class="flo-masthead"><div class="flo-mark"><span class="cora-wordmark">Cora</span></div><span class="flo-tagline">Your day, handled.</span><button type="button" id="settingsButton" class="flo-build" hidden>Settings</button></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
 <section id="welcomeFlo" role="status" hidden><div id="welcomeFace"></div><h1>Hey, boss.</h1></section>
 <section id="login" class="panel" hidden>
 <div id="loginFace"></div><h1>Welcome back</h1><button type="button" class="quiet" id="previousLogin" hidden>Return to previous app</button>
@@ -532,21 +533,21 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 </form><p id="loginError" class="error" role="alert"></p>
 <p class="hint">Only stay signed in on a device you trust.</p>
 </section>
-<section id="memoryPanel" class="panel" hidden><h1>Memory</h1><p class="muted">Flo uses relevant details you’ve asked her to remember. Your studio reports stay separate.</p><div id="memoryStatus" role="status" class="muted"></div><div id="memoryRoutine" class="push-pilot" hidden><strong>Remember what I ask</strong><p class="hint">Optional: save preferences, communication style, and routine business policies you explicitly ask Flo to remember, without an approval card. This does not collect ordinary conversations, authorize other actions, or overwrite existing notes. Turn it off anytime. Existing saved notes remain until you choose to forget them.</p><div class="push-controls"><button type="button" class="quiet" id="memoryRoutineEnable" disabled>Allow routine memory</button><button type="button" class="quiet" id="memoryRoutineDisable" disabled>Turn off</button></div><p class="hint" id="memoryRoutineStatus" role="status"></p></div><div id="memoryNotes"></div><details id="memoryAdd" hidden><summary>Add a memory</summary><form id="memoryForm" hidden><p class="hint">Keep passwords, payment details and private client information out of notes.</p><label for="memoryCategory">Category</label><select id="memoryCategory"><option value="business">Business policy</option><option value="preference">Preference</option><option value="personality">Communication style</option><option value="identity">Role or identity</option><option value="experience">Experience</option></select><label for="memoryText">What should Flo remember?</label><textarea id="memoryText" maxlength="400" rows="3" required></textarea><button id="memorySave" type="submit">Save note</button></form></details><button id="memoryBack" class="quiet" type="button">Back to Settings</button></section>
+<section id="memoryPanel" class="panel" hidden><h1>Memory</h1><p class="muted">Cora uses relevant details you’ve asked her to remember. Your studio reports stay separate.</p><div id="memoryStatus" role="status" class="muted"></div><div id="memoryRoutine" class="push-pilot" hidden><strong>Remember what I ask</strong><p class="hint">Optional: save preferences, communication style, and routine business policies you explicitly ask Cora to remember, without an approval card. This does not collect ordinary conversations, authorize other actions, or overwrite existing notes. Turn it off anytime. Existing saved notes remain until you choose to forget them.</p><div class="push-controls"><button type="button" class="quiet" id="memoryRoutineEnable" disabled>Allow routine memory</button><button type="button" class="quiet" id="memoryRoutineDisable" disabled>Turn off</button></div><p class="hint" id="memoryRoutineStatus" role="status"></p></div><div id="memoryNotes"></div><details id="memoryAdd" hidden><summary>Add a memory</summary><form id="memoryForm" hidden><p class="hint">Keep passwords, payment details and private client information out of notes.</p><label for="memoryCategory">Category</label><select id="memoryCategory"><option value="business">Business policy</option><option value="preference">Preference</option><option value="personality">Communication style</option><option value="identity">Role or identity</option><option value="experience">Experience</option></select><label for="memoryText">What should Cora remember?</label><textarea id="memoryText" maxlength="400" rows="3" required></textarea><button id="memorySave" type="submit">Save note</button></form></details><button id="memoryBack" class="quiet" type="button">Back to Settings</button></section>
 <section id="todayView" hidden>
 <div id="notice" role="status" tabindex="-1" hidden></div><div id="todayDate"></div><h1 id="greeting">Welcome back.</h1>
 <div class="hello"><div><div id="digest" role="status">Checking today’s update…</div>
-<button id="startAsk">Ask Flo <span aria-hidden="true">↗</span></button></div>
-<button class="friend" aria-label="Open Ask Flo"></button></div><button class="quiet" id="briefHelp" hidden>Update settings</button>
+<button id="startAsk">Ask Cora <span aria-hidden="true">↗</span></button></div>
+<button class="friend" aria-label="Open Ask Cora"></button></div><button class="quiet" id="briefHelp" hidden>Update settings</button>
 <h2>Needs your attention</h2><div id="todayTasks">Checking assignments…</div>
 <div class="split"><h2>Up next</h2><button class="quiet" id="seeWeek">Calendar →</button></div>
 <div id="nextEvent" aria-live="polite"></div>
 <div id="otherTasks"></div>
-<section id="inboxReview" hidden><h2>From your inbox</h2><div id="inboxFlags"></div></section><section id="todayAlerts" aria-label="Reminders" aria-live="polite" hidden><h2>Reminders</h2><div id="todayAlertRows"></div></section><section id="dailyStudio" class="weeklyCard"><h2>Studio today</h2><div id="weeklyToday" hidden></div><button id="discussBrief" disabled><div id="briefBody">Checking today’s update…</div><strong>Discuss with Flo →</strong></button></section>
+<section id="inboxReview" hidden><h2>From your inbox</h2><div id="inboxFlags"></div></section><section id="todayAlerts" aria-label="Reminders" aria-live="polite" hidden><h2>Reminders</h2><div id="todayAlertRows"></div></section><section id="dailyStudio" class="weeklyCard"><h2>Studio today</h2><div id="weeklyToday" hidden></div><button id="discussBrief" disabled><div id="briefBody">Checking today’s update…</div><strong>Discuss with Cora →</strong></button></section>
 <div id="laterWeek"></div></section>
 <section id="scheduleView" class="work-view" hidden><h1>Your calendar</h1>
 <div class="week-nav"><button class="quiet" id="prevWeek" aria-label="Previous week">‹</button><strong id="weekLabel"></strong><button class="quiet" id="nextWeek" aria-label="Next week">›</button></div>
-<div id="days" role="group" aria-label="Choose day"></div><p class="hint" id="calendarStatus" role="status"></p><details id="personalLink" hidden><summary>Link Home calendar</summary><p>Sign in to your original Flo account to reuse its iCloud connection. Flo Next will read only the calendar named Home.</p>
+<div id="days" role="group" aria-label="Choose day"></div><p class="hint" id="calendarStatus" role="status"></p><details id="personalLink" hidden><summary>Link Home calendar</summary><p>Sign in to your original Flo account to reuse its iCloud connection. Cora will read only the calendar named Home.</p>
 <form id="personalLinkForm"><label for="originalEmail">Original Flo email</label><input id="originalEmail" type="email" required autocomplete="off"><label for="originalPass">Original Flo password</label><input id="originalPass" type="password" required autocomplete="off"><button id="submitPersonal">Link Home calendar</button></form></details>
 <p id="linkResult" role="status"></p><div id="scheduleRows"></div><button class="quiet" id="unlinkPersonal" hidden>Disconnect Home calendar</button> <button class="quiet" id="thisWeek">This week</button> <button class="quiet" id="refreshSchedule">Refresh</button></section>
 <section id="studioView" class="work-view" hidden><h1>Studio Health</h1><p class="hint">Arketa and ClassPass may overlap. Review each source separately.</p>
@@ -558,7 +559,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 
 <h2>ClassPass</h2><div id="studioChannel" aria-live="polite"></div>
 <button class="quiet" id="askStudio">Discuss studio health</button> <button class="quiet" id="refreshStudio">Refresh studio health</button></section>
-<section id="payrollView" class="work-view" hidden=""><div class="flo-ask-heading"><h1>Payroll</h1></div><button class="quiet" id="askPayroll">Ask Flo about the payroll steps</button><div id="payrollAccessNote" class="flo-paper" hidden="">Payroll is available to the studio owner and development collaborator for local review.</div><div id="payrollWork" hidden=""><div id="payrollImport" class="flo-paper"><h2>1 · Import report</h2><p>Choose an Arketa payroll report to review instructor payments.</p><label for="payFile">Payroll report (.xlsx or .csv)</label><input id="payFile" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><button id="payOpenFile" type="button" disabled="">Open report</button><p id="payFileName" class="caption" role="status"></p><button type="button" id="paySample" class="flo-link" hidden="">Try a fictional sample</button><p class="caption">Your report stays on this device for this session. It is not uploaded or sent to AI.</p><p id="payImportStatus" role="status" class="caption"></p></div><div id="payMap" class="flo-paper" hidden=""><h2>Report opened, but needs setup</h2><p>Flo can read this file, but could not confidently identify the final instructor payments. No checks have been prepared.</p><p class="caption" id="payMapStatus" role="status"></p><button type="button" id="payChooseAnother" class="secondary">Choose another report</button><details id="payManualOptions" class="flo-details"><summary>Advanced import setup</summary><p>Only use this if you know which fields contain the final compensation totals.</p><label for="paySheet">Summary sheet</label><select id="paySheet"></select><label for="payHeaderRow">Header row number</label><input id="payHeaderRow" type="number" min="1" max="50" step="1" value="1"><div class="flo-quick-actions"><div><label for="payNameColumn">Instructor</label><select id="payNameColumn"></select></div><div><label for="payAmountColumn">Final pay amount</label><select id="payAmountColumn"></select></div></div><div class="flo-quick-actions"><div><label for="payStart">Period starts</label><input type="date" id="payStart"></div><div><label for="payEnd">Period ends</label><input type="date" id="payEnd"></div></div><label for="payExpected">Arketa's report total ($)</label><input id="payExpected" inputmode="decimal" placeholder="0.00" autocomplete="off"><label class="studio-toggle"><input id="payFinalConfirm" type="checkbox"><span>I selected final compensation totals, including adjustments, and excluded session detail.</span></label><button id="payReview" type="button">Review payroll</button></details></div><div id="payReviewPanel" hidden=""><div class="flo-brief"><div class="eyebrow" id="payReviewPeriod"></div><h2 class="pay-total" id="payReviewTotal"></h2><p id="payReviewCount"></p><p class="caption" id="payReconcile"></p></div><div class="flo-paper" id="payReviewRows"></div><div class="flo-paper" id="payReviewDates" hidden=""><h3>Pay period</h3><p id="payReviewRange" class="pay-period-range" hidden=""></p><div id="payReviewDateFields"><p class="caption">Confirm the dates from the report.</p><div class="pay-date-fields"><div><label for="payReviewStart">Starts</label><input type="date" id="payReviewStart"></div><div><label for="payReviewEnd">Ends</label><input type="date" id="payReviewEnd"></div></div></div></div><label class="studio-toggle"><input id="payApproveConfirm" type="checkbox"><span>I checked these amounts against the original report.</span></label><button type="button" id="payApprove" disabled="">Approve print proof</button><p class="caption">Pilot: unsigned, non-negotiable proof only. Actual check stock, tax treatment, payment history and remote printer are not verified.</p><button type="button" id="payStartOver" class="flo-link">Start over</button></div><div id="payApprovedPanel" class="flo-paper" hidden=""><h2>Ready to print</h2><p id="payApprovedText"></p><div id="payProofPreview" class="pay-proof-preview"></div><button id="payPrint" type="button">Share / print PDF</button><button id="paySavePDF" type="button" class="secondary">Save PDF</button><p class="caption">Choose Print in the iPhone share menu. If it isn't available, save the PDF to Files, open it, then tap Share → Print. Plain paper proof only; no payment is made.</p><button id="payBack" type="button" class="flo-link">Back to review</button></div><p id="payActionStatus" role="status" class="caption"></p></div></section><div id="payrollPrintProof" hidden></div>
+<section id="payrollView" class="work-view" hidden=""><div class="flo-ask-heading"><h1>Payroll</h1></div><button class="quiet" id="askPayroll">Ask Cora about the payroll steps</button><div id="payrollAccessNote" class="flo-paper" hidden="">Payroll is available to the studio owner and development collaborator for local review.</div><div id="payrollWork" hidden=""><div id="payrollImport" class="flo-paper"><h2>1 · Import report</h2><p>Choose an Arketa payroll report to review instructor payments.</p><label for="payFile">Payroll report (.xlsx or .csv)</label><input id="payFile" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><button id="payOpenFile" type="button" disabled="">Open report</button><p id="payFileName" class="caption" role="status"></p><button type="button" id="paySample" class="flo-link" hidden="">Try a fictional sample</button><p class="caption">Your report stays on this device for this session. It is not uploaded or sent to AI.</p><p id="payImportStatus" role="status" class="caption"></p></div><div id="payMap" class="flo-paper" hidden=""><h2>Report opened, but needs setup</h2><p>Cora can read this file, but could not confidently identify the final instructor payments. No checks have been prepared.</p><p class="caption" id="payMapStatus" role="status"></p><button type="button" id="payChooseAnother" class="secondary">Choose another report</button><details id="payManualOptions" class="flo-details"><summary>Advanced import setup</summary><p>Only use this if you know which fields contain the final compensation totals.</p><label for="paySheet">Summary sheet</label><select id="paySheet"></select><label for="payHeaderRow">Header row number</label><input id="payHeaderRow" type="number" min="1" max="50" step="1" value="1"><div class="flo-quick-actions"><div><label for="payNameColumn">Instructor</label><select id="payNameColumn"></select></div><div><label for="payAmountColumn">Final pay amount</label><select id="payAmountColumn"></select></div></div><div class="flo-quick-actions"><div><label for="payStart">Period starts</label><input type="date" id="payStart"></div><div><label for="payEnd">Period ends</label><input type="date" id="payEnd"></div></div><label for="payExpected">Arketa's report total ($)</label><input id="payExpected" inputmode="decimal" placeholder="0.00" autocomplete="off"><label class="studio-toggle"><input id="payFinalConfirm" type="checkbox"><span>I selected final compensation totals, including adjustments, and excluded session detail.</span></label><button id="payReview" type="button">Review payroll</button></details></div><div id="payReviewPanel" hidden=""><div class="flo-brief"><div class="eyebrow" id="payReviewPeriod"></div><h2 class="pay-total" id="payReviewTotal"></h2><p id="payReviewCount"></p><p class="caption" id="payReconcile"></p></div><div class="flo-paper" id="payReviewRows"></div><div class="flo-paper" id="payReviewDates" hidden=""><h3>Pay period</h3><p id="payReviewRange" class="pay-period-range" hidden=""></p><div id="payReviewDateFields"><p class="caption">Confirm the dates from the report.</p><div class="pay-date-fields"><div><label for="payReviewStart">Starts</label><input type="date" id="payReviewStart"></div><div><label for="payReviewEnd">Ends</label><input type="date" id="payReviewEnd"></div></div></div></div><label class="studio-toggle"><input id="payApproveConfirm" type="checkbox"><span>I checked these amounts against the original report.</span></label><button type="button" id="payApprove" disabled="">Approve print proof</button><p class="caption">Pilot: unsigned, non-negotiable proof only. Actual check stock, tax treatment, payment history and remote printer are not verified.</p><button type="button" id="payStartOver" class="flo-link">Start over</button></div><div id="payApprovedPanel" class="flo-paper" hidden=""><h2>Ready to print</h2><p id="payApprovedText"></p><div id="payProofPreview" class="pay-proof-preview"></div><button id="payPrint" type="button">Share / print PDF</button><button id="paySavePDF" type="button" class="secondary">Save PDF</button><p class="caption">Choose Print in the iPhone share menu. If it isn't available, save the PDF to Files, open it, then tap Share → Print. Plain paper proof only; no payment is made.</p><button id="payBack" type="button" class="flo-link">Back to review</button></div><p id="payActionStatus" role="status" class="caption"></p></div></section><div id="payrollPrintProof" hidden></div>
 <section id="settingsView" hidden><div id="settingsHome"><h1>Settings</h1><section class="prefs"><h2>Assistant</h2><div id="assistantControls"></div><details class="flo-paper" id="exchange">
 <summary><strong>Freddy</strong> · Business reports</summary>
 <p class="hint">Daily sales appear automatically in Studio Health when Freddy submits them. Other reports need approval.</p>
@@ -576,20 +577,20 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 <button id="sendFreddy" type="button">Send request</button></div>
 <div id="exchangeRows"></div>
 </details>
-<button class="quiet" id="askSettings">Ask Flo about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div><details class="flo-paper"><summary>Weekly monitoring</summary><div id="monitorSettings"></div></details></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.15.7</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
+<button class="quiet" id="askSettings">Ask Cora about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div><details class="flo-paper"><summary>Weekly monitoring</summary><div id="monitorSettings"></div></details></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Cora · Build 2026.12.15.8</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
 <section class="prefs"><h2>Connections</h2><div><details id="icloudSetup"><summary>iCloud <small id="icloudBadge">Check connection</small></summary><div class="pref-detail"><strong>Home calendar and Mail</strong>
-<p>Connect your Home calendar and iCloud Mail. You choose whether Flo can review recent inbox messages and suggest events.</p>
+<p>Connect your Home calendar and iCloud Mail. You choose whether Cora can review recent inbox messages and suggest events.</p>
 <form id="icloudForm"><label for="appleAddress">Apple Account email</label><input type="email" id="appleAddress" required autocomplete="off">
 <label for="applePass">Apple app-specific password</label><input type="password" id="applePass" placeholder="xxxx-xxxx-xxxx-xxxx" required autocomplete="off">
 <details><summary>Different iCloud Mail address?</summary><label for="mailAddress">iCloud Mail email</label><input type="email" id="mailAddress" autocomplete="off"></details>
 <button id="icloudConnect">Connect iCloud</button></form><p id="icloudResult" role="status"></p><button type="button" id="schoolTools" class="quiet" hidden></button><button id="icloudDisconnect" class="quiet" hidden>Disconnect iCloud</button></div></details><div class="pref-row"><strong>Google</strong><small>Coming later</small></div></div></section>
 <section class="prefs"><h2>Mail actions</h2><div><div class="pref-row"><strong>Save email drafts</strong><small>Unavailable</small></div><div class="pref-row"><strong>Send email</strong><small>Unavailable</small></div></div></section>
 <section class="prefs"><h2>Assistant</h2><div id="permissionControls"><details id="routinePrefs"><summary>Memory auto-save <small id="routineBadge"></small></summary><div class="pref-detail" id="routineMount"><p id="routineLoading" class="hint" role="status"></p></div></details></div></section></div></section>
-<section id="chat" hidden><div class="chat-bar"><button id="backToday" class="quiet" hidden>‹ Today</button><div class="chat-contact"><button class="friend" aria-label="Focus message"></button><div><h1>Ask Flo</h1><span>Personal assistant</span></div></div><button id="chatSettings" type="button" aria-label="Settings" title="Settings"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7m5 0h4M4 17h3m5 0h8"/><circle cx="13.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg></button></div>
-<div class="thread-viewport"><div id="chatWelcome"><button class="friend" aria-label="Focus message"></button><h2>What’s on your mind?</h2><div class="starter-choices"><button type="button" data-start="What’s on my calendar this week?">My week</button><button type="button" data-start="How is the studio doing today?">Studio update</button></div></div><div id="messages" role="log" aria-label="Conversation with Flo" aria-live="polite" aria-relevant="additions"></div><button id="latestMessage" type="button" aria-label="Go to latest message" hidden>↓ Latest</button></div>
+<section id="chat" hidden><div class="chat-bar"><button id="backToday" class="quiet" hidden>‹ Today</button><div class="chat-contact"><button class="friend" aria-label="Focus message"></button><div><h1>Ask Cora</h1><span>Personal assistant</span></div></div><button id="chatSettings" type="button" aria-label="Settings" title="Settings"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7m5 0h4M4 17h3m5 0h8"/><circle cx="13.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg></button></div>
+<div class="thread-viewport"><div id="chatWelcome"><button class="friend" aria-label="Focus message"></button><h2>What’s on your mind?</h2><div class="starter-choices"><button type="button" data-start="What’s on my calendar this week?">My week</button><button type="button" data-start="How is the studio doing today?">Studio update</button></div></div><div id="messages" role="log" aria-label="Conversation with Cora" aria-live="polite" aria-relevant="additions"></div><button id="latestMessage" type="button" aria-label="Go to latest message" hidden>↓ Latest</button></div>
 <div id="status" role="status" aria-atomic="true"></div>
 <div class="chat-recovery"><button id="check" class="quiet" hidden>Check request</button><button id="dismiss" class="quiet" hidden>Stop tracking</button><button id="recoverOld" class="quiet" hidden>Check previous request</button></div>
-<form id="compose"><div id="mediaTray" role="group" aria-label="Staged attachments" hidden></div><span id="attachmentAnnouncement" role="status" aria-atomic="true"></span><div id="mediaIssues" role="status" hidden></div><div id="quotedBar" hidden><div><strong>Replying to message</strong><span id="quotedText"></span></div><button type="button" class="quiet" id="cancelQuote" aria-label="Cancel reply">×</button></div><div class="composer"><button type="button" id="addMedia" aria-label="Add photos or files" title="Add photos or files" aria-haspopup="dialog"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><textarea enterkeyhint="send" id="question" maxlength="2000" rows="1" placeholder="Message Flo" aria-label="Message Flo"></textarea><button type="button" id="emojiToggle" aria-label="Insert emoji" aria-expanded="false" aria-controls="draftEmojiPicker" title="Insert emoji"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14.1c.9 1.6 2.2 2.4 4 2.4s3.1-.8 4-2.4"/><circle cx="9" cy="10" r=".45"/><circle cx="15" cy="10" r=".45"/></svg></button><button id="send" type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></div><div id="draftEmojiPicker" role="group" aria-label="Insert into message" hidden><div id="draftEmojiChoices"></div><button id="insertNewline" type="button">New line ↵</button></div></form>
+<form id="compose"><div id="mediaTray" role="group" aria-label="Staged attachments" hidden></div><span id="attachmentAnnouncement" role="status" aria-atomic="true"></span><div id="mediaIssues" role="status" hidden></div><div id="quotedBar" hidden><div><strong>Replying to message</strong><span id="quotedText"></span></div><button type="button" class="quiet" id="cancelQuote" aria-label="Cancel reply">×</button></div><div class="composer"><button type="button" id="addMedia" aria-label="Add photos or files" title="Add photos or files" aria-haspopup="dialog"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><textarea enterkeyhint="send" id="question" maxlength="2000" rows="1" placeholder="Message Cora" aria-label="Message Cora"></textarea><button type="button" id="emojiToggle" aria-label="Insert emoji" aria-expanded="false" aria-controls="draftEmojiPicker" title="Insert emoji"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14.1c.9 1.6 2.2 2.4 4 2.4s3.1-.8 4-2.4"/><circle cx="9" cy="10" r=".45"/><circle cx="15" cy="10" r=".45"/></svg></button><button id="send" type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></div><div id="draftEmojiPicker" role="group" aria-label="Insert into message" hidden><div id="draftEmojiChoices"></div><button id="insertNewline" type="button">New line ↵</button></div></form>
 <details class="beta-info" id="morningPanel"><summary>Morning studio update</summary>
 <p class="hint">Daily briefs start tomorrow at 7 AM Central. You can turn alerts on separately.</p>
 <button class="quiet" id="morningTest">In 2 minutes</button>
@@ -601,8 +602,8 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 <strong>Brief and inbox alerts</strong>
 <p class="hint" id="alertInfo" role="status">Checking alert settings…</p>
 <button class="quiet" id="alertToggle" disabled>Enable alerts</button></details>
-<details class="beta-info" id="betaInfo"><summary>Notifications &amp; reminders</summary><div class="push-pilot"><p class="hint">Routine reminders use this verified iPhone. You can allow ordinary reminder requests once, or keep individual approvals.</p><div class="push-controls"><button type="button" class="quiet" id="pushPrepare">Set up</button><button type="button" class="quiet" id="pushEnable" disabled>Enable</button><button type="button" class="quiet" id="pushTest" disabled>Send test</button><button type="button" class="quiet" id="pushDisable" disabled>Turn off</button></div><div id="pushStatus" role="status" class="hint"></div><button type="button" class="quiet" id="remindersOpen">View reminders</button><div class="push-pilot"><strong>Routine reminders</strong><p class="hint">Allow Flo to schedule one-time reminders you explicitly request on this verified iPhone, up to 30 days ahead, until you turn permission off or your account or device authorization changes. No recurring reminders or other actions are authorized. Limits: 20 pending, five automatic reminders per hour and 20 per day.</p><div class="push-controls"><button type="button" class="quiet" id="autoEnable" disabled>Allow routine reminders</button><button type="button" class="quiet" id="autoDisable">Turn off</button></div><div class="hint" id="autoStatus" role="status">Check availability in notification settings.</div></div></div></details>
-</section><nav hidden class="nav" id="floNav" aria-label="Main navigation"><button data-flo-tab="today" class="active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v11H3z"></path><path d="M9 21v-8h6v8"></path></svg>Today</button><button data-flo-tab="schedule" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M7 3v4M17 3v4M3 10h18M8 14h2m4 0h2m-8 3h2"></path></svg>Calendar</button><button data-flo-tab="ask" class="">Ask Flo</button><button data-flo-tab="studio" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16V9m5 7V4m5 12v-6"></path></svg>Studio</button><button data-flo-tab="payroll" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4m4 0h2"/></svg>Payroll</button></nav></main>
+<details class="beta-info" id="betaInfo"><summary>Notifications &amp; reminders</summary><div class="push-pilot"><p class="hint">Routine reminders use this verified iPhone. You can allow ordinary reminder requests once, or keep individual approvals.</p><div class="push-controls"><button type="button" class="quiet" id="pushPrepare">Set up</button><button type="button" class="quiet" id="pushEnable" disabled>Enable</button><button type="button" class="quiet" id="pushTest" disabled>Send test</button><button type="button" class="quiet" id="pushDisable" disabled>Turn off</button></div><div id="pushStatus" role="status" class="hint"></div><button type="button" class="quiet" id="remindersOpen">View reminders</button><div class="push-pilot"><strong>Routine reminders</strong><p class="hint">Allow Cora to schedule one-time reminders you explicitly request on this verified iPhone, up to 30 days ahead, until you turn permission off or your account or device authorization changes. No recurring reminders or other actions are authorized. Limits: 20 pending, five automatic reminders per hour and 20 per day.</p><div class="push-controls"><button type="button" class="quiet" id="autoEnable" disabled>Allow routine reminders</button><button type="button" class="quiet" id="autoDisable">Turn off</button></div><div class="hint" id="autoStatus" role="status">Check availability in notification settings.</div></div></div></details>
+</section><nav hidden class="nav" id="floNav" aria-label="Main navigation"><button data-flo-tab="today" class="active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v11H3z"></path><path d="M9 21v-8h6v8"></path></svg>Today</button><button data-flo-tab="schedule" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M7 3v4M17 3v4M3 10h18M8 14h2m4 0h2m-8 3h2"></path></svg>Calendar</button><button data-flo-tab="ask" class="">Ask Cora</button><button data-flo-tab="studio" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16V9m5 7V4m5 12v-6"></path></svg>Studio</button><button data-flo-tab="payroll" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4m4 0h2"/></svg>Payroll</button></nav></main>
 <dialog id="attachmentSheet" class="media-sheet" aria-labelledby="attachHeading"><div class="picker-surface">
 <div class="picker-head"><strong id="attachHeading">Add to message</strong><button type="button" id="cancelMedia" aria-label="Close attachment picker">×</button></div>
 <button type="button" id="libraryPick"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.4"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg>Photo Library</button>
@@ -931,7 +932,7 @@ function renderReaction(el,symbol,author="user"){
  if(!tray){tray=document.createElement("div");tray.className="reaction-tray";el.append(tray)}
  if(!badge){badge=document.createElement("span");badge.className="reaction";badge.dataset.author=author;tray.append(badge)}
  badge.textContent=symbol;badge.setAttribute("role","img");
- const description=(author==="flo"?"Flo":"You")+" reacted "+symbol;
+ const description=(author==="flo"?"Cora":"You")+" reacted "+symbol;
  badge.setAttribute("aria-label",description);badge.title=description;
 }
 function restoreUserReaction(el,key){renderReaction(el,reactionEmoji(reactionMap()[key]),"user")}
@@ -939,7 +940,7 @@ function hasFloReaction(result,id){
  const r=result?.reaction;return r?.author==="flo"&&r.target==="user"&&r.emoji==="👍"&&r.turnId===id;
 }
 function renderTurnResult(result,id){
- if(!hasFloReaction(result,id))return bubble(result?.answer||"Flo’s reply wasn’t readable.",false,id);
+ if(!hasFloReaction(result,id))return bubble(result?.answer||"Cora’s reply wasn’t readable.",false,id);
  const target=findBubble(id,true);renderReaction(target,result.reaction.emoji,"flo");
  return target;
 }
@@ -1126,7 +1127,7 @@ function draftCard(draft,before=null){
  if(!draft||typeof draft.body!=="string"||!draft.body.trim())return;
  const card=document.createElement("section");card.className="draft-card";
  const label=document.createElement("div");label.className="draft-label";label.textContent="Editable draft";
- const heading=document.createElement("h3");heading.textContent=typeof draft.title==="string"&&draft.title.trim()?draft.title:"Flo’s draft";
+ const heading=document.createElement("h3");heading.textContent=typeof draft.title==="string"&&draft.title.trim()?draft.title:"Cora’s draft";
  const edit=document.createElement("textarea");edit.value=draft.body;edit.setAttribute("aria-label","Edit "+heading.textContent);edit.rows=Math.max(3,Math.min(7,Math.ceil(draft.body.length/34)));
  card.append(label,heading,edit);
  if(typeof draft.note==="string"&&draft.note.trim()){
@@ -1304,7 +1305,7 @@ function offerUpdate(){
  if($("floUpgrade"))return;
  const notice=taskElement("aside",undefined,"flo-paper");
  notice.id="floUpgrade";notice.setAttribute("role","status");
- notice.append(taskElement("strong","A Flo update is ready"),taskButton("Update now",()=>{
+ notice.append(taskElement("strong","A Cora update is ready"),taskButton("Update now",()=>{
   if(inFlight||active||outbox.length||floMedia.busy){alert("Finish the current request before updating.");return}
   if(!confirm(deviceId?"Apply the update now? Finish unsaved work first.":"Apply the update and sign in again? Finish unsaved work first."))return;
   flushDraft();
@@ -1353,7 +1354,7 @@ function renderProposal(p,id){
    proposeAssignment(null,{task_id:p.taskId,title:p.title,owner_name:p.owner,due_date:p.dueDate,status:p.status,revision:p.revision},id);return;
   }
  }
- bubble("I couldn’t display the approval buttons. Nothing was saved. Check for a Flo update, then reopen Ask Flo.");
+ bubble("I couldn’t display the approval buttons. Nothing was saved. Check for a Cora update, then reopen Ask Cora.");
  void checkBuild(true);
 }
 const assignmentStates={open:"Open",in_progress:"In progress",waiting:"Waiting",completed:"Completed",canceled:"Canceled"};
@@ -1395,7 +1396,7 @@ async function showAssignments(){
   for(const t of tasks){
    const row=taskElement("div",undefined,"task-row");
    row.append(taskElement("strong",t.title));
-   const who=t.owner_name==="flo"?"Flo":"Devon",late=t.due_date&&t.due_date<today&&!["completed","canceled"].includes(t.status);
+   const who=t.owner_name==="flo"?"Cora":"Devon",late=t.due_date&&t.due_date<today&&!["completed","canceled"].includes(t.status);
    row.append(taskElement("div",who+" · "+assignmentStates[t.status]+(t.due_date?" · "+(late?"Overdue: ":"Due ")+t.due_date:" · No deadline"),"draft-note"));
    row.append(taskButton("Edit",()=>{if(assignmentView===v&&assignmentReady())proposeAssignment(null,t)},true));
    v.card.insertBefore(row,v.status);
@@ -1410,13 +1411,13 @@ function proposeAssignment(intent,t=null,proposalId=null){
  const v=assignmentCard(t?"Edit assignment":"New assignment • review first");v.proposalId=proposalId;
  const initial=t?{title:t.title,owner:t.owner_name,dueDate:t.due_date}:intent;
  const title=document.createElement("textarea");title.value=initial.title;title.maxLength=400;title.rows=2;title.setAttribute("aria-label","Assignment");
- const owner=taskSelect({flo:"Flo",devon:"Devon"},initial.owner,"Assigned to");
+ const owner=taskSelect({flo:"Cora",devon:"Devon"},initial.owner,"Assigned to");
  const due=document.createElement("input");due.type="date";due.value=initial.dueDate||"";due.setAttribute("aria-label","Due date in Oklahoma City");due.min="2000-01-01";due.max="2100-12-31";
  const state=taskSelect(assignmentStates,t?.status||"open","Status");
  const taskId=t?.task_id||proposalId||crypto.randomUUID();
  v.card.append(taskElement("h3",t?"Update this responsibility":"I'll track this for you."),title,taskElement("div","Assigned to","draft-note"),owner,taskElement("div","Due date (optional, OKC time)","draft-note"),due);
  if(t)v.card.append(taskElement("div","Status","draft-note"),state);
- const hint=taskElement("div","Tracking only. Flo won’t contact anyone, perform the work, or send a notification automatically. Avoid private client information or credentials.","draft-note");
+ const hint=taskElement("div","Tracking only. Cora won’t contact anyone, perform the work, or send a notification automatically. Avoid private client information or credentials.","draft-note");
  const actions=taskElement("div",undefined,"draft-actions");
  const save=taskButton(t?"Save changes":"Add assignment",()=>write("save"));
  const cancel=taskButton("Cancel",()=>{if(assignmentView===v&&!inFlight){if(proposalId)closeProposal(proposalId);retireAssignment("Canceled. Nothing changed.")}},true);
@@ -1564,7 +1565,7 @@ function archiveActive(){
 function clearActive(){forget(active?.id);active=null;rendered=null;missing=false;clearTimeout(timeoutId);setBusy();saveChatState()}
 function resetView(){
  const previous=deviceId;deviceId=null;
- void forgetDevice(previous).catch(()=>{$("loginError").textContent="Couldn’t clear device storage. Clear Flo’s site data before sharing this device."});
+ void forgetDevice(previous).catch(()=>{$("loginError").textContent="Couldn’t clear device storage. Clear Cora’s site data before sharing this device."});
  $("welcomeFlo").hidden=true;$("staySigned").checked=false;pendingDecision=null;$("memoryText").value="";$("memoryAdd").open=false;clearExchange();resetEarlier();floMedia.reset(false);clearTimeout(outboxTimer);outbox=[];restoringChat=true;clearPreview();selectReply(null);restoringChat=false;if($("messageActions").open)$("messageActions").close();resetMorning();memoryRoutineState=null;$("memoryRoutine").hidden=true;clearTimeout(reminderOpenTimer);reminderOpenTimer=null;pendingReminderOpen=null;notificationSeen.clear();clearReminderOpenURL();waitingReminderOpens.clear();clickInboxBusy=false;reminderView=null;resetPushPilot();assignmentView=null;$("assignmentsOpen").hidden=true;chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
 async function jsonRequest(path,body,token=null){
  const headers={apikey:PUBLIC,"Content-Type":"application/json"};
@@ -1741,8 +1742,8 @@ async function exchange(action="list",body={}){
    card.append(taskElement("summary",label+" · "+r.question),taskElement("p","Requested "+date(r.created_at),"hint"));
    if(version){
     card.append(taskElement("strong",r.source_name),taskElement("p",r.period_start+" – "+r.period_end),taskElement("p",r.findings,"exchangeText"));
-    if(!r.approved_at)card.append(taskButton("Approve for Flo",()=>exchange("approve",{id,version})));
-    else card.append(taskElement("p","Approved "+date(r.approved_at),"hint"),taskButton("Discuss with Flo",()=>discuss("Approved Freddy report · "+r.source_name+" · "+r.period_start+" – "+r.period_end+" · "+r.findings),true));
+    if(!r.approved_at)card.append(taskButton("Approve for Cora",()=>exchange("approve",{id,version})));
+    else card.append(taskElement("p","Approved "+date(r.approved_at),"hint"),taskButton("Discuss with Cora",()=>discuss("Approved Freddy report · "+r.source_name+" · "+r.period_start+" – "+r.period_end+" · "+r.findings),true));
    }
    if(!r.approved_at&&expires&&(version||!r.assigned))card.append(taskButton(version?"Request correction":"Send to paired browser",()=>{
     if(confirm("Send the original question to the paired browser and discard any unapproved response?"))void exchange("return",{id,version});
@@ -1808,10 +1809,10 @@ async function morning(action="list"){
   const latest=r.data[0];
   const localDate=t=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(t));
   const ready=r.data.find(row=>row.state==="prepared"&&row.result?.answer&&localDate(row.run_at)===localDate(Date.now()));
-  showBrief(ready,pending?.state==="running"?"Your update is being prepared.":pending?"Your next update is scheduled.":latest?.state==="failed"?"Flo couldn’t finish this update.":"Your morning update hasn’t been prepared yet.");
+  showBrief(ready,pending?.state==="running"?"Your update is being prepared.":pending?"Your next update is scheduled.":latest?.state==="failed"?"Cora couldn’t finish this update.":"Your morning update hasn’t been prepared yet.");
   const when=pending?new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",weekday:"short",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(new Date(pending.run_at)):"";
-  $("morningStatus").textContent=pending?(pending.state==="running"?"Flo is preparing your update.":"Scheduled for "+when+". You can close Flo.") :
-   latest?.state==="failed"?"Flo couldn’t verify this update. You can try again.":latest?.state==="canceled"?"Preparation canceled.":ready?"Your morning brief is ready on Today.":"";
+  $("morningStatus").textContent=pending?(pending.state==="running"?"Cora is preparing your update.":"Scheduled for "+when+". You can close Cora.") :
+   latest?.state==="failed"?"Cora couldn’t verify this update. You can try again.":latest?.state==="canceled"?"Preparation canceled.":ready?"Your morning brief is ready on Today.":"";
   if(plan.data?.daily){
    $("morningStatus").textContent="Daily brief on · 7 AM Central. "+(pending?.state==="scheduled"?"":$("morningStatus").textContent);
    if(!ready&&pending?.state!=="running"&&!["failed","canceled"].includes(latest?.state))showBrief(null,"Your daily brief is scheduled for 7 AM Central.");
@@ -1979,7 +1980,7 @@ async function refreshMemoryRoutine(){
 async function changeMemoryRoutine(enable){
  if(!session||memoryBusy||inFlight||!memoryRoutineState)return;
  if(enable&&(!memoryRoutineState.available||memoryRoutineState.permissionGranted)||!enable&&!memoryRoutineState.permissionGranted)return;
- if(!window.confirm(enable?"Allow Flo to save non-sensitive preferences, communication style, and business policies you explicitly ask her to remember, without another approval? She won't automatically store ordinary conversation or replace/delete notes. You can turn this off anytime.":"Turn off routine memory saves? Existing saved notes stay available until you choose to forget them."))return;
+ if(!window.confirm(enable?"Allow Cora to save non-sensitive preferences, communication style, and business policies you explicitly ask her to remember, without another approval? She won't automatically store ordinary conversation or replace/delete notes. You can turn this off anytime.":"Turn off routine memory saves? Existing saved notes stay available until you choose to forget them."))return;
  const e=epoch;setMemoryBusy(true);
  $("memoryRoutineEnable").disabled=true;$("memoryRoutineDisable").disabled=true;
  try{
@@ -2062,7 +2063,7 @@ $("memoryForm").addEventListener("submit",async event=>{
   if(r.status===409){memoryPending=null;await loadMemory();$("memoryStatus").textContent="Memory changed. Check your notes before saving again.";return}
   if(!r.ok||r.data?.saved!==true||r.data.noteId!==noteId)throw Error("save_not_confirmed");
   memoryPending=null;$("memoryText").value="";await loadMemory();
-  if(e===epoch)$("memoryStatus").textContent="Saved. Flo can use this note in future conversations.";
+  if(e===epoch)$("memoryStatus").textContent="Saved. Cora can use this note in future conversations.";
  }catch{if(e===epoch)$("memoryStatus").textContent="Couldn't confirm the save. Try again with the same note, or reopen Memory."}
  finally{if(e===epoch)setMemoryBusy(false)}
 });
@@ -2098,7 +2099,7 @@ function showHeld(){
   return;
  }
  updateDelivery(active.id,active.stage==="rejected"?"Not sent":"Waiting for you");
- chatStatus(active.stage==="rejected"?"Flo couldn’t accept this message.":"Read Flo’s last reply before sending this follow-up.","interrupted");
+ chatStatus(active.stage==="rejected"?"Cora couldn’t accept this message.":"Read Cora’s last reply before sending this follow-up.","interrupted");
 }
 async function transmit(){
  if(!session||!active||inFlight||!["ready","rejected","review","upload_failed"].includes(active.stage))return;
@@ -2128,12 +2129,12 @@ async function transmit(){
   if(version!==epoch||active?.id!==id)return;
   if(r.status===202&&r.data?.turnId===id){
    floMedia.sent(active.attachments);floMedia.render(findBubble(id,true),id,q);
-   active.stage="waiting";chatStatus(r.data.jobState==="running"?"Flo is working…":"Sent · Waiting for Flo","working");schedule(250);
+   active.stage="waiting";chatStatus(r.data.jobState==="running"?"Cora is working…":"Sent · Waiting for Cora","working");schedule(250);
   }else if([400,403,409,429].includes(r.status)){
    active.stage="rejected";reviewRemaining();showHeld();
    if(r.status===403)chatStatus("This account doesn’t have permission to send.","interrupted");
    if(r.status===409||r.status===429){
-    chatStatus("Flo couldn’t accept this message yet. You can retry it here.","interrupted");
+    chatStatus("Cora couldn’t accept this message yet. You can retry it here.","interrupted");
     await syncRecent(false);
    }
   }else{
@@ -2162,7 +2163,7 @@ async function poll(){
   if(e!==epoch||active?.id!==id)return;
   if(r.status===404){
    active.notFound=(active.notFound||0)+1;
-   if(active.notFound>=3){interruptCheck("Flo couldn’t find this request. You can check it again.");return}
+   if(active.notFound>=3){interruptCheck("Cora couldn’t find this request. You can check it again.");return}
    chatStatus("Checking whether your message arrived…","working");schedule(2000);return;
   }
   if(!r.ok||r.data?.turnId!==id){interruptCheck("Couldn’t check this request. Reconnect and check again.");return}
@@ -2186,7 +2187,7 @@ async function poll(){
     // A message typed before an approval prompt cannot authorize that prompt.
     if(d.result?.proposal||d.result?.sources?.some(s=>s.offeredDocument))reviewRemaining();
    }
-   // Only acknowledge an answer that had a chance to be displayed in Ask Flo.
+   // Only acknowledge an answer that had a chance to be displayed in Ask Cora.
    await wait(100);
    if(e!==epoch||active?.id!==id)return;
    if(document.hidden||screen!=="ask"){active.stage="delivered";chatStatus("");setBusy();return}
@@ -2204,8 +2205,8 @@ async function poll(){
    reviewRemaining();clearActive();chatStatus("");pose("unavailable");
   }else if(["queued","running"].includes(d.state)){
    active.stage="waiting";active.started??=Date.now();
-   if(Date.now()-active.started>120000){interruptCheck("This is taking longer than usual. Check for Flo’s reply.");return}
-   missing=false;setBusy();chatStatus(d.state==="running"?"Flo is working…":"Sent · Waiting for Flo","working");schedule(1800);
+   if(Date.now()-active.started>120000){interruptCheck("This is taking longer than usual. Check for Cora’s reply.");return}
+   missing=false;setBusy();chatStatus(d.state==="running"?"Cora is working…":"Sent · Waiting for Cora","working");schedule(1800);
   }else interruptCheck("This request’s status is unavailable. Check again.");
  }catch{if(e===epoch&&active?.id===id)interruptCheck("Connection interrupted. Reconnect to check your message.")}
  finally{if(e===epoch){inFlight=false;if(!active){pumpSoon();if(pendingReminderOpen)scheduleReminderOpen()}}}
@@ -2239,7 +2240,7 @@ $("compose").addEventListener("submit",e=>{
  const caption=draft||floMedia.autoQuestion;
  const q=quote?"Replying to this message: "+JSON.stringify(quote)+"\n\n"+caption:caption;
  if(q.length>2000){chatStatus("Shorten your reply by "+(q.length-2000)+" characters to send it with the quote.","interrupted");return}
- if(outbox.length>=12){chatStatus("Your messages are waiting. Let Flo catch up before sending another.","interrupted");return}
+ if(outbox.length>=12){chatStatus("Your messages are waiting. Let Cora catch up before sending another.","interrupted");return}
  const item={id:crypto.randomUUID(),question:q,review:false};
  item.attachments=floMedia.consume(item.id);
  outbox.push(item);field.value="";selectReply(null);field.dispatchEvent(new Event("input"));
@@ -2252,7 +2253,7 @@ $("assignmentsOpen").addEventListener("click",()=>{showAssignments()});
 $("check").onclick=()=>{
  if(!active||inFlight)return;
  if(["rejected","review","upload_failed"].includes(active.stage)){void transmit();return}
- active.notFound=0;active.started=Date.now();missing=false;setBusy();chatStatus("Checking for Flo’s reply…","working");void poll();
+ active.notFound=0;active.started=Date.now();missing=false;setBusy();chatStatus("Checking for Cora’s reply…","working");void poll();
 };
 $("dismiss").onclick=()=>{
  if(!active||inFlight)return;
@@ -2270,7 +2271,7 @@ $("recoverOld").onclick=()=>{
  if(active||!session||inFlight)return;
  const ids=previousRefs(),id=ids.shift();if(!id)return;
  savePrevious(ids);active={id,question:null,notFound:0,stage:"checking",started:Date.now()};missing=false;rendered=null;
- remember(id);setBusy();chatStatus("Checking for Flo’s reply…","working");void poll();
+ remember(id);setBusy();chatStatus("Checking for Cora’s reply…","working");void poll();
 };
 floMedia.setFailedRemove((id,fileId)=>{
  if(!active||active.id!==id||active.stage!=="upload_failed"||inFlight)return;
@@ -2313,7 +2314,7 @@ async function runPushPilot(fn){
  if(!session||active||inFlight||memoryBusy||pushBusy){pushStatus("Finish your current request first.");return;}
  const e=epoch;pushBusy=true;inFlight=true;pushControls();
  try{await fn(()=>e===epoch&&!!session);}
- catch(error){if(e===epoch&&session)pushStatus(error?.message==="permission_denied"?"Notifications are blocked. Check iPhone Settings → Notifications for Flo Next.":"Couldn't confirm that step. Check your connection, then try Set up again. No test is automatically retried.");}
+ catch(error){if(e===epoch&&session)pushStatus(error?.message==="permission_denied"?"Notifications are blocked. Check iPhone Settings → Notifications for Cora.":"Couldn't confirm that step. Check your connection, then try Set up again. No test is automatically retried.");}
  finally{if(e===epoch){pushBusy=false;inFlight=false;pushControls();setBusy();}}
 }
 function setAutonomyState(v){
@@ -2331,7 +2332,7 @@ $("betaInfo").addEventListener("toggle",()=>{
 });
 $("autoEnable").addEventListener("click",()=>runPushPilot(async valid=>{
  if(!autoState?.available||autoState.permissionGranted)return;
- if(!window.confirm("Allow Flo to schedule one-time reminders you explicitly request on this verified iPhone, up to 30 days ahead, without a second approval? This permission stays on until you turn it off or account/device authorization changes. It permits up to 20 pending reminders, five automatic reminders per hour and 20 per day. Turning it off cancels unsent automatic reminders. No recurring reminders, email, calendar changes, purchases, or other actions are authorized."))return;
+ if(!window.confirm("Allow Cora to schedule one-time reminders you explicitly request on this verified iPhone, up to 30 days ahead, without a second approval? This permission stays on until you turn it off or account/device authorization changes. It permits up to 20 pending reminders, five automatic reminders per hour and 20 per day. Turning it off cancels unsent automatic reminders. No recurring reminders, email, calendar changes, purchases, or other actions are authorized."))return;
  const sub=await currentReminderDevice();if(!valid())return;
  const r=await api({action:"routine_enable",subscription:sub,approved:true,consentVersion:1},"flo-next-reminders");if(!valid())return;
  if(!r.ok||r.data?.enabled!==true){$("autoStatus").textContent="Permission was not confirmed. No new permission is assumed.";autoState=null;return}
@@ -2345,7 +2346,7 @@ $("autoDisable").addEventListener("click",()=>runPushPilot(async valid=>{
 }));
 
 $("pushPrepare").addEventListener("click",()=>runPushPilot(async valid=>{
- if(!pushDeviceSupported()){pushStatus("Open Flo Next from your iPhone Home Screen. In Safari, tap Share → Add to Home Screen first.");return;}
+ if(!pushDeviceSupported()){pushStatus("Open Cora from your iPhone Home Screen. In Safari, tap Share → Add to Home Screen first.");return;}
  pushStatus("Preparing notification settings…");pushPilot=null;
  const k=await api({action:"key"},"flo-next-push");if(!valid())return;
  if(!k.ok)throw Error("push_setup_unavailable");
@@ -2363,7 +2364,7 @@ $("pushPrepare").addEventListener("click",()=>runPushPilot(async valid=>{
   if(!r.ok||!["registered","not_registered"].includes(r.data?.status))throw Error("push_status");
   pushPilot.registered=r.data.status==="registered";
  }
- pushStatus(pushPilot.registered?"This device is enabled. Tap Send test.":"Ready. Tap Enable to give Flo Next permission.");
+ pushStatus(pushPilot.registered?"This device is enabled. Tap Send test.":"Ready. Tap Enable to give Cora permission.");
 }));
 $("pushEnable").addEventListener("click",()=>runPushPilot(async valid=>{
  const p=pushPilot;if(!p||p.registered||p.mismatch)return;
@@ -2463,7 +2464,7 @@ function renderReminderProposal(p,id){
   zone=taskSelect(Object.fromEntries(REMINDER_ZONES.map(z=>[z,z.replaceAll("_"," ")])),p.timezone,"Reminder time zone");
   v.card.append(taskElement("h3","When should I remind you?"),message,taskElement("div","Date and time","draft-note"),date,time,taskElement("div","Time zone","draft-note"),zone);
  }
- const detail=taskElement("div",canceling?"Cancellation is only possible before delivery is claimed.":"This iPhone receives a private notification. Open Flo to read the full reminder.","draft-note");
+ const detail=taskElement("div",canceling?"Cancellation is only possible before delivery is claimed.":"This iPhone receives a private notification. Open Cora to read the full reminder.","draft-note");
  if(!canceling){
   try{const phone=Intl.DateTimeFormat().resolvedOptions().timeZone;if(phone&&phone!==p.timezone)detail.textContent+=" Your phone uses "+phone.replaceAll("_"," ")+". Check the selected zone.";}catch{}
  }
@@ -2499,7 +2500,7 @@ function renderReminderProposal(p,id){
    if(r.status===400){v.attempt=null;v.status.textContent="Check the date, time and time zone.";return;}
    if(r.status===409||r.status===404){v.status.textContent="Check Reminders for current state before making another request.";return;}
    throw Error("reminder_save_unconfirmed");
-  }catch(err){if(e===epoch&&reminderView===v)v.status.textContent=err?.message==="device_unavailable"?"Open Flo Next on your enabled Home Screen device.":/reminder_time/.test(err?.message??"")?"Choose a valid, unambiguous future date and time.":"Save not confirmed. Retry the same request or check Reminders.";}
+  }catch(err){if(e===epoch&&reminderView===v)v.status.textContent=err?.message==="device_unavailable"?"Open Cora on your enabled Home Screen device.":/reminder_time/.test(err?.message??"")?"Choose a valid, unambiguous future date and time.":"Save not confirmed. Retry the same request or check Reminders.";}
   finally{if(e===epoch){inFlight=false;if(reminderView===v){controls.forEach(x=>x.disabled=false);if(v.attempt&&!canceling){message.disabled=date.disabled=time.disabled=zone.disabled=true;}save.textContent=v.attempt?"Retry same request":canceling?"Confirm cancellation":"Schedule reminder";}}}
  }
 }
@@ -2809,7 +2810,7 @@ async function todayInbox(all=false){
    if(all===true&&x.state!=="canceled")row.append(taskButton("Review",()=>act("discuss",[x.id]),true));
    box.append(row);
   }
-  if(ids.length)box.append(taskButton(ids.length>8?"Review first eight with Flo":"Review with Flo",()=>act("discuss",ids.slice(0,8))));
+  if(ids.length)box.append(taskButton(ids.length>8?"Review first eight with Cora":"Review with Cora",()=>act("discuss",ids.slice(0,8))));
   if(r.data.length>=8)box.append(taskButton(all===true?"Show fewer":"Show all dates",()=>todayInbox(all!==true),true));
  }catch{if(e===epoch&&seq===inboxRequest){section.hidden=false;box.replaceChildren(taskButton("Retry inbox update",todayInbox,true));}}
 }
@@ -2954,7 +2955,7 @@ async function weeklyReview(action="list"){
     void weeklyReview(op);
    }
    root.replaceChildren(taskElement("p",d.monitoring?"Monitoring is on.":"Monitoring is paused."),
-    taskElement("p","Flo checks public group classes about 24 hours ahead and keeps booking counts for 90 days. Freddy supplies weekly membership totals. Linked comparison totals stay until unlinked or deleted. Pausing stops new collection. Existing sales stay available.","hint"),toggle);
+    taskElement("p","Cora checks public group classes about 24 hours ahead and keeps booking counts for 90 days. Freddy supplies weekly membership totals. Linked comparison totals stay until unlinked or deleted. Pausing stops new collection. Existing sales stay available.","hint"),toggle);
    if(d.monitoring&&!d.membershipConnected)root.append(taskElement("p","For membership updates, pair Freddy and enable daily sales, then reconnect here.","hint"),taskButton("Reconnect membership requests",()=>change("on"),true));
    root.append(taskButton("Delete monitoring history",()=>{if(confirm("Pause monitoring and remove class observations, linked comparisons, attendance totals and weekly membership counts? Sales, earlier reports and chats stay unchanged."))change("delete")},true));
    return;
@@ -3128,7 +3129,7 @@ function appointment(box,{x,time},day){
   const title=taskElement("span",x.title);title.append(taskElement("small",x.teaching?"Teaching":"Home"));
   summary.replaceChildren(taskElement("time",clock),title);
  }
- item.append(summary,taskElement("p",context+(end?" · Ends "+end:"")),taskButton("Discuss with Flo",()=>discuss("Calendar · "+context+" · "+label)));
+ item.append(summary,taskElement("p",context+(end?" · Ends "+end:"")),taskButton("Discuss with Cora",()=>discuss("Calendar · "+context+" · "+label)));
  box.append(item);
 }
 async function agenda(){
@@ -3209,7 +3210,7 @@ async function readIcloudStatus(){
  const e=epoch,i=++icloudAttempt;
  try{const r=await api({action:"icloud_status"},"flo-next-workspace");if(e!==epoch||i!==icloudAttempt)return;
  if(!r.ok||typeof r.data?.connected!=="boolean")throw Error();
- icloudStatus(r.data.connected,r.data.connected?(r.data.schoolEnabled?"Flo can review recent email and add events to Home when you approve.":"Home calendar and iCloud Mail connected read-only."):"",r.data.schoolEnabled===true);
+ icloudStatus(r.data.connected,r.data.connected?(r.data.schoolEnabled?"Cora can review recent email and add events to Home when you approve.":"Home calendar and iCloud Mail connected read-only."):"",r.data.schoolEnabled===true);
  if(r.data.reconnect===true){
   $("icloudBadge").textContent="Review paused";
   $("icloudForm").hidden=false;
@@ -3285,7 +3286,7 @@ function metric(grid,label,value,ratio){
   const bar=document.createElement("progress");bar.value=ratio;bar.setAttribute("aria-label",label);summary.append(bar);
  }
  const source=(grid.closest("#studioChannel")?"ClassPass":"Arketa")+" · "+grid.previousElementSibling.textContent;
- cell.append(summary,taskElement("p",source),taskButton("Discuss with Flo",()=>discuss("Studio Health · "+source+" · "+label+" "+summary.querySelector("strong").textContent),true));grid.append(cell);
+ cell.append(summary,taskElement("p",source),taskButton("Discuss with Cora",()=>discuss("Studio Health · "+source+" · "+label+" "+summary.querySelector("strong").textContent),true));grid.append(cell);
 }
 function capacitySummary(box,rows,label){
  if(rows.some(x=>!Number.isFinite(x.booked)||!Number.isFinite(x.capacity))){orgText(box,"p",label+" · Capacity unavailable.");return}
@@ -3368,7 +3369,7 @@ function renderSales(data){
  details.append(taskElement("summary","Compare periods"),taskElement("p",prior+" · Gross "+money(oldGross)+" · Refunds "+money(oldRefunds)+" · Net after refunds "+money(oldNet)),taskElement("p","Gross sales were "+change(gross,oldGross)+". Refunds were "+change(refunds,oldRefunds)+"."),
  taskElement("p","Freddy · Arketa Sales by Payment Type · Creation date, Central time. Excludes ClassPass payouts. Received "+new Date(r.received).toLocaleString()+".","hint"));
  if(r.provisional)details.append(taskElement("p","The final day was still in progress when Freddy checked."));
- card.append(details,taskButton("Ask Flo about sales",()=>discuss(context),true));
+ card.append(details,taskButton("Ask Cora about sales",()=>discuss(context),true));
  if(gap>1||!data.paired)card.append(taskElement("p",!data.paired?"Reconnect Freddy in Settings for new reports.":data.enabled?"Waiting for the next report.":"Daily sales paused.","hint"));
  box.replaceChildren(card);
 }
@@ -3448,7 +3449,7 @@ async function loadDecisions(seq,e){
   const gaps=items.filter(x=>x.status==="incomplete").length;
   panel.querySelector("summary").textContent="Track a change"+(items.length?" · "+(ready?ready+" compared":gaps?gaps+" missing data":items.length+" tracked"):"");
   panel.hidden=false;box.replaceChildren();
-  box.append(taskElement("p","Flo compares seven full days before and after each change, skipping launch day. Arketa net sales exclude ClassPass. Other factors can affect sales.","hint"));
+  box.append(taskElement("p","Cora compares seven full days before and after each change, skipping launch day. Arketa net sales exclude ClassPass. Other factors can affect sales.","hint"));
   for(const item of items){
    const row=taskElement("article");
    row.append(taskElement("strong",item.change),taskElement("p",item.started+" · Goal — "+item.goal,"hint"));
@@ -3459,13 +3460,13 @@ async function loadDecisions(seq,e){
    if(item.overlap)row.append(taskElement("p","Another tracked change overlaps these dates.","hint"));
    const test=outcomes.find(t=>t.decision_id===item.id);
    classControls(row,item,test,choices,today,run);
-   row.append(taskButton("Discuss with Flo",()=>discuss(test?outcomeText(test,today).quote:"Tracked studio change · "+item.started+" · "+item.change+" · Goal — "+item.goal+" · Net sales after refunds · "+result),true),
+   row.append(taskButton("Discuss with Cora",()=>discuss(test?outcomeText(test,today).quote:"Tracked studio change · "+item.started+" · "+item.change+" · Goal — "+item.goal+" · Net sales after refunds · "+result),true),
     taskButton("Remove",()=>{if(confirm("Remove this change from tracking? Sales reports and earlier chats stay unchanged."))void run("remove",{id:item.id})},true));
    box.append(row);
   }
   if(items.length>=12){box.append(taskElement("p","Remove an old change to track another.","hint"));return}
   const form=taskElement("form");
-  form.append(taskElement("p","Save only changes you’ve already made. Ask Flo can read them. Leave out personal and customer details.","hint"));
+  form.append(taskElement("p","Save only changes you’ve already made. Ask Cora can read them. Leave out personal and customer details.","hint"));
   for(const [name,title,max] of [["change","What changed?",160],["started","Start date · Central time",0],["goal","What did you expect?",120]]){
    const label=taskElement("label",title),input=taskElement("input");
    input.name=name;input.required=true;
@@ -3473,7 +3474,7 @@ async function loadDecisions(seq,e){
    else{input.type="date";input.max=input.value=today;input.min=new Date(Date.parse(today)-90*86400000).toISOString().slice(0,10)}
    label.append(input);form.append(label);
   }
-  const warning=taskElement("p","Flo doesn’t have the completed sales reports for the week before today. You can still save this change, but the comparison may stay incomplete.","hint");
+  const warning=taskElement("p","Cora doesn’t have the completed sales reports for the week before today. You can still save this change, but the comparison may stay incomplete.","hint");
   const start=form.querySelector("[name=started]");
   start.onchange=()=>{warning.hidden=baselineReady||start.value!==today};
   start.onchange();
@@ -3537,7 +3538,7 @@ $("askStudio").onclick=()=>{
  discuss("Studio Health · Arketa bookings"+(summary?" · "+summary:""));
 };
 $("askPayroll").onclick=()=>discuss("Payroll · Import an Arketa spreadsheet, review payments and totals, then prepare unsigned PDF proofs. The file and payroll figures stay on this device.");
-$("askSettings").onclick=()=>discuss("Flo settings · Saved memory, daily studio briefs, alerts and account permissions.");
+$("askSettings").onclick=()=>discuss("Cora settings · Saved memory, daily studio briefs, alerts and account permissions.");
 $("refreshStudio").onclick=()=>void loadStudio();
 let taskRead=0;
 function hiddenPriorityState(){
@@ -3571,7 +3572,7 @@ async function todayTasks(){
   if(tasks.length>1)orgText(more,"h2","More priorities");
   for(const t of tasks){
    const item=taskElement("details",undefined,"entry");
-   item.append(taskElement("summary",t.title),taskElement("p",assignmentStates[t.status]+(t.due_date?" · Due "+t.due_date:"")),taskButton("Discuss with Flo",()=>discuss(t.title)));
+   item.append(taskElement("summary",t.title),taskElement("p",assignmentStates[t.status]+(t.due_date?" · Due "+t.due_date:"")),taskButton("Discuss with Cora",()=>discuss(t.title)));
    const row=taskElement("div",undefined,"priorityRow");
    const hide=dismissButton(()=>{hidden.ids.add(key(t));hidden.save();paint()});
    hide.setAttribute("aria-label","Dismiss for today · "+t.title);
