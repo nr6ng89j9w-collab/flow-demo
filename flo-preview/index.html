@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.15.4">
+<meta name="flo-release" content="2026.12.15.5">
 <meta name="theme-color" content="#171D3A">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="../app/flo-icon-brand-180.png">
@@ -469,6 +469,18 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 .swipeNotice{touch-action:pan-y pinch-zoom;overscroll-behavior-x:contain}
 #inboxFlags .reminder-line,#todayAlertRows .reminder-line{background:var(--chat-wash);border:0;border-radius:16px;margin:8px 0;padding:10px 14px;color:var(--chat-ink)}
 .swipeNotice button.quiet,#todayAlertRows .swipeNotice button{color:var(--chat-accent);background:transparent;font-size:14px;padding-inline:6px}
+#todayView .priorityRow{display:flex;gap:6px;align-items:flex-start;background:var(--chat-wash);border-radius:18px;margin:8px 0;padding-right:10px}
+#todayView .priorityRow .entry{flex:1;min-width:0;padding-right:0;margin:0;background:transparent;overflow-wrap:anywhere}
+#todayView .priorityRow .dismissNotice{margin-top:8px}
+#todayView .dismissNotice{display:inline-flex;align-items:center;justify-content:center;gap:5px;color:var(--chat-accent);font:650 .81rem/1.2 Inter,sans-serif;min-height:44px;min-width:44px;padding:6px 8px;background:transparent;border:0;white-space:nowrap}
+#todayView .dismissNotice:before{content:"×";font:500 19px/1 Inter,sans-serif}
+#todayView .reminder-line{flex-wrap:wrap;gap:6px}
+#todayView .reminder-line p{min-width:110px}
+#todayView #notice .dismissNotice{display:flex;margin:-8px -6px 2px auto}
+#messages .logStamp{align-self:center;display:flex;align-items:center;gap:12px;width:100%;font:550 .77rem/1.5 Inter,sans-serif;color:var(--chat-muted);margin:7px 0 2px}
+#messages .logStamp:before,#messages .logStamp:after{content:"";height:1px;background:var(--chat-edge);flex:1}
+#messages #earlierMessages{background:var(--chat-wash);border-radius:22px}
+#latestMessage{background:var(--navy);color:white;border:1px solid var(--peri);font-weight:650}
 #login{width:100%;max-width:410px;margin:clamp(10px,5vh,56px) auto 0;padding:10px clamp(6px,3vw,22px);background:none;border:0;box-shadow:none}
 #login h1,#login .hint,#loginError{text-align:center}
 #loginFace{width:88px;margin:0 auto 8px}
@@ -560,7 +572,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 <button id="sendFreddy" type="button">Send request</button></div>
 <div id="exchangeRows"></div>
 </details>
-<button class="quiet" id="askSettings">Ask Flo about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div><details class="flo-paper"><summary>Weekly monitoring</summary><div id="monitorSettings"></div></details></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.15.4</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
+<button class="quiet" id="askSettings">Ask Flo about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div><details class="flo-paper"><summary>Weekly monitoring</summary><div id="monitorSettings"></div></details></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.15.5</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
 <section class="prefs"><h2>Connections</h2><div><details id="icloudSetup"><summary>iCloud <small id="icloudBadge">Check connection</small></summary><div class="pref-detail"><strong>Home calendar and Mail</strong>
 <p>Connect your Home calendar and iCloud Mail. You choose whether Flo can review recent inbox messages and suggest events.</p>
 <form id="icloudForm"><label for="appleAddress">Apple Account email</label><input type="email" id="appleAddress" required autocomplete="off">
@@ -704,6 +716,22 @@ function renderReply(root,text){
 }
 let followingThread=true,threadEpoch=-1;
 const thread=$("messages");
+const logDate=new Intl.DateTimeFormat(undefined,{month:"short",day:"numeric",year:"numeric"});
+const logTime=new Intl.DateTimeFormat(undefined,{hour:"numeric",minute:"2-digit"});
+function refreshLogDates(){
+ let previous=null;
+ for(const row of thread.querySelectorAll(".bubble.me[data-created-at]")){
+  const date=new Date(row.dataset.createdAt);
+  if(!Number.isFinite(date.getTime()))continue;
+  let stamp=row.previousElementSibling?.matches(".logStamp")?row.previousElementSibling:null;
+  if(!previous||date.toDateString()!==previous.toDateString()||date-previous>=1800000){
+   if(!stamp){stamp=document.createElement("time");stamp.className="logStamp";row.before(stamp)}
+   const label=logDate.format(date)+" · "+logTime.format(date);
+   if(stamp.textContent!==label){stamp.dateTime=row.dataset.createdAt;stamp.textContent=label}
+  }else stamp?.remove();
+  previous=date;
+ }
+}
 function followLatest(){
  followingThread=true;
  thread.scrollTop=thread.scrollHeight;
@@ -760,9 +788,10 @@ function sizeChatViewport(){
  const width=Math.round(vv.width);
  if(width!==viewportWidth){restingHeight=0;viewportWidth=width}
  const focused=document.activeElement===$("question");
+ if(!restingHeight&&focused)restingHeight=Math.max(window.innerHeight,vv.height);
  const reduced=Math.max(restingHeight,window.innerHeight)-vv.height>100;
- const opening=focused&&performance.now()<openingUntil;
  if(reduced)openingUntil=0;
+ const opening=focused&&performance.now()<openingUntil;
  const keyboardUp=reduced&&(focused||chatShell.classList.contains("keyboard-up"));
  if(!focused&&!keyboardUp)restingHeight=vv.height;
  chatShell.classList.toggle("keyboard-up",keyboardUp||opening);
@@ -782,6 +811,11 @@ window.addEventListener("resize",scheduleChatViewport,{passive:true});
 window.addEventListener("scroll",scheduleChatViewport,{passive:true});
 window.addEventListener("pageshow",settleChatViewport);
 $("question").addEventListener("focus",()=>{
+ const vv=window.visualViewport;
+ // Capture the resting height before iOS shrinks both layout and visual viewports.
+ if(vv&&vv.height>=80&&Math.abs(vv.scale-1)<=.02&&!chatShell.classList.contains("keyboard-up")){
+  viewportWidth=Math.round(vv.width);restingHeight=Math.max(vv.height,window.innerHeight);
+ }
  if(matchMedia("(pointer:coarse)").matches)openingUntil=performance.now()+450;
  settleChatViewport();
 });
@@ -1226,6 +1260,11 @@ function decisionCard(p,id){
 // An installed window can outlive a Pages release. Never reload a working session automatically.
 let checkedBuildAt=0;
 // Swipe left invokes only the secondary action already available on a temporary notice.
+function dismissButton(action,label="Dismiss"){
+ const button=taskButton(label,action,true);
+ button.classList.add("dismissNotice");
+ return button;
+}
 function swipeAway(row,button){
  row.classList.add("swipeNotice");
  row.swipeTarget=button;
@@ -1234,14 +1273,15 @@ function swipeAway(row,button){
  let drag=null;
  const reset=()=>{drag=null;row.style.removeProperty("transform");row.style.removeProperty("opacity")};
  row.addEventListener("pointerdown",event=>{
-  if(!event.isPrimary||event.button!==0||event.target.closest("button,a,input,summary")||row.swipeTarget.disabled)return;
+  if(!event.isPrimary||event.button!==0||event.target.closest("button,a,input")||event.target.closest("summary")&&!row.classList.contains("priorityRow")||row.swipeTarget.disabled)return;
   drag={id:event.pointerId,x:event.clientX,y:event.clientY,target:row.swipeTarget};
-  row.setPointerCapture(event.pointerId);
+  if(!row.classList.contains("priorityRow"))row.setPointerCapture(event.pointerId);
  });
  row.addEventListener("pointermove",event=>{
   if(!drag||drag.id!==event.pointerId)return;
   const dx=drag.x-event.clientX,dy=Math.abs(drag.y-event.clientY);
   if(dy>10&&dy>dx*.7||dx< -10){reset();return}
+  if(dx>=10&&!row.hasPointerCapture(event.pointerId))row.setPointerCapture(event.pointerId);
   if(dx<6||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   row.style.transform="translateX(-"+Math.min(dx,108)+"px)";
   row.style.opacity=String(Math.max(.45,1-dx/200));
@@ -1814,15 +1854,16 @@ earlierButton.onclick=async()=>{
   const rows=r.data?.turns;
   if(!r.ok||!Array.isArray(rows)||rows.length>12||typeof r.data?.hasMore!=="boolean"||
     rows.some(row=>typeof row?.turnId!=="string"||typeof row.question!=="string"||typeof row.result?.answer!=="string"))throw Error("history");
-  const anchor=earlierButton.nextElementSibling;
+  const anchor=thread.querySelector(".bubble")||earlierButton.nextElementSibling;
   const priorTop=anchor?.getBoundingClientRect().top;
   followingThread=false;
+  const before=earlierButton.nextElementSibling;
   for(const row of rows){
    if(findBubble(row.turnId,true))continue;
    floMedia.register(row.turnId,row.attachments);
-   bubble(row.question,true,row.turnId,row.createdAt,anchor);
+   bubble(row.question,true,row.turnId,row.createdAt,before);
    renderTurnResult(row.result,row.turnId);
-   for(const draft of row.result.drafts??[])draftCard(draft,anchor);
+   for(const draft of row.result.drafts??[])draftCard(draft,before);
    for(const side of ["user","flo"]){
     const local=reactionMap()[side+":"+row.turnId];
     const symbol=local?.pending||typeof local==="string"?reactionEmoji(local):row.reactions?.[side];
@@ -1832,6 +1873,7 @@ earlierButton.onclick=async()=>{
   earlierCursor=r.data.hasMore&&rows.length?rows[0].turnId:null;
   if(!earlierCursor)earlierButton.remove();
   earlierButton.textContent="Earlier messages";
+  refreshLogDates();
   if(anchor?.isConnected)thread.scrollTop+=anchor.getBoundingClientRect().top-priorTop;
   updateThreadPosition();
  }catch{if(version===earlierGeneration&&accountEpoch===epoch)earlierButton.textContent="Retry earlier messages"}
@@ -1872,6 +1914,7 @@ async function syncRecent(display=false,backfillId=null){
     }).catch(()=>{});
    }
   }
+  if(display||backfillId){refreshLogDates();scrollReply()}
   if(display)void probeEarlier(rows);
   if(display||backfillId)void refreshReactions(rows.map(row=>row.turnId));
   return shown;
@@ -1893,7 +1936,7 @@ $("loginForm").addEventListener("submit",async e=>{
 });
 function chatDeviceNote(text){
  const box=$("notice");box.hidden=false;box.textContent=text;
- box.append(taskButton("Close",()=>box.hidden=true,true));swipeAway(box,box.lastElementChild);
+ box.prepend(dismissButton(()=>box.hidden=true));swipeAway(box,box.firstElementChild);
 }
 async function enterFlo(next){
  session=next;epoch++;
@@ -2196,7 +2239,9 @@ $("compose").addEventListener("submit",e=>{
  item.attachments=floMedia.consume(item.id);
  outbox.push(item);field.value="";selectReply(null);field.dispatchEvent(new Event("input"));
  bubble(q,true,item.id,new Date().toISOString());if(active||outbox.length>1)updateDelivery(item.id,"Waiting to send");
- field.focus({preventScroll:true});saveChatState();pump();
+ field.focus({preventScroll:true});
+ // Sending deliberately returns to the live end, even after paging back.
+ refreshLogDates();followLatest();saveChatState();pump();
 });
 $("assignmentsOpen").addEventListener("click",()=>{showAssignments()});
 $("check").onclick=()=>{
@@ -2630,11 +2675,11 @@ async function revealUpdate(intent){
   if(text&&!brief&&row.state==="open")box.append(taskButton("Review this date",async()=>{
    const result=await api({p_action:"discuss",p_ids:[itemId]},"inbox-today").catch(()=>null);
    if(!current())return;
-   if(!result?.data?.answer){box.textContent="This date could not be opened. Refresh Today.";return}
+   if(!result?.data?.answer){box.replaceChildren(dismissButton(()=>box.hidden=true),taskElement("p","This date could not be opened. Refresh Today."));swipeAway(box,box.firstElementChild);return}
    openOffer(result.data);
   },true));
  }catch{if(current())box.replaceChildren(taskButton("Couldn’t open update · Retry",()=>revealUpdate(intent),true))}
- if(current()){box.append(taskButton("Close",()=>{box.hidden=true},true));swipeAway(box,box.lastElementChild)}
+ if(current()){box.prepend(dismissButton(()=>{box.hidden=true}));swipeAway(box,box.firstElementChild)}
 }
 function launchIntent(destination,at,turnId=null,item=null,itemId=null){
  if(!["ask","today"].includes(destination)||!Number.isSafeInteger(at)||at<=lastLaunchTime||
@@ -2754,7 +2799,7 @@ async function todayInbox(all=false){
   }
   for(const x of r.data){
    const row=taskElement("div",undefined,"reminder-line");
-   row.append(taskElement("p",(x.state==="canceled"?"Canceled · ":x.replaces?"Updated · ":"")+x.title+" · "+x.day+(x.time?" at "+x.time+" CT":"")),taskButton("Dismiss",()=>act("dismiss",[x.id]),true));
+   row.append(taskElement("p",(x.state==="canceled"?"Canceled · ":x.replaces?"Updated · ":"")+x.title+" · "+x.day+(x.time?" at "+x.time+" CT":"")),dismissButton(()=>act("dismiss",[x.id])));
    swipeAway(row,row.lastElementChild);
    if(all===true&&x.state!=="canceled")row.append(taskButton("Review",()=>act("discuss",[x.id]),true));
    box.append(row);
@@ -2766,7 +2811,9 @@ async function todayInbox(all=false){
 function reminderNotice(text){
  const box=$("todayAlertRows");$("todayAlerts").hidden=false;
  const p=taskElement("div",undefined,"reminder-line");
- p.append(taskElement("p",text),taskButton("Retry",()=>void refreshTodayReminders()));box.append(p);
+ p.append(taskElement("p",text),taskButton("Retry",()=>void refreshTodayReminders()),dismissButton(()=>{
+  p.remove();$("todayAlerts").hidden=!box.children.length;
+ }));swipeAway(p,p.lastElementChild);box.append(p);
 }
 function paintTodayReminders(data,first){
  lastReminderRows=data.reminders;
@@ -2774,7 +2821,7 @@ function paintTodayReminders(data,first){
  const box=$("todayAlertRows");box.replaceChildren();$("todayAlerts").hidden=!rows.length;
  for(const r of rows){
   const line=taskElement("div",undefined,"reminder-line");
-  line.append(taskElement("p",r.message),taskButton("Clear",()=>{
+  line.append(taskElement("p",r.message),dismissButton(()=>{
    clearedToday.add(r.reminderId);
    try{localStorage.setItem(clearedKey(),JSON.stringify([...clearedToday]));}catch{}
    paintTodayReminders({reminders:lastReminderRows});
@@ -3362,14 +3409,30 @@ $("askStudio").onclick=()=>{
 $("askPayroll").onclick=()=>discuss("Payroll · Import an Arketa spreadsheet, review payments and totals, then prepare unsigned PDF proofs. The file and payroll figures stay on this device.");
 $("askSettings").onclick=()=>discuss("Flo settings · Saved memory, daily studio briefs, alerts and account permissions.");
 $("refreshStudio").onclick=()=>void loadStudio();
+let taskRead=0;
+function hiddenPriorityState(){
+ const key="flo-hidden-priorities:"+session.user.id,day=okcDay();
+ let ids=new Set();
+ try{
+  const saved=JSON.parse(localStorage.getItem(key));
+  if(saved?.day===day&&Array.isArray(saved.ids))ids=new Set(saved.ids);
+ }catch{}
+ return {ids,save(){try{localStorage.setItem(key,JSON.stringify({day,ids:[...ids].slice(-100)}))}catch{}}};
+}
 async function todayTasks(){
- const e=epoch;try{
-  const r=await api({action:"list"},"flo-next-assignments");if(e!==epoch)return;
+ const e=epoch,seq=++taskRead;try{
+  const r=await api({action:"list"},"flo-next-assignments");if(e!==epoch||seq!==taskRead)return;
   if(!r.ok||!Array.isArray(r.data?.tasks)||!r.data.tasks.every(taskValid))throw Error();
-  const tasks=r.data.tasks.filter(t=>!["completed","canceled"].includes(t.status)&&t.task_id!=="a04115b5-f84b-447b-9044-6c1287bea3d6").sort((a,b)=>(a.due_date||"9999").localeCompare(b.due_date||"9999")).slice(0,3);
+  const openTasks=r.data.tasks.filter(t=>!["completed","canceled"].includes(t.status)&&t.task_id!=="a04115b5-f84b-447b-9044-6c1287bea3d6").sort((a,b)=>(a.due_date||"9999").localeCompare(b.due_date||"9999"));
+  const hidden=hiddenPriorityState();
+  const key=t=>t.task_id+":"+t.revision;
+  function paint(){
+  if(e!==epoch||seq!==taskRead)return;
+  const visible=openTasks.filter(t=>!hidden.ids.has(key(t))),tasks=visible.slice(0,3);
+  const count=openTasks.length-visible.length;
   const box=$("todayTasks");box.replaceChildren();
   const more=$("otherTasks");more.replaceChildren();
-  if(!tasks.length)box.textContent="No open assignments.";
+  if(!tasks.length)box.textContent=count?"Nothing else needs attention.":"No open assignments.";
   if(r.data.tasks.some(t=>t.status==="completed")){const done=taskElement("details",undefined,"entry");
    done.append(taskElement("summary","Completed assignments"));
    for(const t of r.data.tasks.filter(t=>t.status==="completed"))orgText(done,"p","Completed · "+t.title);
@@ -3379,9 +3442,16 @@ async function todayTasks(){
   for(const t of tasks){
    const item=taskElement("details",undefined,"entry");
    item.append(taskElement("summary",t.title),taskElement("p",assignmentStates[t.status]+(t.due_date?" · Due "+t.due_date:"")),taskButton("Discuss with Flo",()=>discuss(t.title)));
-   (t===tasks[0]?box:more).append(item);
+   const row=taskElement("div",undefined,"priorityRow");
+   const hide=dismissButton(()=>{hidden.ids.add(key(t));hidden.save();paint()});
+   hide.setAttribute("aria-label","Dismiss for today · "+t.title);
+   row.append(item,hide);swipeAway(row,hide);
+   (t===tasks[0]?box:more).append(row);
   }
- }catch{if(e===epoch){$("otherTasks").replaceChildren();$("todayTasks").replaceChildren(taskButton("Assignments unavailable · Retry",todayTasks,true))}}
+  if(count)box.append(taskButton("Show "+count+" dismissed today",()=>{hidden.ids.clear();hidden.save();paint()},true));
+  }
+  paint();
+ }catch{if(e===epoch&&seq===taskRead){$("otherTasks").replaceChildren();$("todayTasks").replaceChildren(taskButton("Assignments unavailable · Retry",todayTasks,true))}}
 }
 function discuss(text){
  view("ask");selectReply(replyPreview(text));$("question").focus();
