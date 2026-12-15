@@ -2,8 +2,8 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.14.10">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="flo-release" content="2026.12.15.1">
 <meta name="theme-color" content="#171D3A">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="../app/flo-icon-brand-180.png">
@@ -464,6 +464,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 .salesCard summary{cursor:pointer;padding:14px 0}
 #studioFinance .salesCard button.quiet{color:#171d3a;background:#f598ff;border:0;margin:2px 0;min-height:44px}
 #exchangeRows>details{border-top:1px solid var(--chat-edge);margin-top:12px}
+#floUpgrade{position:fixed;inset:calc(env(safe-area-inset-top) + 8px) 12px auto;max-width:430px;margin:auto;z-index:10000;background:white;color:var(--navy);box-shadow:0 4px 24px #171d3a33;padding:12px;border-radius:16px}#floUpgrade strong{display:block}#floUpgrade button{margin:6px 8px 0 0}
 #tracker summary{cursor:pointer;font-weight:700;line-height:1.5}
 #tracker input{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:16px;padding:10px;border:1px solid currentColor;border-radius:10px;background:white;color:var(--navy)}
 #tracker label,#tracker article{display:block;margin:14px 0;overflow-wrap:anywhere}
@@ -522,7 +523,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 <button id="sendFreddy" type="button">Send request</button></div>
 <div id="exchangeRows"></div>
 </details>
-<button class="quiet" id="askSettings">Ask Flo about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.14.10</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
+<button class="quiet" id="askSettings">Ask Flo about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.15.1</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
 <section class="prefs"><h2>Connections</h2><div><details id="icloudSetup"><summary>iCloud <small id="icloudBadge">Check connection</small></summary><div class="pref-detail"><strong>Home calendar and Mail</strong>
 <p>Connect your Home calendar and iCloud Mail. You choose whether Flo can review recent inbox messages and suggest events.</p>
 <form id="icloudForm"><label for="appleAddress">Apple Account email</label><input type="email" id="appleAddress" required autocomplete="off">
@@ -1185,6 +1186,34 @@ function decisionCard(p,id){
  }
  void reply("check");
 }
+// An installed window can outlive a Pages release. Never reload a working session automatically.
+let checkedBuildAt=0;
+function offerUpdate(){
+ if($("floUpgrade"))return;
+ const notice=taskElement("aside",undefined,"flo-paper");
+ notice.id="floUpgrade";notice.setAttribute("role","status");
+ notice.append(taskElement("strong","A Flo update is ready"),taskButton("Reload",()=>{
+  if(!confirm("Reload Flo and sign in again? Finish any unsaved work first."))return;
+  flushDraft();
+  const url=new URL(location.href);
+  url.searchParams.set("refresh",String(Date.now()));
+  location.replace(url.href);
+ }),taskButton("Later",()=>notice.remove(),true));
+ document.body.append(notice);
+}
+async function checkBuild(force=false){
+ if(document.hidden||$("floUpgrade")||(!force&&Date.now()-checkedBuildAt<300000))return;
+ checkedBuildAt=Date.now();
+ try{
+  const r=await fetch("./index.html",{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",redirect:"error",signal:AbortSignal.timeout(8000)});
+  if(!r.ok)return;
+  const version=(await r.text()).match(/<meta name="flo-release" content="([0-9.]+)">/)?.[1];
+  const current=document.querySelector('meta[name="flo-release"]').content;
+  if(version&&version.localeCompare(current,"en",{numeric:true})>0)offerUpdate();
+ }catch{}
+}
+window.addEventListener("pageshow",()=>void checkBuild());
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)void checkBuild()});
 function renderProposal(p,id){
  if(!p||typeof p!=="object"||!taskUUID.test(id??"")||closedProposalIds().includes(id))return;
  if(pendingDecision){pendingDecision.remove();pendingDecision=null}
@@ -1210,7 +1239,8 @@ function renderProposal(p,id){
    proposeAssignment(null,{task_id:p.taskId,title:p.title,owner_name:p.owner,due_date:p.dueDate,status:p.status,revision:p.revision},id);return;
   }
  }
- bubble("I couldn't verify the proposed change. Nothing was changed.");
+ bubble("I couldn’t display the approval buttons. Nothing was saved. Check for a Flo update, then reopen Ask Flo.");
+ void checkBuild(true);
 }
 const assignmentStates={open:"Open",in_progress:"In progress",waiting:"Waiting",completed:"Completed",canceled:"Canceled"};
 const taskUUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
@@ -1656,6 +1686,17 @@ async function syncRecent(display=false,backfillId=null){
     for(const draft of Array.isArray(row.result.drafts)?row.result.drafts.slice(0,2):[])draftCard(draft);
     if(!active&&row===rows.at(-1)&&row.result.proposal)renderProposal(row.result.proposal,row.turnId);
     shown++;
+  }
+  // Restore the latest outstanding offer even after a follow-up, only on server confirmation.
+  if(display&&!active&&!rows.at(-1)?.result.proposal){
+   const last=rows.findLast(row=>row.result.proposal);
+   if(last?.result.proposal.kind==="decision_offer"&&!closedProposalIds().includes(last.turnId)){
+    const id=last.turnId,tail=rows.at(-1).turnId;
+    void api({p_turn:id,p_choice:"check"},"decision-reply").then(r=>{
+     if(e===epoch&&session&&!active&&!pendingDecision&&historyRefs.at(-1)===tail&&r.ok&&r.data?.state==="pending")
+      renderProposal(last.result.proposal,id);
+    }).catch(()=>{});
+   }
   }
   if(display)void probeEarlier(rows);
   if(display||backfillId)void refreshReactions(rows.map(row=>row.turnId));
