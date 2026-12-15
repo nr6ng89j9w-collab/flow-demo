@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.15.5">
+<meta name="flo-release" content="2026.12.15.6">
 <meta name="theme-color" content="#171D3A">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="../app/flo-icon-brand-180.png">
@@ -512,7 +512,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 .weeklyCard section{border-top:1px solid var(--chat-edge);padding:14px 0 6px}
 .weeklyCard button.quiet{color:var(--chat-accent);padding-left:0}
 #tracker summary{cursor:pointer;font-weight:700;line-height:1.5}
-#tracker input{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:16px;padding:10px;border:1px solid currentColor;border-radius:10px;background:white;color:var(--navy)}
+#tracker select,#tracker input{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:16px;padding:10px;border:1px solid currentColor;border-radius:10px;background:white;color:var(--navy)}
 #tracker label,#tracker article{display:block;margin:14px 0;overflow-wrap:anywhere}
 #tracker article{border-top:1px solid #d9deea;padding-top:14px}
 </style></head><body><main>
@@ -572,7 +572,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 <button id="sendFreddy" type="button">Send request</button></div>
 <div id="exchangeRows"></div>
 </details>
-<button class="quiet" id="askSettings">Ask Flo about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div><details class="flo-paper"><summary>Weekly monitoring</summary><div id="monitorSettings"></div></details></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.15.5</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
+<button class="quiet" id="askSettings">Ask Flo about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div><details class="flo-paper"><summary>Weekly monitoring</summary><div id="monitorSettings"></div></details></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.15.6</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
 <section class="prefs"><h2>Connections</h2><div><details id="icloudSetup"><summary>iCloud <small id="icloudBadge">Check connection</small></summary><div class="pref-detail"><strong>Home calendar and Mail</strong>
 <p>Connect your Home calendar and iCloud Mail. You choose whether Flo can review recent inbox messages and suggest events.</p>
 <form id="icloudForm"><label for="appleAddress">Apple Account email</label><input type="email" id="appleAddress" required autocomplete="off">
@@ -1249,6 +1249,7 @@ function decisionCard(p,id){
    }
    closeProposal(id);pendingDecision=null;
    card.replaceChildren(taskElement("p",r.data.state==="saved"?(choice==="confirm"?"Saved to Studio Health.":"Previously confirmed. Check Studio Health for current tracking."):r.data.state==="dismissed"?"Skipped. I didn’t track this change.":"Replaced by your newer draft."));
+   if(r.data.state==="saved"&&choice==="confirm")card.append(taskButton("Compare a class",openChangeTracker,true));
   }catch{
    if(e!==epoch||pendingDecision!==card)return;
    status.textContent="Couldn’t verify this request. Check Studio Health for duplicates or a full tracker.";
@@ -2837,6 +2838,67 @@ async function refreshTodayReminders(onResume=false){
   paintTodayReminders(data,pendingReminderOpen?.id);
  }catch{if(e===epoch&&screen==="today"&&!$("todayAlertRows").children.length)reminderNotice("Couldn’t load reminders.");}
 }
+async function openChangeTracker(){
+ if(screen!=="studio")view("studio");
+ const e=epoch;
+ await loadDecisions(workspaceRequest,e);
+ if(e===epoch&&screen==="studio"){$("tracker").open=true;$("tracker").scrollIntoView()}
+}
+function classTitle(t){return t.label+" · "+t.slot+" CT · "+t.capacity+" spots"}
+function outcomeText(t,today){
+ const ready=t.review<=today,booked=ready&&t.before_total!=null,attended=ready&&t.checkins_before!=null;
+ const average=(label,a,b)=>label+" per class · "+a/4+" → "+b/4;
+ const bookings=booked?average("Bookings 24h ahead",t.before_total,t.after_total):
+  ready?"Booking comparison unavailable. A matching week is missing.":
+  "24h bookings · "+t.before_n+"/4 before and "+t.after_n+"/4 after. Review "+t.review+".";
+ const attendance=attended?average("Check-ins (owner totals)",t.checkins_before,t.checkins_after):"";
+ const delta=attended?t.checkins_after-t.checkins_before:booked?t.after_total-t.before_total:null;
+ const advice=!ready&&t.before_n<4?"Missing earlier bookings. Use Arketa check-ins for both periods after "+t.review+".":!ready?"Keep the test steady until "+t.review+".":
+  delta===null?"Check the eight sessions in Arketa before drawing a conclusion.":
+  t.overlap?"Another change overlaps. Repeat this test separately before expanding it.":
+  attended&&booked&&t.after_total>t.before_total&&delta<=0?"Earlier bookings rose without a rise in attendance. Check cancellations before repeating.":
+  delta>0?(attended?"Attendance rose. Repeat once in this slot before expanding.":"Advance bookings rose. Check final attendance before expanding."):
+  delta<0?"Review schedule changes and cancellations before repeating the test.":"No lift in "+(attended?"attendance":"advance bookings")+". Try changing one factor.";
+ return {bookings,attendance,advice,quote:[classTitle(t),t.started,t.change,"Four weeks each side",bookings,attendance,t.overlap?"Other changes overlap.":"","Association only."].filter(Boolean).join(" · ")};
+}
+function classControls(row,item,t,choices,today,run){
+ const box=taskElement("details");
+ box.append(taskElement("summary",t?(today>=t.review&&t.checkins_before==null?"Add attendance totals":"Manage class comparison"):"Compare a class"));
+ if(!t){
+  if(!choices.length)box.append(taskElement("p","Waiting for a class observation. Check Weekly monitoring in Settings.","hint"));
+  else{
+   const pick=taskElement("select");pick.setAttribute("aria-label","Class and time");
+   pick.append(new Option("Choose a class…",""));
+   choices.forEach((c,i)=>pick.append(new Option(classTitle(c),String(i))));
+   const link=taskButton("Link class",()=>{if(pick.value!=="")void run("link",{id:item.id,...choices[pick.value]})});
+   link.disabled=true;pick.onchange=()=>link.disabled=pick.value==="";
+   box.append(taskElement("p","Compare four weeks before and after. Totals stay with this change until unlinked or deleted.","hint"),pick,link);
+  }
+ }else{
+  const key={id:item.id,label:t.label,slot:t.slot,capacity:t.capacity};
+  const date=n=>new Date(Date.parse(t.started)+n*86400000).toISOString().slice(0,10);
+  const result=outcomeText(t,today);
+  row.append(taskElement("strong",classTitle(t)),taskElement("p",result.bookings));
+  if(result.attendance)row.append(taskElement("p",result.attendance));
+  row.append(taskElement("p",result.advice),taskElement("p","Four weeks each side. Other factors can affect results.","hint"));
+  box.append(taskElement("p","Central time · Skip launch day and the next day so bookings were sampled after the change.","hint"));
+  if(today>=t.review){
+   const form=taskElement("form");
+   form.append(taskElement("p","Optional · Enter Arketa check-in totals for four matching classes per period. Skip if any session is missing or capacity changed."));
+   for(const [name,title,from,to] of [["before","Before",-28,-1],["after","After",2,29]]){
+    const label=taskElement("label",title+" · "+date(from)+" – "+date(to)),input=taskElement("input");
+    input.name=name;input.type="number";input.inputMode="numeric";input.required=true;input.min=0;input.max=4*t.capacity;input.value=t["checkins_"+name]??"";
+    label.append(input);form.append(label);
+   }
+   form.append(taskElement("button","Save attendance totals"));
+   form.onsubmit=event=>{event.preventDefault();void run("checkins",{...key,...Object.fromEntries(new FormData(form))})};
+   box.append(form);
+   if(result.attendance)box.append(taskButton("Clear attendance",()=>{if(confirm("Clear both attendance totals?"))void run("clear_checkins",key)},true));
+  }
+  box.append(taskButton("Unlink class",()=>{if(confirm("Remove this comparison and its attendance totals?"))void run("unlink",key)},true));
+ }
+ row.append(box);
+}
 let weeklyRead=0;
 async function weeklyReview(action="list"){
  if(!session||document.hidden||!["today","studio","settings"].includes(screen))return;
@@ -2854,9 +2916,9 @@ async function weeklyReview(action="list"){
     void weeklyReview(op);
    }
    root.replaceChildren(taskElement("p",d.monitoring?"Monitoring is on.":"Monitoring is paused."),
-    taskElement("p","Flo checks public group classes about 24 hours ahead and keeps booking counts for 90 days. Freddy supplies weekly membership totals. Pausing stops new collection. Existing sales stay available.","hint"),toggle);
+    taskElement("p","Flo checks public group classes about 24 hours ahead and keeps booking counts for 90 days. Freddy supplies weekly membership totals. Linked comparison totals stay until unlinked or deleted. Pausing stops new collection. Existing sales stay available.","hint"),toggle);
    if(d.monitoring&&!d.membershipConnected)root.append(taskElement("p","For membership updates, pair Freddy and enable daily sales, then reconnect here.","hint"),taskButton("Reconnect membership requests",()=>change("on"),true));
-   root.append(taskButton("Delete monitoring history",()=>{if(confirm("Pause monitoring and remove class observations and weekly membership counts? Sales, earlier reports and chats stay unchanged."))change("delete")},true));
+   root.append(taskButton("Delete monitoring history",()=>{if(confirm("Pause monitoring and remove class observations, linked comparisons, attendance totals and weekly membership counts? Sales, earlier reports and chats stay unchanged."))change("delete")},true));
    return;
   }
   const usd=n=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n);
@@ -2877,7 +2939,9 @@ async function weeklyReview(action="list"){
   const reference=d.reference.find(x=>x.kind==="classes"),base=d.reference.find(x=>x.kind==="membership");
   const historical=reference?"Reported class utilization fell from "+reference.before+"% ("+reference.beforePeriod+") to "+reference.after+"% ("+reference.afterPeriod+").":"";
   const lead=alert&&movement<0?(d.weeklyChangePct!=null?week:month):top?classLine:concern?membership:weekly?week:month;
-  const next=alert&&movement<0?"Check refunds and class availability before changing prices. Recheck net sales next Monday.":top?"Test one earlier invitation for "+top.label+" on "+top.slot+". Compare bookings a day ahead over the next four sessions.":concern?"Review cancellation reasons before changing the offer. Compare first-time memberships and cancellations again next Monday.":historical&&!top?"Check which classes still have room this week. Compare bookings a day ahead before adding sessions.":"Review the next seven days of openings before choosing a class to promote.";
+  const outcomes=d.outcomes||[];
+  const match=top&&outcomes.find(t=>t.label===top.label&&t.slot===top.slot&&t.capacity===top.capacity&&Date.parse(d.today)-Date.parse(t.review)<=56*86400000);
+  const next=alert&&movement<0?"Check refunds and class availability before changing prices. Recheck net sales next Monday.":match?outcomeText(match,d.today).advice:top?"Test one earlier invitation for "+top.label+" on "+top.slot+". Compare bookings a day ahead over the next four sessions.":concern?"Review cancellation reasons before changing the offer. Compare first-time memberships and cancellations again next Monday.":historical&&!top?"Check which classes still have room this week. Compare bookings a day ahead before adding sessions.":"Review the next seven days of openings before choosing a class to promote.";
   const details=taskElement("details"),summary=taskElement("summary","See the breakdown");
   details.open=root.querySelector("details")?.open||false;
   details.append(summary);
@@ -2891,15 +2955,17 @@ async function weeklyReview(action="list"){
   section("Sales",[week,month,"Arketa after refunds. Excludes ClassPass."],week+" "+month+" Arketa after refunds, excluding ClassPass.");
   section("Classes",[classLine,...d.patterns.slice(1).map(x=>x.label+" · "+x.slot+" CT · "+x.under_half+" of four below half booked."),historical,"Advance bookings and attendance measure different things."],classLine+" "+historical);
   section("Membership",[membership,!m&&base?base.active+" active membership records on "+base.asOf+" (historical).":"","Record counts don’t measure retention."],range+" · "+membership+" Counts only, not retention.");
-  if(d.reviewsDue)details.append(taskButton("Review tracked changes ("+d.reviewsDue+")",async()=>{
-   if(screen!=="studio")view("studio");
-   await loadDecisions(workspaceRequest,epoch);
-   if(screen==="studio"){$("tracker").open=true;$("tracker").scrollIntoView()}
-  },true));
+  for(const t of outcomes){
+   const result=outcomeText(t,d.today);
+   section("Class test",[t.change,classTitle(t),result.bookings,result.attendance,result.advice,"Other factors can affect results."],result.quote);
+  }
+  if(d.reviewsDue||outcomes.length)details.append(taskButton("Review tracked changes",openChangeTracker,true));
   const heading=taskElement("div","Week of "+date(d.weekOf)+(alert?" · Sales watch":""),"hint");
   if(alert)details.append(taskElement("p","Sales watch flags a change of 10% or more week over week, or a matched month-to-date change after seven days when the weekly comparison is missing.","hint"));
   root.replaceChildren(heading,taskElement("h2","Studio review"),taskElement("strong",lead));
   if(historical&&!top&&!concern&&!alert)root.append(taskElement("p",historical));
+  const due=outcomes.find(t=>t.review>=d.weekOf&&t.review<=d.today);
+  if(due)root.append(taskElement("p","Class review · "+classTitle(due)+" · "+(outcomeText(due,d.today).attendance||outcomeText(due,d.today).bookings)));
   root.append(taskElement("p",next),details);
   root.hidden=false;
  }catch{
@@ -3307,7 +3373,8 @@ async function loadDecisions(seq,e){
    if(!valid())return;
    if(!r.ok||!Array.isArray(r.data?.items))throw Error();
    render(r.data);
-   status.textContent=action==="add"?"Change saved.":action==="remove"?"Change removed.":"";
+   if(action!=="list")void weeklyReview();
+   status.textContent=action==="add"?"Change saved.":action==="remove"?"Change removed.":action==="list"?"":"Comparison updated.";
   }catch{
    if(valid()){
     panel.hidden=false;
@@ -3315,7 +3382,7 @@ async function loadDecisions(seq,e){
    }
   }finally{busy=false}
  }
- function render({items,today,baselineReady}){
+ function render({items,today,baselineReady,outcomes=[],choices=[]}){
   const ready=items.filter(x=>x.status==="compared").length;
   const gaps=items.filter(x=>x.status==="incomplete").length;
   panel.querySelector("summary").textContent="Track a change"+(items.length?" · "+(ready?ready+" compared":gaps?gaps+" missing data":items.length+" tracked"):"");
@@ -3329,7 +3396,9 @@ async function loadDecisions(seq,e){
    row.append(taskElement("strong",result),taskElement("p",item.beforeFrom+" – "+item.beforeThrough+" vs "+item.afterFrom+" – "+item.afterThrough,"hint"));
    if(item.status==="pending"&&item.beforeUSD===null)row.append(taskElement("p","The prior week still needs sales data.","hint"));
    if(item.overlap)row.append(taskElement("p","Another tracked change overlaps these dates.","hint"));
-   row.append(taskButton("Discuss with Flo",()=>discuss("Tracked studio change · "+item.started+" · "+item.change+" · Goal — "+item.goal+" · Net sales after refunds · "+result),true),
+   const test=outcomes.find(t=>t.decision_id===item.id);
+   classControls(row,item,test,choices,today,run);
+   row.append(taskButton("Discuss with Flo",()=>discuss(test?outcomeText(test,today).quote:"Tracked studio change · "+item.started+" · "+item.change+" · Goal — "+item.goal+" · Net sales after refunds · "+result),true),
     taskButton("Remove",()=>{if(confirm("Remove this change from tracking? Sales reports and earlier chats stay unchanged."))void run("remove",{id:item.id})},true));
    box.append(row);
   }
