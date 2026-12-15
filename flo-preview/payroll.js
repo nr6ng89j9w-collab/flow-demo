@@ -239,7 +239,7 @@ function resetPayrollDraft(keepFile=false){
  $('payrollImport').hidden=false;$('payManualOptions').open=false;$('payMap').hidden=true;$('payReviewPanel').hidden=true;$('payApprovedPanel').hidden=true;$('payApprove').disabled=true;$('payReview').disabled=false;
 }
 function resetPayroll(){payAllowed=false;payDev=false;resetPayrollDraft();$('payrollWork').hidden=true;$('payrollAccessNote').hidden=true;$('paySample').hidden=true;}
-function enableLocalPayroll(){payDev=true;payAllowed=true;$('payrollWork').hidden=false;$('payrollAccessNote').hidden=true;$('paySample').hidden=false;}
+function enableLocalPayroll(){payDev=false;payAllowed=true;$('payrollWork').hidden=false;$('payrollAccessNote').hidden=true;$('paySample').hidden=true;}
 function payFillColumns(){
  const index=Number($('payHeaderRow').value)-1,header=paySheetRows?.[index]||[];
  for(const id of ['payNameColumn','payAmountColumn']){const el=$(id);el.replaceChildren(new Option('Choose column',''));for(let i=0;i<header.length;i++){const name=String(header[i]??'').trim();if(name)el.append(new Option(name.slice(0,100),String(i)));}}
@@ -272,9 +272,13 @@ async function payOpenBook(book,sample=false){
  await payLoadSheet();
  if(payBook===book&&payAllowed&&paySheetRows&&screen==='payroll')$('payMap').scrollIntoView({block:'start',behavior:'auto'});
 }
+function payPeriodLabel(draft){
+ const fmt=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+ return [draft.start,draft.end].map(d=>fmt.format(new Date(d+'T00:00:00Z'))).join(' to ');
+}
 function payRenderReview(){
  payClearProof();
- $('payReviewPeriod').textContent=(payDraft.sample?'Sample · ':'')+'Payroll ready for review';$('payReviewStart').value=payDraft.start||'';$('payReviewEnd').value=payDraft.end||'';$('payReviewDates').hidden=false;
+ $('payReviewPeriod').textContent=(payDraft.sample?'Sample · ':'')+'2 · Review payroll';$('payReviewStart').value=payDraft.start||'';$('payReviewEnd').value=payDraft.end||'';$('payReviewDates').hidden=false;
  const verifiedPeriod=payDraft.detailVerified===true&&payReviewDateValid();$('payReviewRange').hidden=!verifiedPeriod;$('payReviewDateFields').hidden=verifiedPeriod;
  if(verifiedPeriod){const fmt=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});$('payReviewRange').textContent=fmt.format(new Date(payDraft.start+'T00:00:00Z'))+' – '+fmt.format(new Date(payDraft.end+'T00:00:00Z'));}else $('payReviewRange').textContent='';
  $('payReviewTotal').textContent=payMoney(payDraft.total);$('payReviewCount').textContent=payDraft.payments.length+' instructor payment'+(payDraft.payments.length===1?'':'s');
@@ -355,7 +359,7 @@ function payBuildProofPdf(draft){
  for(let i=0;i<pages;i++){
   let stream='0.12 g\n';
   const t=(x,y,size,txt,bold=false)=>{stream+='BT /'+(bold?'F2':'F1')+' '+size+' Tf 1 0 0 1 '+x+' '+y+' Tm '+payPdfHex(txt)+' Tj ET\n';};
-  t(48,750,17,'THE PILATES COLLECTIVE',true);t(48,728,11,'Payroll check proofs | '+draft.start+' to '+draft.end);
+  t(48,750,17,'THE PILATES COLLECTIVE',true);t(48,728,11,'Payroll check proofs | '+payPeriodLabel(draft));
   t(48,710,11,'NOT NEGOTIABLE - PLAIN PAPER ONLY',true);
   for(let j=0;j<2;j++){
    const x=draft.payments[2*i+j];if(!x)break;
@@ -367,7 +371,7 @@ function payBuildProofPdf(draft){
    const lines=payPdfWrap(x.name);if(lines.length>5)throw Error('Payee name is too long for the proof.');
    lines.forEach((v,k)=>t(64,y-69-k*14,13,v,true));
    t(64,y-148,21,payMoney(x.cents),true);
-   t(64,y-175,11,'Period: '+draft.start+' to '+draft.end);
+   t(64,y-175,11,'Period: '+payPeriodLabel(draft));
    t(64,y-202,10,'Unsigned proof - not a valid check.');
    stream+='0.55 G 330 '+(y-216)+' m 548 '+(y-216)+' l S\n0.12 g\n';
    t(330,y-231,9,'Signature not authorized');
@@ -452,7 +456,7 @@ function setupPayroll(){
  $('payApproveConfirm').addEventListener('change',payUpdateApprove);for(const id of ['payReviewStart','payReviewEnd'])$(id).addEventListener('change',()=>{$('payApproveConfirm').checked=false;payUpdateApprove();});
  $('payApprove').addEventListener('click',()=>{
   if(!session||!payAllowed||!payDraft||!$('payApproveConfirm').checked||!payReviewDateValid())return;
-  payDraft.start=$('payReviewStart').value;payDraft.end=$('payReviewEnd').value;payApproved=true;$('payReviewPanel').hidden=true;$('payApprovedPanel').hidden=false;$('payApprovedText').textContent=payDraft.payments.length+' unsigned check proof(s) · '+payMoney(payDraft.total);payPrepareProof();if(screen==='payroll')$('payApprovedPanel').scrollIntoView({block:'start',behavior:'auto'});
+  payDraft.start=$('payReviewStart').value;payDraft.end=$('payReviewEnd').value;payApproved=true;$('payReviewPanel').hidden=true;$('payApprovedPanel').hidden=false;$('payApprovedText').textContent=(payDraft.sample?'Fictional sample · ':'')+'Approved for printing · '+payPeriodLabel(payDraft)+' · '+payDraft.payments.length+' unsigned check proof(s) · '+payMoney(payDraft.total);payPrepareProof();if(screen==='payroll')$('payApprovedPanel').scrollIntoView({block:'start',behavior:'auto'});
  });
  $('payBack').addEventListener('click',()=>{if(payDraft&&payAllowed)payRenderReview();});
  $('payStartOver').addEventListener('click',()=>{if(window.confirm('Discard this payroll draft?'))resetPayrollDraft();});

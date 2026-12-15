@@ -1,0 +1,110 @@
+@font-face{font-family:Inter;src:url(fonts/inter.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:"Open Sans";src:url(fonts/open-sans.woff2);font-weight:300 800;font-display:swap}
+:root{
+ --navy:#171d3a;--pink:#f598ff;--peri:#94abf9;--pale:#e5e9fd;--white:#ffffff;
+ --gap:12px;--pad:16px;--corner:18px;--heading:800 1.8rem/1.18 "Open Sans",sans-serif;
+ --chat-ink:var(--navy);--chat-user:var(--pink);--chat-flo:var(--pale);--chat-surface:var(--white);
+ /* Additional UI neutrals */
+ --chat-muted:#505976;--chat-edge:#d5daeb;--chat-wash:#f3f5ff;--chat-accent:#344580;
+ --green:var(--navy);--line:var(--chat-edge);--bg:var(--chat-surface)
+}
+@media(prefers-color-scheme:dark){
+ :root{--chat-surface:var(--navy);--chat-ink:white;--chat-muted:#c1cbe5;--chat-edge:#475276;--chat-wash:#252f52;--chat-accent:var(--pink);--green:#354576}
+}
+body,main,button,input,textarea,select,#chat #question{font-family:Inter,sans-serif}
+main{overflow-wrap:anywhere}
+button,summary{cursor:pointer;min-height:44px}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--peri);outline-offset:-3px}
+.flo-masthead,.chat-bar,#floNav{background:var(--navy);color:white}
+.flo-mark path{fill:var(--pink)}
+.flo-tagline,.chat-contact span{color:var(--pale)}
+.flo-masthead .flo-build{color:white;background:#303957}
+#floNav{padding-block:6px max(6px,env(safe-area-inset-bottom))}
+#floNav button{flex:1 1 20%;min-width:0;color:var(--pale);font:550 .72rem/1.2 Inter,sans-serif;gap:3px}
+#floNav button[aria-current]{color:var(--pink)}
+#floNav button[aria-current] svg{color:var(--navy)}
+#floNav svg.face{height:30px;padding:0;stroke:var(--navy);fill:var(--pink);stroke-width:3}
+#floNav button[aria-current] svg.face{background:var(--pale)}
+#todayView h1,.work-view h1,#settingsView h1,#chatWelcome h2,#login h1{font:var(--heading);letter-spacing:-.04em;color:var(--ink);margin:4px 0 16px}
+#todayView h2,#studioView h2,#settingsView .prefs h2,.work-view h2,#scheduleRows h3{font:800 1.14rem/1.3 "Open Sans",sans-serif;letter-spacing:-.025em;color:var(--ink);background:none;padding:0;margin:22px 0 10px}
+#todayDate{font:650 .875rem/1.5 Inter,sans-serif;color:var(--muted);letter-spacing:0;text-transform:none}
+.hello{background:var(--pale);color:var(--navy);display:grid;align-items:center;grid-template-columns:1fr 30%;gap:var(--gap);padding:18px;border-radius:var(--corner);min-height:144px}
+#digest{font-size:1rem;line-height:1.42}
+#startAsk,.entry button,#payrollWork button:not(.quiet),#signin{background:var(--navy);color:white;border-radius:99px;width:fit-content;padding:10px 20px;min-height:44px;font:650 1rem Inter,sans-serif;border:1px solid var(--peri)}
+#startAsk{gap:16px;margin:12px 0 0;align-items:center;border:0}
+#startAsk span{color:var(--pink);font-size:1.2rem}
+.friend{display:grid;place-items:center;width:100%;max-width:100px;min-width:44px;padding:0;background:none;border:none;margin:0}
+.chat-bar .friend{width:52px}
+.face{width:100%;overflow:visible}
+[data-pose=unavailable] .smile{transform:translateY(36px) scaleY(.35)}
+[data-pose=input] .eyes{transform:translateY(-3px)}
+@media(prefers-reduced-motion:no-preference){
+ [data-pose=working] .wave{transform-origin:82px 53px;animation:wave .75s alternate infinite ease-in-out}
+ [data-pose=completed] .face{animation:nod .46s ease-in-out}
+ .entry[open] p{animation:appear .18s}
+ @keyframes appear{from{opacity:0}}
+ @keyframes wave{to{transform:rotate(-18deg)}}
+ @keyframes nod{50%{transform:translateY(4px) rotate(9deg)}}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#messages>.bubble,#messages>.bubble.me,#messages .bubble a,#addMedia{color:var(--navy)}
+#chat #send:disabled{color:#505976}
+#todayTasks,#nextEvent,.task-link,.work-view strong{color:var(--ink)}
+.entry,.flo-paper,.health-metric,#todayView #discussBrief{border:0;border-radius:var(--corner);padding:var(--pad);background:var(--wash);color:var(--ink);margin:8px 0;width:100%;text-align:left}
+.entry{padding-block:8px}
+.entry summary{display:flex;align-items:center;gap:10px;font-size:1rem;font-weight:650;line-height:1.35;list-style:none}
+.entry summary::-webkit-details-marker{display:none}
+.entry summary:after{content:"›";margin-left:auto;font-size:22px}
+.entry[open] summary:after{transform:rotate(90deg)}
+.entry summary:before{content:"";background:var(--peri);height:32px;flex:0 0 5px;border-radius:4px}
+#todayTasks summary:before,#otherTasks summary:before{background:var(--pink)}
+.entry p,.health-metric p{font-size:.9rem;color:var(--muted)}
+.split{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+#todayView .split h2{margin:0}
+#seeWeek{width:auto;margin:0;padding:0 4px}
+#days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-inline:-8px}
+#days button{font:650 .9rem/1.6 Inter,sans-serif;white-space:pre-line;color:var(--ink);background:transparent;padding:5px 0;border-radius:18px;border:0}
+#days [aria-pressed=true]{background:var(--pink);color:var(--navy)}
+.health-metric{margin:0;padding:12px}
+.health-metric summary{list-style:none}
+.health-metric summary:after{content:"Details +";font-size:.82rem;font-weight:600}
+.health-metric[open] summary:after{content:"Close −"}
+.health-metric progress{width:100%;accent-color:var(--peri);display:block}
+#payrollWork input{min-width:0;max-width:100%}
+#payrollWork button:disabled{background:var(--pale);color:#505976;opacity:1}
+#settingsView .prefs>div{background:var(--wash)}
+#settingsView .prefs>div>:is(button,details){background:transparent;color:var(--ink)}
+@media(max-width:360px){.flo-tagline{visibility:hidden}#days{margin-inline:-14px}#floNav button{font-size:.66rem}}
+#days{margin-inline:0}
+#days button{min-width:0}
+#scheduleView{padding-inline:0}
+#seeWeek,.work-view button.quiet,#settingsView button.quiet{color:var(--chat-accent)}
+.chat-bar .arms,#floNav .arms{stroke:var(--peri)}
+#floNav [aria-current] .arms{stroke:var(--navy)}
+#notice{background:var(--wash);padding:var(--pad);border-radius:var(--corner);white-space:pre-line;margin-bottom:var(--pad)}
+#notice button{display:block;color:var(--chat-accent)}
+#messages .bubble .delivery-note{color:var(--navy)}
+#todayView #discussBrief strong,#briefHelp,.quiet{color:var(--chat-accent)}
+#todayView #discussBrief{font-size:1rem;line-height:1.5;text-align:left}
+#days button:focus-visible{outline-color:currentColor}
+#payrollWork .pay-total{font:var(--heading);margin:8px 0}
+#payReviewPeriod{font-weight:750}
+#payrollWork #paySample{background:transparent;color:var(--chat-accent)}
+#payrollWork button{white-space:normal}
+#todayView .agenda-row summary{display:grid;grid-template-columns:5rem 1fr auto;gap:12px}
+#todayView .agenda-row summary:before{display:none}
+.agenda-row time{font-size:.875rem;font-variant-numeric:tabular-nums;align-self:stretch;display:flex;align-items:center;border-right:2px solid var(--peri)}
+.agenda-row small{font:500 .875rem/1.4 Inter,sans-serif;letter-spacing:0;color:var(--muted);text-transform:none}
+#nextEvent .entry{padding-block:14px}
+#todayView .agenda-row[open] p{margin:12px 0}
+#chat .chat-contact span{color:var(--pale)}
+#todayView .hello .friend{justify-self:center}
+#todayView .hello .friend:focus-visible{outline-color:var(--navy)}
+#days button{min-height:56px}
+@media(max-width:360px){#todayView .agenda-row summary{grid-template-columns:4.6rem 1fr auto;gap:8px}}
+#payPrint{margin-inline-end:8px!important}
+#inboxFlags .reminder-line{flex-wrap:wrap}
+#inboxFlags .reminder-line p{min-width:9rem}
+#inboxFlags>button{margin:4px 6px 4px 0}
+.paused .face,.paused .wave{animation-play-state:paused!important}
