@@ -3,11 +3,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.15.8">
+<meta name="flo-release" content="2026.12.15.9">
 <meta name="theme-color" content="#072422">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./brand/cora-180.png">
-<link rel="icon" href="./brand/cora.svg" type="image/svg+xml">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cora">
 <title>Cora · Studio</title>
@@ -79,7 +78,7 @@ header>div:last-child{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0
 #memoryNotes details>div{padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 #memorySave{margin-top:8px}
 
-/* Beta 9.1 presentation-only refresh. Original Flo visual identity, no routing changes. */
+/* Beta 9.1 presentation-only refresh. Original app visual identity, no routing changes. */
 :root{--bg:#ffffff;--ink:#171717;--muted:#776a74;--green:#171717;--line:#dedce0;--flo-pink:#FFC2F9;--flo-gray:#f0f0f2;--flo-accent:#8d356e}
 html{background:#fff}
 body{background:#fff;color:var(--ink)}
@@ -87,7 +86,7 @@ main{padding:0 20px max(16px,env(safe-area-inset-bottom));background:#fff}
 .flo-header{display:block;min-width:0;margin:0 -20px;padding:0;border:0;gap:0}
 .flo-masthead{display:grid;grid-template-columns:55px minmax(0,1fr) 66px;align-items:center;gap:8px;background:var(--flo-pink);min-height:76px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
 .flo-mark{display:flex;align-items:center;justify-content:flex-start}
-.cora-wordmark{color:inherit;font:700 24px/1 Georgia,serif;letter-spacing:-.03em;white-space:nowrap}
+.flo-mark svg{display:block;width:34px;height:57px}
 .flo-tagline{font-size:9px;font-weight:700;letter-spacing:1px;line-height:1.4;text-transform:uppercase;text-align:center;color:#171717}
 .flo-build{display:inline-flex;justify-content:center;align-items:center;white-space:nowrap;color:var(--flo-pink);background:#171717;border-radius:22px;padding:8px 9px;font-size:11px;font-weight:650;letter-spacing:.15px}
 .flo-header>.flo-utility{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:3px;padding:0 12px}
@@ -336,8 +335,8 @@ main.chat-open #messages{width:100%;flex:1;min-height:0;padding:18px 6px;gap:12p
 }
 body,html,main,#compose{background:var(--chat-surface);color:var(--chat-ink)}
 main.chat-open{--page-gutter:clamp(14px,4vw,24px)}
-.flo-masthead{background:#072422;color:white;min-height:62px;padding:calc(6px + env(safe-area-inset-top)) 18px 6px}
-.flo-mark{color:#fff}
+.flo-masthead{background:#171D3A;color:white;min-height:62px;padding:calc(6px + env(safe-area-inset-top)) 18px 6px}
+.flo-mark svg{height:45px;width:29px}.flo-mark path{fill:#f7c8ee}
 .flo-tagline{color:#eacfe4;font-size:.61rem;letter-spacing:.15em}
 .flo-masthead .flo-build{border-radius:999px;min-height:44px;background:#393039;color:#f7d8ef}
 #floNav{border-top:1px solid var(--chat-edge);padding:4px 4px max(3px,env(safe-area-inset-bottom));background:var(--chat-nav)}
@@ -520,47 +519,46 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 #tracker select,#tracker input{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:16px;padding:10px;border:1px solid currentColor;border-radius:10px;background:white;color:var(--navy)}
 #tracker label,#tracker article{display:block;margin:14px 0;overflow-wrap:anywhere}
 #tracker article{border-top:1px solid #d9deea;padding-top:14px}
-</style></head><body><main>
-<header class="flo-header"><div class="flo-masthead"><div class="flo-mark"><span class="cora-wordmark">Cora</span></div><span class="flo-tagline">Your day, handled.</span><button type="button" id="settingsButton" class="flo-build" hidden>Settings</button></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
-<section id="welcomeFlo" role="status" hidden><div id="welcomeFace"></div><h1>Hey, boss.</h1></section>
+</style><link rel="icon" href="../flo-next/icons/cora-32.png"><link rel="stylesheet" href="../flo-next/cora.css?v=1"></head><body><main>
+<header class="flo-header"><div class="flo-masthead"><div class="coraWord"><span class="cora-wordmark">Cora</span></div><button type="button" id="settingsButton" aria-label="Settings" class="flo-build" hidden>Settings</button></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
+<section id="welcomeFlo" role="status" hidden><h1>Cora</h1><div id="welcomeFace"></div><p>Your day, handled.</p></section>
 <section id="login" class="panel" hidden>
-<div id="loginFace"></div><h1>Welcome back</h1><button type="button" class="quiet" id="previousLogin" hidden>Return to previous app</button>
+<div class="brandLock"><div class="coraWord"><span class="cora-wordmark">Cora</span></div><div id="loginFace"></div>Your day, handled.</div><div class="loginCard"><h1>Welcome back.</h1><button type="button" class="quiet" id="previousLogin" hidden>Return to previous app</button>
 <form id="loginForm" autocomplete="on">
 <label for="email">Email address</label><input id="email" type="email" autocomplete="username" required>
 <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
 <label id="stayLabel"><input type="checkbox" id="staySigned">Stay signed in on this device</label>
 <button id="signin" type="submit">Sign in</button>
 </form><p id="loginError" class="error" role="alert"></p>
-<p class="hint">Only stay signed in on a device you trust.</p>
+<p class="hint">Only stay signed in on a device you trust.</p></div>
 </section>
 <section id="memoryPanel" class="panel" hidden><h1>Memory</h1><p class="muted">Cora uses relevant details you’ve asked her to remember. Your studio reports stay separate.</p><div id="memoryStatus" role="status" class="muted"></div><div id="memoryRoutine" class="push-pilot" hidden><strong>Remember what I ask</strong><p class="hint">Optional: save preferences, communication style, and routine business policies you explicitly ask Cora to remember, without an approval card. This does not collect ordinary conversations, authorize other actions, or overwrite existing notes. Turn it off anytime. Existing saved notes remain until you choose to forget them.</p><div class="push-controls"><button type="button" class="quiet" id="memoryRoutineEnable" disabled>Allow routine memory</button><button type="button" class="quiet" id="memoryRoutineDisable" disabled>Turn off</button></div><p class="hint" id="memoryRoutineStatus" role="status"></p></div><div id="memoryNotes"></div><details id="memoryAdd" hidden><summary>Add a memory</summary><form id="memoryForm" hidden><p class="hint">Keep passwords, payment details and private client information out of notes.</p><label for="memoryCategory">Category</label><select id="memoryCategory"><option value="business">Business policy</option><option value="preference">Preference</option><option value="personality">Communication style</option><option value="identity">Role or identity</option><option value="experience">Experience</option></select><label for="memoryText">What should Cora remember?</label><textarea id="memoryText" maxlength="400" rows="3" required></textarea><button id="memorySave" type="submit">Save note</button></form></details><button id="memoryBack" class="quiet" type="button">Back to Settings</button></section>
 <section id="todayView" hidden>
-<div id="notice" role="status" tabindex="-1" hidden></div><div id="todayDate"></div><h1 id="greeting">Welcome back.</h1>
-<div class="hello"><div><div id="digest" role="status">Checking today’s update…</div>
-<button id="startAsk">Ask Cora <span aria-hidden="true">↗</span></button></div>
-<button class="friend" aria-label="Open Ask Cora"></button></div><button class="quiet" id="briefHelp" hidden>Update settings</button>
-<h2>Needs your attention</h2><div id="todayTasks">Checking assignments…</div>
-<div class="split"><h2>Up next</h2><button class="quiet" id="seeWeek">Calendar →</button></div>
-<div id="nextEvent" aria-live="polite"></div>
-<div id="otherTasks"></div>
-<section id="inboxReview" hidden><h2>From your inbox</h2><div id="inboxFlags"></div></section><section id="todayAlerts" aria-label="Reminders" aria-live="polite" hidden><h2>Reminders</h2><div id="todayAlertRows"></div></section><section id="dailyStudio" class="weeklyCard"><h2>Studio today</h2><div id="weeklyToday" hidden></div><button id="discussBrief" disabled><div id="briefBody">Checking today’s update…</div><strong>Discuss with Cora →</strong></button></section>
-<div id="laterWeek"></div></section>
-<section id="scheduleView" class="work-view" hidden><h1>Your calendar</h1>
+<div id="notice" role="status" tabindex="-1" hidden></div><div class="hello"><button class="friend" aria-label="Open Ask Cora"></button><h1>hey boss</h1><span>Here’s what your day looks like.</span></div>
+<section class="todayCard"><div id="todayDate"></div><h2 id="greeting">Welcome back.</h2>
+<div id="digest" role="status">Checking today’s update…</div>
+<div id="todayTasks" aria-label="Priorities">Checking assignments…</div>
+<div id="nextEvent" aria-live="polite" aria-label="Up next"></div></section>
+<button id="startAsk">Ask Cora anything… <span aria-hidden="true">›</span></button>
+
+<section id="inboxReview" hidden><h2>From your inbox</h2><div id="inboxFlags"></div></section><section id="todayAlerts" aria-label="Reminders" aria-live="polite" hidden><h2>Reminders</h2><div id="todayAlertRows"></div></section><div id="coming"></div><div id="otherTasks"></div><section id="dailyStudio" class="weeklyCard"><h2>Studio today</h2><button class="quiet" id="briefHelp" hidden>Update settings</button><div id="weeklyToday" hidden></div><button id="discussBrief" disabled><div id="briefBody">Checking today’s update…</div><strong>Discuss with Cora →</strong></button></section>
+<button id="seeWeek" class="quiet">View calendar →</button><div id="laterWeek"></div></section>
+<section id="scheduleView" class="work-view" hidden><h1>Calendar</h1>
 <div class="week-nav"><button class="quiet" id="prevWeek" aria-label="Previous week">‹</button><strong id="weekLabel"></strong><button class="quiet" id="nextWeek" aria-label="Next week">›</button></div>
 <div id="days" role="group" aria-label="Choose day"></div><p class="hint" id="calendarStatus" role="status"></p><details id="personalLink" hidden><summary>Link Home calendar</summary><p>Sign in to your original Flo account to reuse its iCloud connection. Cora will read only the calendar named Home.</p>
-<form id="personalLinkForm"><label for="originalEmail">Original Flo email</label><input id="originalEmail" type="email" required autocomplete="off"><label for="originalPass">Original Flo password</label><input id="originalPass" type="password" required autocomplete="off"><button id="submitPersonal">Link Home calendar</button></form></details>
+<form id="personalLinkForm"><label for="originalEmail">Original app email</label><input id="originalEmail" type="email" required autocomplete="off"><label for="originalPass">Original app password</label><input id="originalPass" type="password" required autocomplete="off"><button id="submitPersonal">Link Home calendar</button></form></details>
 <p id="linkResult" role="status"></p><div id="scheduleRows"></div><button class="quiet" id="unlinkPersonal" hidden>Disconnect Home calendar</button> <button class="quiet" id="thisWeek">This week</button> <button class="quiet" id="refreshSchedule">Refresh</button></section>
 <section id="studioView" class="work-view" hidden><h1>Studio Health</h1><p class="hint">Arketa and ClassPass may overlap. Review each source separately.</p>
-<div id="studioFinance" aria-live="polite"></div>
+<div class="sources"><section><h2>Arketa</h2><div id="studioFinance" aria-live="polite"></div></section><section><h2>ClassPass</h2><div id="studioChannel" aria-live="polite"></div></section></div>
 <details class="flo-paper" id="salesHistory" hidden></details>
 <details class="flo-paper" id="tracker" hidden><summary>Track a change</summary><div id="decisionBody"></div><p id="decisionStatus" class="hint" role="status"></p></details>
 <section id="weeklyStudio" class="weeklyCard" hidden></section><div id="marketWatch" class="flo-paper" hidden></div>
 <h2>Capacity</h2><div id="studioRows" aria-live="polite"></div>
 
-<h2>ClassPass</h2><div id="studioChannel" aria-live="polite"></div>
+
 <button class="quiet" id="askStudio">Discuss studio health</button> <button class="quiet" id="refreshStudio">Refresh studio health</button></section>
 <section id="payrollView" class="work-view" hidden=""><div class="flo-ask-heading"><h1>Payroll</h1></div><button class="quiet" id="askPayroll">Ask Cora about the payroll steps</button><div id="payrollAccessNote" class="flo-paper" hidden="">Payroll is available to the studio owner and development collaborator for local review.</div><div id="payrollWork" hidden=""><div id="payrollImport" class="flo-paper"><h2>1 · Import report</h2><p>Choose an Arketa payroll report to review instructor payments.</p><label for="payFile">Payroll report (.xlsx or .csv)</label><input id="payFile" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><button id="payOpenFile" type="button" disabled="">Open report</button><p id="payFileName" class="caption" role="status"></p><button type="button" id="paySample" class="flo-link" hidden="">Try a fictional sample</button><p class="caption">Your report stays on this device for this session. It is not uploaded or sent to AI.</p><p id="payImportStatus" role="status" class="caption"></p></div><div id="payMap" class="flo-paper" hidden=""><h2>Report opened, but needs setup</h2><p>Cora can read this file, but could not confidently identify the final instructor payments. No checks have been prepared.</p><p class="caption" id="payMapStatus" role="status"></p><button type="button" id="payChooseAnother" class="secondary">Choose another report</button><details id="payManualOptions" class="flo-details"><summary>Advanced import setup</summary><p>Only use this if you know which fields contain the final compensation totals.</p><label for="paySheet">Summary sheet</label><select id="paySheet"></select><label for="payHeaderRow">Header row number</label><input id="payHeaderRow" type="number" min="1" max="50" step="1" value="1"><div class="flo-quick-actions"><div><label for="payNameColumn">Instructor</label><select id="payNameColumn"></select></div><div><label for="payAmountColumn">Final pay amount</label><select id="payAmountColumn"></select></div></div><div class="flo-quick-actions"><div><label for="payStart">Period starts</label><input type="date" id="payStart"></div><div><label for="payEnd">Period ends</label><input type="date" id="payEnd"></div></div><label for="payExpected">Arketa's report total ($)</label><input id="payExpected" inputmode="decimal" placeholder="0.00" autocomplete="off"><label class="studio-toggle"><input id="payFinalConfirm" type="checkbox"><span>I selected final compensation totals, including adjustments, and excluded session detail.</span></label><button id="payReview" type="button">Review payroll</button></details></div><div id="payReviewPanel" hidden=""><div class="flo-brief"><div class="eyebrow" id="payReviewPeriod"></div><h2 class="pay-total" id="payReviewTotal"></h2><p id="payReviewCount"></p><p class="caption" id="payReconcile"></p></div><div class="flo-paper" id="payReviewRows"></div><div class="flo-paper" id="payReviewDates" hidden=""><h3>Pay period</h3><p id="payReviewRange" class="pay-period-range" hidden=""></p><div id="payReviewDateFields"><p class="caption">Confirm the dates from the report.</p><div class="pay-date-fields"><div><label for="payReviewStart">Starts</label><input type="date" id="payReviewStart"></div><div><label for="payReviewEnd">Ends</label><input type="date" id="payReviewEnd"></div></div></div></div><label class="studio-toggle"><input id="payApproveConfirm" type="checkbox"><span>I checked these amounts against the original report.</span></label><button type="button" id="payApprove" disabled="">Approve print proof</button><p class="caption">Pilot: unsigned, non-negotiable proof only. Actual check stock, tax treatment, payment history and remote printer are not verified.</p><button type="button" id="payStartOver" class="flo-link">Start over</button></div><div id="payApprovedPanel" class="flo-paper" hidden=""><h2>Ready to print</h2><p id="payApprovedText"></p><div id="payProofPreview" class="pay-proof-preview"></div><button id="payPrint" type="button">Share / print PDF</button><button id="paySavePDF" type="button" class="secondary">Save PDF</button><p class="caption">Choose Print in the iPhone share menu. If it isn't available, save the PDF to Files, open it, then tap Share → Print. Plain paper proof only; no payment is made.</p><button id="payBack" type="button" class="flo-link">Back to review</button></div><p id="payActionStatus" role="status" class="caption"></p></div></section><div id="payrollPrintProof" hidden></div>
-<section id="settingsView" hidden><div id="settingsHome"><h1>Settings</h1><section class="prefs"><h2>Assistant</h2><div id="assistantControls"></div><details class="flo-paper" id="exchange">
+<section id="settingsView" hidden><div id="settingsHome"><h1>Settings</h1><div class="accountName"></div><section class="prefs"><h2>Assistant</h2><div id="assistantControls"></div><details class="flo-paper" id="exchange">
 <summary><strong>Freddy</strong> · Business reports</summary>
 <p class="hint">Daily sales appear automatically in Studio Health when Freddy submits them. Other reports need approval.</p>
 <p id="exchangeStatus" role="status"></p>
@@ -577,7 +575,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 <button id="sendFreddy" type="button">Send request</button></div>
 <div id="exchangeRows"></div>
 </details>
-<button class="quiet" id="askSettings">Ask Cora about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div><details class="flo-paper"><summary>Weekly monitoring</summary><div id="monitorSettings"></div></details></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Cora · Build 2026.12.15.8</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
+<button class="quiet" id="askSettings">Ask Cora about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div><details class="flo-paper"><summary>Weekly monitoring</summary><div id="monitorSettings"></div></details></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><p>Collective Operations &amp; Resource Assistant</p><small class="caption" aria-label="Installed build">Cora · Build 2026.12.15.9</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
 <section class="prefs"><h2>Connections</h2><div><details id="icloudSetup"><summary>iCloud <small id="icloudBadge">Check connection</small></summary><div class="pref-detail"><strong>Home calendar and Mail</strong>
 <p>Connect your Home calendar and iCloud Mail. You choose whether Cora can review recent inbox messages and suggest events.</p>
 <form id="icloudForm"><label for="appleAddress">Apple Account email</label><input type="email" id="appleAddress" required autocomplete="off">
@@ -612,15 +610,11 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 <input id="libraryInput" hidden type="file" accept="image/*" multiple><input id="cameraInput" hidden type="file" accept="image/*" capture="environment"><input id="filesInput" hidden type="file" accept="application/pdf,.pdf,image/*,.heic,.heif" multiple>
 <dialog id="mediaPreview" aria-labelledby="mediaPreviewTitle"><div class="preview-bar"><strong id="mediaPreviewTitle"></strong><button id="closeMediaPreview" type="button" aria-label="Close preview">Done</button></div><div id="mediaPreviewBody"></div></dialog>
 <dialog id="messageActions" aria-label="Message actions"><p id="actionExcerpt"></p><div id="emojiChoices"></div><div class="action-row"><button type="button" id="previewMessageFile" hidden>Preview file</button><button type="button" id="replyAction"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6-6 6 6 6M5 12h8c4 0 6 2 7 5"/></svg>Reply</button><button type="button" id="copyAction"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg>Copy text</button><button type="button" id="reviseAction" hidden><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 16-1 4 4-1L20 7l-3-3Z"/></svg>Use as draft</button><button class="quiet" type="button" id="closeActions">Close</button></div><p id="actionStamp"></p><p class="copy-note" id="copyNote" role="status"></p></dialog>
-<template id="character">
-<svg class="face" aria-hidden="true" viewBox="0 0 112 90" stroke="#171D3A" stroke-width="2.6" stroke-linecap="round" fill="#F598FF">
- <g class="arms"><path d="M29 50Q8 49 10 67" fill="none"/><ellipse cx="10" cy="69" rx="5" ry="6"/>
- <g class="wave"><path d="M82 53Q104 55 103 30" fill="none"/><ellipse cx="103" cy="26" rx="5" ry="6"/></g></g>
- <circle cx="55" cy="45" r="37"/><circle cx="55" cy="45" r="33" stroke-width="1.3"/>
- <g transform="rotate(-9 55 45)"><g class="eyes" stroke="none" fill="#171D3A"><ellipse cx="46" cy="38" rx="3" ry="6"/><ellipse cx="64" cy="38" rx="3" ry="6"/></g>
- <path class="smile" d="M39 51C44 67 66 67 71 51" fill="none"/></g>
-</svg></template>
-<script src="./chat-media.js?v=20261208a"></script>
+<template id="character"><svg class="face" aria-hidden="true" viewBox="0 0 100 100" fill="#ff66c4" stroke="#fff" stroke-width=".8">
+<circle cx="50" cy="50" r="49.5"/><circle cx="50" cy="50" r="47.3" fill="none"/>
+<g class="coraEyes" fill="white" stroke="none"><circle cx="34" cy="38" r="4.6"/><circle cx="65" cy="38" r="4.6"/></g>
+<path class="mouth" d="M14 50a36 36 0 0 0 72 0" fill="none"/><circle class="oh" cx="50" cy="67" r="8" fill="none"/></svg></template>
+<script src="./chat-media.js?v=cora1"></script>
 <script>
 "use strict";
 const BASE="https://imtxvyqiahgrnfjdnbma.supabase.co", PUBLIC="sb_publishable_awP_kZNQyF04BXqGgpJYLQ_gk-vBFCo";
@@ -1252,7 +1246,7 @@ function decisionCard(p,id){
    if(r.data.state==="pending"){
     status.textContent="";confirmButton.disabled=skip.disabled=false;return;
    }
-   closeProposal(id);pendingDecision=null;
+   closeProposal(id);pendingDecision=null;if(r.data.state==="saved"&&choice==="confirm")pose("completed");
    card.replaceChildren(taskElement("p",r.data.state==="saved"?(choice==="confirm"?"Saved to Studio Health.":"Previously confirmed. Check Studio Health for current tracking."):r.data.state==="dismissed"?"Skipped. I didn’t track this change.":"Replaced by your newer draft."));
    if(r.data.state==="saved"&&choice==="confirm")card.append(taskButton("Compare a class",openChangeTracker,true));
   }catch{
@@ -2199,7 +2193,7 @@ async function poll(){
    if(active.question)history=[...history,{role:"user",content:active.question}].slice(-4);
    if(!active.question)await syncRecent(false,id);
    if(e!==epoch||active?.id!==id)return;
-   clearActive();chatStatus("");pose(d.result?.proposal?"input":d.result?.status==="answered"?"completed":d.result?.status==="unavailable"?"unavailable":"ready");
+   clearActive();chatStatus("");pose(d.result?.proposal?"input":d.result?.status==="answered"?"ready":d.result?.status==="unavailable"?"unavailable":"ready");
   }else if(d.state==="failed"){
    bubble("I couldn’t finish this request. Check the result before asking me to try the task again.",false,id);
    reviewRemaining();clearActive();chatStatus("");pose("unavailable");
@@ -2755,14 +2749,33 @@ let settingsOrigin="today",askOrigin=null,screen="today",todayOffset=0,preparedB
 setupPayroll();
 for(const target of document.querySelectorAll(".friend,[data-flo-tab=ask]")){
  target.prepend($("character").content.cloneNode(true));
- if(target.matches(".friend"))target.onclick=()=>{view("ask");$("question").focus()};
+ if(target.matches(".friend"))target.onclick=()=>{
+  if(screen==="ask"&&$("chat").dataset.pose==="ready")pose("surprise");
+  view("ask");$("question").focus()
+ };
 }
 for(const id of ["welcomeFace","loginFace"])$(id).append($("character").content.cloneNode(true));
+const motion=matchMedia("(prefers-reduced-motion: reduce)");
+let blinkTimer;
+function scheduleBlink(){
+ clearTimeout(blinkTimer);
+ document.documentElement.classList.toggle("paused",document.hidden);
+ if(document.hidden||motion.matches)return;
+ blinkTimer=setTimeout(()=>{
+  for(const eyes of document.querySelectorAll(".coraEyes")){
+   if(eyes.getClientRects().length&&!eyes.closest('[data-pose="working"],[data-pose="unavailable"]'))
+    eyes.animate([{transform:"scaleY(1)"},{transform:"scaleY(.06)"},{transform:"scaleY(1)"}],180);
+  }
+  scheduleBlink();
+ },5200+Math.random()*7400);
+}
+document.addEventListener("visibilitychange",scheduleBlink);
+motion.addEventListener("change",scheduleBlink);scheduleBlink();
 let poseTimer;
 function pose(state){
  clearTimeout(poseTimer);
  $("chat").dataset.pose=state;
- if(state==="completed")poseTimer=setTimeout(()=>pose("ready"),550);
+ if(["completed","surprise"].includes(state))poseTimer=setTimeout(()=>pose("ready"),state==="surprise"?1000:550);
 }
 let todayRead=null,reminderTapBusy=false,clearedToday=new Set(),shownToday=new Set(),lastReminderRows=[];
 function clearedKey(){return "flo-cleared-reminders:"+session.user.id;}
@@ -3124,10 +3137,10 @@ function appointment(box,{x,time},day){
  const item=taskElement("details",undefined,"entry");
  const end=x.kind==="floating"?x.end?.slice(11,16):x.kind==="utc"&&Number.isFinite(Date.parse(x.end))?new Date(x.end).toLocaleTimeString("en-US",{timeZone:calendarZone,hour:"numeric",minute:"2-digit"}):null;
  const summary=taskElement("summary",label);
- if(box.id==="nextEvent"){
+ if(box.id==="nextEvent"||box.id==="coming"){
   item.classList.add("agenda-row");
   const title=taskElement("span",x.title);title.append(taskElement("small",x.teaching?"Teaching":"Home"));
-  summary.replaceChildren(taskElement("time",clock),title);
+  summary.replaceChildren(taskElement("time",box.id==="nextEvent"?"Up next · "+clock:clock),title);
  }
  item.append(summary,taskElement("p",context+(end?" · Ends "+end:"")),taskButton("Discuss with Cora",()=>discuss("Calendar · "+context+" · "+label)));
  box.append(item);
@@ -3135,7 +3148,7 @@ function appointment(box,{x,time},day){
 async function agenda(){
  const e=epoch,seq=++agendaRequest,box=$("nextEvent"),day=okcDay();
  $("todayDate").dataset.day=day;
- $("laterWeek").replaceChildren();
+ $("coming").replaceChildren();$("laterWeek").replaceChildren();
  box.textContent="Checking Home and teaching times…";
  const {personal,classes,events}=await commitments(weekStart());
  if(seq!==agendaRequest||e!==epoch||screen!=="today")return;
@@ -3147,8 +3160,13 @@ async function agenda(){
  if(personal.status==="unlinked")box.append(taskButton("Connect Home calendar",()=>{view("permissions");$("icloudSetup").open=true},true));
  else if(personal.status!=="ready"||classes.status!=="ready")box.append(taskButton("Schedule incomplete · Retry",agenda,true));
  if(rows.length>Number(!!next)){
-  orgText(box,"h2",next?"Also today":"Today’s timeline");
-  for(const row of rows)if(row!==next)appointment(box,row,day);
+  const rest=rows.filter(r=>r!==next),laterToday=rest.filter(r=>r.sort>=now);
+  for(const [title,list] of [["Coming up",laterToday],["Earlier today",rest.filter(r=>!laterToday.includes(r))]]){
+   if(!list.length)continue;
+   const panel=$("coming");
+   orgText(panel,"h2",title);
+   for(const row of list)appointment(panel,row,day);
+  }
  }
  const later=$("laterWeek");
  let count=0;
@@ -3249,12 +3267,12 @@ $("icloudDisconnect").onclick=async()=>{
 };
 $("personalLinkForm").onsubmit=async event=>{
  event.preventDefault();
- const e=epoch,button=$("submitPersonal");button.disabled=true;$("linkResult").textContent="Checking original Flo sign-in…";
+ const e=epoch,button=$("submitPersonal");button.disabled=true;$("linkResult").textContent="Checking original app sign-in…";
  try{
   const login=fetch("https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token?grant_type=password",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_n83wqTfcBLTcu2a7GeTavg_7d9XfuLL"},body:JSON.stringify({email:$("originalEmail").value.trim(),password:$("originalPass").value}),credentials:"omit",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(15000)});
   $("originalPass").value="";
   const res=await login;if(e!==epoch)return;
-  if(!res.ok)throw Error("Original Flo sign-in failed. Check your original Flo email and password.");
+  if(!res.ok)throw Error("Original app sign-in failed. Check your original app email and password.");
   const proof=(await res.json()).access_token;if(typeof proof!=="string"||e!==epoch)return;
   const r=await api({action:"link_personal",proof},"flo-next-workspace");if(e!==epoch)return;
   if(!r.ok||r.data?.status!=="linked")throw Error(r.data?.error==="personal_calendar_unconfirmed"?"Couldn’t find exactly one calendar named Home.":r.data?.error==="original_unconfigured"?"The original account has no iCloud connection.":"Couldn’t confirm this link. Refresh Calendar to check.");
@@ -3316,7 +3334,7 @@ async function studioReport(action,id,seq){
   }else{
    const month=!report.month?"Period unavailable":new Date(report.month+"T12:00:00Z").toLocaleDateString("en-US",{year:"numeric",month:"long",timeZone:"UTC"});
    orgText(box,"p",month+" · Monthly report","hint");box.append(grid);
-   metric(grid,"Earnings",money(report.earnings,"USD"));metric(grid,"Reservations",report.reservations);
+   metric(grid,"Earnings",money(report.earnings,"USD"));metric(grid,"Reservations",money(report.reservations));
    metric(grid,"Allotted spots used",Number.isFinite(report.utilization)?report.utilization+"%":null,Number.isFinite(report.utilization)?report.utilization/100:undefined);
   }
   orgText(box,"p",r.data.checkedAt?"Checked "+new Date(r.data.checkedAt).toLocaleString():"Refresh time unknown","hint");
@@ -3597,9 +3615,10 @@ function greetingNow(){
  const clock=new Date(),opts={timeZone:"America/Chicago"};
  $("todayDate").textContent=new Intl.DateTimeFormat("en-US",{...opts,weekday:"long",month:"long",day:"numeric"}).format(clock);
  const h=Number(new Intl.DateTimeFormat("en-US",{...opts,hour:"numeric",hourCycle:"h23"}).format(clock));
- $("greeting").textContent=(h<12?"Morning":h<18?"Afternoon":"Evening")+(session.user.firstName?", "+String(session.user.firstName).slice(0,30):"") + ".";
+ $("greeting").textContent=(h<12?"Good morning":h<18?"Good afternoon":"Good evening")+(session.user.firstName?", "+String(session.user.firstName).slice(0,30):"") + ".";
 }
 function startPreview(){
+ document.querySelector(".accountName").textContent=session.user.firstName||"Your account";
  $("floNav").hidden=false;$("settingsButton").hidden=false;
  initTodayReminders();todayOffset=0;screen="";view("today");
  if(new URL(location.href).searchParams.get("setup")==="icloud"){view("settings");view("permissions");$("icloudSetup").open=true;}
@@ -3613,7 +3632,7 @@ function clearPreview(){
  $("personalLinkForm").reset();$("personalLink").hidden=true;$("personalLink").open=false;$("unlinkPersonal").hidden=true;$("linkResult").textContent="";
  $("salesHistory").open=false;$("salesHistory").hidden=true;weekRequest++;weekOffset=0;displayedWeek="";workspaceRequest++;resetPayroll();for(const id of ["studioRows","salesHistory","decisionBody","decisionStatus","marketWatch","studioFinance","studioChannel","scheduleRows"])$(id).replaceChildren();
  $("notice").hidden=true;$("notice").replaceChildren();$("stopDaily").hidden=true;$("morningSchedule").hidden=false;
- agendaRequest++;selectedDay="";pose("ready");for(const id of ["digest","otherTasks","nextEvent","days","laterWeek"])$(id).replaceChildren();preparedBrief=null;$("briefBody").replaceChildren();$("todayTasks").replaceChildren();screen="";todayOffset=0;
+ agendaRequest++;selectedDay="";pose("ready");document.querySelector(".accountName").textContent="";for(const id of ["digest","coming","otherTasks","nextEvent","days","laterWeek"])$(id).replaceChildren();preparedBrief=null;$("briefBody").replaceChildren();$("todayTasks").replaceChildren();screen="";todayOffset=0;
 }
 
 if(window.parent!==window){

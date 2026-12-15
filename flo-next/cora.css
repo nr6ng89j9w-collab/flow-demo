@@ -1,0 +1,188 @@
+@font-face{font-family:"Arima Madurai";font-weight:500;src:url(fonts/arima-500.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"Arima Madurai";font-weight:700;src:url(fonts/arima-700.ttf) format("truetype");font-display:swap}
+:root,body,main{
+ color-scheme:light;--pine:#072422;--blush:#e8c9dc;--pink:#ff66c4;--paper:#fff9fc;--navy:var(--pine);--peri:var(--pink);--pale:var(--blush);
+ --bg:var(--pine);--ink:var(--blush);--muted:var(--blush);--wash:var(--blush);--chat-wash:var(--blush);--chat-ink:var(--blush);--chat-muted:var(--blush);--chat-edge:#58726e;--chat-user:var(--pink);--chat-flo:var(--blush);--chat-accent:var(--pink);--chat-surface:var(--pine);--green:var(--pine);--line:#58726e;
+ --display:"Arima Madurai",Georgia,serif;--heading:700 2rem/1.2 var(--display);
+ background:var(--pine);color:var(--blush);font-family:Inter,system-ui,sans-serif
+}
+html,body,main.chat-open,#todayView,#settingsView,.work-view,#chat,.thread-viewport,#messages,main #compose,#floNav,.flo-header,.flo-masthead,.chat-bar{background:var(--pine);color:var(--blush)}
+main .flo-masthead{display:flex;justify-content:space-between;min-height:56px;padding:calc(6px + env(safe-area-inset-top)) 18px 6px;gap:6px}
+.coraWord,#welcomeFlo h1{font:700 2rem/1.25 var(--display);letter-spacing:-.04em;color:white}
+main:has(#login:not([hidden]),#welcomeFlo:not([hidden])) .flo-header{display:none}
+main .flo-masthead #settingsButton{width:44px;height:44px;padding:0;background:none;color:var(--blush);font-size:0}
+#settingsButton::before{content:'⚙︎';font:26px/1 sans-serif}
+#settingsButton[aria-label=Done]::before{content:'×';font-size:32px}
+#floNav{border-top:1px solid #405550;box-shadow:none}
+#floNav button,#floNav button svg:not(.face),#floNav button[aria-current] svg.face{background:none!important;border:0;box-shadow:none}
+#floNav button[aria-current],#floNav button[aria-current] svg{color:var(--pink)}
+#floNav button svg:not(.face){stroke:currentColor;fill:none;border-radius:0;padding:0;width:22px;height:22px}
+#floNav svg.face,.face,main .friend .face{stroke:white;stroke-width:.8;fill:var(--pink);display:block;aspect-ratio:1;height:auto;width:100%;transform:none}
+#floNav svg.face{width:25px;height:25px}
+.face .oh,[data-pose=surprise] .mouth{display:none}
+[data-pose=surprise] .oh{display:block}
+.coraEyes,.mouth{transform-origin:center;transform-box:fill-box}
+[data-pose=surprise] .coraEyes{transform:scale(1.15)}
+[data-pose=input] .mouth{transform:scale(.65,.55) rotate(-9deg)}
+[data-pose=unavailable] .mouth{transform:scaleY(.1)}
+@media(prefers-reduced-motion:no-preference){
+ [data-pose=working] .coraEyes{animation:glance 1s ease-in-out alternate infinite}
+ [data-pose=completed] .face{animation:coraNod .38s ease-out}
+ [data-pose=surprise] .coraEyes{transition:transform .2s ease-out}
+ .paused .face,.paused .coraEyes{animation-play-state:paused}
+ @keyframes glance{from{transform:translateX(-4px)}to{transform:translateX(4px)}}
+ @keyframes coraNod{50%{transform:translateY(3px) rotate(5deg)}}
+}
+main :is(button,input,select,textarea,summary){min-height:44px}
+main button:not(.quiet):not(.friend):not(.flo-build):not([data-flo-tab]){background:var(--pink);color:var(--pine);border:0;border-radius:99px}
+main :is(button,input,select,textarea,summary,a):focus-visible{outline:3px solid white;outline-offset:2px;box-shadow:0 0 0 6px var(--pine)}
+main a,main .quiet,main .hint,main .caption,main .muted,main small{color:var(--ink)}
+main :is(.todayCard,#coming,.loginCard,.entry,.weeklyCard,.prefs,.flo-paper,.health-metric,.task-link,.draft-card,.push-pilot,#days,.week-nav,#scheduleRows,#memoryPanel,.sources section,#marketWatch,#inboxFlags>*,#todayAlertRows>*,#otherTasks .priorityRow,.picker-surface,#messageActions,#chat .bubble){
+ --ink:var(--pine);--muted:#354e49;--chat-ink:var(--pine);--chat-accent:var(--pine);--chat-muted:#354e49;--chat-edge:#bc9fb1;--line:#bc9fb1;--edge:#bc9fb1;--chat-wash:var(--paper);--chat-surface:var(--paper);--wash:var(--blush);
+ background:var(--blush);color:var(--pine);border:none;border-radius:20px;padding:16px;min-width:0;overflow-wrap:anywhere;box-shadow:none
+}
+main :is(.entry,.weeklyCard,.prefs,.flo-paper,.todayCard,.loginCard,.health-metric,.draft-card,.push-pilot,#memoryPanel,#marketWatch,.sources,.priorityRow) :is(strong,summary,label,a,small,p,.quiet,h2,h3,.hint,.caption,.muted){color:var(--pine)}
+main :is(input:not([type=checkbox]),textarea,select),#login input:not([type=checkbox]){background:var(--paper);color:var(--pine);border:none;border-radius:14px;font-size:1rem;min-width:0;max-width:100%}
+main :is(input,textarea)::placeholder{color:#46615d}
+main :is(.work-view,#settingsView,#chatWelcome,#memoryPanel) h1,main #chatWelcome h2,#chat .chat-bar h1,main #todayView .hello h1{font:var(--heading);color:var(--ink);letter-spacing:-.035em}
+main #todayView .hello{display:flex;flex-direction:column;gap:4px;background:none;color:var(--blush);padding:10px 0 16px;text-align:center}
+main #todayView .hello h1{font-size:2.5rem;margin:6px 0 -4px}
+.hello span{font-size:.86rem}
+.hello .friend{width:clamp(66px,10vh,90px);height:auto}
+#todayView #todayDate,#todayView #coming h2,.sources section>h2,#settingsView .prefs>h2{color:var(--pine);font:750 .76rem/1.5 Inter,sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0 0 8px}
+#todayView #greeting,#login .loginCard h1{font:700 1.65rem/1.24 var(--display);color:var(--pine);margin:4px 0;letter-spacing:-.025em}
+#digest{font-size:.95rem;line-height:1.4;margin-bottom:12px}
+#todayView :is(#todayTasks,#nextEvent){border-top:1px solid var(--line);padding:4px 0;line-height:1.4;color:var(--pine)}
+#todayView :is(.todayCard,#coming) .entry,#scheduleRows .entry{padding:0;margin:0;border-radius:0;background:none}
+#todayView .todayCard summary,#coming summary,#scheduleRows summary{color:var(--pine);font-size:.96rem;padding:8px 0}
+#todayView .todayCard .agenda-row summary{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#todayView .agenda-row time{font-size:.91rem;width:auto;color:var(--pine)}
+#todayView .todayCard .agenda-row summary::before{content:"◷";font-size:1.25rem}
+#todayTasks .priorityRow summary::before{content:"✓";margin-right:10px}
+#todayView .priorityRow{color:var(--pine);margin:0;background:var(--blush)}
+#todayView #startAsk{display:flex;align-items:center;justify-content:space-between;margin:14px 0;width:100%;font-weight:700;min-height:52px;padding:10px 20px}
+#startAsk span{color:var(--pine);font-size:1.5rem;line-height:1}
+#coming:empty{display:none}
+#todayView #coming .entry+.entry,#scheduleRows .entry+.entry{border-top:1px solid var(--line)}
+main #todayView #discussBrief{background:transparent;border-radius:0;color:var(--pine)}
+#todayView #discussBrief :is(strong,p),#todayView .weeklyCard :is(h2,button.quiet,summary),main .work-view .weeklyCard button.quiet{color:var(--pine)}
+main #todayView>h2,#todayView #laterWeek h2{color:var(--blush)}
+#login.panel{background:none;border:0;padding:0 16px;margin:clamp(14px,7vh,80px) auto;box-shadow:none;max-width:455px;color:var(--blush)}
+.brandLock,#welcomeFlo{text-align:center;color:var(--blush)}
+.brandLock .coraWord,#welcomeFlo h1{font-size:3.65rem}
+#loginFace{width:108px;margin:12px auto 16px}
+#welcomeFace{width:76px}
+.loginCard{margin:20px auto;text-align:left}
+#login .loginCard #signin,#payrollWork button:not(.quiet),.todayCard .entry button:not(.quiet){color:white;background:var(--pine)}
+#login #staySigned{accent-color:var(--pine)}
+main #settingsView .accountName{font:500 1.5rem var(--display);margin-bottom:10px}
+#settingsView section.prefs{margin:12px 0;overflow:hidden}
+#settingsView section.prefs>div,#settingsView section.prefs details{background:transparent;color:var(--pine);border-color:var(--line)}
+main .week-nav{border-radius:20px 20px 0 0;margin:0;padding:6px 12px}
+main #days{border-radius:0 0 20px 20px;padding:6px 8px 12px}
+main #days button[aria-pressed=false]{background:none;color:var(--pine)}
+main #days button[aria-pressed=true]{background:var(--pink);color:var(--pine);border-radius:12px}
+main #scheduleRows:empty{display:none}
+#scheduleRows h3,#scheduleRows .entry strong{color:var(--pine)}
+.sources{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));margin:14px 0}
+.sources :is(.flo-paper,.health-metric){padding:10px;background:var(--paper);border-radius:14px}
+#studioView .sources h2{color:var(--pine)}
+#studioView :is(.health-metric,.flo-paper) strong{color:var(--pine)}
+#payrollView :is(h2,h3),#payrollWork :is(label,summary,small,p,strong,td,th){color:var(--pine)}
+#payrollWork table{background:var(--paper);color:var(--pine);font-size:1rem}
+#chat .chat-bar{background:var(--pine);border:0}
+#chat .chat-bar .friend,#chatWelcome .friend{max-width:40px;margin-inline:auto}
+#chat .chat-contact span{display:none}
+#chat .chat-bar h1{font-size:1.65rem}
+#chat #messages .bubble{border-radius:19px;padding:12px 15px;background:var(--blush);color:var(--pine);font-size:1rem}
+#chat #messages .bubble.me{background:var(--pink)}
+#chat #messages .bubble :is(.reply-paragraph,.delivery-note,.reaction,a,strong,.hint){color:var(--pine)}
+#chat #compose .composer{background:white;border:0;border-radius:26px;padding:4px 6px}
+#chat #compose #question{color:var(--pine);background:white;min-height:38px}
+#chat #compose :is(#send,#addMedia){background:var(--pink);color:var(--pine)}
+#chat #compose #emojiToggle{color:var(--pine);background:none}
+#chat #status,#chat #messages .logStamp,#chat .quiet,#chat #chatSettings,#chat #backToday{color:var(--blush);background:none}
+#chat .draft-card button.quiet{color:var(--pine)}
+@media(max-width:360px){#todayView .todayCard{padding:13px}#chat .chat-bar h1{font-size:1.32rem}#floNav button{font-size:.69rem}#todayView .agenda-row summary{gap:4px}}
+#todayTasks .priorityRow summary::before,#todayView .todayCard .agenda-row summary::before{display:inline-block;background:none;flex:0 0 auto;height:auto;margin:0}
+#todayView .todayCard .agenda-row summary{flex-wrap:nowrap}
+#todayView .agenda-row time{border:none;padding:0;flex-shrink:0}
+#chat .chat-bar .friend{margin:0}
+#chat #compose #question::placeholder{color:#46615d;opacity:1}
+#chat #compose #send:disabled{background:var(--blush);color:var(--pine);opacity:1}
+#settingsView .prefs>h2{font:700 .8rem/1.4 Inter,sans-serif;color:var(--pine);margin:0}
+#settingsView .prefs > div :is(summary,button),#settingsView .prefs details summary{font-size:1rem}
+#todayView #startAsk{background:var(--pink);color:var(--pine);border-radius:99px}
+#chat #compose #send:before{background:var(--pink)}
+#chat #compose #send:disabled:before{background:var(--blush)}
+#chat #compose #send:active:not(:disabled):before{background:white}
+#scheduleView .week-nav{border-radius:20px 20px 0 0;padding:6px 12px;margin-bottom:0}
+#scheduleView #days{border-radius:0 0 20px 20px;padding:4px 8px 12px}
+#scheduleView #scheduleRows .entry{border-radius:0;padding:6px 0}
+#scheduleView #scheduleRows h3{margin:4px 0;font:700 1.2rem/1.35 var(--display)}
+#studioFinance .salesCard{color:var(--pine);background:var(--paper);padding:14px}
+#studioFinance .salesCard :is(strong,.hint,summary,p,span){color:var(--pine)}
+#studioFinance .salesCard button.quiet{background:var(--pink);color:var(--pine);padding:10px 16px}
+#studioFinance .salesCard .salesTotal{font:700 2rem/1.3 Inter,sans-serif}
+#studioView .sources section h2{font:750 .84rem Inter,sans-serif;letter-spacing:.035em;margin:0;text-transform:uppercase}
+#studioView .sources .health-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#studioView .sources .health-metric:last-child:nth-child(odd){grid-column:1/-1}
+#todayView #inboxFlags .reminder-line,#todayView #todayAlertRows .reminder-line{background:var(--blush);color:var(--pine)}
+#todayView .swipeNotice .dismissNotice{color:var(--pine)}
+#todayView .todayCard .priorityRow{padding:0;align-items:center}
+#todayView .priorityRow .dismissNotice{margin:0}
+#settingsView .prefs>div,#settingsView .prefs>details{border:0;padding:0;margin:0}
+#settingsView .prefs>div>:is(button,details),#settingsView .prefs>details{border-block:0;border-bottom:1px solid var(--line);border-radius:0;padding:0}
+#settingsView .prefs summary,#settingsView .prefs button.quiet{padding:12px 4px}
+#settingsView #settingsHome>.prefs>h2{font:750 .76rem/1.5 Inter,sans-serif;letter-spacing:.03em}
+#settingsView .prefs .pref-detail,#settingsView .prefs .pref-row,#settingsView .prefs .push-pilot{color:var(--pine);background:var(--paper);border-radius:12px}
+#login .loginCard h1{text-align:left}
+#login .loginCard .hint{font-size:.84rem}
+#todayView #notice:not(:empty),#floUpgrade{background:var(--blush);color:var(--pine)}
+#todayView #notice .dismissNotice,#floUpgrade button.quiet{color:var(--pine)}
+#todayView .todayCard .entry button,#todayView #coming .entry button{background:var(--pine);color:white}
+main .entry button:not(.quiet){background:var(--pine);color:white}
+#chat .chat-bar .friend{width:44px;max-width:44px;padding:3px}
+#chat .chat-bar h1{white-space:nowrap}
+#chat #chatWelcome .friend{max-width:44px}
+@media(max-width:360px){#todayView .todayCard .agenda-row summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px}#todayView .todayCard .agenda-row summary:before{display:none}#nextEvent summary span{grid-column:1}#nextEvent summary:after{grid-column:2;grid-row:1/3}}
+#chat #quotedBar,#chat #quotedBar .quiet,#chat #messages #earlierMessages,#chat #latestMessage,#chat .starter-choices button,#chat .draft-card :is(strong,label,button,p),#chat #messages .draft-card textarea{color:var(--pine)}
+#chat #quotedBar{background:var(--blush);padding:6px 10px}
+#chat #messages #earlierMessages,#chat #latestMessage{background:var(--blush)}
+#chat #messages .draft-card{background:var(--blush);color:var(--pine)}
+#chat #messages .draft-card button:not(.quiet){background:var(--pine);color:white}
+#chat .starter-choices button{background:var(--pink)}
+#chat #compose #question{caret-color:var(--pine)}
+#chat #messages .reaction{background:var(--paper);color:var(--pine)}
+#chat #messages .reaction::after{color:var(--pine)}
+#chat #compose .media-chip,#chat #compose .media-chip button{color:var(--pine)}
+#todayView #todayAlerts h2,#todayView #inboxReview h2,#studioView>h2{background:transparent;color:var(--blush)}
+#todayView #dailyStudio #briefHelp,#todayView .weeklyCard #discussBrief strong{color:var(--pine)}
+#todayView #dailyStudio button.quiet{color:var(--pine)}
+#studioView .sources .health-metric{background:var(--paper);border-radius:14px;padding:12px}
+#studioView .sources .health-metric:only-child strong{font:700 2rem/1.3 Inter,sans-serif}
+#studioView .health-metric progress{appearance:none;display:block;border:none;background:#cbaec0;border-radius:8px;overflow:hidden;height:8px}
+#studioView progress::-webkit-progress-bar{background:#cbaec0}
+#studioView progress::-webkit-progress-value{background:var(--pine);border-radius:10px}
+#settingsView :is(.caption,small){font-size:.84rem}
+#todayView .agenda-row small{font-weight:450;font-size:.84rem;color:#354e49}
+#todayView .todayCard .agenda-row summary{display:grid;grid-template-columns:14px 1fr auto;gap:2px 9px}
+#todayView .todayCard .agenda-row summary::before{display:block;grid-column:1;grid-row:1/3}
+#todayView .todayCard .agenda-row summary time{grid-column:2;grid-row:1;font-size:.96rem}
+#todayView .todayCard .agenda-row summary span{grid-column:2;grid-row:2;font:450 .86rem/1.4 Inter,sans-serif;color:#354e49}
+#todayView .todayCard .agenda-row summary small{display:inline}
+#todayView .todayCard .agenda-row summary small::before{content:" · "}
+#todayView .todayCard .agenda-row summary::after{grid-column:3;grid-row:1/3}
+#todayView .todayCard .agenda-row time{flex-shrink:1;overflow-wrap:anywhere}
+#todayView #startAsk span{display:inline}
+#chat .chat-bar h1{white-space:normal}
+#todayView .friend:focus-visible{outline:3px solid white}
+main #scheduleView .week-nav{border-radius:20px 20px 0 0;padding:6px 12px 0;margin:0}
+main #scheduleView #days{margin-top:0;padding-top:0}
+#chat #messages .bubble .sent-media button,#chat #messages .bubble .file-label,#chat #messages .bubble .quiet{color:var(--pine)}
+#todayView .todayCard #todayTasks:empty{display:none}
+#todayView .todayCard .priorityRow>details>summary{gap:8px}
+#todayView .todayCard .priorityRow>details>summary::after{font-size:18px}
+#todayView #coming .agenda-row small{font-weight:450}
+#todayView .todayCard summary:focus-visible,#coming summary:focus-visible{outline:3px solid var(--pine);outline-offset:-3px;box-shadow:none;border-radius:8px}
+@media(max-height:700px){main #todayView .hello{padding-block:0 8px}main #todayView .hello h1{font-size:2rem}.hello .friend{width:60px}.brandLock .coraWord{font-size:2.5rem}#login.panel{margin-block:8px}#loginFace{width:65px}}

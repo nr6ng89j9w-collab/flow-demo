@@ -217,7 +217,7 @@ function createFloMedia({account, token, endpoint, publicKey, changed, removePen
      if(gen!==generation)break;
      const item={id:crypto.randomUUID(),name:blob.name,mime:blob.type,size:blob.size};
      files.set(item.id,blob);staged.push(item);
-     try{await persist(item,blob)}catch{if(gen===generation)issues.push(file.name+": keep Flo open until this upload finishes; draft storage is unavailable.")}
+     try{await persist(item,blob)}catch{if(gen===generation)issues.push(file.name+": keep Cora open until this upload finishes; draft storage is unavailable.")}
     }catch(e){if(gen===generation)issues.push(file.name+": "+e.message)}
    }
   }finally{
