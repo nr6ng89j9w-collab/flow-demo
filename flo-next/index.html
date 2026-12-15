@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.14.1">
+<meta name="flo-release" content="2026.12.14.2">
 <meta name="theme-color" content="#171D3A">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="../app/flo-icon-brand-180.png">
@@ -456,7 +456,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 </section>
 <section id="memoryPanel" class="panel" hidden><h1>Saved memory</h1><p class="muted">Only notes you deliberately save are retained beyond the recent chat window. Flo can use relevant notes in her responses. Do not save passwords, financial details, or private client information.</p><div id="memoryStatus" role="status" class="muted"></div><div id="memoryRoutine" class="push-pilot" hidden><strong>Remember what I ask</strong><p class="hint">Optional: save preferences, communication style, and routine business policies you explicitly ask Flo to remember, without an approval card. This does not collect ordinary conversations, authorize other actions, or overwrite existing notes. Turn it off anytime. Existing saved notes remain until you choose to forget them.</p><div class="push-controls"><button type="button" class="quiet" id="memoryRoutineEnable" disabled>Allow routine memory</button><button type="button" class="quiet" id="memoryRoutineDisable" disabled>Turn off</button></div><p class="hint" id="memoryRoutineStatus" role="status"></p></div><div id="memoryNotes"></div><form id="memoryForm" hidden><label for="memoryCategory">Category</label><select id="memoryCategory"><option value="business">Business policy</option><option value="preference">Preference</option><option value="personality">Communication style</option><option value="identity">Role or identity</option><option value="experience">Experience</option></select><label for="memoryText">What should Flo remember?</label><textarea id="memoryText" maxlength="400" rows="3" required></textarea><button id="memorySave" type="submit">Save note</button></form><button id="memoryBack" class="quiet" type="button">Back to Settings</button></section>
 <section id="todayView" hidden>
-<div id="todayDate"></div><h1 id="greeting">Welcome back.</h1>
+<div id="notice" role="status" tabindex="-1" hidden></div><div id="todayDate"></div><h1 id="greeting">Welcome back.</h1>
 <div class="hello"><div><div id="digest" role="status">Checking today’s update…</div>
 <button id="startAsk">Ask Flo <span aria-hidden="true">↗</span></button></div>
 <button class="friend" aria-label="Open Ask Flo"></button></div><button class="quiet" id="briefHelp" hidden>Update settings</button>
@@ -477,7 +477,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 <h2>ClassPass</h2><div id="studioChannel" aria-live="polite"></div>
 <button class="quiet" id="refreshStudio">Refresh studio health</button></section>
 <section id="payrollView" class="work-view" hidden=""><div class="flo-ask-heading"><h1>Payroll</h1></div><div id="payrollAccessNote" class="flo-paper" hidden="">Payroll is available to the studio owner and development collaborator for local review.</div><div id="payrollWork" hidden=""><div id="payrollImport" class="flo-paper"><h2>1 · Import report</h2><p>Choose an Arketa payroll report to review instructor payments.</p><label for="payFile">Payroll report (.xlsx or .csv)</label><input id="payFile" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><button id="payOpenFile" type="button" disabled="">Open report</button><p id="payFileName" class="caption" role="status"></p><button type="button" id="paySample" class="flo-link" hidden="">Try a fictional sample</button><p class="caption">Your report stays on this device for this session. It is not uploaded or sent to AI.</p><p id="payImportStatus" role="status" class="caption"></p></div><div id="payMap" class="flo-paper" hidden=""><h2>Report opened, but needs setup</h2><p>Flo can read this file, but could not confidently identify the final instructor payments. No checks have been prepared.</p><p class="caption" id="payMapStatus" role="status"></p><button type="button" id="payChooseAnother" class="secondary">Choose another report</button><details id="payManualOptions" class="flo-details"><summary>Advanced import setup</summary><p>Only use this if you know which fields contain the final compensation totals.</p><label for="paySheet">Summary sheet</label><select id="paySheet"></select><label for="payHeaderRow">Header row number</label><input id="payHeaderRow" type="number" min="1" max="50" step="1" value="1"><div class="flo-quick-actions"><div><label for="payNameColumn">Instructor</label><select id="payNameColumn"></select></div><div><label for="payAmountColumn">Final pay amount</label><select id="payAmountColumn"></select></div></div><div class="flo-quick-actions"><div><label for="payStart">Period starts</label><input type="date" id="payStart"></div><div><label for="payEnd">Period ends</label><input type="date" id="payEnd"></div></div><label for="payExpected">Arketa's report total ($)</label><input id="payExpected" inputmode="decimal" placeholder="0.00" autocomplete="off"><label class="studio-toggle"><input id="payFinalConfirm" type="checkbox"><span>I selected final compensation totals, including adjustments, and excluded session detail.</span></label><button id="payReview" type="button">Review payroll</button></details></div><div id="payReviewPanel" hidden=""><div class="flo-brief"><div class="eyebrow" id="payReviewPeriod"></div><h2 class="pay-total" id="payReviewTotal"></h2><p id="payReviewCount"></p><p class="caption" id="payReconcile"></p></div><div class="flo-paper" id="payReviewRows"></div><div class="flo-paper" id="payReviewDates" hidden=""><h3>Pay period</h3><p id="payReviewRange" class="pay-period-range" hidden=""></p><div id="payReviewDateFields"><p class="caption">Confirm the dates from the report.</p><div class="pay-date-fields"><div><label for="payReviewStart">Starts</label><input type="date" id="payReviewStart"></div><div><label for="payReviewEnd">Ends</label><input type="date" id="payReviewEnd"></div></div></div></div><label class="studio-toggle"><input id="payApproveConfirm" type="checkbox"><span>I checked these amounts against the original report.</span></label><button type="button" id="payApprove" disabled="">Approve print proof</button><p class="caption">Pilot: unsigned, non-negotiable proof only. Actual check stock, tax treatment, payment history and remote printer are not verified.</p><button type="button" id="payStartOver" class="flo-link">Start over</button></div><div id="payApprovedPanel" class="flo-paper" hidden=""><h2>Ready to print</h2><p id="payApprovedText"></p><div id="payProofPreview" class="pay-proof-preview"></div><button id="payPrint" type="button">Share / print PDF</button><button id="paySavePDF" type="button" class="secondary">Save PDF</button><p class="caption">Choose Print in the iPhone share menu. If it isn't available, save the PDF to Files, open it, then tap Share → Print. Plain paper proof only; no payment is made.</p><button id="payBack" type="button" class="flo-link">Back to review</button></div><p id="payActionStatus" role="status" class="caption"></p></div></section><div id="payrollPrintProof" hidden></div>
-<section id="settingsView" hidden><div id="settingsHome"><h1>Settings</h1><section class="prefs"><h2>Assistant</h2><div id="assistantControls"></div></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.14.1</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
+<section id="settingsView" hidden><div id="settingsHome"><h1>Settings</h1><section class="prefs"><h2>Assistant</h2><div id="assistantControls"></div></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.14.2</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
 <section class="prefs"><h2>Connections</h2><div><details id="icloudSetup"><summary>iCloud <small id="icloudBadge">Check connection</small></summary><div class="pref-detail"><strong>Home calendar and Mail</strong>
 <p>Connect your Home calendar and iCloud Mail. You choose whether Flo can review recent inbox messages and suggest events.</p>
 <form id="icloudForm"><label for="appleAddress">Apple Account email</label><input type="email" id="appleAddress" required autocomplete="off">
@@ -492,12 +492,16 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 <div class="chat-recovery"><button id="check" class="quiet" hidden>Check request</button><button id="dismiss" class="quiet" hidden>Stop tracking</button><button id="recoverOld" class="quiet" hidden>Check previous request</button></div>
 <form id="compose"><div id="mediaTray" role="group" aria-label="Staged attachments" hidden></div><span id="attachmentAnnouncement" role="status" aria-atomic="true"></span><div id="mediaIssues" role="status" hidden></div><div id="quotedBar" hidden><div><strong>Replying to message</strong><span id="quotedText"></span></div><button type="button" class="quiet" id="cancelQuote" aria-label="Cancel reply">×</button></div><div class="composer"><button type="button" id="addMedia" aria-label="Add photos or files" title="Add photos or files" aria-haspopup="dialog"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><textarea enterkeyhint="send" id="question" maxlength="2000" rows="1" placeholder="Message Flo" aria-label="Message Flo"></textarea><button type="button" id="emojiToggle" aria-label="Insert emoji" aria-expanded="false" aria-controls="draftEmojiPicker" title="Insert emoji"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14.1c.9 1.6 2.2 2.4 4 2.4s3.1-.8 4-2.4"/><circle cx="9" cy="10" r=".45"/><circle cx="15" cy="10" r=".45"/></svg></button><button id="send" type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></div><div id="draftEmojiPicker" role="group" aria-label="Insert into message" hidden><div id="draftEmojiChoices"></div><button id="insertNewline" type="button">New line ↵</button></div></form>
 <details class="beta-info" id="morningPanel"><summary>Morning studio update</summary>
-<p class="hint">Choose when Flo prepares your next brief.</p>
+<p class="hint">Daily briefs start tomorrow at 7 AM Central. You can turn alerts on separately.</p>
 <button class="quiet" id="morningTest">In 2 minutes</button>
-<button class="quiet" id="morningSchedule">Tomorrow · 7 AM Central</button>
+<button class="quiet" id="morningSchedule">Enable daily brief</button>
+<button class="quiet" id="stopDaily" hidden>Stop daily briefs</button>
 <button class="quiet" id="morningCancel" hidden>Cancel update</button>
 <button class="quiet" id="morningCheck">Refresh status</button>
-<p id="morningStatus" role="status"></p></details>
+<p id="morningStatus" role="status"></p>
+<strong>Brief and inbox alerts</strong>
+<p class="hint" id="alertInfo" role="status">Checking alert settings…</p>
+<button class="quiet" id="alertToggle" disabled>Enable alerts</button></details>
 <details class="beta-info" id="betaInfo"><summary>Notifications &amp; reminders</summary><div class="push-pilot"><p class="hint">Routine reminders use this verified iPhone. You can allow ordinary reminder requests once, or keep individual approvals.</p><div class="push-controls"><button type="button" class="quiet" id="pushPrepare">Set up</button><button type="button" class="quiet" id="pushEnable" disabled>Enable</button><button type="button" class="quiet" id="pushTest" disabled>Send test</button><button type="button" class="quiet" id="pushDisable" disabled>Turn off</button></div><div id="pushStatus" role="status" class="hint"></div><button type="button" class="quiet" id="remindersOpen">View reminders</button><div class="push-pilot"><strong>Routine reminders</strong><p class="hint">Allow Flo to schedule one-time reminders you explicitly request on this verified iPhone, up to 30 days ahead, until you turn permission off or your account or device authorization changes. No recurring reminders or other actions are authorized. Limits: 20 pending, five automatic reminders per hour and 20 per day.</p><div class="push-controls"><button type="button" class="quiet" id="autoEnable" disabled>Allow routine reminders</button><button type="button" class="quiet" id="autoDisable">Turn off</button></div><div class="hint" id="autoStatus" role="status">Check availability in notification settings.</div></div></div></details>
 </section><nav hidden class="nav" id="floNav" aria-label="Main navigation"><button data-flo-tab="today" class="active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v11H3z"></path><path d="M9 21v-8h6v8"></path></svg>Today</button><button data-flo-tab="schedule" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M7 3v4M17 3v4M3 10h18M8 14h2m4 0h2m-8 3h2"></path></svg>Calendar</button><button data-flo-tab="ask" class="">Ask Flo</button><button data-flo-tab="studio" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16V9m5 7V4m5 12v-6"></path></svg>Studio</button><button data-flo-tab="payroll" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4m4 0h2"/></svg>Payroll</button></nav></main>
 <dialog id="attachmentSheet" class="media-sheet" aria-labelledby="attachHeading"><div class="picker-surface">
@@ -1353,7 +1357,7 @@ async function mediaToken(){
  const promise=(async()=>{
   const refreshed=await jsonRequest("/auth/v1/token?grant_type=refresh_token",{refresh_token:refresh});
   if(e!==epoch)throw Error("signed_out");
-  if(!refreshed.ok){resetView();$("loginError").textContent="Please sign in again to recover your request.";throw Error("signed_out")}
+  if(!refreshed.ok){retainClick();resetView();$("loginError").textContent="Please sign in again to recover your request.";throw Error("signed_out")}
   session=acceptSession(refreshed.data);return session.access;
  })();
  authRefresh={epoch:e,promise};
@@ -1364,7 +1368,7 @@ async function api(body,endpoint="flo-next-user"){
  if(!["inbox-today","earlier-messages","reaction-set","reaction-get","morning-rpc","flo-next-user","flo-next-assignments","flo-next-push","flo-next-reminders","flo-next-workspace"].includes(endpoint))throw Error("invalid_endpoint");
  const r=await jsonRequest(endpoint==="inbox-today"?"/rest/v1/rpc/flo_next_inbox_today":endpoint==="earlier-messages"?"/rest/v1/rpc/flo_next_earlier_messages":endpoint==="reaction-set"?"/rest/v1/rpc/flo_next_set_chat_reaction":endpoint==="reaction-get"?"/rest/v1/rpc/flo_next_get_chat_reactions":endpoint==="morning-rpc"?"/rest/v1/rpc/flo_next_morning_brief":"/functions/v1/"+endpoint,body,access);
  if(e!==epoch)throw Error("signed_out");
- if(r.status===401){resetView();$("loginError").textContent="Your session expired. Please sign in again.";throw Error("signed_out")}
+ if(r.status===401){retainClick();resetView();$("loginError").textContent="Your session expired. Please sign in again.";throw Error("signed_out")}
  return r;
 }
 // The server restores its own delivered replies, and the browser refers to them
@@ -1372,6 +1376,7 @@ async function api(body,endpoint="flo-next-user"){
 let morningPending=null,morningRequest=0,morningTimer=null,morningBusy=false;
 function resetMorning(){
  clearTimeout(morningTimer);morningRequest++;morningPending=null;morningBusy=false;
+ $("alertToggle").disabled=true;$("alertInfo").textContent="Checking alert settings…";
  $("morningStatus").textContent="";$("morningCancel").hidden=true;
  $("morningTest").disabled=false;$("morningSchedule").disabled=false;
 }
@@ -1382,7 +1387,7 @@ async function morning(action="list"){
  clearTimeout(morningTimer);
  const current=()=>seq===morningRequest&&version===epoch&&session;
  const call=(p_action,p_id=null)=>api({p_action,p_id},"morning-rpc");
- morningBusy=true;
+ morningBusy=true;$("stopDaily").disabled=true;$("alertToggle").disabled=true;
  try{
   $("morningTest").disabled=true;$("morningSchedule").disabled=true;$("morningCancel").disabled=true;
   if(action!=="list"){
@@ -1393,6 +1398,16 @@ async function morning(action="list"){
   const r=await call("list");
   if(!current())return;
   if(!r.ok||!Array.isArray(r.data))throw Error("list");
+  const plan=await call("plan").catch(()=>({}));
+  if(!current())return;
+  const confirmed=plan.ok&&typeof plan.data?.alerts==="boolean";
+  const alerts=confirmed&&plan.data.alerts;
+  $("alertInfo").textContent=!confirmed?"Couldn’t check alerts. Refresh status to retry.":alerts?"On for your verified phone. Alerts cover scheduled briefs and new or changed inbox items when those features are enabled.":plan.data.device?"Off. Get alerts on your most recently verified phone for scheduled briefs and new or changed inbox items.":"Verify your phone in Permissions → Notifications & reminders.";
+  $("alertToggle").disabled=!confirmed||(!alerts&&!plan.data.device);
+  $("alertToggle").textContent=alerts?"Turn off alerts":"Enable alerts";
+  $("alertToggle").onclick=()=>morning(alerts?"alerts_off":"alerts_on");
+  $("stopDaily").hidden=plan.data?.daily!==true;
+  $("morningSchedule").hidden=!$("stopDaily").hidden;
   const pending=r.data.find(row=>["scheduled","running"].includes(row.state));
   morningPending=pending?.job_id||null;
   const latest=r.data[0];
@@ -1402,12 +1417,21 @@ async function morning(action="list"){
   const when=pending?new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",weekday:"short",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(new Date(pending.run_at)):"";
   $("morningStatus").textContent=pending?(pending.state==="running"?"Flo is preparing your update.":"Scheduled for "+when+". You can close Flo.") :
    latest?.state==="failed"?"Flo couldn’t verify this update. You can try again.":latest?.state==="canceled"?"Preparation canceled.":ready?"Your morning brief is ready on Today.":"";
-  if(pending)morningTimer=setTimeout(()=>morning(),30000);
- }catch{if(current())showBrief(null,"Couldn’t load your morning brief. Reopen Today to try again.");if(current())$("morningStatus").textContent="Couldn’t confirm the update status. Tap Check to refresh."}
- finally{if(current()){morningBusy=false;$("morningTest").disabled=!!morningPending;$("morningSchedule").disabled=!!morningPending;$("morningCancel").hidden=!morningPending;$("morningCancel").disabled=false;}}
+  if(plan.data?.daily){
+   $("morningStatus").textContent="Daily brief on · 7 AM Central. "+(pending?.state==="scheduled"?"":$("morningStatus").textContent);
+   if(!ready&&pending?.state!=="running"&&!["failed","canceled"].includes(latest?.state))showBrief(null,"Your daily brief is scheduled for 7 AM Central.");
+  }
+  if(pending||plan.data?.daily&&!ready)morningTimer=setTimeout(()=>morning(),pending?Math.min(1800000,Math.max(30000,Date.parse(pending.run_at)-Date.now())):300000);
+ }catch{if(current()){
+  if(!preparedBrief)showBrief(null,"Couldn’t load your morning brief. Reopen Today to try again.");
+  $("morningStatus").textContent="Couldn’t confirm the change. Refresh status to retry.";
+  $("alertInfo").textContent="Alert status unavailable.";
+ }}
+ finally{if(current()){morningBusy=false;$("stopDaily").disabled=false;$("morningTest").disabled=!!morningPending;$("morningSchedule").disabled=!!morningPending;$("morningCancel").hidden=!morningPending;$("morningCancel").disabled=false;}}
 }
 $("morningTest").onclick=()=>morning("test");
-$("morningSchedule").onclick=()=>morning("morning");
+$("morningSchedule").onclick=()=>morning("daily");
+$("stopDaily").onclick=()=>morning("stop_daily");
 $("morningCancel").onclick=()=>morning("cancel");
 $("morningCheck").onclick=()=>morning();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)void morning()});
@@ -2173,7 +2197,10 @@ async function flushReminderOpen(){
   if(e===epoch){reminderTapBusy=false;if(pendingReminderOpen&&pendingReminderOpen!==pending)scheduleReminderOpen();}
  }
 }
-let lastLaunchTime=0, pendingLaunch=null;
+let lastLaunchTime=0, pendingLaunch=null,openingIntent=null;
+function retainClick(){
+ if(openingIntent&&Date.now()-openingIntent.at<900000){pendingLaunch=openingIntent;lastLaunchTime=0}
+}
 async function revealChatNotification(intent){
  const id=intent.turnId,version=epoch;
  const current=()=>version===epoch&&lastLaunchTime===intent.at&&screen==="ask"&&!document.hidden;
@@ -2207,27 +2234,51 @@ async function revealChatNotification(intent){
   }
  }catch{if(current()&&!active)chatStatus("Couldn’t load that reply. Tap the notification again when connected.","interrupted")}
 }
-function launchIntent(destination,at,turnId=null){
+async function revealUpdate(intent){
+ const {item,itemId}=intent,e=epoch,box=$("notice");
+ const current=()=>epoch===e&&lastLaunchTime===intent.at;
+ box.hidden=false;box.textContent="Opening your update…";box.focus();
+ try{
+  const brief=item==="brief";
+  const r=brief?await api({p_action:"list"},"morning-rpc"):await api({p_action:"notice",p_ids:[itemId]},"inbox-today");
+  if(!current())return;
+  if(!r.ok||!Array.isArray(r.data))throw Error();
+  const row=r.data.find(x=>(brief?x.job_id:x.id)===itemId);
+  const text=brief?row?.result?.answer:row&&((row.state==="canceled"?"Canceled · ":row.replaces?"Updated · ":"")+row.title+" · "+row.day+(row.time?" · "+row.time+" CT":""));
+  box.textContent=text||"This update is no longer available. Check Today for the latest information.";
+  if(text&&brief)box.append(taskButton("Discuss brief",()=>discuss(text),true));
+  if(text&&!brief&&row.state==="open")box.append(taskButton("Review this date",async()=>{
+   const result=await api({p_action:"discuss",p_ids:[itemId]},"inbox-today").catch(()=>null);
+   if(!current())return;
+   if(!result?.data?.answer){box.textContent="This date could not be opened. Refresh Today.";return}
+   openOffer(result.data);
+  },true));
+ }catch{if(current())box.replaceChildren(taskButton("Couldn’t open update · Retry",()=>revealUpdate(intent),true))}
+ if(current())box.append(taskButton("Close",()=>{box.hidden=true},true));
+}
+function launchIntent(destination,at,turnId=null,item=null,itemId=null){
  if(!["ask","today"].includes(destination)||!Number.isSafeInteger(at)||at<=lastLaunchTime||
     at<Date.now()-15*60000||at>Date.now()+5000)return;
- if(!pendingLaunch||at>pendingLaunch.at)pendingLaunch={destination,at,turnId:taskUUID.test(turnId??"")?turnId:null};
+ if(!pendingLaunch||at>pendingLaunch.at)pendingLaunch={destination,at,item,itemId,turnId:taskUUID.test(turnId??"")?turnId:null};
  if(!session||!screen||document.hidden)return;
  const intent=pendingLaunch;
- lastLaunchTime=intent.at;pendingLaunch=null;
+ lastLaunchTime=intent.at;pendingLaunch=null;openingIntent=intent;
  const url=new URL(location.href);
  if(url.searchParams.has("open")){
-  url.searchParams.delete("open");url.searchParams.delete("at");url.searchParams.delete("turn");window.history.replaceState(null,"",url.href);
+  url.searchParams.delete("item");url.searchParams.delete("id");url.searchParams.delete("open");url.searchParams.delete("at");url.searchParams.delete("turn");window.history.replaceState(null,"",url.href);
  }
  view(intent.destination);
+ if(intent.destination==="today"&&["brief","inbox"].includes(intent.item)&&taskUUID.test(intent.itemId??""))void revealUpdate(intent).finally(()=>{if(openingIntent===intent)openingIntent=null});
+ if(intent.destination==="today"&&!intent.item)openingIntent=null;
  if(intent.destination==="ask"){
-  requestAnimationFrame(()=>void revealChatNotification(intent));
+  requestAnimationFrame(()=>void revealChatNotification(intent).finally(()=>{if(openingIntent===intent)openingIntent=null}));
  }
 }
 async function recoverLaunchIntent(){
  if(document.hidden)return;
  const url=new URL(location.href);
- if(url.searchParams.has("open"))launchIntent(url.searchParams.get("open"),Number(url.searchParams.get("at")),url.searchParams.get("turn"));
- if(pendingLaunch)launchIntent(pendingLaunch.destination,pendingLaunch.at,pendingLaunch.turnId);
+ if(url.searchParams.has("open"))launchIntent(url.searchParams.get("open"),Number(url.searchParams.get("at")),url.searchParams.get("turn"),url.searchParams.get("item"),url.searchParams.get("id"));
+ if(pendingLaunch)launchIntent(pendingLaunch.destination,pendingLaunch.at,pendingLaunch.turnId,pendingLaunch.item,pendingLaunch.itemId);
  if(!session||!screen||!("caches" in window))return;
  const version=epoch;
  try{
@@ -2236,7 +2287,7 @@ async function recoverLaunchIntent(){
   if(!receipt)return;
   const hint=await receipt.json();
   if(version!==epoch||!session||document.hidden)return;
-  launchIntent(hint.destination,hint.at,hint.turnId);
+  launchIntent(hint.destination,hint.at,hint.turnId,hint.item,hint.itemId);
   if(hint.at<=lastLaunchTime||hint.at<Date.now()-15*60000)await cache.delete(key);
  }catch{}
 }
@@ -2245,7 +2296,7 @@ if("serviceWorker"in navigator){
   if(e.data?.type==="flo_reminder_arrived"&&session&&screen==="today"&&!document.hidden)void refreshTodayReminders();
   if(e.data?.type==="flo_next_notification_open"){
    if(e.data.reminderId)queueReminderOpen(e.data.reminderId);
-   else launchIntent(e.data.destination,e.data.at,e.data.turnId);
+   else launchIntent(e.data.destination,e.data.at,e.data.turnId,e.data.item,e.data.itemId);
   }
  });
  navigator.serviceWorker.addEventListener("controllerchange",()=>openNotificationReminder());
@@ -2296,14 +2347,18 @@ function readTodayReminders(){
  todayRead=request;return request;
 }
 let inboxRequest=0;
-async function todayInbox(){
+function openOffer({id,answer}){
+ historyRefs=[...historyRefs.filter(ref=>ref!==id),id].slice(-4);historyReady=true;
+ view("ask");if(!findBubble(id,false))bubble(answer,false,id);$("question").focus();
+}
+async function todayInbox(all=false){
  const seq=++inboxRequest,e=epoch,box=$("inboxFlags"),section=$("inboxReview");
  try{
-  const r=await api({p_action:"list"},"inbox-today");
+  const r=await api({p_action:all===true?"all":"list"},"inbox-today");
   if(seq!==inboxRequest||epoch!==e||screen!=="today")return;
   if(!r.ok||!Array.isArray(r.data))throw Error();
   box.replaceChildren();section.hidden=!r.data.length;
-  const ids=r.data.map(x=>x.id);
+  const ids=r.data.filter(x=>x.state!=="canceled").map(x=>x.id);
   async function act(action,selected){
    for(const b of box.querySelectorAll("button"))b.disabled=true;
    try{
@@ -2311,18 +2366,19 @@ async function todayInbox(){
     if(e!==epoch||screen!=="today")return;
     if(!result.ok)throw Error();
     if(action==="discuss"){
-     const {id,answer}=result.data;
-     historyRefs=[...historyRefs.filter(ref=>ref!==id),id].slice(-4);historyReady=true;
-     view("ask");if(!findBubble(id,false))bubble(answer,false,id);$("question").focus();
+     openOffer(result.data);
     }else await todayInbox();
    }catch{if(e===epoch)box.append(taskElement("p","Couldn’t finish. Refresh Today and try again."));}
    finally{for(const b of box.querySelectorAll("button"))b.disabled=false;}
   }
   for(const x of r.data){
    const row=taskElement("div",undefined,"reminder-line");
-   row.append(taskElement("p",x.title+" · "+x.day+(x.time?" at "+x.time+" CT":"")),taskButton("Dismiss",()=>act("dismiss",[x.id]),true));box.append(row);
+   row.append(taskElement("p",(x.state==="canceled"?"Canceled · ":x.replaces?"Updated · ":"")+x.title+" · "+x.day+(x.time?" at "+x.time+" CT":"")),taskButton("Dismiss",()=>act("dismiss",[x.id]),true));
+   if(all===true&&x.state!=="canceled")row.append(taskButton("Review",()=>act("discuss",[x.id]),true));
+   box.append(row);
   }
-  if(ids.length)box.append(taskButton("Review with Flo",()=>act("discuss",ids)));
+  if(ids.length)box.append(taskButton(ids.length>8?"Review first eight with Flo":"Review with Flo",()=>act("discuss",ids.slice(0,8))));
+  if(r.data.length>=8)box.append(taskButton(all===true?"Show fewer":"Show all dates",()=>todayInbox(all!==true),true));
  }catch{if(e===epoch&&seq===inboxRequest){section.hidden=false;box.replaceChildren(taskButton("Retry inbox update",todayInbox,true));}}
 }
 function reminderNotice(text){
@@ -2348,7 +2404,7 @@ async function refreshTodayReminders(onResume=false){
  const e=epoch;
  try{
   const data=await readTodayReminders();if(e!==epoch||document.hidden)return;
-  if(onResume&&screen!=="today"&&data.reminders.some(r=>["sending","provider_accepted","uncertain"].includes(r.state)&&!clearedToday.has(r.reminderId)&&!shownToday.has(r.reminderId))){view("today");$("todayView").scrollTop=0;}
+  if(onResume&&!openingIntent&&screen!=="today"&&data.reminders.some(r=>["sending","provider_accepted","uncertain"].includes(r.state)&&!clearedToday.has(r.reminderId)&&!shownToday.has(r.reminderId))){view("today");$("todayView").scrollTop=0;}
   paintTodayReminders(data,pendingReminderOpen?.id);
  }catch{if(e===epoch&&screen==="today"&&!$("todayAlertRows").children.length)reminderNotice("Couldn’t load reminders.");}
 }
@@ -2515,7 +2571,7 @@ let icloudAttempt=0;
 function icloudStatus(connected,text,schoolEnabled=false){
  const control=$("schoolTools");
  control.hidden=!connected;control.dataset.enabled=String(schoolEnabled);
- control.textContent=schoolEnabled?"Turn off inbox review and calendar suggestions":"Allow inbox review and calendar suggestions";
+ control.textContent=schoolEnabled?"Turn off inbox review and calendar suggestions":"Allow hourly inbox review and calendar suggestions";
  $("icloudBadge").textContent=connected?(schoolEnabled?"Inbox review on":"Read-only"):"Not connected";
  $("icloudDisconnect").hidden=!connected;$("icloudForm").hidden=connected;$("icloudResult").textContent=text;
 }
@@ -2703,6 +2759,7 @@ function clearPreview(){
  icloudAttempt++;$("icloudForm").reset();$("icloudSetup").open=false;$("icloudConnect").disabled=false;icloudStatus(false,"");
  $("personalLinkForm").reset();$("personalLink").hidden=true;$("personalLink").open=false;$("unlinkPersonal").hidden=true;$("linkResult").textContent="";
  weekRequest++;weekOffset=0;displayedWeek="";workspaceRequest++;resetPayroll();for(const id of ["studioRows","studioFinance","studioChannel","scheduleRows"])$(id).replaceChildren();
+ $("notice").hidden=true;$("notice").replaceChildren();$("stopDaily").hidden=true;$("morningSchedule").hidden=false;
  agendaRequest++;selectedDay="";pose("ready");for(const id of ["digest","otherTasks","nextEvent","days","laterWeek"])$(id).replaceChildren();preparedBrief=null;$("briefBody").replaceChildren();$("todayTasks").replaceChildren();screen="";todayOffset=0;
 }
 

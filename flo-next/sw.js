@@ -42,9 +42,10 @@ self.addEventListener("push",e=>{
  let p={};try{p=e.data?.json()||{}}catch{}
  const reminder=p.type==="reminder"&&typeof p.id==="string"&&UUID.test(p.id);
  const test=p.type==="test";
- const body=test?"Your Flo Next notifications are working.":reminder?"A reminder from Flo is ready.":p.type==="preparation_ready"?"I've prepared something for you.":"Flo has something for you to review.";
- const tag=test?"flo-next-test":reminder?"flo-next-reminder-"+p.id:"flo-next-update";
- e.waitUntil(Promise.all([self.registration.showNotification("Flo Next",{body,tag,data:{...(p.type==="review"&&UUID.test(p.turnId??"")?{turnId:p.turnId}:{}),type:reminder?"reminder":test?"test":p.type==="preparation_ready"?"preparation":"review",...(reminder?{id:p.id}:{})}}),reminder?self.clients.matchAll({type:"window",includeUncontrolled:true}).then(list=>{
+ const update=["brief","inbox"].includes(p.type)&&UUID.test(p.id??"");
+ const body=update?(p.type==="brief"?"Your morning brief is ready.":"Your inbox update is ready."):test?"Your Flo Next notifications are working.":reminder?"A reminder from Flo is ready.":p.type==="preparation_ready"?"I've prepared something for you.":"Flo has something for you to review.";
+ const tag=update?"flo-"+p.type+"-"+p.id:test?"flo-next-test":reminder?"flo-next-reminder-"+p.id:"flo-next-update";
+ e.waitUntil(Promise.all([self.registration.showNotification("Flo Next",{body,tag,data:update?{type:p.type,id:p.id}:{...(p.type==="review"&&UUID.test(p.turnId??"")?{turnId:p.turnId}:{}),type:reminder?"reminder":test?"test":p.type==="preparation_ready"?"preparation":"review",...(reminder?{id:p.id}:{})}}),reminder?self.clients.matchAll({type:"window",includeUncontrolled:true}).then(list=>{
   for(const w of list)if(ownWindow(w.url))w.postMessage({type:"flo_reminder_arrived"});
  }).catch(()=>{}):Promise.resolve()]));
 });
@@ -56,9 +57,10 @@ self.addEventListener("notificationclick",e=>{
   const windows=await self.clients.matchAll({type:"window",includeUncontrolled:true});
   const client=windows.find(w=>ownWindow(w.url));
   const data=e.notification.data;
-  const destination=data?.type==="review"?"ask":data?.type==="preparation"?"today":null;
+  const update=["brief","inbox"].includes(data?.type)&&UUID.test(data.id??"");
+  const destination=update?"today":data?.type==="review"?"ask":data?.type==="preparation"?"today":null;
   const at=Date.now();
-  const target=destination==="ask"&&UUID.test(data?.turnId??"")?{turnId:data.turnId}:{};
+  const target=update?{item:data.type,itemId:data.id}:destination==="ask"&&UUID.test(data?.turnId??"")?{turnId:data.turnId}:{};
   if(destination){
    // A suspended standalone window can miss postMessage. Keep only a short-lived route hint.
    try{
@@ -80,7 +82,7 @@ self.addEventListener("notificationclick",e=>{
    }
   }
   if(message.reminderId)scope.searchParams.set("reminder",message.reminderId);
-  if(destination){scope.searchParams.set("open",destination);scope.searchParams.set("at",String(at));if(target.turnId)scope.searchParams.set("turn",target.turnId);}
+  if(destination){scope.searchParams.set("open",destination);scope.searchParams.set("at",String(at));if(update){scope.searchParams.set("item",target.item);scope.searchParams.set("id",target.itemId)}if(target.turnId)scope.searchParams.set("turn",target.turnId);}
   await self.clients.openWindow(scope.href);
  })());
 });
