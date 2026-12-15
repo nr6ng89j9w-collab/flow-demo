@@ -193,7 +193,7 @@ main #scheduleView #days{margin-top:0;padding-top:0}
 /* The button's hit area stays fixed while its portrait breathes. */
 #todayView .hello .friend .face{transform-origin:center;animation:none}
 @media(prefers-reduced-motion:no-preference){
- #todayView .hello .friend[data-awake] .face{animation:coraBreath 5.6s ease-in-out infinite}
+ #todayView .hello .friend[data-awake] .face{animation:coraBreath 3.8s ease-in-out infinite}
  #todayView[data-pose=working] .hello .friend .coraEyes{animation:none}
- @keyframes coraBreath{0%,100%{scale:1}50%{scale:1.018}}
+ @keyframes coraBreath{0%,100%{scale:1}50%{scale:1.035}}
 }
