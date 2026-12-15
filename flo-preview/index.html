@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.15.6">
+<meta name="flo-release" content="2026.12.15.7">
 <meta name="theme-color" content="#171D3A">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="../app/flo-icon-brand-180.png">
@@ -508,6 +508,10 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 #floUpgrade{position:fixed;inset:calc(env(safe-area-inset-top) + 8px) 12px auto;max-width:430px;margin:auto;z-index:10000;background:white;color:var(--navy);box-shadow:0 4px 24px #171d3a33;padding:12px;border-radius:16px}#floUpgrade strong{display:block}#floUpgrade button{margin:6px 8px 0 0}
 #todayView .weeklyCard h2,#studioView .weeklyCard h2{margin:4px 0 12px}
 .weeklyCard{margin:16px 0;background:var(--chat-wash);border-radius:20px;padding:18px;line-height:1.45;color:var(--chat-ink)}
+#dailyStudio{overflow-wrap:anywhere}
+#dailyStudio #discussBrief{margin:6px 0 0;border-top:1px solid var(--chat-edge);background:transparent;border-radius:0;box-shadow:none;padding:14px 0 0}
+#weeklyToday p{margin:6px 0}
+#weeklyToday a{color:var(--chat-accent)}
 .weeklyCard summary{display:list-item;padding:10px 0;color:var(--chat-accent);font-weight:650}
 .weeklyCard section{border-top:1px solid var(--chat-edge);padding:14px 0 6px}
 .weeklyCard button.quiet{color:var(--chat-accent);padding-left:0}
@@ -538,7 +542,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 <div class="split"><h2>Up next</h2><button class="quiet" id="seeWeek">Calendar →</button></div>
 <div id="nextEvent" aria-live="polite"></div>
 <div id="otherTasks"></div>
-<section id="inboxReview" hidden><h2>From your inbox</h2><div id="inboxFlags"></div></section><section id="todayAlerts" aria-label="Reminders" aria-live="polite" hidden><h2>Reminders</h2><div id="todayAlertRows"></div></section><section id="weeklyToday" class="weeklyCard" hidden></section><h2>Morning brief</h2><button id="discussBrief" disabled><div id="briefBody">Checking today’s update…</div><strong>Discuss with Flo →</strong></button>
+<section id="inboxReview" hidden><h2>From your inbox</h2><div id="inboxFlags"></div></section><section id="todayAlerts" aria-label="Reminders" aria-live="polite" hidden><h2>Reminders</h2><div id="todayAlertRows"></div></section><section id="dailyStudio" class="weeklyCard"><h2>Studio today</h2><div id="weeklyToday" hidden></div><button id="discussBrief" disabled><div id="briefBody">Checking today’s update…</div><strong>Discuss with Flo →</strong></button></section>
 <div id="laterWeek"></div></section>
 <section id="scheduleView" class="work-view" hidden><h1>Your calendar</h1>
 <div class="week-nav"><button class="quiet" id="prevWeek" aria-label="Previous week">‹</button><strong id="weekLabel"></strong><button class="quiet" id="nextWeek" aria-label="Next week">›</button></div>
@@ -572,7 +576,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 <button id="sendFreddy" type="button">Send request</button></div>
 <div id="exchangeRows"></div>
 </details>
-<button class="quiet" id="askSettings">Ask Flo about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div><details class="flo-paper"><summary>Weekly monitoring</summary><div id="monitorSettings"></div></details></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.15.6</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
+<button class="quiet" id="askSettings">Ask Flo about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div><details class="flo-paper"><summary>Weekly monitoring</summary><div id="monitorSettings"></div></details></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.15.7</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
 <section class="prefs"><h2>Connections</h2><div><details id="icloudSetup"><summary>iCloud <small id="icloudBadge">Check connection</small></summary><div class="pref-detail"><strong>Home calendar and Mail</strong>
 <p>Connect your Home calendar and iCloud Mail. You choose whether Flo can review recent inbox messages and suggest events.</p>
 <form id="icloudForm"><label for="appleAddress">Apple Account email</label><input type="email" id="appleAddress" required autocomplete="off">
@@ -1773,7 +1777,7 @@ function resetMorning(){
 }
 async function morning(action="list"){
  if(!session||document.hidden||morningBusy)return;
- if(!preparedBrief&&screen==="today"){$("todayView").dataset.pose="working";$("digest").textContent="Checking your brief…";}
+ if(!preparedBrief&&screen==="today"){$("todayView").dataset.pose="working";morningHeadline="Checking your brief…";paintDigest();}
  const version=epoch,seq=++morningRequest;
  clearTimeout(morningTimer);
  const current=()=>seq===morningRequest&&version===epoch&&session;
@@ -2899,10 +2903,44 @@ function classControls(row,item,t,choices,today,run){
  }
  row.append(box);
 }
+function publicBrief(d){
+ const price=n=>Number.isInteger(n)&&n>=5&&n<=150;
+ const reports=Array.isArray(d.market)?d.market:[];
+ const local=reports.find(x=>x?.kind==="local"&&x.url==="https://www.pilatesonwestern.com/pricing"&&price(x.price));
+ const changed=!!local&&local.checked===d.today&&price(d.priorPrice)&&d.priorPrice!==local.price;
+ const line=local?"Pilates on Western · Group reformer drop-in "+(changed?"moved from $"+d.priorPrice+" to $"+local.price:"listed at $"+local.price)+" · "+local.checked+".":"";
+ let industry=null;
+ for(const x of reports){
+  if(x?.kind!=="industry"||!x.published||!x.observation)continue;
+  try{
+   const u=new URL(x.url);
+   if(u.protocol==="https:"&&!u.username&&!u.password&&!u.port&&["classpass.com","healthandfitness.org","mindbodyonline.com","pilates.com","acsm.org"].includes(u.hostname.replace(/^www\./,"")))industry={...x,host:u.hostname};
+  }catch{}
+ }
+ return {changed,line,local,industry};
+}
+function todayFocus({d,down,lead,next,top,m,concern,due,market,month,week}){
+ if(down)return [lead,next,"Arketa net sales are down. Check refunds and class availability first."];
+ if(top)return [lead,next,top.label+" · "+top.slot+" CT is booking slowly a day ahead."];
+ if(concern)return [lead,next,"Last week · "+m.cancellations+" cancellations and "+m.joins+" first-time memberships."];
+ if(due){
+  const r=outcomeText(due,d.today);
+  return [classTitle(due)+" · "+(r.attendance||r.bookings),r.advice,"Your class review is ready for "+due.slot+" CT."];
+ }
+ if(market.changed)return [market.line,"Compare what’s included before considering a price change.","Pilates on Western changed its group reformer drop-in price."];
+ if(d.late&&d.mtdThrough)return ["Arketa sales are current only through "+d.mtdThrough+".","I’m waiting for a newer report before comparing this month.","I’m waiting for newer Arketa sales figures."];
+ if(d.weeklyChangePct>=10)return [week,"Check which classes filled before adding more sessions.","Arketa net sales rose "+d.weeklyChangePct+"% last week."];
+ return [d.mtdThrough?month:d.netUSD!=null?week:"Waiting for completed Arketa sales reports.","",""];
+}
+let studioHeadline="",morningHeadline="";
+function paintDigest(){
+ $("digest").textContent=studioHeadline||morningHeadline||"Checking today’s update…";
+}
 let weeklyRead=0;
 async function weeklyReview(action="list"){
  if(!session||document.hidden||!["today","studio","settings"].includes(screen))return;
  const e=epoch,seq=++weeklyRead,where=screen;
+ if(where==="today"){studioHeadline="";paintDigest()}
  const root=where==="settings"?$("monitorSettings"):$(where==="today"?"weeklyToday":"weeklyStudio");
  try{
   const result=await api({p_action:action},"weekly");
@@ -2962,9 +3000,31 @@ async function weeklyReview(action="list"){
   if(d.reviewsDue||outcomes.length)details.append(taskButton("Review tracked changes",openChangeTracker,true));
   const heading=taskElement("div","Week of "+date(d.weekOf)+(alert?" · Sales watch":""),"hint");
   if(alert)details.append(taskElement("p","Sales watch flags a change of 10% or more week over week, or a matched month-to-date change after seven days when the weekly comparison is missing.","hint"));
+  const due=outcomes.find(t=>t.review>=d.weekOf&&t.review<=d.today);
+  if(where==="today"){
+   const market=publicBrief(d);
+   const [headline,action,short]=todayFocus({d,down:alert&&movement<0,lead,next,top,m,concern,due,market,month,week});
+   studioHeadline=short;paintDigest();
+   root.replaceChildren(taskElement("strong",headline));
+   if(action)root.append(taskElement("p",action));
+   if(headline===month||headline===week)root.append(taskElement("div","Arketa after refunds · Excludes ClassPass","hint"));
+   if(market.changed&&headline!==market.line)root.append(taskElement("p",market.line));
+   const sector=market.industry;
+   if(sector&&sector.checked===d.today)root.append(taskElement("p","Industry · AI summary · "+sector.observation+" ("+sector.host+", "+sector.published+"). Local demand may differ.","hint"));
+   const sources=taskElement("section");
+   sources.append(taskElement("strong","Market watch"));
+   for(const [report,line,name] of [[market.local,market.line,"Pricing page"],[sector,sector?.observation,sector?.host]]){
+    if(!report)continue;
+    const link=taskElement("a",name);
+    link.href=report.url;link.target="_blank";link.rel="noopener noreferrer";
+    sources.append(taskElement("p",line),link);
+    if(report===sector)sources.append(taskElement("p","AI summary · Published "+sector.published+" · Checked "+sector.checked+". Local demand may differ.","hint"));
+   }
+   if(!sector||!market.local)sources.append(taskElement("p",!sector&&!market.local?"No recent public reports.":!sector?"Industry update unavailable.":"Local pricing unavailable.","hint"));
+   details.append(sources);root.append(details);root.hidden=false;return;
+  }
   root.replaceChildren(heading,taskElement("h2","Studio review"),taskElement("strong",lead));
   if(historical&&!top&&!concern&&!alert)root.append(taskElement("p",historical));
-  const due=outcomes.find(t=>t.review>=d.weekOf&&t.review<=d.today);
   if(due)root.append(taskElement("p","Class review · "+classTitle(due)+" · "+(outcomeText(due,d.today).attendance||outcomeText(due,d.today).bookings)));
   root.append(taskElement("p",next),details);
   root.hidden=false;
@@ -2974,6 +3034,7 @@ async function weeklyReview(action="list"){
  }
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&session&&screen==="today")void weeklyReview()});
+setInterval(()=>{if(session&&!document.hidden&&screen==="today"&&!$("weeklyToday").contains(document.activeElement))void weeklyReview()},15*60000);
 function showBrief(ready,status){
  preparedBrief=ready||null;
  const body=$("briefBody");body.replaceChildren();
@@ -2981,7 +3042,7 @@ function showBrief(ready,status){
  $("discussBrief").disabled=!ready;
  $("discussBrief").querySelector("strong").hidden=!ready;
  const lead=(body.querySelector("li,.reply-paragraph")||body).textContent.trim().split(/\n/)[0].replace(/^[-•* ]+/,"");
- $("digest").textContent=ready&&lead.length<=110?lead:ready?"Your studio brief is ready below.":body.textContent;
+ morningHeadline=ready&&lead.length<=110?lead:ready?"Your studio brief is ready below.":body.textContent;paintDigest();
  $("todayView").dataset.pose=ready?"ready":/couldn’t/i.test(body.textContent)?"unavailable":"input";
  const help=$("briefHelp");help.hidden=!!ready;
  help.textContent=/couldn’t/i.test(body.textContent)?"Retry brief":"Update settings";
@@ -3543,7 +3604,7 @@ function startPreview(){
  if(new URL(location.href).searchParams.get("setup")==="icloud"){view("settings");view("permissions");$("icloudSetup").open=true;}
 }
 function clearPreview(){
- weeklyRead++;for(const id of ["weeklyToday","weeklyStudio","monitorSettings"])$(id).replaceChildren();
+ studioHeadline=morningHeadline="";weeklyRead++;for(const id of ["weeklyToday","weeklyStudio","monitorSettings"])$(id).replaceChildren();
  $("weeklyToday").hidden=$("weeklyStudio").hidden=true;
  inboxRequest++;$("inboxReview").hidden=true;$("inboxFlags").replaceChildren();todayRead=null;reminderTapBusy=false;shownToday.clear();clearedToday.clear();lastReminderRows=[];$("todayAlerts").hidden=true;$("todayAlertRows").replaceChildren();
  for(const id of ["todayView","scheduleView","studioView","payrollView","settingsView","floNav","settingsButton","backToday"])$(id).hidden=true;
