@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.14.7">
+<meta name="flo-release" content="2026.12.14.8">
 <meta name="theme-color" content="#171D3A">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="../app/flo-icon-brand-180.png">
@@ -494,6 +494,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 <p id="linkResult" role="status"></p><div id="scheduleRows"></div><button class="quiet" id="unlinkPersonal" hidden>Disconnect Home calendar</button> <button class="quiet" id="thisWeek">This week</button> <button class="quiet" id="refreshSchedule">Refresh</button></section>
 <section id="studioView" class="work-view" hidden><h1>Studio Health</h1><p class="hint">Arketa and ClassPass may overlap. Review each source separately.</p>
 <div id="studioFinance" aria-live="polite"></div>
+<div id="marketWatch" class="flo-paper" hidden></div>
 <h2>Capacity</h2><div id="studioRows" aria-live="polite"></div>
 
 <h2>ClassPass</h2><div id="studioChannel" aria-live="polite"></div>
@@ -516,7 +517,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 <button id="sendFreddy" type="button">Send request</button></div>
 <div id="exchangeRows"></div>
 </details>
-<button class="quiet" id="askSettings">Ask Flo about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.14.7</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
+<button class="quiet" id="askSettings">Ask Flo about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.14.8</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
 <section class="prefs"><h2>Connections</h2><div><details id="icloudSetup"><summary>iCloud <small id="icloudBadge">Check connection</small></summary><div class="pref-detail"><strong>Home calendar and Mail</strong>
 <p>Connect your Home calendar and iCloud Mail. You choose whether Flo can review recent inbox messages and suggest events.</p>
 <form id="icloudForm"><label for="appleAddress">Apple Account email</label><input type="email" id="appleAddress" required autocomplete="off">
@@ -1404,8 +1405,8 @@ async function mediaToken(){
 }
 async function api(body,endpoint="flo-next-user"){
  const e=epoch,access=await mediaToken();
- if(!["sales","exchange","inbox-today","earlier-messages","reaction-set","reaction-get","morning-rpc","flo-next-user","flo-next-assignments","flo-next-push","flo-next-reminders","flo-next-workspace"].includes(endpoint))throw Error("invalid_endpoint");
- const r=await jsonRequest(endpoint==="sales"?"/rest/v1/rpc/flo_next_sales":endpoint==="exchange"?"/rest/v1/rpc/flo_next_exchange":endpoint==="inbox-today"?"/rest/v1/rpc/flo_next_inbox_today":endpoint==="earlier-messages"?"/rest/v1/rpc/flo_next_earlier_messages":endpoint==="reaction-set"?"/rest/v1/rpc/flo_next_set_chat_reaction":endpoint==="reaction-get"?"/rest/v1/rpc/flo_next_get_chat_reactions":endpoint==="morning-rpc"?"/rest/v1/rpc/flo_next_morning_brief":"/functions/v1/"+endpoint,body,access);
+ if(!["market","sales","exchange","inbox-today","earlier-messages","reaction-set","reaction-get","morning-rpc","flo-next-user","flo-next-assignments","flo-next-push","flo-next-reminders","flo-next-workspace"].includes(endpoint))throw Error("invalid_endpoint");
+ const r=await jsonRequest(endpoint==="market"?"/rest/v1/rpc/flo_next_market":endpoint==="sales"?"/rest/v1/rpc/flo_next_sales":endpoint==="exchange"?"/rest/v1/rpc/flo_next_exchange":endpoint==="inbox-today"?"/rest/v1/rpc/flo_next_inbox_today":endpoint==="earlier-messages"?"/rest/v1/rpc/flo_next_earlier_messages":endpoint==="reaction-set"?"/rest/v1/rpc/flo_next_set_chat_reaction":endpoint==="reaction-get"?"/rest/v1/rpc/flo_next_get_chat_reactions":endpoint==="morning-rpc"?"/rest/v1/rpc/flo_next_morning_brief":"/functions/v1/"+endpoint,body,access);
  if(e!==epoch)throw Error("signed_out");
  if(r.status===401){retainClick();resetView();$("loginError").textContent="Your session expired. Please sign in again.";throw Error("signed_out")}
  return r;
@@ -2879,10 +2880,34 @@ async function refreshSales(){
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)void refreshSales()});
 window.addEventListener("pageshow",()=>void refreshSales());
+async function loadMarket(seq,e){
+ const box=$("marketWatch");
+ box.hidden=true;box.replaceChildren();
+ try{
+  const r=await api({},"market");
+  if(e!==epoch||seq!==workspaceRequest||screen!=="studio"||!r.ok||!Array.isArray(r.data))return;
+  const rows=r.data.filter(x=>x?.observation&&x.checked&&x.url);
+  box.append(taskElement("strong","Market watch"));
+  const notes=[];
+  for(const row of rows){
+   const url=new URL(row.url);
+   if(url.protocol!=="https:"||!["www.pilatesonwestern.com","classpass.com","healthandfitness.org","mindbodyonline.com","pilates.com","acsm.org"].includes(url.hostname.replace(/^www\.(?!pilatesonwestern)/,"")))continue;
+   const link=taskElement("a",row.source);
+   link.href=url.href;link.target="_blank";link.rel="noopener noreferrer";
+   const label=taskElement("div",undefined,"hint");
+   label.append(link," · Checked "+row.checked+(row.published?" · Published "+row.published:""));
+   box.append(taskElement("p",row.observation),label,taskElement("div",row.scope,"hint"));
+   notes.push(row.source+" • "+row.checked+" • "+row.observation+" "+row.scope);
+  }
+  if(notes.length)box.append(taskButton("Discuss the market",()=>discuss("Public market research · "+notes.join(" ")),true));
+  else box.append(taskElement("p","No recent sources to show.","hint"));
+  box.hidden=false;
+ }catch{}
+}
 async function loadStudio(){
  const seq=++workspaceRequest,e=epoch,box=$("studioRows");
  box.textContent="Checking bookings…";
- void refreshSales();void studioReport("classpass","studioChannel",seq);
+ void loadMarket(seq,e);void refreshSales();void studioReport("classpass","studioChannel",seq);
  try{
   const r=await api({action:"schedule"},"flo-next-workspace");
   if(e!==epoch||seq!==workspaceRequest)return;
@@ -2957,7 +2982,7 @@ function clearPreview(){
  for(const id of ["todayView","scheduleView","studioView","payrollView","settingsView","floNav","settingsButton","backToday"])$(id).hidden=true;
  icloudAttempt++;$("icloudForm").reset();$("icloudSetup").open=false;$("icloudConnect").disabled=false;icloudStatus(false,"");
  $("personalLinkForm").reset();$("personalLink").hidden=true;$("personalLink").open=false;$("unlinkPersonal").hidden=true;$("linkResult").textContent="";
- weekRequest++;weekOffset=0;displayedWeek="";workspaceRequest++;resetPayroll();for(const id of ["studioRows","studioFinance","studioChannel","scheduleRows"])$(id).replaceChildren();
+ weekRequest++;weekOffset=0;displayedWeek="";workspaceRequest++;resetPayroll();for(const id of ["studioRows","marketWatch","studioFinance","studioChannel","scheduleRows"])$(id).replaceChildren();
  $("notice").hidden=true;$("notice").replaceChildren();$("stopDaily").hidden=true;$("morningSchedule").hidden=false;
  agendaRequest++;selectedDay="";pose("ready");for(const id of ["digest","otherTasks","nextEvent","days","laterWeek"])$(id).replaceChildren();preparedBrief=null;$("briefBody").replaceChildren();$("todayTasks").replaceChildren();screen="";todayOffset=0;
 }
