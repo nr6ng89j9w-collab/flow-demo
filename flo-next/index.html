@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.14.9">
+<meta name="flo-release" content="2026.12.14.10">
 <meta name="theme-color" content="#171D3A">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="../app/flo-icon-brand-180.png">
@@ -522,7 +522,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 <button id="sendFreddy" type="button">Send request</button></div>
 <div id="exchangeRows"></div>
 </details>
-<button class="quiet" id="askSettings">Ask Flo about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.14.9</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
+<button class="quiet" id="askSettings">Ask Flo about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.14.10</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
 <section class="prefs"><h2>Connections</h2><div><details id="icloudSetup"><summary>iCloud <small id="icloudBadge">Check connection</small></summary><div class="pref-detail"><strong>Home calendar and Mail</strong>
 <p>Connect your Home calendar and iCloud Mail. You choose whether Flo can review recent inbox messages and suggest events.</p>
 <form id="icloudForm"><label for="appleAddress">Apple Account email</label><input type="email" id="appleAddress" required autocomplete="off">
@@ -1154,11 +1154,48 @@ function closeProposal(id){
  if(!session||!taskUUID.test(id??""))return;
  try{localStorage.setItem("flo-proposal-closed:"+session.user.id,JSON.stringify([...closedProposalIds().filter(x=>x!==id),id].slice(-48)))}catch{}
 }
+let pendingDecision=null;
+function decisionCard(p,id){
+ const e=epoch,card=taskElement("section",undefined,"draft-card"),status=taskElement("div","","copy-status");
+ status.setAttribute("role","status");
+ const actions=taskElement("div",undefined,"draft-actions");
+ const confirmButton=taskButton("Confirm and track",()=>reply("confirm")),skip=taskButton("No thanks",()=>reply("dismiss"),true);
+ actions.append(confirmButton,skip);
+ card.append(taskElement("div","Studio Health · "+p.started,"draft-label"),taskElement("h3",p.change),taskElement("p","Goal — "+p.goal),
+  taskElement("p","I’ll compare seven days of net sales before and after, if reports are available. Tell me in chat if anything needs correcting.","draft-note"),actions,status);
+ $("messages").append(card);pendingDecision=card;
+ async function reply(choice){
+  if(!session||e!==epoch||pendingDecision!==card||!card.isConnected)return;
+  confirmButton.disabled=skip.disabled=true;
+  status.textContent=choice==="check"?"Checking…":"Working…";
+  try{
+   const r=await api({p_turn:id,p_choice:choice},"decision-reply");
+   if(e!==epoch||pendingDecision!==card)return;
+   if(!r.ok||!["saved","dismissed","superseded","pending"].includes(r.data?.state))throw Error();
+   if(r.data.state==="pending"){
+    status.textContent="";confirmButton.disabled=skip.disabled=false;return;
+   }
+   closeProposal(id);pendingDecision=null;
+   card.replaceChildren(taskElement("p",r.data.state==="saved"?(choice==="confirm"?"Saved to Studio Health.":"Previously confirmed. Check Studio Health for current tracking."):r.data.state==="dismissed"?"Skipped. I didn’t track this change.":"Replaced by your newer draft."));
+  }catch{
+   if(e!==epoch||pendingDecision!==card)return;
+   status.textContent="Couldn’t verify this request. Check Studio Health for duplicates or a full tracker.";
+   confirmButton.disabled=skip.disabled=false;
+  }
+ }
+ void reply("check");
+}
 function renderProposal(p,id){
  if(!p||typeof p!=="object"||!taskUUID.test(id??"")||closedProposalIds().includes(id))return;
+ if(pendingDecision){pendingDecision.remove();pendingDecision=null}
  if(["reminder_create","reminder_cancel"].includes(p.kind)){renderReminderProposal(p,id);return;}
  retireReminder("Earlier reminder proposal closed. Check Reminders for saved items.");
  const singleLine=x=>typeof x==="string"&&x.trim()&&x.length<=400&&!/[\x00-\x1f\x7f]/.test(x);
+ if(p.kind==="decision_offer"&&Object.keys(p).length===4&&validDueDate(p.started)&&singleLine(p.change)&&singleLine(p.goal)&&p.change.length<=160&&p.goal.length<=120){
+  if(assignmentView?.proposalId)retireAssignment("Replaced by a new proposal.");
+  if(chatMemoryCard?.proposalId)retireChatMemory("Replaced by a new proposal.");
+  decisionCard(p,id);return;
+ }
  if(p.kind==="memory_save"&&Object.keys(p).length===3&&singleLine(p.content)&&["preference","personality","business","identity","experience"].includes(p.category)){
   if(assignmentView?.proposalId)retireAssignment("Superseded by the newer proposal. Check Assignments for saved items.");
   proposeChatMemory(p.content,p.category,id);return;
@@ -1380,7 +1417,7 @@ function archiveActive(){
  clearActive();
 }
 function clearActive(){forget(active?.id);active=null;rendered=null;missing=false;clearTimeout(timeoutId);setBusy();saveChatState()}
-function resetView(){$("memoryText").value="";$("memoryAdd").open=false;clearExchange();resetEarlier();floMedia.reset(false);clearTimeout(outboxTimer);outbox=[];restoringChat=true;clearPreview();selectReply(null);restoringChat=false;if($("messageActions").open)$("messageActions").close();resetMorning();memoryRoutineState=null;$("memoryRoutine").hidden=true;clearTimeout(reminderOpenTimer);reminderOpenTimer=null;pendingReminderOpen=null;notificationSeen.clear();clearReminderOpenURL();waitingReminderOpens.clear();clickInboxBusy=false;reminderView=null;resetPushPilot();assignmentView=null;$("assignmentsOpen").hidden=true;chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
+function resetView(){pendingDecision=null;$("memoryText").value="";$("memoryAdd").open=false;clearExchange();resetEarlier();floMedia.reset(false);clearTimeout(outboxTimer);outbox=[];restoringChat=true;clearPreview();selectReply(null);restoringChat=false;if($("messageActions").open)$("messageActions").close();resetMorning();memoryRoutineState=null;$("memoryRoutine").hidden=true;clearTimeout(reminderOpenTimer);reminderOpenTimer=null;pendingReminderOpen=null;notificationSeen.clear();clearReminderOpenURL();waitingReminderOpens.clear();clickInboxBusy=false;reminderView=null;resetPushPilot();assignmentView=null;$("assignmentsOpen").hidden=true;chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
 async function jsonRequest(path,body,token=null){
  const headers={apikey:PUBLIC,"Content-Type":"application/json"};
  if(token)headers.Authorization="Bearer "+token;
@@ -1410,8 +1447,8 @@ async function mediaToken(){
 }
 async function api(body,endpoint="flo-next-user"){
  const e=epoch,access=await mediaToken();
- if(!["decisions","market","sales","exchange","inbox-today","earlier-messages","reaction-set","reaction-get","morning-rpc","flo-next-user","flo-next-assignments","flo-next-push","flo-next-reminders","flo-next-workspace"].includes(endpoint))throw Error("invalid_endpoint");
- const r=await jsonRequest(endpoint==="decisions"?"/rest/v1/rpc/flo_next_decisions":endpoint==="market"?"/rest/v1/rpc/flo_next_market":endpoint==="sales"?"/rest/v1/rpc/flo_next_sales":endpoint==="exchange"?"/rest/v1/rpc/flo_next_exchange":endpoint==="inbox-today"?"/rest/v1/rpc/flo_next_inbox_today":endpoint==="earlier-messages"?"/rest/v1/rpc/flo_next_earlier_messages":endpoint==="reaction-set"?"/rest/v1/rpc/flo_next_set_chat_reaction":endpoint==="reaction-get"?"/rest/v1/rpc/flo_next_get_chat_reactions":endpoint==="morning-rpc"?"/rest/v1/rpc/flo_next_morning_brief":"/functions/v1/"+endpoint,body,access);
+ if(!["decision-reply","decisions","market","sales","exchange","inbox-today","earlier-messages","reaction-set","reaction-get","morning-rpc","flo-next-user","flo-next-assignments","flo-next-push","flo-next-reminders","flo-next-workspace"].includes(endpoint))throw Error("invalid_endpoint");
+ const r=await jsonRequest(endpoint==="decision-reply"?"/rest/v1/rpc/flo_next_decision_reply":endpoint==="decisions"?"/rest/v1/rpc/flo_next_decisions":endpoint==="market"?"/rest/v1/rpc/flo_next_market":endpoint==="sales"?"/rest/v1/rpc/flo_next_sales":endpoint==="exchange"?"/rest/v1/rpc/flo_next_exchange":endpoint==="inbox-today"?"/rest/v1/rpc/flo_next_inbox_today":endpoint==="earlier-messages"?"/rest/v1/rpc/flo_next_earlier_messages":endpoint==="reaction-set"?"/rest/v1/rpc/flo_next_set_chat_reaction":endpoint==="reaction-get"?"/rest/v1/rpc/flo_next_get_chat_reactions":endpoint==="morning-rpc"?"/rest/v1/rpc/flo_next_morning_brief":"/functions/v1/"+endpoint,body,access);
  if(e!==epoch)throw Error("signed_out");
  if(r.status===401){retainClick();resetView();$("loginError").textContent="Your session expired. Please sign in again.";throw Error("signed_out")}
  return r;
