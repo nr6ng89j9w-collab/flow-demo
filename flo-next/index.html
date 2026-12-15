@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.15.9">
+<meta name="flo-release" content="2026.12.15.10">
 <meta name="theme-color" content="#072422">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./brand/cora-180.png">
@@ -519,7 +519,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 #tracker select,#tracker input{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:16px;padding:10px;border:1px solid currentColor;border-radius:10px;background:white;color:var(--navy)}
 #tracker label,#tracker article{display:block;margin:14px 0;overflow-wrap:anywhere}
 #tracker article{border-top:1px solid #d9deea;padding-top:14px}
-</style><link rel="icon" href="../flo-next/icons/cora-32.png"><link rel="stylesheet" href="../flo-next/cora.css?v=1"></head><body><main>
+</style><link rel="icon" href="../flo-next/icons/cora-32.png"><link rel="stylesheet" href="../flo-next/cora.css?v=2"></head><body><main>
 <header class="flo-header"><div class="flo-masthead"><div class="coraWord"><span class="cora-wordmark">Cora</span></div><button type="button" id="settingsButton" aria-label="Settings" class="flo-build" hidden>Settings</button></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
 <section id="welcomeFlo" role="status" hidden><h1>Cora</h1><div id="welcomeFace"></div><p>Your day, handled.</p></section>
 <section id="login" class="panel" hidden>
@@ -575,7 +575,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 <button id="sendFreddy" type="button">Send request</button></div>
 <div id="exchangeRows"></div>
 </details>
-<button class="quiet" id="askSettings">Ask Cora about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div><details class="flo-paper"><summary>Weekly monitoring</summary><div id="monitorSettings"></div></details></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><p>Collective Operations &amp; Resource Assistant</p><small class="caption" aria-label="Installed build">Cora · Build 2026.12.15.9</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
+<button class="quiet" id="askSettings">Ask Cora about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div><details class="flo-paper"><summary>Weekly monitoring</summary><div id="monitorSettings"></div></details></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><p>Collective Operations &amp; Resource Assistant</p><small class="caption" aria-label="Installed build">Cora · Build 2026.12.15.10</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
 <section class="prefs"><h2>Connections</h2><div><details id="icloudSetup"><summary>iCloud <small id="icloudBadge">Check connection</small></summary><div class="pref-detail"><strong>Home calendar and Mail</strong>
 <p>Connect your Home calendar and iCloud Mail. You choose whether Cora can review recent inbox messages and suggest events.</p>
 <form id="icloudForm"><label for="appleAddress">Apple Account email</label><input type="email" id="appleAddress" required autocomplete="off">

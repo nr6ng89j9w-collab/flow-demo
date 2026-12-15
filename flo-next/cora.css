@@ -98,7 +98,11 @@ main #scheduleRows:empty{display:none}
 #chat #messages .bubble.me{background:var(--pink)}
 #chat #messages .bubble :is(.reply-paragraph,.delivery-note,.reaction,a,strong,.hint){color:var(--pine)}
 #chat #compose .composer{background:white;border:0;border-radius:26px;padding:4px 6px}
-#chat #compose #question{color:var(--pine);background:white;min-height:38px}
+/* Focus belongs around the entire composer. Keep the text clear of both adjacent controls. */
+#chat #compose #question{color:var(--pine);background:transparent;border:0;border-radius:0;outline:none;box-shadow:none;min-height:44px;padding-inline:8px 4px;-webkit-appearance:none;appearance:none}
+#chat #compose .composer:focus-within{box-shadow:none}
+#chat #compose .composer:has(#question:focus){outline:2px solid var(--pink);outline-offset:2px}
+#chat #compose .composer button:focus-visible{outline:2px solid var(--pine);outline-offset:-3px;box-shadow:none}
 #chat #compose :is(#send,#addMedia){background:var(--pink);color:var(--pine)}
 #chat #compose #emojiToggle{color:var(--pine);background:none}
 #chat #status,#chat #messages .logStamp,#chat .quiet,#chat #chatSettings,#chat #backToday{color:var(--blush);background:none}
