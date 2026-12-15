@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.15.3">
+<meta name="flo-release" content="2026.12.15.4">
 <meta name="theme-color" content="#171D3A">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="../app/flo-icon-brand-180.png">
@@ -494,6 +494,11 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 }
 @media(max-height:660px){#loginFace{width:60px}#login{margin-top:6px}}
 #floUpgrade{position:fixed;inset:calc(env(safe-area-inset-top) + 8px) 12px auto;max-width:430px;margin:auto;z-index:10000;background:white;color:var(--navy);box-shadow:0 4px 24px #171d3a33;padding:12px;border-radius:16px}#floUpgrade strong{display:block}#floUpgrade button{margin:6px 8px 0 0}
+#todayView .weeklyCard h2,#studioView .weeklyCard h2{margin:4px 0 12px}
+.weeklyCard{margin:16px 0;background:var(--chat-wash);border-radius:20px;padding:18px;line-height:1.45;color:var(--chat-ink)}
+.weeklyCard summary{display:list-item;padding:10px 0;color:var(--chat-accent);font-weight:650}
+.weeklyCard section{border-top:1px solid var(--chat-edge);padding:14px 0 6px}
+.weeklyCard button.quiet{color:var(--chat-accent);padding-left:0}
 #tracker summary{cursor:pointer;font-weight:700;line-height:1.5}
 #tracker input{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:16px;padding:10px;border:1px solid currentColor;border-radius:10px;background:white;color:var(--navy)}
 #tracker label,#tracker article{display:block;margin:14px 0;overflow-wrap:anywhere}
@@ -521,7 +526,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 <div class="split"><h2>Up next</h2><button class="quiet" id="seeWeek">Calendar →</button></div>
 <div id="nextEvent" aria-live="polite"></div>
 <div id="otherTasks"></div>
-<section id="inboxReview" hidden><h2>From your inbox</h2><div id="inboxFlags"></div></section><section id="todayAlerts" aria-label="Reminders" aria-live="polite" hidden><h2>Reminders</h2><div id="todayAlertRows"></div></section><h2>Morning brief</h2><button id="discussBrief" disabled><div id="briefBody">Checking today’s update…</div><strong>Discuss with Flo →</strong></button>
+<section id="inboxReview" hidden><h2>From your inbox</h2><div id="inboxFlags"></div></section><section id="todayAlerts" aria-label="Reminders" aria-live="polite" hidden><h2>Reminders</h2><div id="todayAlertRows"></div></section><section id="weeklyToday" class="weeklyCard" hidden></section><h2>Morning brief</h2><button id="discussBrief" disabled><div id="briefBody">Checking today’s update…</div><strong>Discuss with Flo →</strong></button>
 <div id="laterWeek"></div></section>
 <section id="scheduleView" class="work-view" hidden><h1>Your calendar</h1>
 <div class="week-nav"><button class="quiet" id="prevWeek" aria-label="Previous week">‹</button><strong id="weekLabel"></strong><button class="quiet" id="nextWeek" aria-label="Next week">›</button></div>
@@ -532,7 +537,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 <div id="studioFinance" aria-live="polite"></div>
 <details class="flo-paper" id="salesHistory" hidden></details>
 <details class="flo-paper" id="tracker" hidden><summary>Track a change</summary><div id="decisionBody"></div><p id="decisionStatus" class="hint" role="status"></p></details>
-<div id="marketWatch" class="flo-paper" hidden></div>
+<section id="weeklyStudio" class="weeklyCard" hidden></section><div id="marketWatch" class="flo-paper" hidden></div>
 <h2>Capacity</h2><div id="studioRows" aria-live="polite"></div>
 
 <h2>ClassPass</h2><div id="studioChannel" aria-live="polite"></div>
@@ -555,7 +560,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 <button id="sendFreddy" type="button">Send request</button></div>
 <div id="exchangeRows"></div>
 </details>
-<button class="quiet" id="askSettings">Ask Flo about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.15.3</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
+<button class="quiet" id="askSettings">Ask Flo about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div><details class="flo-paper"><summary>Weekly monitoring</summary><div id="monitorSettings"></div></details></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.15.4</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
 <section class="prefs"><h2>Connections</h2><div><details id="icloudSetup"><summary>iCloud <small id="icloudBadge">Check connection</small></summary><div class="pref-detail"><strong>Home calendar and Mail</strong>
 <p>Connect your Home calendar and iCloud Mail. You choose whether Flo can review recent inbox messages and suggest events.</p>
 <form id="icloudForm"><label for="appleAddress">Apple Account email</label><input type="email" id="appleAddress" required autocomplete="off">
@@ -1646,8 +1651,8 @@ async function mediaToken(){
 }
 async function api(body,endpoint="flo-next-user"){
  const e=epoch,access=await mediaToken();
- if(!["decision-reply","decisions","market","sales","exchange","inbox-today","earlier-messages","reaction-set","reaction-get","morning-rpc","flo-next-user","flo-next-assignments","flo-next-push","flo-next-reminders","flo-next-workspace"].includes(endpoint))throw Error("invalid_endpoint");
- const r=await jsonRequest(endpoint==="decision-reply"?"/rest/v1/rpc/flo_next_decision_reply":endpoint==="decisions"?"/rest/v1/rpc/flo_next_decisions":endpoint==="market"?"/rest/v1/rpc/flo_next_market":endpoint==="sales"?"/rest/v1/rpc/flo_next_sales":endpoint==="exchange"?"/rest/v1/rpc/flo_next_exchange":endpoint==="inbox-today"?"/rest/v1/rpc/flo_next_inbox_today":endpoint==="earlier-messages"?"/rest/v1/rpc/flo_next_earlier_messages":endpoint==="reaction-set"?"/rest/v1/rpc/flo_next_set_chat_reaction":endpoint==="reaction-get"?"/rest/v1/rpc/flo_next_get_chat_reactions":endpoint==="morning-rpc"?"/rest/v1/rpc/flo_next_morning_brief":"/functions/v1/"+endpoint,body,access);
+ if(!["weekly","decision-reply","decisions","market","sales","exchange","inbox-today","earlier-messages","reaction-set","reaction-get","morning-rpc","flo-next-user","flo-next-assignments","flo-next-push","flo-next-reminders","flo-next-workspace"].includes(endpoint))throw Error("invalid_endpoint");
+ const r=await jsonRequest(endpoint==="weekly"?"/rest/v1/rpc/flo_next_weekly":endpoint==="decision-reply"?"/rest/v1/rpc/flo_next_decision_reply":endpoint==="decisions"?"/rest/v1/rpc/flo_next_decisions":endpoint==="market"?"/rest/v1/rpc/flo_next_market":endpoint==="sales"?"/rest/v1/rpc/flo_next_sales":endpoint==="exchange"?"/rest/v1/rpc/flo_next_exchange":endpoint==="inbox-today"?"/rest/v1/rpc/flo_next_inbox_today":endpoint==="earlier-messages"?"/rest/v1/rpc/flo_next_earlier_messages":endpoint==="reaction-set"?"/rest/v1/rpc/flo_next_set_chat_reaction":endpoint==="reaction-get"?"/rest/v1/rpc/flo_next_get_chat_reactions":endpoint==="morning-rpc"?"/rest/v1/rpc/flo_next_morning_brief":"/functions/v1/"+endpoint,body,access);
  if(e!==epoch)throw Error("signed_out");
  if(r.status===401){retainClick();resetView();$("loginError").textContent="Your session expired. Please sign in again.";throw Error("signed_out")}
  return r;
@@ -2785,6 +2790,77 @@ async function refreshTodayReminders(onResume=false){
   paintTodayReminders(data,pendingReminderOpen?.id);
  }catch{if(e===epoch&&screen==="today"&&!$("todayAlertRows").children.length)reminderNotice("Couldn’t load reminders.");}
 }
+let weeklyRead=0;
+async function weeklyReview(action="list"){
+ if(!session||document.hidden||!["today","studio","settings"].includes(screen))return;
+ const e=epoch,seq=++weeklyRead,where=screen;
+ const root=where==="settings"?$("monitorSettings"):$(where==="today"?"weeklyToday":"weeklyStudio");
+ try{
+  const result=await api({p_action:action},"weekly");
+  if(e!==epoch||seq!==weeklyRead||where!==screen)return;
+  if(!result.ok||!result.data?.weekOf)throw Error();
+  const d=result.data;
+  if(where==="settings"){
+   const toggle=taskButton(d.monitoring?"Pause monitoring":"Resume monitoring",()=>change(d.monitoring?"off":"on"),true);
+   function change(op){
+    for(const b of root.querySelectorAll("button"))b.disabled=true;
+    void weeklyReview(op);
+   }
+   root.replaceChildren(taskElement("p",d.monitoring?"Monitoring is on.":"Monitoring is paused."),
+    taskElement("p","Flo checks public group classes about 24 hours ahead and keeps booking counts for 90 days. Freddy supplies weekly membership totals. Pausing stops new collection. Existing sales stay available.","hint"),toggle);
+   if(d.monitoring&&!d.membershipConnected)root.append(taskElement("p","For membership updates, pair Freddy and enable daily sales, then reconnect here.","hint"),taskButton("Reconnect membership requests",()=>change("on"),true));
+   root.append(taskButton("Delete monitoring history",()=>{if(confirm("Pause monitoring and remove class observations and weekly membership counts? Sales, earlier reports and chats stay unchanged."))change("delete")},true));
+   return;
+  }
+  const usd=n=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n);
+  const date=day=>weekDate(day,{month:"short",day:"numeric"});
+  const pct=n=>n===0?"flat":(n>0?"up ":"down ")+Math.abs(n)+"%";
+  const weekly=d.netUSD!=null;
+  const comparable=d.mtdChangePct!=null&&Number(d.mtdThrough.slice(-2))>=7&&!d.late;
+  const movement=d.weeklyChangePct??(comparable?d.mtdChangePct:null);
+  const alert=movement!=null&&Math.abs(movement)>=10;
+  const range=date(d.from)+" – "+date(d.through);
+  const week=weekly?range+" · "+usd(d.netUSD)+" net"+(d.weeklyChangePct!=null?", "+pct(d.weeklyChangePct)+" vs the week before.":". Prior week unavailable."):"No complete sales comparison for "+range+".";
+  const month=d.mtdThrough?date(d.mtdThrough.slice(0,8)+"01")+"–"+Number(d.mtdThrough.slice(-2))+" · "+usd(d.mtdNetUSD)+" net"+(d.mtdChangePct!=null?", "+pct(d.mtdChangePct)+" vs the same dates last month.":". No comparable prior period.")+(d.late?" Update overdue.":""):"Waiting for completed daily sales.";
+  const [top]=d.patterns;
+  const classLine=top?top.label+" · "+top.slot+" CT was below half booked a day ahead in "+top.under_half+" of the last four sessions.":d.monitoring?d.observations+" class observations. A pattern needs three of four comparable sessions below half booked a day ahead.":"Class monitoring paused.";
+  const m=d.members.find(x=>x.monday===d.from),prior=d.members.find(x=>x.through===new Date(Date.parse(d.from)-86400000).toISOString().slice(0,10));
+  const membership=m?m.joins+" first-time memberships and "+m.cancellations+" cancellations"+(prior?" vs "+prior.joins+" and "+prior.cancellations+" the week before.":".")+" "+m.active+" active records on "+date(m.active_as_of)+".":d.membershipConnected?"Waiting for Freddy’s weekly counts.":"Weekly membership feed paused.";
+  const concern=m&&m.cancellations>m.joins;
+  const reference=d.reference.find(x=>x.kind==="classes"),base=d.reference.find(x=>x.kind==="membership");
+  const historical=reference?"Reported class utilization fell from "+reference.before+"% ("+reference.beforePeriod+") to "+reference.after+"% ("+reference.afterPeriod+").":"";
+  const lead=alert&&movement<0?(d.weeklyChangePct!=null?week:month):top?classLine:concern?membership:weekly?week:month;
+  const next=alert&&movement<0?"Check refunds and class availability before changing prices. Recheck net sales next Monday.":top?"Test one earlier invitation for "+top.label+" on "+top.slot+". Compare bookings a day ahead over the next four sessions.":concern?"Review cancellation reasons before changing the offer. Compare first-time memberships and cancellations again next Monday.":historical&&!top?"Check which classes still have room this week. Compare bookings a day ahead before adding sessions.":"Review the next seven days of openings before choosing a class to promote.";
+  const details=taskElement("details"),summary=taskElement("summary","See the breakdown");
+  details.open=root.querySelector("details")?.open||false;
+  details.append(summary);
+  function section(title,lines,quote){
+   const group=taskElement("section");
+   group.append(taskElement("strong",title));
+   for(const line of lines.filter(Boolean))group.append(taskElement("p",line));
+   group.append(taskButton("Discuss "+title.toLowerCase(),()=>discuss("Studio review · Week of "+d.weekOf+" · "+quote),true));
+   details.append(group);
+  }
+  section("Sales",[week,month,"Arketa after refunds. Excludes ClassPass."],week+" "+month+" Arketa after refunds, excluding ClassPass.");
+  section("Classes",[classLine,...d.patterns.slice(1).map(x=>x.label+" · "+x.slot+" CT · "+x.under_half+" of four below half booked."),historical,"Advance bookings and attendance measure different things."],classLine+" "+historical);
+  section("Membership",[membership,!m&&base?base.active+" active membership records on "+base.asOf+" (historical).":"","Record counts don’t measure retention."],range+" · "+membership+" Counts only, not retention.");
+  if(d.reviewsDue)details.append(taskButton("Review tracked changes ("+d.reviewsDue+")",async()=>{
+   if(screen!=="studio")view("studio");
+   await loadDecisions(workspaceRequest,epoch);
+   if(screen==="studio"){$("tracker").open=true;$("tracker").scrollIntoView()}
+  },true));
+  const heading=taskElement("div","Week of "+date(d.weekOf)+(alert?" · Sales watch":""),"hint");
+  if(alert)details.append(taskElement("p","Sales watch flags a change of 10% or more week over week, or a matched month-to-date change after seven days when the weekly comparison is missing.","hint"));
+  root.replaceChildren(heading,taskElement("h2","Studio review"),taskElement("strong",lead));
+  if(historical&&!top&&!concern&&!alert)root.append(taskElement("p",historical));
+  root.append(taskElement("p",next),details);
+  root.hidden=false;
+ }catch{
+  if(e!==epoch||seq!==weeklyRead||where!==screen)return;
+  root.hidden=false;root.replaceChildren(taskButton("Weekly review unavailable · Retry",()=>weeklyReview(),true));
+ }
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&session&&screen==="today")void weeklyReview()});
 function showBrief(ready,status){
  preparedBrief=ready||null;
  const body=$("briefBody");body.replaceChildren();
@@ -2818,6 +2894,7 @@ function view(name){
    if(nav.scrollWidth>nav.clientWidth)nav.scrollLeft+=button.getBoundingClientRect().left-nav.getBoundingClientRect().left-(nav.clientWidth-button.clientWidth)/2;
   }else button.removeAttribute("aria-current");
  }
+ if(["today","studio","settings"].includes(name))void weeklyReview();
  if(name==="today"){greetingNow();void agenda();$("todayView").scrollTop=todayOffset;void morning();void todayTasks();void todayInbox();void refreshTodayReminders();}
  if(name==="studio")void loadStudio();
  if(name==="permissions"){void refreshPermissionStatus();$("permissionsTitle").focus();}
@@ -3327,6 +3404,8 @@ function startPreview(){
  if(new URL(location.href).searchParams.get("setup")==="icloud"){view("settings");view("permissions");$("icloudSetup").open=true;}
 }
 function clearPreview(){
+ weeklyRead++;for(const id of ["weeklyToday","weeklyStudio","monitorSettings"])$(id).replaceChildren();
+ $("weeklyToday").hidden=$("weeklyStudio").hidden=true;
  inboxRequest++;$("inboxReview").hidden=true;$("inboxFlags").replaceChildren();todayRead=null;reminderTapBusy=false;shownToday.clear();clearedToday.clear();lastReminderRows=[];$("todayAlerts").hidden=true;$("todayAlertRows").replaceChildren();
  for(const id of ["todayView","scheduleView","studioView","payrollView","settingsView","floNav","settingsButton","backToday"])$(id).hidden=true;
  icloudAttempt++;$("icloudForm").reset();$("icloudSetup").open=false;$("icloudConnect").disabled=false;icloudStatus(false,"");

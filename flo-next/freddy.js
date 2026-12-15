@@ -67,6 +67,19 @@
   };
   article.append(form);return article;
  }
+ function membershipCard(period){
+  const article=node("article",""),form=node("form","");
+  article.dataset.id="membership-"+period.from;
+  article.append(node("h2","Weekly membership counts"),node("p","After daily sales, use Arketa membership reports. "+period.from+" through "+period.through+" inclusive, Central time. Report rows only. No customer details. If any figure is unavailable, leave this request open."));
+  for(const [name,title] of [["active","Active Memberships · current count today"],["joins","First Time Members · purchase dates in this week"],["cancellations","Canceled Memberships · Cancel At dates in this week"]]){
+   const label=node("label",title),input=node("input","");
+   input.type="number";input.min="0";input.max="100000";input.step="1";input.name=name;input.required=true;
+   label.append(input);form.append(label);
+  }
+  form.append(node("button","Submit weekly counts"));
+  form.onsubmit=e=>{e.preventDefault();refresh({...period,...Object.fromEntries(new FormData(form))},"members")};
+  article.append(form);return article;
+ }
  let busy=false;
  async function refresh(body,action=body?"submit":"list"){
   if(busy)return;
@@ -82,10 +95,11 @@
    $("pair").hidden=true;
    const previous=new Map([...$("items").children].map(el=>[el.dataset.id,el]));
    const cards=data.items.map(row=>previous.get(row.id)||card(row));
+   if(data.membership)cards.unshift(previous.get("membership-"+data.membership.from)||membershipCard(data.membership));
    if(data.missingMonths?.length)cards.unshift(previous.get("months-"+data.missingMonths.join("-"))||monthlyCard(data.missingMonths));
    if(data.sales)cards.unshift(previous.get("sales-"+data.sales.end)||salesCard(data.sales));
    $("items").replaceChildren(...cards);
-   state.textContent=(action==="months"?"Monthly totals imported. ":action==="sales"?"Studio Health updated. ":body?"Submitted for owner review. ":"Connected. ")+(cards.length?cards.length+" pending.":"No open requests.");
+   state.textContent=(action==="members"?"Weekly counts updated. ":action==="months"?"Monthly totals imported. ":action==="sales"?"Studio Health updated. ":body?"Submitted for owner review. ":"Connected. ")+(cards.length?cards.length+" pending.":"No open requests.");
   }catch{state.textContent=body?"Submission unconfirmed. Check dates and refresh before retrying.":"Couldn’t reach Flo. Try again."}
   finally{busy=false;document.querySelectorAll("button").forEach(b=>b.disabled=false)}
  }
