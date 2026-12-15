@@ -190,3 +190,10 @@ main #scheduleView #days{margin-top:0;padding-top:0}
 #todayView #coming .agenda-row small{font-weight:450}
 #todayView .todayCard summary:focus-visible,#coming summary:focus-visible{outline:3px solid var(--pine);outline-offset:-3px;box-shadow:none;border-radius:8px}
 @media(max-height:700px){main #todayView .hello{padding-block:0 8px}main #todayView .hello h1{font-size:2rem}.hello .friend{width:60px}.brandLock .coraWord{font-size:2.5rem}#login.panel{margin-block:8px}#loginFace{width:65px}}
+/* The button's hit area stays fixed while its portrait breathes. */
+#todayView .hello .friend .face{transform-origin:center;animation:none}
+@media(prefers-reduced-motion:no-preference){
+ #todayView .hello .friend[data-awake] .face{animation:coraBreath 5.6s ease-in-out infinite}
+ #todayView[data-pose=working] .hello .friend .coraEyes{animation:none}
+ @keyframes coraBreath{0%,100%{scale:1}50%{scale:1.018}}
+}

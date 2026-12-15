@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.15.10">
+<meta name="flo-release" content="2026.12.15.11">
 <meta name="theme-color" content="#072422">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./brand/cora-180.png">
@@ -519,7 +519,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 #tracker select,#tracker input{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:16px;padding:10px;border:1px solid currentColor;border-radius:10px;background:white;color:var(--navy)}
 #tracker label,#tracker article{display:block;margin:14px 0;overflow-wrap:anywhere}
 #tracker article{border-top:1px solid #d9deea;padding-top:14px}
-</style><link rel="icon" href="../flo-next/icons/cora-32.png"><link rel="stylesheet" href="../flo-next/cora.css?v=2"></head><body><main>
+</style><link rel="icon" href="../flo-next/icons/cora-32.png"><link rel="stylesheet" href="../flo-next/cora.css?v=3"></head><body><main>
 <header class="flo-header"><div class="flo-masthead"><div class="coraWord"><span class="cora-wordmark">Cora</span></div><button type="button" id="settingsButton" aria-label="Settings" class="flo-build" hidden>Settings</button></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
 <section id="welcomeFlo" role="status" hidden><h1>Cora</h1><div id="welcomeFace"></div><p>Your day, handled.</p></section>
 <section id="login" class="panel" hidden>
@@ -575,7 +575,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 <button id="sendFreddy" type="button">Send request</button></div>
 <div id="exchangeRows"></div>
 </details>
-<button class="quiet" id="askSettings">Ask Cora about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div><details class="flo-paper"><summary>Weekly monitoring</summary><div id="monitorSettings"></div></details></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><p>Collective Operations &amp; Resource Assistant</p><small class="caption" aria-label="Installed build">Cora · Build 2026.12.15.10</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
+<button class="quiet" id="askSettings">Ask Cora about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div><details class="flo-paper"><summary>Weekly monitoring</summary><div id="monitorSettings"></div></details></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><p>Collective Operations &amp; Resource Assistant</p><small class="caption" aria-label="Installed build">Cora · Build 2026.12.15.11</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
 <section class="prefs"><h2>Connections</h2><div><details id="icloudSetup"><summary>iCloud <small id="icloudBadge">Check connection</small></summary><div class="pref-detail"><strong>Home calendar and Mail</strong>
 <p>Connect your Home calendar and iCloud Mail. You choose whether Cora can review recent inbox messages and suggest events.</p>
 <form id="icloudForm"><label for="appleAddress">Apple Account email</label><input type="email" id="appleAddress" required autocomplete="off">
@@ -1765,6 +1765,7 @@ $("sendFreddy").onclick=()=>{
 
 let morningPending=null,morningRequest=0,morningTimer=null,morningBusy=false;
 function resetMorning(){
+ briefChecked=false;lastPreparedJob="";
  clearTimeout(morningTimer);morningRequest++;morningPending=null;morningBusy=false;
  $("alertToggle").disabled=true;$("alertInfo").textContent="Checking alert settings…";
  $("morningStatus").textContent="";$("morningCancel").hidden=true;
@@ -2756,6 +2757,96 @@ for(const target of document.querySelectorAll(".friend,[data-flo-tab=ask]")){
 }
 for(const id of ["welcomeFace","loginFace"])$(id).append($("character").content.cloneNode(true));
 const motion=matchMedia("(prefers-reduced-motion: reduce)");
+// The Today portrait owns its geometry. Other copies of the SVG stay untouched.
+function todayPortrait(svg){
+ const eyes=svg.querySelector(".coraEyes"),dots=[...eyes.children],mouth=svg.querySelector(".mouth");
+ const smile=mouth.getAttribute("d");
+ const lip=mouth.cloneNode(false);lip.removeAttribute("class");lip.setAttribute("opacity","0");svg.append(lip);
+ const lids=dots.map((dot,i)=>{
+  const lid=document.createElementNS(svg.namespaceURI,"path");
+  lid.setAttribute("d","M"+(i?59:28)+" 38q6 6 12 0");
+  lid.setAttribute("fill","none");lid.setAttribute("stroke","white");
+  lid.setAttribute("stroke-width","2.3");lid.setAttribute("stroke-linecap","round");
+  lid.setAttribute("opacity","0");eyes.append(lid);return lid;
+ });
+ const ease=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
+ const lengths={blink:190,look:2350,down:1560,dream:2350,yawn:2960,wink:430,perk:760};
+ function draw(kind,t){
+  const pulse=(a,b,c,d)=>ease((t-a)/(b-a))*(1-ease((t-c)/(d-c)));
+  const yawn=kind==="yawn"?pulse(.09,.45,.60,.92):0;
+  const stretch=kind==="yawn"?pulse(.04,.36,.63,.96):0;
+  const wink=kind==="wink"?pulse(0,.29,.53,1):0;
+  const perk=kind==="perk"?pulse(0,.29,.48,1):0;
+  const nap=kind==="dream"?pulse(.04,.28,.68,1):0;
+  const down=kind==="down"?pulse(0,.25,.68,1):0;
+  const x=kind==="look"?-8*pulse(0,.14,.34,.49)+8*pulse(.42,.58,.82,1):5*nap;
+  const y=6*down-6*nap-3*stretch-2*perk;
+  const shut=kind==="blink"?pulse(0,.42,.55,1):pulse(.03,.23,.72,.99)*Number(kind==="yawn");
+  eyes.setAttribute("transform","translate("+x+" "+y+")");
+  dots.forEach((dot,i)=>{
+   const c=Math.max(shut,i?wink:0),cx=i?65:34;
+   const size=1+.19*perk-.1*nap;
+   dot.setAttribute("transform","translate("+cx+" 38) scale("+size+" "+(size*(1-.94*c))+") translate(-"+cx+" -38)");
+   dot.setAttribute("opacity",1-c);lids[i].setAttribute("opacity",c);
+  });
+  // Ease the smile into a small oval, keeping its lower edge inside the rings.
+  const w=36-25*yawn,h=36-21*yawn,mid=50+14*yawn;
+  mouth.setAttribute("d",yawn>0?"M"+(50-w)+" "+mid+"a"+w+" "+h+" 0 0 0 "+(2*w)+" 0":smile);
+  lip.setAttribute("d","M"+(50+w)+" "+mid+"a"+w+" "+(15*yawn)+" 0 0 0 "+(-2*w)+" 0");
+  lip.setAttribute("opacity",ease((yawn-.35)/.6));
+  lip.setAttribute("stroke-width",.8+yawn*.95);
+  mouth.setAttribute("stroke-width",.8+yawn*.95);
+  mouth.setAttribute("transform","translate("+(50+x*.45)+" "+(50+y*.33-wink*2)+") scale("+(1-.13*Math.abs(x)/8-.1*down)+" "+(1-.18*down-.08*nap)+") translate(-50 -50)");
+  lip.setAttribute("transform",mouth.getAttribute("transform"));
+  svg.style.transform="translateY("+(-3*perk-2*stretch)+"px) rotate("+(4*wink-5*nap-4*stretch+x*.28)+"deg) scale("+(1+.045*perk-.025*stretch)+","+(1+.045*perk+.035*stretch)+")";
+ }
+ return {draw,lengths};
+}
+function mountTodayPortrait(button){
+ const svg=button.querySelector("svg"),face=todayPortrait(svg);
+ const clock=new Intl.DateTimeFormat("en-US",{hour:"numeric",hourCycle:"h23",timeZone:"America/Chicago"});
+ let onScreen=false,active=false,frame=0,timer=0,last="",nextYawn=0;
+ const hour=()=>Number(clock.format(new Date()));
+ function reset(){
+  clearTimeout(timer);cancelAnimationFrame(frame);face.draw("",0);
+  svg.style.removeProperty("transform");
+ }
+ function queue(){
+  const h=hour(),quiet=h<10||h>=19;
+  timer=setTimeout(()=>{
+   const options=quiet?["look","down","dream","dream"]:["look","look","down","dream"];
+   const pool=options.filter(k=>k!==last);
+   let kind=last!=="blink"&&Math.random()<.55?"blink":pool[Math.floor(Math.random()*pool.length)];
+   if(Date.now()>=nextYawn&&Math.random()<(quiet ? .28 : .045))kind="yawn";
+   play(kind);
+  },(quiet?5500:4000)+Math.random()*6500);
+ }
+ function play(kind){
+  if(!active||document.hidden||motion.matches||screen!=="today")return;
+  reset();last=kind;
+  if(kind==="yawn")nextYawn=Date.now()+90000;
+  const h=hour(),duration=face.lengths[kind]*(h>=19||h<6?1.15:1),start=performance.now();
+  function tick(now){
+   const t=Math.min(1,Math.max(0,(now-start)/duration));
+   face.draw(kind,t);
+   if(t<1)frame=requestAnimationFrame(tick);
+   else{reset();queue()}
+  }
+  frame=requestAnimationFrame(tick);
+ }
+ function sync(){
+  const enabled=onScreen&&!document.hidden&&!motion.matches&&screen==="today"&&!$("todayView").hidden;
+  if(enabled===active)return;
+  active=enabled;reset();button.toggleAttribute("data-awake",active);
+  if(active)queue();
+ }
+ new IntersectionObserver(([entry])=>{onScreen=entry.intersectionRatio>=.5;sync()},{threshold:[0,.5]}).observe(button);
+ document.addEventListener("visibilitychange",sync);motion.addEventListener("change",sync);
+ button.addEventListener("pointerdown",e=>{if(e.isPrimary&&e.button===0&&!button.closest('[data-pose="unavailable"]'))play("wink")});
+ return {sync,perk:()=>play("perk")};
+}
+const portrait=mountTodayPortrait(document.querySelector("#todayView .friend"));
+
 let blinkTimer;
 function scheduleBlink(){
  clearTimeout(blinkTimer);
@@ -2763,7 +2854,7 @@ function scheduleBlink(){
  if(document.hidden||motion.matches)return;
  blinkTimer=setTimeout(()=>{
   for(const eyes of document.querySelectorAll(".coraEyes")){
-   if(eyes.getClientRects().length&&!eyes.closest('[data-pose="working"],[data-pose="unavailable"]'))
+   if(!eyes.closest("#todayView")&&eyes.getClientRects().length&&!eyes.closest('[data-pose="working"],[data-pose="unavailable"]'))
     eyes.animate([{transform:"scaleY(1)"},{transform:"scaleY(.06)"},{transform:"scaleY(1)"}],180);
   }
   scheduleBlink();
@@ -3049,7 +3140,11 @@ async function weeklyReview(action="list"){
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&session&&screen==="today")void weeklyReview()});
 setInterval(()=>{if(session&&!document.hidden&&screen==="today"&&!$("weeklyToday").contains(document.activeElement))void weeklyReview()},15*60000);
+let briefChecked=false,lastPreparedJob="";
 function showBrief(ready,status){
+ if(briefChecked&&ready?.job_id&&ready.job_id!==lastPreparedJob&&screen==="today")portrait.perk();
+ if(ready?.job_id)lastPreparedJob=ready.job_id;
+ briefChecked=true;
  preparedBrief=ready||null;
  const body=$("briefBody");body.replaceChildren();
  if(ready)renderReply(body,ready.result.answer);else body.textContent=status||"Your morning update hasn’t been prepared yet.";
@@ -3069,7 +3164,7 @@ function view(name){
  if(screen==="today")todayOffset=$("todayView").scrollTop;
  if(name!=="studio"){clearTimeout(salesTimer);salesRead++;salesBusy=false;}
  screen=name;
- $("todayView").hidden=name!=="today";for(const tab of ["schedule","studio","payroll"])$(tab+"View").hidden=name!==tab;
+ $("todayView").hidden=name!=="today";portrait.sync();for(const tab of ["schedule","studio","payroll"])$(tab+"View").hidden=name!==tab;
  $("chat").hidden=name!=="ask";$("settingsView").hidden=!["settings","permissions"].includes(name);$("settingsHome").hidden=name!=="settings";$("permissionsPage").hidden=name!=="permissions";$("memoryPanel").hidden=true;
  const backName={today:"Today",studio:"Studio",schedule:"Calendar",payroll:"Payroll",settings:"Settings"}[askOrigin];
  $("backToday").textContent="Back to "+(backName||"Today");$("backToday").hidden=name!=="ask"||!backName;
