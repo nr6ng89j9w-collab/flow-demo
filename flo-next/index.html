@@ -3,13 +3,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.15.1">
+<meta name="flo-release" content="2026.12.15.2">
 <meta name="theme-color" content="#171D3A">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="../app/flo-icon-brand-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Flo Next">
-<title>Flo · Studio preview</title>
+<title>Flo · Studio</title>
 <style>
 *{box-sizing:border-box} [hidden]{display:none!important}
 :root{color-scheme:light;--bg:#f7f5ef;--ink:#30362d;--muted:#6a7165;--green:#53664d;--line:#dedfd5}
@@ -464,6 +464,35 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 .salesCard summary{cursor:pointer;padding:14px 0}
 #studioFinance .salesCard button.quiet{color:#171d3a;background:#f598ff;border:0;margin:2px 0;min-height:44px}
 #exchangeRows>details{border-top:1px solid var(--chat-edge);margin-top:12px}
+#floNav button[data-waiting]:not([aria-current]){position:relative}
+#floNav button[data-waiting]:not([aria-current])::after{content:"";position:absolute;right:17%;top:5px;width:9px;height:9px;background:var(--pink);border-radius:50%;box-shadow:0 0 0 2px var(--navy)}
+.swipeNotice{touch-action:pan-y pinch-zoom;overscroll-behavior-x:contain}
+#inboxFlags .reminder-line,#todayAlertRows .reminder-line{background:var(--chat-wash);border:0;border-radius:16px;margin:8px 0;padding:10px 14px;color:var(--chat-ink)}
+.swipeNotice button.quiet,#todayAlertRows .swipeNotice button{color:var(--chat-accent);background:transparent;font-size:14px;padding-inline:6px}
+#login{width:100%;max-width:410px;margin:clamp(10px,5vh,56px) auto 0;padding:10px clamp(6px,3vw,22px);background:none;border:0;box-shadow:none}
+#login h1,#login .hint,#loginError{text-align:center}
+#loginFace{width:88px;margin:0 auto 8px}
+#login input:not([type=checkbox]){padding:14px;border-radius:15px;border:1px solid var(--chat-edge);background:var(--chat-wash);color:var(--chat-ink)}
+#login #stayLabel{display:flex;align-items:center;gap:10px;min-height:44px;margin:8px 0;font-weight:500}
+#login #staySigned{width:21px;height:21px;margin:0;padding:0;accent-color:var(--navy);flex:none;appearance:auto}
+#login #signin{width:100%;height:50px;margin:0;border:0}
+#loginError:empty{display:none}
+@media(prefers-color-scheme:dark){
+ #login #signin{background:var(--pink);color:var(--navy)}
+ #login #staySigned{accent-color:var(--pink)}
+ #loginFace .arms,#welcomeFace .arms{stroke:var(--pink)}
+ #floUpgrade button.quiet{color:var(--navy)}
+}
+#welcomeFlo{flex:1;display:grid;place-content:center;justify-items:center;padding-bottom:10vh}
+#welcomeFlo h1{font:var(--heading);color:var(--chat-ink);letter-spacing:-.045em}
+#welcomeFace{width:132px}
+@media(prefers-reduced-motion:no-preference){
+ #welcomeFace .wave{transform-origin:82px 53px;animation:bossWave .44s ease-in-out alternate infinite}
+ #welcomeFace .eyes{transform-origin:55px 38px;animation:bossBlink 2.5s infinite}
+ @keyframes bossWave{from{transform:rotate(9deg)}to{transform:rotate(-19deg)}}
+ @keyframes bossBlink{0%,55%,63%,100%{transform:scaleY(1)}59%{transform:scaleY(.08)}}
+}
+@media(max-height:660px){#loginFace{width:60px}#login{margin-top:6px}}
 #floUpgrade{position:fixed;inset:calc(env(safe-area-inset-top) + 8px) 12px auto;max-width:430px;margin:auto;z-index:10000;background:white;color:var(--navy);box-shadow:0 4px 24px #171d3a33;padding:12px;border-radius:16px}#floUpgrade strong{display:block}#floUpgrade button{margin:6px 8px 0 0}
 #tracker summary{cursor:pointer;font-weight:700;line-height:1.5}
 #tracker input{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:16px;padding:10px;border:1px solid currentColor;border-radius:10px;background:white;color:var(--navy)}
@@ -471,14 +500,16 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 #tracker article{border-top:1px solid #d9deea;padding-top:14px}
 </style></head><body><main>
 <header class="flo-header"><div class="flo-masthead"><div class="flo-mark"><svg viewBox="0 0 489 860" role="img" aria-label="Flo."><path fill="#171717" fill-rule="evenodd" d="M484 477L478 473L469 475L459 485L459 492L471 494L478 491L484 484ZM272 454L280 471L293 483L311 488L326 485L344 473L359 450L382 451L404 445L431 430L462 401L467 392L466 387L460 382L455 382L433 404L412 420L387 431L368 433L364 431L364 384L357 362L349 352L343 349L332 348L326 350L315 359L308 370L303 370L295 375L279 394L270 421ZM304 392L309 410L318 425L341 443L335 454L325 464L315 469L305 468L300 465L294 458L289 445L288 428L291 413ZM334 367L340 370L345 383L345 423L332 412L324 395L326 377ZM202 122L192 122L180 131L168 149L154 179L127 261L101 367L92 370L49 373L43 380L44 387L49 391L94 388L95 391L54 567L14 765L4 832L5 849L11 855L18 855L24 850L33 829L32 822L25 817L33 765L69 586L114 389L116 386L188 378L194 372L194 366L189 360L121 367L120 364L126 341L159 286L182 240L200 196L211 153L210 132ZM191 149L189 167L181 193L167 228L146 270L145 266L163 208L177 173ZM341 4L331 5L323 11L312 26L298 54L273 125L251 208L199 430L159 624L145 712L146 732L154 738L165 732L174 711L172 703L166 699L180 614L217 435L266 225L292 183L321 127L347 58L352 20L349 10ZM332 31L328 56L318 86L287 152L287 144L305 87L319 53Z"/></svg></div><span class="flo-tagline">Flow · Logistics · Organization</span><button type="button" id="settingsButton" class="flo-build" hidden>Settings</button></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
-<section id="login" class="panel">
-<h1>Welcome to Flo.</h1><button type="button" class="quiet" id="previousLogin" hidden>Return to previous app</button><p class="muted">Sign in with your Flo Next account to open Today.</p>
+<section id="welcomeFlo" role="status" hidden><div id="welcomeFace"></div><h1>Hey, boss.</h1></section>
+<section id="login" class="panel" hidden>
+<div id="loginFace"></div><h1>Welcome back</h1><button type="button" class="quiet" id="previousLogin" hidden>Return to previous app</button>
 <form id="loginForm" autocomplete="on">
 <label for="email">Email address</label><input id="email" type="email" autocomplete="username" required>
-<label for="password">Beta account password</label><input id="password" type="password" autocomplete="current-password" required>
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+<label id="stayLabel"><input type="checkbox" id="staySigned">Stay signed in on this device</label>
 <button id="signin" type="submit">Sign in</button>
 </form><p id="loginError" class="error" role="alert"></p>
-<p class="hint">Use the same sign-in you used for the morning update.</p>
+<p class="hint">Only stay signed in on a device you trust.</p>
 </section>
 <section id="memoryPanel" class="panel" hidden><h1>Memory</h1><p class="muted">Flo uses relevant details you’ve asked her to remember. Your studio reports stay separate.</p><div id="memoryStatus" role="status" class="muted"></div><div id="memoryRoutine" class="push-pilot" hidden><strong>Remember what I ask</strong><p class="hint">Optional: save preferences, communication style, and routine business policies you explicitly ask Flo to remember, without an approval card. This does not collect ordinary conversations, authorize other actions, or overwrite existing notes. Turn it off anytime. Existing saved notes remain until you choose to forget them.</p><div class="push-controls"><button type="button" class="quiet" id="memoryRoutineEnable" disabled>Allow routine memory</button><button type="button" class="quiet" id="memoryRoutineDisable" disabled>Turn off</button></div><p class="hint" id="memoryRoutineStatus" role="status"></p></div><div id="memoryNotes"></div><details id="memoryAdd" hidden><summary>Add a memory</summary><form id="memoryForm" hidden><p class="hint">Keep passwords, payment details and private client information out of notes.</p><label for="memoryCategory">Category</label><select id="memoryCategory"><option value="business">Business policy</option><option value="preference">Preference</option><option value="personality">Communication style</option><option value="identity">Role or identity</option><option value="experience">Experience</option></select><label for="memoryText">What should Flo remember?</label><textarea id="memoryText" maxlength="400" rows="3" required></textarea><button id="memorySave" type="submit">Save note</button></form></details><button id="memoryBack" class="quiet" type="button">Back to Settings</button></section>
 <section id="todayView" hidden>
@@ -523,7 +554,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 <button id="sendFreddy" type="button">Send request</button></div>
 <div id="exchangeRows"></div>
 </details>
-<button class="quiet" id="askSettings">Ask Flo about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.15.1</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
+<button class="quiet" id="askSettings">Ask Flo about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.15.2</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
 <section class="prefs"><h2>Connections</h2><div><details id="icloudSetup"><summary>iCloud <small id="icloudBadge">Check connection</small></summary><div class="pref-detail"><strong>Home calendar and Mail</strong>
 <p>Connect your Home calendar and iCloud Mail. You choose whether Flo can review recent inbox messages and suggest events.</p>
 <form id="icloudForm"><label for="appleAddress">Apple Account email</label><input type="email" id="appleAddress" required autocomplete="off">
@@ -1188,18 +1219,49 @@ function decisionCard(p,id){
 }
 // An installed window can outlive a Pages release. Never reload a working session automatically.
 let checkedBuildAt=0;
+// Swipe left invokes only the secondary action already available on a temporary notice.
+function swipeAway(row,button){
+ row.classList.add("swipeNotice");
+ row.swipeTarget=button;
+ if(row.dataset.swipe)return;
+ row.dataset.swipe="ready";
+ let drag=null;
+ const reset=()=>{drag=null;row.style.removeProperty("transform");row.style.removeProperty("opacity")};
+ row.addEventListener("pointerdown",event=>{
+  if(!event.isPrimary||event.button!==0||event.target.closest("button,a,input,summary")||row.swipeTarget.disabled)return;
+  drag={id:event.pointerId,x:event.clientX,y:event.clientY,target:row.swipeTarget};
+  row.setPointerCapture(event.pointerId);
+ });
+ row.addEventListener("pointermove",event=>{
+  if(!drag||drag.id!==event.pointerId)return;
+  const dx=drag.x-event.clientX,dy=Math.abs(drag.y-event.clientY);
+  if(dy>10&&dy>dx*.7||dx< -10){reset();return}
+  if(dx<6||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  row.style.transform="translateX(-"+Math.min(dx,108)+"px)";
+  row.style.opacity=String(Math.max(.45,1-dx/200));
+ });
+ row.addEventListener("pointerup",event=>{
+  if(!drag||event.pointerId!==drag.id)return;
+  const dx=drag.x-event.clientX,dy=Math.abs(drag.y-event.clientY),target=drag.target;
+  reset();
+  if(dx>=Math.min(84,row.clientWidth*.3)&&dx>dy*1.7&&target===row.swipeTarget&&row.contains(target)&&!target.disabled)target.click();
+ });
+ row.addEventListener("pointercancel",reset);
+ row.addEventListener("lostpointercapture",reset);
+}
 function offerUpdate(){
  if($("floUpgrade"))return;
  const notice=taskElement("aside",undefined,"flo-paper");
  notice.id="floUpgrade";notice.setAttribute("role","status");
- notice.append(taskElement("strong","A Flo update is ready"),taskButton("Reload",()=>{
-  if(!confirm("Reload Flo and sign in again? Finish any unsaved work first."))return;
+ notice.append(taskElement("strong","A Flo update is ready"),taskButton("Update now",()=>{
+  if(inFlight||active||outbox.length||floMedia.busy){alert("Finish the current request before updating.");return}
+  if(!confirm(deviceId?"Apply the update now? Finish unsaved work first.":"Apply the update and sign in again? Finish unsaved work first."))return;
   flushDraft();
   const url=new URL(location.href);
   url.searchParams.set("refresh",String(Date.now()));
   location.replace(url.href);
- }),taskButton("Later",()=>notice.remove(),true));
- document.body.append(notice);
+ }),taskButton("Later",()=>{checkedBuildAt=Date.now()+55*60000;notice.remove()},true));
+ document.body.append(notice);swipeAway(notice,notice.lastElementChild);
 }
 async function checkBuild(force=false){
  if(document.hidden||$("floUpgrade")||(!force&&Date.now()-checkedBuildAt<300000))return;
@@ -1213,6 +1275,7 @@ async function checkBuild(force=false){
  }catch{}
 }
 window.addEventListener("pageshow",()=>void checkBuild());
+setInterval(()=>{if(session&&!document.hidden)void checkBuild()},300000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)void checkBuild()});
 function renderProposal(p,id){
  if(!p||typeof p!=="object"||!taskUUID.test(id??"")||closedProposalIds().includes(id))return;
@@ -1419,6 +1482,7 @@ function updateSendButton(){
  if(send.disabled!==disabled)send.disabled=disabled;
 }
 function setBusy(){
+ document.querySelector('[data-flo-tab="ask"]').toggleAttribute("data-waiting",!!active||outbox.length>0);
  $("question").disabled=false;
  updateSendButton();
  const interrupted=!!active&&(missing||["review","rejected","upload_failed"].includes(active.stage));
@@ -1447,11 +1511,14 @@ function archiveActive(){
  clearActive();
 }
 function clearActive(){forget(active?.id);active=null;rendered=null;missing=false;clearTimeout(timeoutId);setBusy();saveChatState()}
-function resetView(){pendingDecision=null;$("memoryText").value="";$("memoryAdd").open=false;clearExchange();resetEarlier();floMedia.reset(false);clearTimeout(outboxTimer);outbox=[];restoringChat=true;clearPreview();selectReply(null);restoringChat=false;if($("messageActions").open)$("messageActions").close();resetMorning();memoryRoutineState=null;$("memoryRoutine").hidden=true;clearTimeout(reminderOpenTimer);reminderOpenTimer=null;pendingReminderOpen=null;notificationSeen.clear();clearReminderOpenURL();waitingReminderOpens.clear();clickInboxBusy=false;reminderView=null;resetPushPilot();assignmentView=null;$("assignmentsOpen").hidden=true;chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
+function resetView(){
+ const previous=deviceId;deviceId=null;
+ void forgetDevice(previous).catch(()=>{$("loginError").textContent="Couldn’t clear device storage. Clear Flo’s site data before sharing this device."});
+ $("welcomeFlo").hidden=true;$("staySigned").checked=false;pendingDecision=null;$("memoryText").value="";$("memoryAdd").open=false;clearExchange();resetEarlier();floMedia.reset(false);clearTimeout(outboxTimer);outbox=[];restoringChat=true;clearPreview();selectReply(null);restoringChat=false;if($("messageActions").open)$("messageActions").close();resetMorning();memoryRoutineState=null;$("memoryRoutine").hidden=true;clearTimeout(reminderOpenTimer);reminderOpenTimer=null;pendingReminderOpen=null;notificationSeen.clear();clearReminderOpenURL();waitingReminderOpens.clear();clickInboxBusy=false;reminderView=null;resetPushPilot();assignmentView=null;$("assignmentsOpen").hidden=true;chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
 async function jsonRequest(path,body,token=null){
  const headers={apikey:PUBLIC,"Content-Type":"application/json"};
  if(token)headers.Authorization="Bearer "+token;
- const r=await fetch(BASE+path,{method:"POST",headers,body:JSON.stringify(body),cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(body?.action==="icloud_connect"?45000:20000)});
+ const r=await fetch(BASE+path,{method:"POST",headers,body:JSON.stringify(body),cache:"no-store",keepalive:path.startsWith("/auth/v1/logout"),credentials:"omit",redirect:"error",signal:AbortSignal.timeout(body?.action==="icloud_connect"?45000:20000)});
  const j=await r.json().catch(()=>null);
  return {status:r.status,ok:r.ok,data:j};
 }
@@ -1459,14 +1526,115 @@ function acceptSession(data){
  if(!data?.access_token||!data?.refresh_token||!data.user?.id||data.user.is_anonymous)throw Error("invalid_session");
  return {access:data.access_token,refresh:data.refresh_token,user:{id:data.user.id,firstName:typeof data.user.user_metadata?.first_name==="string"?data.user.user_metadata.first_name.trim():""},expires:Date.now()+Math.max(0,Number(data.expires_in||3600)-60)*1000};
 }
+// A separate opt-in per installed surface. Only the renewable token is persisted.
+// Web Locks serialize rotation across tabs. Same-origin script access remains trusted.
+const vaultName="flo-device-v1:"+new URL("./",location.href).pathname;
+let deviceId=null;
+// This synchronous flag holds an opaque generation only. It fails closed on reload
+// even if iOS suspends the window before the IndexedDB deletion commits.
+function currentDevice(){try{return localStorage.getItem(vaultName)}catch{return null}}
+function revokeGeneration(id){
+ if(id&&id===currentDevice())localStorage.removeItem(vaultName);
+}
+function verifyDevice(){
+ if(deviceId&&deviceId!==currentDevice())resetView();
+}
+window.addEventListener("storage",ev=>{if(ev.key===vaultName||ev.key===null)verifyDevice()});
+window.addEventListener("pageshow",verifyDevice);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)verifyDevice()});
+function vaultTransaction(mode,op){
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open(vaultName,1);
+  request.onupgradeneeded=()=>request.result.createObjectStore("device");
+  request.onerror=request.onblocked=()=>reject(Error("device_storage"));
+  request.onsuccess=()=>{
+   const db=request.result;
+   try{
+    const tx=db.transaction("device",mode),result=op(tx.objectStore("device"));
+    tx.oncomplete=()=>resolve(result.result);
+    tx.onabort=()=>reject(Error("device_storage"));
+   }catch(err){reject(err)}finally{db.close()}
+  };
+ });
+}
+const readDevice=()=>vaultTransaction("readonly",store=>store.get("session"));
+const clearDevice=()=>vaultTransaction("readwrite",store=>store.clear());
+const lockedDevice=work=>navigator.locks.request(vaultName,work);
+async function writeDevice(s,id,key){
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const bytes=new TextEncoder().encode(JSON.stringify([s.user.id,s.refresh]));
+ const sealed=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,bytes);
+ await vaultTransaction("readwrite",store=>store.put({id,key,iv,sealed},"session"));
+}
+async function rememberDevice(s,remember){
+ deviceId=null;
+ if(!navigator.locks||!window.indexedDB||!crypto.subtle)return false;
+ return lockedDevice(async()=>{
+  revokeGeneration(currentDevice());
+  await clearDevice();
+  if(!remember)return true;
+  const key=await crypto.subtle.generateKey({name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+  const id=crypto.randomUUID();
+  await writeDevice(s,id,key);
+  try{localStorage.setItem(vaultName,id)}catch{await clearDevice();return false}
+  deviceId=id;return true;
+ });
+}
+async function forgetDevice(id){
+ if(!id)return;
+ revokeGeneration(id);
+ await lockedDevice(async()=>{if((await readDevice())?.id===id)await clearDevice()});
+}
+async function rotateDevice(expected,version){
+ return lockedDevice(async()=>{
+  const record=await readDevice();
+  if(!record||record.id!==currentDevice()||expected&&record.id!==expected||epoch!==version)return null;
+  const {id,key,iv,sealed}=record;
+  const bytes=await crypto.subtle.decrypt({name:"AES-GCM",iv},key,sealed);
+  const [uid,refresh_token]=JSON.parse(new TextDecoder().decode(bytes));
+  const r=await jsonRequest("/auth/v1/token?grant_type=refresh_token",{refresh_token});
+  if(!r.ok){
+   if([400,401,403].includes(r.status)){revokeGeneration(id);await clearDevice();return null}
+   throw Error("refresh_unavailable");
+  }
+  const next=acceptSession(r.data);
+  if(next.user.id!==uid){revokeGeneration(id);await clearDevice();return null}
+  if(epoch!==version)return null;
+  await writeDevice(next,id,key);
+  if(epoch!==version||currentDevice()!==id)return null;
+  deviceId=id;return next;
+ });
+}
+async function restoreDevice(){
+ try{
+  if(!navigator.locks||!window.indexedDB||!crypto.subtle){
+   $("stayLabel").hidden=true;return;
+  }
+  if(!currentDevice())return;
+  $("welcomeFlo").hidden=false;
+  const saved=await rotateDevice(null,epoch);
+  if(saved)await enterFlo(saved);
+ }catch{
+  $("loginError").textContent="Couldn’t restore your session. Check your connection or sign in again.";
+ }finally{
+  if(!session){$("welcomeFlo").hidden=true;$("login").hidden=false}
+ }
+}
 let authRefresh=null;
 async function mediaToken(){
+ verifyDevice();
  const e=epoch;if(!session)throw Error("signed_out");
  if(Date.now()<session.expires)return session.access;
  // Several private thumbnails and a status poll can require the same rotated token.
  if(authRefresh?.epoch===e)return authRefresh.promise;
  const refresh=session.refresh;
  const promise=(async()=>{
+  if(deviceId){
+   const next=await rotateDevice(deviceId,e);
+   if(e!==epoch)throw Error("signed_out");
+   if(!next){retainClick();resetView();$("loginError").textContent="Please sign in again.";throw Error("signed_out")}
+   session=next;return next.access;
+  }
   const refreshed=await jsonRequest("/auth/v1/token?grant_type=refresh_token",{refresh_token:refresh});
   if(e!==epoch)throw Error("signed_out");
   if(!refreshed.ok){retainClick();resetView();$("loginError").textContent="Please sign in again to recover your request.";throw Error("signed_out")}
@@ -1704,12 +1872,26 @@ async function syncRecent(display=false,backfillId=null){
  }catch{if(display&&e===epoch){historyReady=false;historyRefs=[];}return -1;}
 }
 $("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();$("signin").disabled=true;$("loginError").textContent="";
+ e.preventDefault();$("signin").disabled=true;$("signin").textContent="Signing in…";$("loginError").textContent="";
  const email=$("email").value.trim(),password=$("password").value;$("password").value="";
  try{
   const r=await jsonRequest("/auth/v1/token?grant_type=password",{email,password});
-  if(!r.ok)throw Error("login_failed");session=acceptSession(r.data);epoch++;
-  document.querySelector("main").classList.add("chat-open");$("login").hidden=true;$("chat").hidden=false;$("logout").hidden=false;$("memoryOpen").hidden=false;$("assignmentsOpen").hidden=false;$("messages").replaceChildren();history=[];historyRefs=[];historyReady=false;
+  if(!r.ok)throw Error("login_failed");const next=acceptSession(r.data);
+  const remember=$("staySigned").checked;
+  let stored=false;
+  try{stored=await rememberDevice(next,remember)}catch{}
+  await enterFlo(next);
+  if(session&&remember&&!stored)chatDeviceNote("Couldn’t stay signed in on this device. This session is temporary.");
+ }catch{$("loginError").textContent="Couldn't sign in. Check your email and password, then try again."}
+ finally{$("signin").disabled=false;$("signin").textContent="Sign in"}
+});
+function chatDeviceNote(text){
+ const box=$("notice");box.hidden=false;box.textContent=text;
+ box.append(taskButton("Close",()=>box.hidden=true,true));swipeAway(box,box.lastElementChild);
+}
+async function enterFlo(next){
+ session=next;epoch++;
+  document.querySelector("main").classList.add("chat-open");$("login").hidden=true;$("chat").hidden=true;$("welcomeFlo").hidden=false;$("logout").hidden=false;$("memoryOpen").hidden=false;$("assignmentsOpen").hidden=false;$("messages").replaceChildren();history=[];historyRefs=[];historyReady=false;
   const id=recover();active=id?{id,question:null,notFound:0,stage:"checking"}:null;missing=false;rendered=null;restoreChat();
   const version=epoch;setBusy();inFlight=true;
   const restored=await syncRecent(true);
@@ -1718,11 +1900,9 @@ $("loginForm").addEventListener("submit",async e=>{
   if(restored<0&&!active&&!outbox.length)setStatus("Conversation history couldn’t be loaded.");
   if(active?.question)bubble(active.question,true,active.id);
   for(const item of outbox){bubble(item.question,true,item.id);updateDelivery(item.id,"Waiting to send")}
-  setBusy();startPreview();if(active||outbox.length)view("ask");
+  setBusy();$("welcomeFlo").hidden=true;startPreview();
   resumeChat();openNotificationReminder();
- }catch{$("loginError").textContent="Couldn't sign in. Check your Flo Next beta email and password, then try again."}
- finally{$("signin").disabled=false}
-});
+}
 function setMemoryBusy(value){
  memoryBusy=value;
  $("memorySave").disabled=value;
@@ -1834,7 +2014,7 @@ $("memoryForm").addEventListener("submit",async event=>{
 });
 $("logout").addEventListener("click",async()=>{
  const token=session?.access;discardChatState();if(session&&["review","rejected","ready","upload_failed"].includes(active?.stage))forget(active.id);resetView();$("loginError").textContent="";
- try{if("caches" in window)await caches.delete(CLICK_CACHE);}catch{}
+ try{if("caches" in window)void caches.delete(CLICK_CACHE).catch(()=>{});}catch{}
  if(token)try{await jsonRequest("/auth/v1/logout?scope=local",{},token)}catch{}
 });
 function schedule(ms=1800){
@@ -2448,7 +2628,7 @@ async function revealUpdate(intent){
    openOffer(result.data);
   },true));
  }catch{if(current())box.replaceChildren(taskButton("Couldn’t open update · Retry",()=>revealUpdate(intent),true))}
- if(current())box.append(taskButton("Close",()=>{box.hidden=true},true));
+ if(current()){box.append(taskButton("Close",()=>{box.hidden=true},true));swipeAway(box,box.lastElementChild)}
 }
 function launchIntent(destination,at,turnId=null,item=null,itemId=null){
  if(!["ask","today"].includes(destination)||!Number.isSafeInteger(at)||at<=lastLaunchTime||
@@ -2520,6 +2700,7 @@ for(const target of document.querySelectorAll(".friend,[data-flo-tab=ask]")){
  target.prepend($("character").content.cloneNode(true));
  if(target.matches(".friend"))target.onclick=()=>{view("ask");$("question").focus()};
 }
+for(const id of ["welcomeFace","loginFace"])$(id).append($("character").content.cloneNode(true));
 let poseTimer;
 function pose(state){
  clearTimeout(poseTimer);
@@ -2568,6 +2749,7 @@ async function todayInbox(all=false){
   for(const x of r.data){
    const row=taskElement("div",undefined,"reminder-line");
    row.append(taskElement("p",(x.state==="canceled"?"Canceled · ":x.replaces?"Updated · ":"")+x.title+" · "+x.day+(x.time?" at "+x.time+" CT":"")),taskButton("Dismiss",()=>act("dismiss",[x.id]),true));
+   swipeAway(row,row.lastElementChild);
    if(all===true&&x.state!=="canceled")row.append(taskButton("Review",()=>act("discuss",[x.id]),true));
    box.append(row);
   }
@@ -2591,14 +2773,14 @@ function paintTodayReminders(data,first){
    try{localStorage.setItem(clearedKey(),JSON.stringify([...clearedToday]));}catch{}
    paintTodayReminders({reminders:lastReminderRows});
   }));
-  box.append(line);if(screen==="today")shownToday.add(r.reminderId);
+  swipeAway(line,line.lastElementChild);box.append(line);if(screen==="today")shownToday.add(r.reminderId);
  }
 }
 async function refreshTodayReminders(onResume=false){
  const e=epoch;
  try{
   const data=await readTodayReminders();if(e!==epoch||document.hidden)return;
-  if(onResume&&!openingIntent&&screen!=="today"&&data.reminders.some(r=>["sending","provider_accepted","uncertain"].includes(r.state)&&!clearedToday.has(r.reminderId)&&!shownToday.has(r.reminderId))){view("today");$("todayView").scrollTop=0;}
+  // Background arrivals update Today without interrupting the current screen.
   paintTodayReminders(data,pendingReminderOpen?.id);
  }catch{if(e===epoch&&screen==="today"&&!$("todayAlertRows").children.length)reminderNotice("Couldn’t load reminders.");}
 }
@@ -3161,4 +3343,5 @@ $("memoryOpen").addEventListener("click",()=>{
 });
 $("memoryBack").addEventListener("click",()=>{if($("memoryPanel").hidden)view("settings")});
 $("assignmentsOpen").addEventListener("click",()=>view("ask"),true);
+void restoreDevice();
 </script></body></html>
