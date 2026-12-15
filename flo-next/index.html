@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.14.5">
+<meta name="flo-release" content="2026.12.14.6">
 <meta name="theme-color" content="#171D3A">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="../app/flo-icon-brand-180.png">
@@ -451,6 +451,14 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 #exchange button{margin:6px 6px 6px 0;min-height:44px}
 #exchange a{color:inherit;text-decoration:underline}
 #exchange .exchangeText{white-space:pre-wrap}
+#studioFinance .salesCard{background:var(--navy);color:white;padding:20px;overflow-wrap:anywhere}
+#studioFinance .salesCard .hint{color:#e5e9fd}
+#studioFinance .salesCard strong{color:white;display:block;font-size:1.12rem;font-variant-numeric:tabular-nums}
+#studioFinance .salesCard .salesTotal{font:800 clamp(1.8rem,8vw,2.6rem) "Open Sans",sans-serif;margin:6px 0 0}
+.salesLine{margin:14px 0;line-height:1.5}
+.salesGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;padding:14px 0;border-block:1px solid #596181}
+.salesCard summary{cursor:pointer;padding:14px 0}
+#studioFinance .salesCard button.quiet{color:#171d3a;background:#f598ff;border:0;margin:2px 0;min-height:44px}
 #exchangeRows>details{border-top:1px solid var(--chat-edge);margin-top:12px}
 </style></head><body><main>
 <header class="flo-header"><div class="flo-masthead"><div class="flo-mark"><svg viewBox="0 0 489 860" role="img" aria-label="Flo."><path fill="#171717" fill-rule="evenodd" d="M484 477L478 473L469 475L459 485L459 492L471 494L478 491L484 484ZM272 454L280 471L293 483L311 488L326 485L344 473L359 450L382 451L404 445L431 430L462 401L467 392L466 387L460 382L455 382L433 404L412 420L387 431L368 433L364 431L364 384L357 362L349 352L343 349L332 348L326 350L315 359L308 370L303 370L295 375L279 394L270 421ZM304 392L309 410L318 425L341 443L335 454L325 464L315 469L305 468L300 465L294 458L289 445L288 428L291 413ZM334 367L340 370L345 383L345 423L332 412L324 395L326 377ZM202 122L192 122L180 131L168 149L154 179L127 261L101 367L92 370L49 373L43 380L44 387L49 391L94 388L95 391L54 567L14 765L4 832L5 849L11 855L18 855L24 850L33 829L32 822L25 817L33 765L69 586L114 389L116 386L188 378L194 372L194 366L189 360L121 367L120 364L126 341L159 286L182 240L200 196L211 153L210 132ZM191 149L189 167L181 193L167 228L146 270L145 266L163 208L177 173ZM341 4L331 5L323 11L312 26L298 54L273 125L251 208L199 430L159 624L145 712L146 732L154 738L165 732L174 711L172 703L166 699L180 614L217 435L266 225L292 183L321 127L347 58L352 20L349 10ZM332 31L328 56L318 86L287 152L287 144L305 87L319 53Z"/></svg></div><span class="flo-tagline">Flow · Logistics · Organization</span><button type="button" id="settingsButton" class="flo-build" hidden>Settings</button></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
@@ -481,9 +489,15 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 <form id="personalLinkForm"><label for="originalEmail">Original Flo email</label><input id="originalEmail" type="email" required autocomplete="off"><label for="originalPass">Original Flo password</label><input id="originalPass" type="password" required autocomplete="off"><button id="submitPersonal">Link Home calendar</button></form></details>
 <p id="linkResult" role="status"></p><div id="scheduleRows"></div><button class="quiet" id="unlinkPersonal" hidden>Disconnect Home calendar</button> <button class="quiet" id="thisWeek">This week</button> <button class="quiet" id="refreshSchedule">Refresh</button></section>
 <section id="studioView" class="work-view" hidden><h1>Studio Health</h1><p class="hint">Arketa and ClassPass may overlap. Review each source separately.</p>
-<details class="flo-paper" id="exchange">
+<div id="studioFinance" aria-live="polite"></div>
+<h2>Capacity</h2><div id="studioRows" aria-live="polite"></div>
+
+<h2>ClassPass</h2><div id="studioChannel" aria-live="polite"></div>
+<button class="quiet" id="askStudio">Discuss studio health</button> <button class="quiet" id="refreshStudio">Refresh studio health</button></section>
+<section id="payrollView" class="work-view" hidden=""><div class="flo-ask-heading"><h1>Payroll</h1></div><button class="quiet" id="askPayroll">Ask Flo about the payroll steps</button><div id="payrollAccessNote" class="flo-paper" hidden="">Payroll is available to the studio owner and development collaborator for local review.</div><div id="payrollWork" hidden=""><div id="payrollImport" class="flo-paper"><h2>1 · Import report</h2><p>Choose an Arketa payroll report to review instructor payments.</p><label for="payFile">Payroll report (.xlsx or .csv)</label><input id="payFile" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><button id="payOpenFile" type="button" disabled="">Open report</button><p id="payFileName" class="caption" role="status"></p><button type="button" id="paySample" class="flo-link" hidden="">Try a fictional sample</button><p class="caption">Your report stays on this device for this session. It is not uploaded or sent to AI.</p><p id="payImportStatus" role="status" class="caption"></p></div><div id="payMap" class="flo-paper" hidden=""><h2>Report opened, but needs setup</h2><p>Flo can read this file, but could not confidently identify the final instructor payments. No checks have been prepared.</p><p class="caption" id="payMapStatus" role="status"></p><button type="button" id="payChooseAnother" class="secondary">Choose another report</button><details id="payManualOptions" class="flo-details"><summary>Advanced import setup</summary><p>Only use this if you know which fields contain the final compensation totals.</p><label for="paySheet">Summary sheet</label><select id="paySheet"></select><label for="payHeaderRow">Header row number</label><input id="payHeaderRow" type="number" min="1" max="50" step="1" value="1"><div class="flo-quick-actions"><div><label for="payNameColumn">Instructor</label><select id="payNameColumn"></select></div><div><label for="payAmountColumn">Final pay amount</label><select id="payAmountColumn"></select></div></div><div class="flo-quick-actions"><div><label for="payStart">Period starts</label><input type="date" id="payStart"></div><div><label for="payEnd">Period ends</label><input type="date" id="payEnd"></div></div><label for="payExpected">Arketa's report total ($)</label><input id="payExpected" inputmode="decimal" placeholder="0.00" autocomplete="off"><label class="studio-toggle"><input id="payFinalConfirm" type="checkbox"><span>I selected final compensation totals, including adjustments, and excluded session detail.</span></label><button id="payReview" type="button">Review payroll</button></details></div><div id="payReviewPanel" hidden=""><div class="flo-brief"><div class="eyebrow" id="payReviewPeriod"></div><h2 class="pay-total" id="payReviewTotal"></h2><p id="payReviewCount"></p><p class="caption" id="payReconcile"></p></div><div class="flo-paper" id="payReviewRows"></div><div class="flo-paper" id="payReviewDates" hidden=""><h3>Pay period</h3><p id="payReviewRange" class="pay-period-range" hidden=""></p><div id="payReviewDateFields"><p class="caption">Confirm the dates from the report.</p><div class="pay-date-fields"><div><label for="payReviewStart">Starts</label><input type="date" id="payReviewStart"></div><div><label for="payReviewEnd">Ends</label><input type="date" id="payReviewEnd"></div></div></div></div><label class="studio-toggle"><input id="payApproveConfirm" type="checkbox"><span>I checked these amounts against the original report.</span></label><button type="button" id="payApprove" disabled="">Approve print proof</button><p class="caption">Pilot: unsigned, non-negotiable proof only. Actual check stock, tax treatment, payment history and remote printer are not verified.</p><button type="button" id="payStartOver" class="flo-link">Start over</button></div><div id="payApprovedPanel" class="flo-paper" hidden=""><h2>Ready to print</h2><p id="payApprovedText"></p><div id="payProofPreview" class="pay-proof-preview"></div><button id="payPrint" type="button">Share / print PDF</button><button id="paySavePDF" type="button" class="secondary">Save PDF</button><p class="caption">Choose Print in the iPhone share menu. If it isn't available, save the PDF to Files, open it, then tap Share → Print. Plain paper proof only; no payment is made.</p><button id="payBack" type="button" class="flo-link">Back to review</button></div><p id="payActionStatus" role="status" class="caption"></p></div></section><div id="payrollPrintProof" hidden></div>
+<section id="settingsView" hidden><div id="settingsHome"><h1>Settings</h1><section class="prefs"><h2>Assistant</h2><div id="assistantControls"></div><details class="flo-paper" id="exchange">
 <summary><strong>Freddy</strong> · Business reports</summary>
-<p class="hint">Send a studio question, then ask Freddy in Dot to check his inbox. Only approved reports are available to Ask Flo. It can read the seven most recently approved.</p>
+<p class="hint">Daily sales appear automatically in Studio Health when Freddy submits them. Other reports need approval.</p>
 <p id="exchangeStatus" role="status"></p>
 <details id="deviceSetup"><summary>Pair browser</summary>
 <p>In Dot, open <a href="https://nr6ng89j9w-collab.github.io/flow-demo/flo-next/freddy.html" rel="noreferrer" target="_blank">Freddy’s inbox</a>. Enter the code that browser shows. Pair only a browser you trust.</p>
@@ -491,19 +505,14 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 <p class="hint">This replaces any previous browser for 30 days. Access is limited to assigned requests and submitting responses.</p>
 <button id="pairFreddy" type="button">Pair browser</button></details>
 <button id="unpairFreddy" type="button" class="quiet" hidden>Revoke browser</button>
-<button id="exchangeRefresh" type="button" class="quiet">Refresh reports</button>
+<button id="salesToggle" class="quiet" hidden></button><button id="exchangeRefresh" type="button" class="quiet">Refresh reports</button>
 <div id="requestArea" hidden>
 <label>Question for Freddy<textarea rows="3" id="reportQuestion" maxlength="400" placeholder="What were last month’s introductory offer conversions?"></textarea></label>
 <p class="hint">Only this question goes to the paired browser. Ask for aggregate business information. Leave out personal details and credentials.</p>
 <button id="sendFreddy" type="button">Send request</button></div>
 <div id="exchangeRows"></div>
 </details>
-<h2>Capacity</h2><div id="studioRows" aria-live="polite"></div>
-<h2>Arketa financials</h2><div id="studioFinance" aria-live="polite"></div>
-<h2>ClassPass</h2><div id="studioChannel" aria-live="polite"></div>
-<button class="quiet" id="askStudio">Discuss studio health</button> <button class="quiet" id="refreshStudio">Refresh studio health</button></section>
-<section id="payrollView" class="work-view" hidden=""><div class="flo-ask-heading"><h1>Payroll</h1></div><button class="quiet" id="askPayroll">Ask Flo about the payroll steps</button><div id="payrollAccessNote" class="flo-paper" hidden="">Payroll is available to the studio owner and development collaborator for local review.</div><div id="payrollWork" hidden=""><div id="payrollImport" class="flo-paper"><h2>1 · Import report</h2><p>Choose an Arketa payroll report to review instructor payments.</p><label for="payFile">Payroll report (.xlsx or .csv)</label><input id="payFile" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><button id="payOpenFile" type="button" disabled="">Open report</button><p id="payFileName" class="caption" role="status"></p><button type="button" id="paySample" class="flo-link" hidden="">Try a fictional sample</button><p class="caption">Your report stays on this device for this session. It is not uploaded or sent to AI.</p><p id="payImportStatus" role="status" class="caption"></p></div><div id="payMap" class="flo-paper" hidden=""><h2>Report opened, but needs setup</h2><p>Flo can read this file, but could not confidently identify the final instructor payments. No checks have been prepared.</p><p class="caption" id="payMapStatus" role="status"></p><button type="button" id="payChooseAnother" class="secondary">Choose another report</button><details id="payManualOptions" class="flo-details"><summary>Advanced import setup</summary><p>Only use this if you know which fields contain the final compensation totals.</p><label for="paySheet">Summary sheet</label><select id="paySheet"></select><label for="payHeaderRow">Header row number</label><input id="payHeaderRow" type="number" min="1" max="50" step="1" value="1"><div class="flo-quick-actions"><div><label for="payNameColumn">Instructor</label><select id="payNameColumn"></select></div><div><label for="payAmountColumn">Final pay amount</label><select id="payAmountColumn"></select></div></div><div class="flo-quick-actions"><div><label for="payStart">Period starts</label><input type="date" id="payStart"></div><div><label for="payEnd">Period ends</label><input type="date" id="payEnd"></div></div><label for="payExpected">Arketa's report total ($)</label><input id="payExpected" inputmode="decimal" placeholder="0.00" autocomplete="off"><label class="studio-toggle"><input id="payFinalConfirm" type="checkbox"><span>I selected final compensation totals, including adjustments, and excluded session detail.</span></label><button id="payReview" type="button">Review payroll</button></details></div><div id="payReviewPanel" hidden=""><div class="flo-brief"><div class="eyebrow" id="payReviewPeriod"></div><h2 class="pay-total" id="payReviewTotal"></h2><p id="payReviewCount"></p><p class="caption" id="payReconcile"></p></div><div class="flo-paper" id="payReviewRows"></div><div class="flo-paper" id="payReviewDates" hidden=""><h3>Pay period</h3><p id="payReviewRange" class="pay-period-range" hidden=""></p><div id="payReviewDateFields"><p class="caption">Confirm the dates from the report.</p><div class="pay-date-fields"><div><label for="payReviewStart">Starts</label><input type="date" id="payReviewStart"></div><div><label for="payReviewEnd">Ends</label><input type="date" id="payReviewEnd"></div></div></div></div><label class="studio-toggle"><input id="payApproveConfirm" type="checkbox"><span>I checked these amounts against the original report.</span></label><button type="button" id="payApprove" disabled="">Approve print proof</button><p class="caption">Pilot: unsigned, non-negotiable proof only. Actual check stock, tax treatment, payment history and remote printer are not verified.</p><button type="button" id="payStartOver" class="flo-link">Start over</button></div><div id="payApprovedPanel" class="flo-paper" hidden=""><h2>Ready to print</h2><p id="payApprovedText"></p><div id="payProofPreview" class="pay-proof-preview"></div><button id="payPrint" type="button">Share / print PDF</button><button id="paySavePDF" type="button" class="secondary">Save PDF</button><p class="caption">Choose Print in the iPhone share menu. If it isn't available, save the PDF to Files, open it, then tap Share → Print. Plain paper proof only; no payment is made.</p><button id="payBack" type="button" class="flo-link">Back to review</button></div><p id="payActionStatus" role="status" class="caption"></p></div></section><div id="payrollPrintProof" hidden></div>
-<section id="settingsView" hidden><div id="settingsHome"><h1>Settings</h1><section class="prefs"><h2>Assistant</h2><div id="assistantControls"></div><button class="quiet" id="openExchange">Freddy · Business reports</button><button class="quiet" id="askSettings">Ask Flo about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.14.5</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
+<button class="quiet" id="askSettings">Ask Flo about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.14.6</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
 <section class="prefs"><h2>Connections</h2><div><details id="icloudSetup"><summary>iCloud <small id="icloudBadge">Check connection</small></summary><div class="pref-detail"><strong>Home calendar and Mail</strong>
 <p>Connect your Home calendar and iCloud Mail. You choose whether Flo can review recent inbox messages and suggest events.</p>
 <form id="icloudForm"><label for="appleAddress">Apple Account email</label><input type="email" id="appleAddress" required autocomplete="off">
@@ -1391,8 +1400,8 @@ async function mediaToken(){
 }
 async function api(body,endpoint="flo-next-user"){
  const e=epoch,access=await mediaToken();
- if(!["exchange","inbox-today","earlier-messages","reaction-set","reaction-get","morning-rpc","flo-next-user","flo-next-assignments","flo-next-push","flo-next-reminders","flo-next-workspace"].includes(endpoint))throw Error("invalid_endpoint");
- const r=await jsonRequest(endpoint==="exchange"?"/rest/v1/rpc/flo_next_exchange":endpoint==="inbox-today"?"/rest/v1/rpc/flo_next_inbox_today":endpoint==="earlier-messages"?"/rest/v1/rpc/flo_next_earlier_messages":endpoint==="reaction-set"?"/rest/v1/rpc/flo_next_set_chat_reaction":endpoint==="reaction-get"?"/rest/v1/rpc/flo_next_get_chat_reactions":endpoint==="morning-rpc"?"/rest/v1/rpc/flo_next_morning_brief":"/functions/v1/"+endpoint,body,access);
+ if(!["sales","exchange","inbox-today","earlier-messages","reaction-set","reaction-get","morning-rpc","flo-next-user","flo-next-assignments","flo-next-push","flo-next-reminders","flo-next-workspace"].includes(endpoint))throw Error("invalid_endpoint");
+ const r=await jsonRequest(endpoint==="sales"?"/rest/v1/rpc/flo_next_sales":endpoint==="exchange"?"/rest/v1/rpc/flo_next_exchange":endpoint==="inbox-today"?"/rest/v1/rpc/flo_next_inbox_today":endpoint==="earlier-messages"?"/rest/v1/rpc/flo_next_earlier_messages":endpoint==="reaction-set"?"/rest/v1/rpc/flo_next_set_chat_reaction":endpoint==="reaction-get"?"/rest/v1/rpc/flo_next_get_chat_reactions":endpoint==="morning-rpc"?"/rest/v1/rpc/flo_next_morning_brief":"/functions/v1/"+endpoint,body,access);
  if(e!==epoch)throw Error("signed_out");
  if(r.status===401){retainClick();resetView();$("loginError").textContent="Your session expired. Please sign in again.";throw Error("signed_out")}
  return r;
@@ -1401,7 +1410,7 @@ async function api(body,endpoint="flo-next-user"){
 // by opaque turn IDs. No private chat contents or session tokens in local storage.
 let exchangeBusy=false,exchangeSequence=0;
 function clearExchange(){
- exchangeSequence++;exchangeBusy=false;
+ exchangeSequence++;exchangeBusy=false;salesRead++;salesBusy=false;clearTimeout(salesTimer);$("salesToggle").hidden=true;
  $("exchangeRows").replaceChildren();$("exchangeStatus").textContent="";
  $("reportQuestion").value=$("exchangeCode").value="";
  $("requestArea").hidden=$("unpairFreddy").hidden=true;
@@ -1421,6 +1430,8 @@ async function exchange(action="list",body={}){
   if(!current())return;
   if(!r.ok||!Array.isArray(r.data?.items))throw Error();
   const {expires,seen,items}=r.data;
+  $("salesToggle").hidden=true;
+  if(expires)getSales("list").then(x=>{if(current()&&x.ok)salesControls(x.data)}).catch(()=>{});
   if(action==="pair")$("exchangeCode").value="";
   if(action==="request"&&$("reportQuestion").value.trim()===body.question)$("reportQuestion").value="";
   $("deviceSetup").open=!expires;
@@ -1460,7 +1471,7 @@ $("sendFreddy").onclick=()=>{
  if(!question){$("reportQuestion").focus();return}
  void exchange("request",{id:crypto.randomUUID(),question});
 };
-$("openExchange").onclick=()=>{view("studio");$("exchange").open=true;$("exchange").scrollIntoView({block:"start"})};
+
 let morningPending=null,morningRequest=0,morningTimer=null,morningBusy=false;
 function resetMorning(){
  clearTimeout(morningTimer);morningRequest++;morningPending=null;morningBusy=false;
@@ -2514,6 +2525,7 @@ function view(name){
  if(name==="settings"&&screen!=="settings"&&screen!=="memory"&&screen!=="permissions")settingsOrigin=screen;
  if(name==="ask"&&screen!=="ask")askOrigin=screen;
  if(screen==="today")todayOffset=$("todayView").scrollTop;
+ if(name!=="studio"){clearTimeout(salesTimer);salesRead++;salesBusy=false;}
  screen=name;
  $("todayView").hidden=name!=="today";for(const tab of ["schedule","studio","payroll"])$(tab+"View").hidden=name!==tab;
  $("chat").hidden=name!=="ask";$("settingsView").hidden=!["settings","permissions"].includes(name);$("settingsHome").hidden=name!=="settings";$("permissionsPage").hidden=name!=="permissions";$("memoryPanel").hidden=true;
@@ -2780,10 +2792,86 @@ async function studioReport(action,id,seq){
   orgText(box,"p",r.data.checkedAt?"Checked "+new Date(r.data.checkedAt).toLocaleString():"Refresh time unknown","hint");
  }catch{if(e===epoch&&seq===workspaceRequest)box.textContent=action==="financials"?"Arketa financial report unavailable.":"ClassPass report unavailable.";}
 }
+let salesRead=0,salesTimer=null,salesBusy=false;
+const getSales=action=>api({p_action:action},"sales");
+function salesControls(data){
+ const btn=$("salesToggle");
+ btn.hidden=!data.paired;btn.dataset.enabled=String(data.enabled);
+ btn.textContent=data.enabled?"Pause daily sales":"Enable daily sales";
+}
+$("salesToggle").onclick=async()=>{
+ const b=$("salesToggle"),e=epoch;b.disabled=true;
+ try{
+  const result=await getSales(b.dataset.enabled==="true"?"off":"on");
+  if(e!==epoch)return;
+  if(!result.ok)throw Error();
+  salesControls(result.data);
+  $("exchangeStatus").textContent=result.data.enabled?"Daily sales on.":"Daily sales paused.";
+ }catch{if(e===epoch)$("exchangeStatus").textContent="Couldn’t confirm. Refresh to check."}
+ finally{if(e===epoch)b.disabled=false}
+};
+function renderSales(data){
+ const box=$("studioFinance"),r=data.report;
+ const [gross,refunds,net,oldGross,oldRefunds,oldNet]=r.cents;
+ const money=n=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n/100);
+ const range=(start,end)=>weekDate(start,{month:"short",day:"numeric"})+"–"+Number(end.slice(-2))+", "+end.slice(0,4);
+ const period=range(r.start,r.end),prior=range(r.priorStart,r.priorEnd);
+ const change=(value,prev)=>{
+  const delta=value-prev;
+  if(!delta)return "unchanged";
+  return (delta>0?"up ":"down ")+money(Math.abs(delta))+(prev>0?" ("+(Math.abs(delta)*100/prev).toFixed(1)+"%)":"");
+ };
+ const sameLength=r.end.slice(-2)===r.priorEnd.slice(-2);
+ const gap=(Date.parse(data.today)-Date.parse(r.end))/86400000;
+ const source="Arketa · "+period+(r.provisional?" · Partial day":gap>1?" · Last available":"");
+ const summary="Net after refunds was "+money(net)+", "+change(net,oldNet)+" from "+prior+".";
+ const context=source+". "+summary+" Gross "+money(gross)+" vs "+money(oldGross)+". Refunds "+money(refunds)+" vs "+money(oldRefunds)+". "+(sameLength?"":"The periods differ in length. ")+"Sales by Payment Type, creation date. No ClassPass payouts.";
+ const card=taskElement("div",undefined,"flo-paper salesCard");
+ card.append(taskElement("div",source,"hint"),taskElement("strong",money(net),"salesTotal"),taskElement("div","Net after refunds","hint"));
+ const line="You’re "+change(net,oldNet)+" compared with "+prior+".";
+ card.append(taskElement("p",line+(sameLength?"":" The prior month was shorter."),"salesLine"));
+ const grid=taskElement("div",undefined,"salesGrid");
+ for(const [label,value] of [["Gross sales",gross],["Refunds",refunds]]){
+  const item=taskElement("div");item.append(taskElement("span",label,"hint"),taskElement("strong",money(value)));grid.append(item);
+ }
+ card.append(grid);
+ const details=taskElement("details");
+ details.append(taskElement("summary","Compare periods"),taskElement("p",prior+" · Gross "+money(oldGross)+" · Refunds "+money(oldRefunds)+" · Net after refunds "+money(oldNet)),taskElement("p","Gross sales were "+change(gross,oldGross)+". Refunds were "+change(refunds,oldRefunds)+"."),
+ taskElement("p","Freddy · Arketa Sales by Payment Type · Creation date, Central time. Excludes ClassPass payouts. Received "+new Date(r.received).toLocaleString()+".","hint"));
+ if(r.provisional)details.append(taskElement("p","The final day was still in progress when Freddy checked."));
+ card.append(details,taskButton("Ask Flo about sales",()=>discuss(context),true));
+ if(gap>1||!data.paired)card.append(taskElement("p",!data.paired?"Reconnect Freddy in Settings for new reports.":data.enabled?"Waiting for the next report.":"Daily sales paused.","hint"));
+ box.replaceChildren(card);
+}
+async function refreshSales(){
+ if(screen!=="studio"||!session||document.hidden||salesBusy)return;
+ const e=epoch,n=++salesRead,box=$("studioFinance");
+ salesBusy=true;clearTimeout(salesTimer);
+ try{
+  const res=await getSales("list");
+  if(n!==salesRead||e!==epoch||screen!=="studio")return;
+  if(!res.ok||!res.data)throw Error();
+  if(res.data.report)renderSales(res.data);
+  else if(res.data.enabled)box.textContent="Waiting for the first sales report.";
+  else if(!box.querySelector(".health-metrics"))await studioReport("financials","studioFinance",workspaceRequest);
+ }catch{
+  if(n===salesRead&&e===epoch){
+   if(!box.querySelector(".salesCard"))box.textContent="Sales unavailable. Refresh to try again.";
+   else if(!box.querySelector(".salesError"))box.append(taskElement("p","Couldn’t refresh. Showing the last report.","hint salesError"));
+  }
+ }finally{
+  if(n===salesRead){
+   salesBusy=false;
+   if(e===epoch&&screen==="studio"&&!document.hidden)salesTimer=setTimeout(refreshSales,60000);
+  }
+ }
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)void refreshSales()});
+window.addEventListener("pageshow",()=>void refreshSales());
 async function loadStudio(){
  const seq=++workspaceRequest,e=epoch,box=$("studioRows");
  box.textContent="Checking bookings…";
- void studioReport("financials","studioFinance",seq);void studioReport("classpass","studioChannel",seq);
+ void refreshSales();void studioReport("classpass","studioChannel",seq);
  try{
   const r=await api({action:"schedule"},"flo-next-workspace");
   if(e!==epoch||seq!==workspaceRequest)return;

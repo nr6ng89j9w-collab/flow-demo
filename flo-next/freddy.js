@@ -28,13 +28,31 @@
   };
   article.append(form);article.dataset.id=row.id;return article;
  }
+ function salesCard(period){
+  const article=node("article",""),form=node("form","");
+  article.dataset.id="sales-"+period.end;
+  article.append(node("h2","Daily Arketa sales"),node("p","Use Sales by Payment Type, Creation Date, Central time. Enter exact USD amounts without dollar signs or commas. Only submit when both periods are available. Enter refunds as positive amounts. This updates Studio Health directly."));
+  for(const [prefix,start,end] of [["",period.start,period.end],["prior",period.priorStart,period.priorEnd]]){
+   form.append(node("h3",start+" to "+end));
+   for(const [name,label] of [["gross","Gross Amount"],["refunds","Refunds"],["net","Net After Refunds"]]){
+    const l=node("label",label),input=node("input","");
+    input.type="number";input.step="0.01";input.required=true;
+    if(name!=="net")input.min="0";
+    input.name=prefix?prefix+name[0].toUpperCase()+name.slice(1):name;
+    l.append(input);form.append(l);
+   }
+  }
+  form.append(node("button","Update Studio Health"));
+  form.onsubmit=event=>{event.preventDefault();refresh({...Object.fromEntries(new FormData(form)),through:period.end,currency:"USD"},"sales")};
+  article.append(form);return article;
+ }
  let busy=false;
- async function refresh(body){
+ async function refresh(body,action=body?"submit":"list"){
   if(busy)return;
   busy=true;document.querySelectorAll("button").forEach(b=>b.disabled=true);
   state.textContent=body?"Submitting…":"Checking requests…";
   try{
-   const res=await fetch("https://imtxvyqiahgrnfjdnbma.supabase.co/rest/v1/rpc/flo_next_freddy",{method:"POST",headers:{apikey:"sb_publishable_awP_kZNQyF04BXqGgpJYLQ_gk-vBFCo","Content-Type":"application/json"},credentials:"omit",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(15000),body:JSON.stringify({p_key:key,p_action:body?"submit":"list",p_body:body||{}})});
+   const res=await fetch("https://imtxvyqiahgrnfjdnbma.supabase.co/rest/v1/rpc/flo_next_freddy",{method:"POST",headers:{apikey:"sb_publishable_awP_kZNQyF04BXqGgpJYLQ_gk-vBFCo","Content-Type":"application/json"},credentials:"omit",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(15000),body:JSON.stringify({p_key:key,p_action:action,p_body:body||{}})});
    const data=await res.json();
    if(data?.message==="unpaired"){
     $("items").replaceChildren();$("pair").hidden=false;state.textContent="This browser isn’t paired.";return
@@ -42,10 +60,16 @@
    if(!res.ok||!Array.isArray(data?.items))throw Error();
    $("pair").hidden=true;
    const previous=new Map([...$("items").children].map(el=>[el.dataset.id,el]));
-   $("items").replaceChildren(...data.items.map(row=>previous.get(row.id)||card(row)));
-   state.textContent=(body?"Submitted for owner review. ":"Connected. ")+(data.items.length?data.items.length+" pending.":"No open requests.");
+   const cards=data.items.map(row=>previous.get(row.id)||card(row));
+   if(data.sales)cards.unshift(previous.get("sales-"+data.sales.end)||salesCard(data.sales));
+   $("items").replaceChildren(...cards);
+   state.textContent=(action==="sales"?"Studio Health updated. ":body?"Submitted for owner review. ":"Connected. ")+(cards.length?cards.length+" pending.":"No open requests.");
   }catch{state.textContent=body?"Submission unconfirmed. Check dates and refresh before retrying.":"Couldn’t reach Flo. Try again."}
   finally{busy=false;document.querySelectorAll("button").forEach(b=>b.disabled=false)}
  }
- $("refresh").onclick=()=>refresh();await refresh();
+ $("refresh").onclick=()=>refresh();
+ const check=()=>{if(!document.hidden&&!$("items").querySelector("form"))refresh()};
+ document.addEventListener("visibilitychange",check);
+ setInterval(check,300000);
+ await refresh();
 })();
