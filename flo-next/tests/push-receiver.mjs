@@ -11,6 +11,7 @@ async function testPush(source,URLImpl){
  const id="12345678-1234-4234-8234-123456789abc";
  await fire("push",{data:{json:()=>({type:"reminder",id,body:"Private text",url:"https://example.com"})}});
  check(notifications[0].options.tag==="flo-next-reminder-"+id,"Stable tag per reminder");
+ check(notifications[0].title==="Cora"&&notifications[0].options.body==="A reminder from Cora is ready.","Cora branding is shown without changing the notification tag");
  check(!JSON.stringify(notifications[0]).includes("Private text")&&!JSON.stringify(notifications[0]).includes("example.com"),"Private text and arbitrary routes never displayed");
  await fire("push",{data:{json:()=>{throw Error("bad payload")}}});
  check(notifications.length===2&&notifications[1].options.body.length>0,"Malformed push still displays a generic notice");

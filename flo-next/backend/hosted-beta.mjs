@@ -1,4 +1,4 @@
-// Server-only HTTP boundary for the first hosted Flo Next studio beta.
+// Server-only HTTP boundary for the first hosted Cora studio beta.
 // Use the same studio service for web submissions and the private recovery worker.
 // No production deployment; no public credential, permissions or account selection.
 const PRODUCTION_REF="smogvhihlxcdnmhbttqx";
@@ -18,7 +18,7 @@ const statusFor=e=>{
  if(code==="retention_limit")return [409,"You’ve reached the beta limit of 96 requests in 24 hours. Try again as older requests expire."];
  if(code==="active_limit")return [409,"Two requests are still running. Try again when one finishes."];
  if(code==="turn_conflict")return [409,"That request ID was already used. Send your question again."];
- return [503,"Flo is temporarily unavailable. Your existing app is unaffected."];
+ return [503,"Cora is temporarily unavailable. Your existing app is unaffected."];
 };
 const exact=(x,keys)=>x&&typeof x==="object"&&!Array.isArray(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 function json(value,status=200,headers={}){
@@ -66,7 +66,7 @@ export function makeBetaHandlers({service,clientOrigin,workerKey,waitUntil,kick=
   if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
   if(req.method!=="POST")return json({error:"Use POST."},405,cors);
   const token=bearer(req);
-  if(!token)return json({error:"Sign in to Flo Next first."},401,cors);
+  if(!token)return json({error:"Sign in to Cora first."},401,cors);
   try{
    const body=await boundedJson(req);
    if(body?.action==="memory_permission"){

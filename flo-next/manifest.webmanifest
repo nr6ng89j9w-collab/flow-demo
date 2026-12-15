@@ -1,23 +1,23 @@
 {
   "id": "/flow-demo/flo-next/",
-  "name": "Flo Next",
-  "short_name": "Flo Next",
+  "name": "Cora",
+  "short_name": "Cora",
   "start_url": "/flow-demo/flo-next/?home=2",
   "scope": "/flow-demo/flo-next/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#171D3A",
+  "theme_color": "#072422",
   "icons": [
     {
-      "src": "../app/flo-icon-brand-180.png",
-      "sizes": "180x180",
+      "src": "./brand/cora-192.png",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "../app/flo-icon-brand.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./brand/cora-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
     }
   ]

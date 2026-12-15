@@ -100,7 +100,7 @@
    if(data.sales)cards.unshift(previous.get("sales-"+data.sales.end)||salesCard(data.sales));
    $("items").replaceChildren(...cards);
    state.textContent=(action==="members"?"Weekly counts updated. ":action==="months"?"Monthly totals imported. ":action==="sales"?"Studio Health updated. ":body?"Submitted for owner review. ":"Connected. ")+(cards.length?cards.length+" pending.":"No open requests.");
-  }catch{state.textContent=body?"Submission unconfirmed. Check dates and refresh before retrying.":"Couldn’t reach Flo. Try again."}
+  }catch{state.textContent=body?"Submission unconfirmed. Check dates and refresh before retrying.":"Couldn’t reach Cora. Try again."}
   finally{busy=false;document.querySelectorAll("button").forEach(b=>b.disabled=false)}
  }
  $("refresh").onclick=()=>refresh();
