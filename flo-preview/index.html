@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.15.2">
+<meta name="flo-release" content="2026.12.15.3">
 <meta name="theme-color" content="#171D3A">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="../app/flo-icon-brand-180.png">
@@ -530,6 +530,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 <p id="linkResult" role="status"></p><div id="scheduleRows"></div><button class="quiet" id="unlinkPersonal" hidden>Disconnect Home calendar</button> <button class="quiet" id="thisWeek">This week</button> <button class="quiet" id="refreshSchedule">Refresh</button></section>
 <section id="studioView" class="work-view" hidden><h1>Studio Health</h1><p class="hint">Arketa and ClassPass may overlap. Review each source separately.</p>
 <div id="studioFinance" aria-live="polite"></div>
+<details class="flo-paper" id="salesHistory" hidden></details>
 <details class="flo-paper" id="tracker" hidden><summary>Track a change</summary><div id="decisionBody"></div><p id="decisionStatus" class="hint" role="status"></p></details>
 <div id="marketWatch" class="flo-paper" hidden></div>
 <h2>Capacity</h2><div id="studioRows" aria-live="polite"></div>
@@ -554,7 +555,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 <button id="sendFreddy" type="button">Send request</button></div>
 <div id="exchangeRows"></div>
 </details>
-<button class="quiet" id="askSettings">Ask Flo about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.15.2</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
+<button class="quiet" id="askSettings">Ask Flo about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><small class="caption" aria-label="Installed build">Flo · Build 2026.12.15.3</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
 <section class="prefs"><h2>Connections</h2><div><details id="icloudSetup"><summary>iCloud <small id="icloudBadge">Check connection</small></summary><div class="pref-detail"><strong>Home calendar and Mail</strong>
 <p>Connect your Home calendar and iCloud Mail. You choose whether Flo can review recent inbox messages and suggest events.</p>
 <form id="icloudForm"><label for="appleAddress">Apple Account email</label><input type="email" id="appleAddress" required autocomplete="off">
@@ -3120,6 +3121,28 @@ function renderSales(data){
  if(gap>1||!data.paired)card.append(taskElement("p",!data.paired?"Reconnect Freddy in Settings for new reports.":data.enabled?"Waiting for the next report.":"Daily sales paused.","hint"));
  box.replaceChildren(card);
 }
+function renderMonths({months=[],backfill=false}){
+ const box=$("salesHistory");
+ box.replaceChildren();box.hidden=!months.length&&!backfill;
+ if(box.hidden)return;
+ const money=c=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(c/100);
+ const date=m=>weekDate(m,{month:"short",year:"numeric"});
+ const summary=months.length?months.length+" of 24 months":"Requested from Freddy";
+ box.append(taskElement("summary","Sales history · "+summary),taskElement("p","Arketa net sales after refunds by creation date. Excludes ClassPass. Missing months are left out.","hint"));
+ if(!months.length)return;
+ const latest=months.at(-1),net=latest.cents[2],prior=months.find(x=>x.month===String(Number(latest.month.slice(0,4))-1)+latest.month.slice(4));
+ const headline=date(latest.month)+" · "+money(net)+(prior?" vs "+money(prior.cents[2])+" in "+date(prior.month):"");
+ box.append(taskElement("strong",headline));
+ if(months.length===24){
+  const total=rows=>rows.reduce((sum,r)=>sum+r.cents[2],0);
+  const recent=total(months.slice(12)),older=total(months.slice(0,12));
+  box.append(taskElement("p","Last 12 full months · "+money(recent)+" vs "+money(older)+" the previous year."));
+ }
+ const more=taskElement("details");
+ more.append(taskElement("summary","Monthly totals"));
+ for(const r of [...months].reverse())more.append(taskElement("p",date(r.month)+" · "+money(r.cents[2])+" net", "monthlyNet"),taskElement("div","Gross "+money(r.cents[0])+" · Refunds "+money(r.cents[1]),"hint"));
+ box.append(more,taskButton("Discuss sales history",()=>discuss("Arketa completed months · "+headline+". "+summary+" available. Net sales after refunds, excluding ClassPass."),true));
+}
 async function refreshSales(){
  if(screen!=="studio"||!session||document.hidden||salesBusy)return;
  const e=epoch,n=++salesRead,box=$("studioFinance");
@@ -3128,6 +3151,7 @@ async function refreshSales(){
   const res=await getSales("list");
   if(n!==salesRead||e!==epoch||screen!=="studio")return;
   if(!res.ok||!res.data)throw Error();
+  renderMonths(res.data);
   if(res.data.report)renderSales(res.data);
   else if(res.data.enabled)box.textContent="Waiting for the first sales report.";
   else if(!box.querySelector(".health-metrics"))await studioReport("financials","studioFinance",workspaceRequest);
@@ -3307,7 +3331,7 @@ function clearPreview(){
  for(const id of ["todayView","scheduleView","studioView","payrollView","settingsView","floNav","settingsButton","backToday"])$(id).hidden=true;
  icloudAttempt++;$("icloudForm").reset();$("icloudSetup").open=false;$("icloudConnect").disabled=false;icloudStatus(false,"");
  $("personalLinkForm").reset();$("personalLink").hidden=true;$("personalLink").open=false;$("unlinkPersonal").hidden=true;$("linkResult").textContent="";
- weekRequest++;weekOffset=0;displayedWeek="";workspaceRequest++;resetPayroll();for(const id of ["studioRows","decisionBody","decisionStatus","marketWatch","studioFinance","studioChannel","scheduleRows"])$(id).replaceChildren();
+ $("salesHistory").open=false;$("salesHistory").hidden=true;weekRequest++;weekOffset=0;displayedWeek="";workspaceRequest++;resetPayroll();for(const id of ["studioRows","salesHistory","decisionBody","decisionStatus","marketWatch","studioFinance","studioChannel","scheduleRows"])$(id).replaceChildren();
  $("notice").hidden=true;$("notice").replaceChildren();$("stopDaily").hidden=true;$("morningSchedule").hidden=false;
  agendaRequest++;selectedDay="";pose("ready");for(const id of ["digest","otherTasks","nextEvent","days","laterWeek"])$(id).replaceChildren();preparedBrief=null;$("briefBody").replaceChildren();$("todayTasks").replaceChildren();screen="";todayOffset=0;
 }

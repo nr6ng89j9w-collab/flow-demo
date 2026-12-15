@@ -46,6 +46,27 @@
   form.onsubmit=event=>{event.preventDefault();refresh({...Object.fromEntries(new FormData(form)),through:period.end,currency:"USD"},"sales")};
   article.append(form);return article;
  }
+ function monthlyCard(missing){
+  const article=node("article",""),form=node("form",""),field=node("textarea","");
+  article.dataset.id="months-"+missing.join("-");
+  article.append(node("h2","One-time Arketa sales history"),node("p","After the daily update, use Sales by Payment Type, Creation Date, Central time. Full calendar months only. Enter USD totals directly from Arketa. Skip unavailable months and exclude ClassPass payouts. No names, transactions, exports or commentary."),node("small","Still needed · "+missing.join(", ")));
+  const label=node("label","One line per month · YYYY-MM, Gross Amount, Refunds (positive), Net After Refunds");
+  field.name="months";field.required=true;field.rows=6;field.maxLength=2000;
+  label.append(field);form.append(label,node("p","Use plain numbers without currency signs or thousands separators. You may submit in batches."),node("button","Import completed months"));
+  form.onsubmit=event=>{
+   event.preventDefault();
+   const seen=new Set(),rows=[];
+   for(const line of field.value.trim().split(/\r?\n/)){
+    const parts=line.trim().split(/[,\t]/).map(s=>s.trim()),[month,gross,refunds,net]=parts;
+    if(parts.length!==4||!missing.includes(month)||seen.has(month)||parts.slice(1).some(n=>!/^-?\d{1,9}(\.\d{1,2})?$/.test(n))||Number(gross)<0||Number(refunds)<0||Number(net)>Number(gross)){
+     state.textContent="Check month and amounts on line "+(rows.length+1)+". Nothing submitted.";return
+    }
+    seen.add(month);rows.push({month,gross,refunds,net});
+   }
+   refresh({currency:"USD",rows},"months");
+  };
+  article.append(form);return article;
+ }
  let busy=false;
  async function refresh(body,action=body?"submit":"list"){
   if(busy)return;
@@ -61,9 +82,10 @@
    $("pair").hidden=true;
    const previous=new Map([...$("items").children].map(el=>[el.dataset.id,el]));
    const cards=data.items.map(row=>previous.get(row.id)||card(row));
+   if(data.missingMonths?.length)cards.unshift(previous.get("months-"+data.missingMonths.join("-"))||monthlyCard(data.missingMonths));
    if(data.sales)cards.unshift(previous.get("sales-"+data.sales.end)||salesCard(data.sales));
    $("items").replaceChildren(...cards);
-   state.textContent=(action==="sales"?"Studio Health updated. ":body?"Submitted for owner review. ":"Connected. ")+(cards.length?cards.length+" pending.":"No open requests.");
+   state.textContent=(action==="months"?"Monthly totals imported. ":action==="sales"?"Studio Health updated. ":body?"Submitted for owner review. ":"Connected. ")+(cards.length?cards.length+" pending.":"No open requests.");
   }catch{state.textContent=body?"Submission unconfirmed. Check dates and refresh before retrying.":"Couldn’t reach Flo. Try again."}
   finally{busy=false;document.querySelectorAll("button").forEach(b=>b.disabled=false)}
  }
