@@ -92,7 +92,15 @@ main #scheduleRows:empty{display:none}
 #payrollView :is(h2,h3),#payrollWork :is(label,summary,small,p,strong,td,th){color:var(--pine)}
 #payrollWork table{background:var(--paper);color:var(--pine);font-size:1rem}
 #chat .chat-bar{background:var(--pine);border:0}
-#chat .chat-bar .friend,#chatWelcome .friend{max-width:40px;margin-inline:auto}
+/* Keep the 44px control row. Only the portrait extends over the thread. */
+#chat .chat-bar .friend{
+ --size:60px;--drop:3px;
+ flex:none;width:var(--size);height:var(--size);max-width:none;padding:0;z-index:1;
+ margin:var(--drop) 0 calc(44px - var(--size) - var(--drop));
+}
+main.keyboard-up #chat .chat-bar .friend{--size:50px;--drop:6px}
+@media(max-height:480px){#chat .chat-bar .friend{--size:50px;--drop:6px}}
+#chat #chatWelcome .friend{max-width:44px;margin-inline:auto}
 #chat .chat-contact span{display:none}
 #chat .chat-bar h1{font-size:1.65rem}
 #chat #messages .bubble{border-radius:19px;padding:12px 15px;background:var(--blush);color:var(--pine);font-size:1rem}
@@ -112,7 +120,6 @@ main #scheduleRows:empty{display:none}
 #todayTasks .priorityRow summary::before,#todayView .todayCard .agenda-row summary::before{display:inline-block;background:none;flex:0 0 auto;height:auto;margin:0}
 #todayView .todayCard .agenda-row summary{flex-wrap:nowrap}
 #todayView .agenda-row time{border:none;padding:0;flex-shrink:0}
-#chat .chat-bar .friend{margin:0}
 #chat #compose #question::placeholder{color:#46615d;opacity:1}
 #chat #compose #send:disabled{background:var(--blush);color:var(--pine);opacity:1}
 #settingsView .prefs>h2{font:700 .8rem/1.4 Inter,sans-serif;color:var(--pine);margin:0}
@@ -147,9 +154,7 @@ main #scheduleRows:empty{display:none}
 #todayView #notice .dismissNotice,#floUpgrade button.quiet{color:var(--pine)}
 #todayView .todayCard .entry button,#todayView #coming .entry button{background:var(--pine);color:white}
 main .entry button:not(.quiet){background:var(--pine);color:white}
-#chat .chat-bar .friend{width:44px;max-width:44px;padding:3px}
 #chat .chat-bar h1{white-space:nowrap}
-#chat #chatWelcome .friend{max-width:44px}
 @media(max-width:360px){#todayView .todayCard .agenda-row summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px}#todayView .todayCard .agenda-row summary:before{display:none}#nextEvent summary span{grid-column:1}#nextEvent summary:after{grid-column:2;grid-row:1/3}}
 #chat #quotedBar,#chat #quotedBar .quiet,#chat #messages #earlierMessages,#chat #latestMessage,#chat .starter-choices button,#chat .draft-card :is(strong,label,button,p),#chat #messages .draft-card textarea{color:var(--pine)}
 #chat #quotedBar{background:var(--blush);padding:6px 10px}
