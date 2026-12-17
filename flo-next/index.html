@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.16.10">
+<meta name="flo-release" content="2026.12.17.1">
 <meta name="theme-color" content="#072422">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./brand/cora-180.png">
@@ -719,7 +719,7 @@ main.privateBeta #floNav button{width:33.33%}
 <g class="coraEyes" fill="white" stroke="none"><circle cx="34" cy="38" r="4.6"/><circle cx="65" cy="38" r="4.6"/></g>
 <path class="mouth" d="M14 50a36 36 0 0 0 72 0" fill="none"/><circle class="oh" cx="50" cy="67" r="8" fill="none"/></svg></template>
 <script src="./chat-media.js?v=cora1"></script>
-<script src="../flo-next/cora-emotes.js?v=3"></script>
+<script src="../flo-next/cora-emotes.js?v=4"></script>
 <script>
 "use strict";
 const BASE="https://imtxvyqiahgrnfjdnbma.supabase.co", PUBLIC="sb_publishable_awP_kZNQyF04BXqGgpJYLQ_gk-vBFCo";
@@ -3096,19 +3096,23 @@ function mountTodayPortrait(button){
  }
  choice.onchange=playSelected;replay.onclick=playSelected;
  gallery.ontoggle=()=>{preview.reset();galleryStatus()};
- function idle(){
-  clearTimeout(timer);timer=0;
+ function idle(previous){
   if(!ready()||face.running())return;
   if(!quiet()&&!partial&&highlight&&highlight!==shown){
    shown=highlight;
+   clearTimeout(timer);timer=0;
    if(face.react("news")){firstLook=false;return}
   }
+  // A feed refresh must not keep pushing a scheduled glance into the future.
+  if(timer)return;
+  const delay=firstLook?650+Math.random()*550:
+   previous==="blink"?1100+Math.random()*800:2600+Math.random()*2200;
   timer=setTimeout(function idleEmote(){
    timer=0;
    if(!ready()||face.running())return;
    if(quiet()?face.attentive(true):face.idle(firstLook))firstLook=false;
    else idle();
-  },firstLook?1800+Math.random()*1200:7000+Math.random()*6500);
+  },delay);
  }
  function sync(){
   const enabled=!!(visible()&&screen==="today"&&onScreen&&!today.hidden);
@@ -3117,6 +3121,7 @@ function mountTodayPortrait(button){
   if(gallery.open)galleryStatus();
   if(enabled===awake&&ready()&&(timer||face.running()))return;
   awake=enabled;clearTimeout(timer);timer=0;face.reset();
+  if(!awake)firstLook=true;
   button.toggleAttribute("data-awake",awake);
   if(awake&&!(busy&&face.react("thinking")))idle();
  }

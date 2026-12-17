@@ -18,7 +18,7 @@ const CoraEmotes = (() => {
     cheeky: ["Cheeky Cora", 2840]
   };
   const ordinary = Object.keys(library).filter(key => key !== "cheeky");
-  const idle = ["blink", "blink", "look", "look", "thinking", "sleepy", "tilt"];
+  const idle = ["blink", "blink", "look", "look", "thinking", "sleepy", "tilt", "tilt"];
   const quiet = ["blink","look"];
   const ease = (t, a, b) => {
     const v = Math.max(0, Math.min(1, (t - a) / (b - a)));
@@ -67,7 +67,7 @@ const CoraEmotes = (() => {
     return d;
   }
 
-  function expression(svg, kind, inputPose) {
+  function expression(svg, kind, inputPose, direction=1) {
     const eyes = svg.querySelector(".coraEyes"), [left,right] = eyes.children;
     const mouth = svg.querySelector(".mouth"), oh = svg.querySelector(".oh");
     const rings = svg.querySelectorAll(":scope > circle:not(.oh)");
@@ -220,8 +220,8 @@ const CoraEmotes = (() => {
         }
         case "look": {
           const leftLook=hold(t,0,.1,.31,.44), rightLook=hold(t,.33,.46,.72,.86);
-          x=-9*leftLook+9*rightLook; y=-4*leftLook+4*rightLook;
-          tilt=-7*hold(t,.06,.24,.35,.54)+8*hold(t,.41,.59,.76,.95);
+          x=direction*(-9*leftLook+9*rightLook); y=-4*leftLook+4*rightLook;
+          tilt=direction*(-7*hold(t,.06,.24,.35,.54)+8*hold(t,.41,.59,.76,.95));
           lift=2*leftLook-2*rightLook;
           l=r=1-.92*hold(t,.32,.37,.39,.45); break;
         }
@@ -245,6 +245,7 @@ const CoraEmotes = (() => {
   function mount(host, {ready, privateReady=()=>false, verify, settled=()=>{}, gallery=false}) {
     const svg=host.querySelector("svg");
     let animation, frame=0, generation=0, last="", taps=[], pending=false;
+    let previousIdle="", glance=1, yawnAfter=0;
     const running=()=>!!animation || pending;
     function stop() {
       generation++; pending=false;
@@ -260,14 +261,17 @@ const CoraEmotes = (() => {
       last=kind; host.dataset.reaction=kind;
       // Keep a pristine rest pose, including any future artwork attributes.
       const surface=svg.cloneNode(true);
-      animation={surface,ambient,draw:expression(surface,kind,!!svg.closest('[data-pose="input"]'))};
+      const direction=ambient && kind==="look" ? glance : 1;
+      if (ambient && kind==="look") glance*=-1;
+      if (kind==="sleepy") yawnAfter=performance.now()+75000;
+      animation={surface,ambient,draw:expression(surface,kind,!!svg.closest('[data-pose="input"]'),direction)};
       animation.draw(0);
       svg.replaceWith(surface);
       const begin=performance.now(), duration=library[kind][1];
       function emoteFrame(now) {
         const ms=Math.max(0,now-begin);
         if (ms>=duration || !ready(kind) || special&&!privateReady()) {
-          stop(); settled(); return;
+          stop(); settled(kind); return;
         }
         animation.draw(ms);
         frame=requestAnimationFrame(emoteFrame);
@@ -314,12 +318,20 @@ const CoraEmotes = (() => {
       if (kind==="cheeky") { if (privateReady()) void requestPrivate() }
       else start(kind);
     }
-    return {running, reset, clear(){reset(); last=""}, react, tap, preview,
+    return {running, reset, clear(){reset(); last=previousIdle=""; glance=1; yawnAfter=0}, react, tap, preview,
       attentive(ambient=false){
         if (!ambient && animation?.ambient) stop();
         return !running() && start(last==="look"?"blink":"look",ambient);
       },
-      idle(first){return !running() && start(first&&last!=="look" ? "look" : choose(idle,last),true)}};
+      idle(first){
+        if (running()) return false;
+        const pool=idle.filter(k=>k!==previousIdle && (k!=="sleepy" || performance.now()>=yawnAfter));
+        const kind=first ? (last==="look" ? "tilt" : "look") : choose(pool,last);
+        const previous=last;
+        if (!start(kind,true)) return false;
+        previousIdle=previous;
+        return true;
+      }};
   }
   return Object.freeze({mount, labels:Object.freeze(Object.fromEntries(
     Object.entries(library).map(([key,[label]])=>[key,label])))});
