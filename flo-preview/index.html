@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.16.6">
+<meta name="flo-release" content="2026.12.16.7">
 <meta name="theme-color" content="#072422">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./brand/cora-180.png">
@@ -513,15 +513,19 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
  #loginFace .arms,#welcomeFace .arms{stroke:var(--pink)}
  #floUpgrade button.quiet{color:var(--navy)}
 }
-#welcomeFlo{flex:1;display:grid;place-content:center;justify-items:center;padding-bottom:10vh}
-#welcomeFlo h1{font:var(--heading);color:var(--chat-ink);letter-spacing:-.045em}
-#welcomeFace{width:132px}
-@media(prefers-reduced-motion:no-preference){
- #welcomeFace .wave{transform-origin:82px 53px;animation:bossWave .44s ease-in-out alternate infinite}
- #welcomeFace .eyes{transform-origin:55px 38px;animation:bossBlink 2.5s infinite}
- @keyframes bossWave{from{transform:rotate(9deg)}to{transform:rotate(-19deg)}}
- @keyframes bossBlink{0%,55%,63%,100%{transform:scaleY(1)}59%{transform:scaleY(.08)}}
-}
+/* Shared by the launch and the existing session-restoration cover. */
+#welcomeFlo{position:fixed;inset:0;z-index:11000;display:grid;place-content:center;justify-items:center;padding-bottom:10vh;background:var(--pine);overflow:hidden}
+#welcomeFlo h1{position:relative}
+#welcomeFlo .letterStage{position:absolute;left:50%;top:50%;overflow:visible;width:1px;height:1px;pointer-events:none}
+#welcomeFlo .letterStage text{font:700 1000px var(--display);letter-spacing:normal}
+#welcomeFlo[data-opening] h1{color:transparent}
+#welcomeFlo[data-opening] .oh{display:block}
+#welcomeFlo[data-opening] .coraEyes{transform-origin:0 0;transform-box:view-box}
+#skipOpening{position:absolute;inset:0;background:transparent;padding:0;width:100%;height:100%;touch-action:manipulation;border:none}
+#skipOpening:focus-visible{outline:2px solid var(--blush);outline-offset:-5px}
+html:has(#welcomeFlo[data-opening]){overflow:hidden}
+#welcomeFlo[data-opening]:not([data-revealing])~main{visibility:hidden}
+#openingDeveloper button{width:100%;text-align:left}
 @media(max-height:660px){#loginFace{width:60px}#login{margin-top:6px}}
 #floUpgrade{position:fixed;inset:calc(env(safe-area-inset-top) + 8px) 12px auto;max-width:430px;margin:auto;z-index:10000;background:white;color:var(--navy);box-shadow:0 4px 24px #171d3a33;padding:12px;border-radius:16px}#floUpgrade strong{display:block}#floUpgrade button{margin:6px 8px 0 0}
 #todayView .weeklyCard h2,#studioView .weeklyCard h2{margin:4px 0 12px}
@@ -549,9 +553,16 @@ main.privateBeta :is(#dailyStudio,#todayTasks,#exchange,#memoryOpen,#assignments
 main.privateBeta details:has(>#monitorSettings),main.privateBeta .prefs:has(>#updateControls){display:none!important}
 main.privateBeta #floNav button{width:33.33%}
 #gmailSetup button{width:100%}#gmailSetup a{color:inherit;text-decoration:underline}
-</style><link rel="icon" href="../flo-next/icons/cora-32.png"><link rel="stylesheet" href="../flo-next/cora.css?v=5"></head><body><main>
+</style><link rel="icon" href="../flo-next/icons/cora-32.png"><link rel="stylesheet" href="../flo-next/cora.css?v=5">
+<link rel="preload" href="../flo-next/fonts/arima-700.ttf" as="font" type="font/ttf" crossorigin>
+<script defer src="../flo-next/cora-opening.js?v=1"></script>
+</head><body>
+<section id="welcomeFlo" role="status" hidden>
+<h1>Cora</h1><div id="welcomeFace"></div><p>Your day, handled.</p>
+<button type="button" id="skipOpening" aria-label="Skip opening animation" hidden></button>
+</section>
+<main>
 <header class="flo-header"><div class="flo-masthead"><div class="coraWord"><span class="cora-wordmark">Cora</span></div><button type="button" id="settingsButton" aria-label="Settings" class="flo-build" hidden>Settings</button></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
-<section id="welcomeFlo" role="status" hidden><h1>Cora</h1><div id="welcomeFace"></div><p>Your day, handled.</p></section>
 <section id="login" class="panel" hidden>
 <div class="brandLock"><div class="coraWord"><span class="cora-wordmark">Cora</span></div><div id="loginFace"></div>Your day, handled.</div><div class="loginCard"><h1>Welcome back.</h1><button type="button" class="quiet" id="previousLogin" hidden>Return to previous app</button>
 <form id="loginForm" autocomplete="on">
@@ -643,7 +654,7 @@ main.privateBeta #floNav button{width:33.33%}
 <button id="sendFreddy" type="button">Send request</button></div>
 <div id="exchangeRows"></div>
 </details>
-<button class="quiet" id="askSettings">Ask Cora about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div><details class="flo-paper"><summary>Weekly monitoring</summary><div id="monitorSettings"></div></details></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><p>Collective Operations &amp; Resource Assistant</p><small class="caption" aria-label="Installed build" id="installedBuild"></small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
+<button class="quiet" id="askSettings">Ask Cora about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div><details class="flo-paper"><summary>Weekly monitoring</summary><div id="monitorSettings"></div></details></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><section id="openingDeveloper" class="prefs" hidden><h2>Developer</h2><div><button class="quiet" id="replayOpening" type="button">Replay opening animation</button><small hidden id="motionOff">Reduce Motion is on.</small></div></section><p>Collective Operations and Resource Assistant</p><small class="caption" aria-label="Installed build" id="installedBuild"></small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
 <section class="prefs"><h2>Connections</h2><div><details id="icloudSetup"><summary>iCloud <small id="icloudBadge">Check connection</small></summary><div class="pref-detail"><strong id="calendarMode">Home calendar and Mail</strong>
 <p id="calendarHelp">Connect your Home calendar and iCloud Mail. You choose whether Cora can review recent inbox messages and suggest events.</p>
 <form id="icloudForm"><label for="appleAddress">Apple Account email</label><input type="email" id="appleAddress" required autocomplete="off">
@@ -1688,7 +1699,7 @@ function resetView(){
 
  const previous=deviceId;deviceId=null;
  void forgetDevice(previous).catch(()=>{$("loginError").textContent="Couldn’t clear device storage. Clear Cora’s site data before sharing this device."});
- $("welcomeFlo").hidden=true;$("staySigned").checked=false;pendingDecision=null;$("memoryText").value="";$("memoryAdd").open=false;clearExchange();resetEarlier();floMedia.reset(false);clearTimeout(outboxTimer);outbox=[];restoringChat=true;clearPreview();selectReply(null);restoringChat=false;if($("messageActions").open)$("messageActions").close();resetMorning();memoryRoutineState=null;$("memoryRoutine").hidden=true;clearTimeout(reminderOpenTimer);reminderOpenTimer=null;pendingReminderOpen=null;notificationSeen.clear();clearReminderOpenURL();waitingReminderOpens.clear();clickInboxBusy=false;reminderView=null;resetPushPilot();assignmentView=null;$("assignmentsOpen").hidden=true;chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
+ welcomeBusy(false);$("staySigned").checked=false;pendingDecision=null;$("memoryText").value="";$("memoryAdd").open=false;clearExchange();resetEarlier();floMedia.reset(false);clearTimeout(outboxTimer);outbox=[];restoringChat=true;clearPreview();selectReply(null);restoringChat=false;if($("messageActions").open)$("messageActions").close();resetMorning();memoryRoutineState=null;$("memoryRoutine").hidden=true;clearTimeout(reminderOpenTimer);reminderOpenTimer=null;pendingReminderOpen=null;notificationSeen.clear();clearReminderOpenURL();waitingReminderOpens.clear();clickInboxBusy=false;reminderView=null;resetPushPilot();assignmentView=null;$("assignmentsOpen").hidden=true;chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
 async function jsonRequest(path,body,token=null){
  const headers={apikey:PUBLIC,"Content-Type":"application/json"};
  if(token)headers.Authorization="Bearer "+token;
@@ -1779,6 +1790,12 @@ async function rotateDevice(expected,version){
   deviceId=id;return next;
  });
 }
+// Session readiness and the optional animation finish independently.
+function welcomeBusy(busy){
+ const cover=$("welcomeFlo");
+ cover.toggleAttribute("data-loading",busy);
+ cover.hidden=!busy&&!cover.hasAttribute("data-opening");
+}
 async function restoreDevice(){
  const version=epoch;
  try{
@@ -1786,13 +1803,13 @@ async function restoreDevice(){
    $("stayLabel").hidden=true;return;
   }
   if(!currentDevice())return;
-  $("welcomeFlo").hidden=false;
+  welcomeBusy(true);
   const saved=await rotateDevice(null,epoch);
   if(saved){const mode=await accountMode(saved);if(epoch===version)await enterFlo(saved,mode)}
  }catch{
   $("loginError").textContent="Couldn’t restore your session. Check your connection or sign in again.";
  }finally{
-  if(!session){$("welcomeFlo").hidden=true;$("login").hidden=false}
+  if(!session){welcomeBusy(false);$("login").hidden=false}
  }
 }
 let authRefresh=null;
@@ -2136,7 +2153,7 @@ async function enterFlo(next,mode){
  $("gmailAction").disabled=true;
  $("gmailBadge").textContent=$("gmailResult").textContent="";
  session=next;epoch++;
-  document.querySelector("main").classList.add("chat-open");$("login").hidden=true;$("chat").hidden=true;$("welcomeFlo").hidden=false;$("logout").hidden=false;$("memoryOpen").hidden=false;$("assignmentsOpen").hidden=false;$("messages").replaceChildren();history=[];historyRefs=[];historyReady=false;
+  document.querySelector("main").classList.add("chat-open");$("login").hidden=true;$("chat").hidden=true;welcomeBusy(true);$("logout").hidden=false;$("memoryOpen").hidden=false;$("assignmentsOpen").hidden=false;$("messages").replaceChildren();history=[];historyRefs=[];historyReady=false;
   const id=recover();active=id?{id,question:null,notFound:0,stage:"checking"}:null;missing=false;rendered=null;restoreChat();
   const version=epoch;setBusy();inFlight=true;
   const restored=await syncRecent(true);
@@ -2145,7 +2162,7 @@ async function enterFlo(next,mode){
   if(restored<0&&!active&&!outbox.length)setStatus("Conversation history couldn’t be loaded.");
   if(active?.question)bubble(active.question,true,active.id);
   for(const item of outbox){bubble(item.question,true,item.id);updateDelivery(item.id,"Waiting to send")}
-  setBusy();$("welcomeFlo").hidden=true;startPreview();
+  setBusy();welcomeBusy(false);startPreview();
   resumeChat();if(!privateBeta)openNotificationReminder();
   const pending=googleReturn;googleReturn=null;
   if(pending?.user===session.user.id){
@@ -3049,7 +3066,7 @@ function scheduleBlink(){
  if(document.hidden||motion.matches){for(const eyes of document.querySelectorAll(".coraEyes"))for(const a of eyes.getAnimations())a.cancel();return}
  blinkTimer=setTimeout(()=>{
   for(const eyes of document.querySelectorAll(".coraEyes")){
-   if(!eyes.closest("#todayView")&&!eyes.closest('[data-pose="banter"],[data-pose="completed"]')&&eyes.getClientRects().length&&!eyes.closest('[data-pose="working"],[data-pose="unavailable"]'))
+   if(!eyes.closest("#todayView,#welcomeFlo[data-opening]")&&!eyes.closest('[data-pose="banter"],[data-pose="completed"]')&&eyes.getClientRects().length&&!eyes.closest('[data-pose="working"],[data-pose="unavailable"]'))
     eyes.animate([{transform:"scaleY(1)"},{transform:"scaleY(.06)"},{transform:"scaleY(1)"}],180);
   }
   scheduleBlink();
