@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.16.4">
+<meta name="flo-release" content="2026.12.16.5">
 <meta name="theme-color" content="#072422">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./brand/cora-180.png">
@@ -258,6 +258,7 @@ main.chat-open #messages{width:100%;flex:1;min-height:0;padding:18px 6px;gap:12p
 #status[data-state="interrupted"]{color:#7b434c}
 .chat-recovery{display:flex;gap:6px;flex-wrap:wrap}
 .chat-recovery button:not([hidden]){min-height:44px;color:#79375f;font-size:.86rem}
+#chat .chat-recovery button:not([hidden]){color:var(--blush);text-decoration:underline;text-underline-offset:3px}
 #chat #compose{padding:5px 0 8px;margin:0}
 #chat .composer{grid-template-columns:minmax(0,1fr) 44px;gap:4px;padding:2px 3px 2px 14px;border-color:#d8d1d6;box-shadow:0 1px 3px #29112309}
 #chat .composer:focus-within{border-color:#ad7598;box-shadow:0 0 0 2px #f8deee}
@@ -1573,6 +1574,7 @@ function restoreChat(){
   $("question").dispatchEvent(new Event("input"));
   if(valid(data.pending)){
    active={id:data.pending.id,question:data.pending.question,attachments:data.pending.attachments||[],notFound:0};
+   if(Number.isFinite(data.pending.started)&&data.pending.started<=now)active.started=data.pending.started;
    floMedia.register(active.id,active.attachments);
    active.stage=["uploading","upload_failed"].includes(data.pending.stage)?"upload_failed":["rejected","review","ready"].includes(data.pending.stage)?data.pending.stage:"checking";
   }
@@ -1604,13 +1606,16 @@ function updateSendButton(){
  const send=$("send"),disabled=floMedia.busy||(!floMedia.stage.length&&!$("question").value.trim());
  if(send.disabled!==disabled)send.disabled=disabled;
 }
+function slowReply(){
+ return active?.stage==="waiting"&&rendered!==active.id&&Date.now()-active.started>=15000;
+}
 function setBusy(){
  document.querySelector('[data-flo-tab="ask"]').toggleAttribute("data-waiting",!!active||outbox.length>0);
  $("question").disabled=false;
  updateSendButton();
  const interrupted=!!active&&(missing||["review","rejected","upload_failed"].includes(active.stage));
  $("check").hidden=!interrupted;
- $("dismiss").hidden=!interrupted;
+ $("dismiss").hidden=!interrupted&&!slowReply();
  $("check").textContent=active?.stage==="upload_failed"?"Retry upload":active?.stage==="review"?"Send this message":active?.stage==="rejected"?"Retry send":"Check again";
  $("dismiss").textContent=["review","rejected","upload_failed"].includes(active?.stage)?"Discard message":"Stop checking";
  $("recoverOld").hidden=!!active||!session||previousRefs().length===0;
@@ -2287,7 +2292,10 @@ async function transmit(){
    active.stage="rejected";reviewRemaining();showHeld();
    if(r.status===403)chatStatus("This account doesn’t have permission to send.","interrupted");
    if(r.status===409||r.status===429){
-    chatStatus("Cora couldn’t accept this message yet. You can retry it here.","interrupted");
+    const reason=r.data?.code;
+    chatStatus(reason==="active_limit"?"Two requests are still running. Retry when one finishes.":
+     reason==="retention_limit"?"You’ve reached 96 requests in 24 hours. Retry as older requests expire.":
+     "Cora couldn’t accept this message yet. You can retry it here.","interrupted");
     await syncRecent(false);
    }
   }else{
@@ -2312,8 +2320,15 @@ async function poll(){
  if(inFlight){schedule(500);return}
  const e=epoch,id=active.id;inFlight=true;
  try{
-  const r=await api({action:"status",turnId:id});
+  // Retry only a status lookup. A lost response never creates a new request.
+  const r=await api({action:"status",turnId:id}).catch(()=>null);
   if(e!==epoch||active?.id!==id)return;
+  if(!r||r.status>=500){
+   active.checkErrors=(active.checkErrors||0)+1;
+   if(active.checkErrors>3||navigator.onLine===false){interruptCheck("Connection interrupted. Reconnect to check your message.");return}
+   setBusy();chatStatus("Reconnecting to check your message…","working");schedule(1500*active.checkErrors);return;
+  }
+  active.checkErrors=0;
   if(r.status===404){
    active.notFound=(active.notFound||0)+1;
    if(active.notFound>=3){interruptCheck("Cora couldn’t find this request. You can check it again.");return}
@@ -2337,6 +2352,7 @@ async function poll(){
      if(d.result?.proposal)renderProposal(d.result.proposal,id);
     });
     rendered=id;
+    setBusy();
     // A message typed before an approval prompt cannot authorize that prompt.
     if(d.result?.proposal||d.result?.sources?.some(s=>s.offeredDocument))reviewRemaining();
    }
@@ -2354,12 +2370,17 @@ async function poll(){
    if(e!==epoch||active?.id!==id)return;
    clearActive();chatStatus("");pose(d.result?.proposal?"input":d.result?.status==="answered"?"ready":d.result?.status==="unavailable"?"unavailable":"ready");
   }else if(d.state==="failed"){
-   bubble("I couldn’t finish this request. Check the result before asking me to try the task again.",false,id);
+   bubble(d.failure==="work_expired"?"This request timed out. Check for any changes before sending it again.":
+    "I couldn’t finish this request. Check the result before asking me to try the task again.",false,id);
    reviewRemaining();clearActive();chatStatus("");pose("unavailable");
   }else if(["queued","running"].includes(d.state)){
    active.stage="waiting";active.started??=Date.now();
-   if(Date.now()-active.started>120000){interruptCheck("This is taking longer than usual. Check for Cora’s reply.");return}
-   missing=false;setBusy();chatStatus(d.state==="running"?"Cora is working…":"Sent · Waiting for Cora",d.state==="running"?"working":"queued");schedule(1800);
+   // Allow the server to recover an abandoned 150-second lease. The status
+   // endpoint remains authoritative for expiry and the three-attempt cap.
+   if(Date.now()-active.started>480000){interruptCheck("This is taking longer than usual. Check for Cora’s reply.");return}
+   missing=false;setBusy();
+   if(slowReply()){chatStatus("Still waiting. You can stop checking and come back later.","working");schedule(5000)}
+   else{chatStatus(d.state==="running"?"Cora is working…":"Sent · Waiting for Cora",d.state==="running"?"working":"queued");schedule(1800)}
   }else interruptCheck("This request’s status is unavailable. Check again.");
  }catch{if(e===epoch&&active?.id===id)interruptCheck("Connection interrupted. Reconnect to check your message.")}
  finally{if(e===epoch){inFlight=false;if(!active){pumpSoon();if(pendingReminderOpen)scheduleReminderOpen()}}}
@@ -2406,10 +2427,10 @@ $("assignmentsOpen").addEventListener("click",()=>{showAssignments()});
 $("check").onclick=()=>{
  if(!active||inFlight)return;
  if(["rejected","review","upload_failed"].includes(active.stage)){void transmit();return}
- active.notFound=0;active.started=Date.now();missing=false;setBusy();chatStatus("Checking for Cora’s reply…","working");void poll();
+ active.notFound=0;active.checkErrors=0;active.started=Date.now();missing=false;setBusy();chatStatus("Checking for Cora’s reply…","working");void poll();
 };
 $("dismiss").onclick=()=>{
- if(!active||inFlight)return;
+ if(!active||(inFlight&&!slowReply()))return;
  reviewRemaining();
  const unsent=["rejected","review","upload_failed"].includes(active.stage);
  updateDelivery(active.id,unsent?"Not sent":"Checking stopped");
@@ -2418,7 +2439,7 @@ $("dismiss").onclick=()=>{
   findBubble(active.id,true)?.remove();
  }
  if(unsent)clearActive();else archiveActive();
- chatStatus(unsent?"Message discarded.":"You can recover this request in Settings.");field.focus();pumpSoon();
+ chatStatus(unsent?"Message discarded.":"Checking stopped. The request may still finish. Recover it in Settings → Assistant.");field.focus();pumpSoon();
 };
 $("recoverOld").onclick=()=>{
  if(active||!session||inFlight)return;
