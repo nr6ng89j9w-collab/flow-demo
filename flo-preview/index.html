@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.16.1">
+<meta name="flo-release" content="2026.12.16.2">
 <meta name="theme-color" content="#072422">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./brand/cora-180.png">
@@ -601,7 +601,7 @@ main.privateBeta #floNav button{width:33.33%}
 <button id="sendFreddy" type="button">Send request</button></div>
 <div id="exchangeRows"></div>
 </details>
-<button class="quiet" id="askSettings">Ask Cora about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div><details class="flo-paper"><summary>Weekly monitoring</summary><div id="monitorSettings"></div></details></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><p>Collective Operations &amp; Resource Assistant</p><small class="caption" aria-label="Installed build">Cora · Build 2026.12.15.12</small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
+<button class="quiet" id="askSettings">Ask Cora about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div><details class="flo-paper"><summary>Weekly monitoring</summary><div id="monitorSettings"></div></details></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><p>Collective Operations &amp; Resource Assistant</p><small class="caption" aria-label="Installed build" id="installedBuild"></small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
 <section class="prefs"><h2>Connections</h2><div><details id="icloudSetup"><summary>iCloud <small id="icloudBadge">Check connection</small></summary><div class="pref-detail"><strong id="calendarMode">Home calendar and Mail</strong>
 <p id="calendarHelp">Connect your Home calendar and iCloud Mail. You choose whether Cora can review recent inbox messages and suggest events.</p>
 <form id="icloudForm"><label for="appleAddress">Apple Account email</label><input type="email" id="appleAddress" required autocomplete="off">
@@ -1384,6 +1384,8 @@ function offerUpdate(){
  }),taskButton("Later",()=>{checkedBuildAt=Date.now()+55*60000;notice.remove()},true));
  document.body.append(notice);swipeAway(notice,notice.lastElementChild);
 }
+const installedVersion=document.querySelector('meta[name="flo-release"]').content;
+$("installedBuild").textContent="Cora · Build "+installedVersion;
 async function checkBuild(force=false){
  if(document.hidden||$("floUpgrade")||(!force&&Date.now()-checkedBuildAt<300000))return;
  checkedBuildAt=Date.now();
@@ -1391,8 +1393,7 @@ async function checkBuild(force=false){
   const r=await fetch("./index.html",{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",redirect:"error",signal:AbortSignal.timeout(8000)});
   if(!r.ok)return;
   const version=(await r.text()).match(/<meta name="flo-release" content="([0-9.]+)">/)?.[1];
-  const current=document.querySelector('meta[name="flo-release"]').content;
-  if(version&&version.localeCompare(current,"en",{numeric:true})>0)offerUpdate();
+  if(version&&version.localeCompare(installedVersion,"en",{numeric:true})>0)offerUpdate();
  }catch{}
 }
 window.addEventListener("pageshow",()=>void checkBuild());
