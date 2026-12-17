@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.16.8">
+<meta name="flo-release" content="2026.12.16.9">
 <meta name="theme-color" content="#072422">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./brand/cora-180.png">
@@ -717,7 +717,7 @@ main.privateBeta #floNav button{width:33.33%}
 <g class="coraEyes" fill="white" stroke="none"><circle cx="34" cy="38" r="4.6"/><circle cx="65" cy="38" r="4.6"/></g>
 <path class="mouth" d="M14 50a36 36 0 0 0 72 0" fill="none"/><circle class="oh" cx="50" cy="67" r="8" fill="none"/></svg></template>
 <script src="./chat-media.js?v=cora1"></script>
-<script src="../flo-next/cora-emotes.js?v=1"></script>
+<script src="../flo-next/cora-emotes.js?v=2"></script>
 <script>
 "use strict";
 const BASE="https://imtxvyqiahgrnfjdnbma.supabase.co", PUBLIC="sb_publishable_awP_kZNQyF04BXqGgpJYLQ_gk-vBFCo";
@@ -3022,7 +3022,7 @@ function mountTodayPortrait(button){
  }
  const today=$("todayView"),gallery=$("emoteGallery"),choice=$("emoteChoice"),replay=$("emoteReplay"),hint=$("emoteHint");
  const stage=$("emoteStage"),main=document.querySelector("main");
- let onScreen=false,awake=false,timer=0,busy=false,unavailable=false,highlight="",shown="";
+ let onScreen=false,awake=false,timer=0,busy=false,unavailable=false,highlight="",shown="",firstLook=true;
  const checks=new Set();
  function visible(){return session&&!document.hidden&&!motion.matches&&!main.inert&&$("welcomeFlo").hidden}
  function ready(kind){
@@ -3088,13 +3088,14 @@ function mountTodayPortrait(button){
   if(!ready()||face.running())return;
   if(highlight&&highlight!==shown){
    shown=highlight;
-   if(face.react("news"))return;
+   if(face.react("news")){firstLook=false;return}
   }
   timer=setTimeout(function idleEmote(){
    timer=0;
    if(!ready()||face.running())return;
-   if(!face.idle())idle();
-  },10500+Math.random()*11500);
+   if(face.idle(firstLook))firstLook=false;
+   else idle();
+  },firstLook?1800+Math.random()*1200:7000+Math.random()*6500);
  }
  function sync(){
   const enabled=!!(visible()&&screen==="today"&&onScreen&&!today.hidden);
@@ -3109,6 +3110,7 @@ function mountTodayPortrait(button){
  button.onclick=event=>{
   if(motion.matches){$("startAsk").click();return}
   if(!ready())return;
+  if(event.isTrusted)firstLook=false;
   face.tap(event);
  };
  function agendaState(state){
@@ -3127,7 +3129,7 @@ function mountTodayPortrait(button){
  }
  function clear(){
   face.clear();preview.clear();checks.clear();gallery.open=false;choice.selectedIndex=0;tone(null);
-  clearTimeout(timer);timer=0;awake=busy=unavailable=false;highlight=shown="";
+  clearTimeout(timer);timer=0;awake=busy=unavailable=false;highlight=shown="";firstLook=true;
   button.removeAttribute("data-awake");delete today.dataset.pose;
  }
  new IntersectionObserver(([entry])=>{onScreen=entry.intersectionRatio>=.5;sync()},{threshold:[0,.5]}).observe(button);
