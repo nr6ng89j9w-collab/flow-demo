@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.16.2">
+<meta name="flo-release" content="2026.12.16.3">
 <meta name="theme-color" content="#072422">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./brand/cora-180.png">
@@ -530,7 +530,7 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 main.privateBeta :is(#dailyStudio,#todayTasks,#exchange,#memoryOpen,#assignmentsOpen,#updateControls,#monitorSettings,#routinePrefs,#betaInfo,#addMedia,#schoolTools,#mailAddressRow,#personalLink,[data-flo-tab="studio"],[data-flo-tab="payroll"]),
 main.privateBeta details:has(>#monitorSettings),main.privateBeta .prefs:has(>#updateControls){display:none!important}
 main.privateBeta #floNav button{width:33.33%}
-#gmailSetup button,#gmailAddress{width:100%}#gmailAddress{margin:6px 0 12px;font-size:16px}
+#gmailSetup button{width:100%}#gmailSetup a{color:inherit;text-decoration:underline}
 </style><link rel="icon" href="../flo-next/icons/cora-32.png"><link rel="stylesheet" href="../flo-next/cora.css?v=5"></head><body><main>
 <header class="flo-header"><div class="flo-masthead"><div class="coraWord"><span class="cora-wordmark">Cora</span></div><button type="button" id="settingsButton" aria-label="Settings" class="flo-build" hidden>Settings</button></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
 <section id="welcomeFlo" role="status" hidden><h1>Cora</h1><div id="welcomeFace"></div><p>Your day, handled.</p></section>
@@ -611,7 +611,7 @@ main.privateBeta #floNav button{width:33.33%}
 <details id="gmailSetup" hidden><summary>Gmail <small id="gmailBadge"></small></summary>
 <div class="pref-detail"><p id="gmailHelp"></p>
 <p>Google grants read access to the mailbox. When you ask, Cora can share up to ten recent inbox previews with OpenAI to write your reply, even if you close Cora. Replies stay in chat history. No sending, attachments or automatic scans.</p>
-<label id="gmailAddressRow" hidden>Gmail address<input type="email" id="gmailAddress" maxlength="74" autocomplete="off" autocapitalize="none" inputmode="email" placeholder="you@gmail.com"></label>
+<p>Disconnect here to stop access. You can also revoke it in your <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener noreferrer">Google Account</a>.</p>
 <p id="googleSetupNote" hidden>Google setup is pending. Your existing connections are unchanged.</p>
 <button type="button" id="gmailAction" disabled>Connect Gmail</button>
 <p id="gmailResult" role="status"></p></div></details></div></section>
@@ -2008,7 +2008,7 @@ async function syncRecent(display=false,backfillId=null){
 const emailCodesEnabled=false;
 let privateBeta=false;
 const googleKey="cora-google:"+new URL("./",location.href).pathname;
-let googleReturn=null;
+let googleReturn=null,googleReturnLost=false;
 {
  const u=new URL(location.href);
  if(u.searchParams.has("state")&&(u.searchParams.has("code")||u.searchParams.has("error"))){
@@ -2017,8 +2017,9 @@ let googleReturn=null;
   try{
    const pending=JSON.parse(sessionStorage.getItem(googleKey));
    if(pending?.state===state&&pending.until>Date.now())googleReturn={state,code,user:pending.user};
-   sessionStorage.removeItem(googleKey);
+   if(googleReturn)sessionStorage.removeItem(googleKey);
   }catch{}
+  googleReturnLost=!googleReturn;
  }
 }
 async function accountMode(next){
@@ -2081,8 +2082,8 @@ async function enterFlo(next,mode){
  $("calendarHelp").textContent=privateBeta?"Connect to read Home for Today, Calendar and AI replies, even if you close Cora during a request. Cora won’t access iCloud Mail or change events.":"Connect your Home calendar and iCloud Mail. You choose whether Cora can review recent inbox messages and suggest events.";
  $("icloudConnect").textContent=privateBeta?"Connect Home calendar":"Connect iCloud";
  $("gmailSetup").hidden=false;
- $("gmailHelp").textContent=privateBeta?"Use the Gmail address you sign in with.":"Optional second inbox. Ask for Gmail by name or ask for both inboxes. iCloud stays your default.";
- $("gmailAddress").value="";$("gmailAddressRow").hidden=$("googleSetupNote").hidden=true;
+ $("gmailHelp").textContent=privateBeta?"Use the Gmail address you sign in with.":"Use the approved studio Google account. Ask for Gmail by name or ask for both inboxes. iCloud stays your default.";
+ $("googleSetupNote").hidden=true;
  $("gmailAction").disabled=true;
  $("gmailBadge").textContent=$("gmailResult").textContent="";
  session=next;epoch++;
@@ -2102,6 +2103,10 @@ async function enterFlo(next,mode){
    view("permissions");$("gmailSetup").open=true;
    if(pending.code)void gmailRequest({action:"gmail_finish",state:pending.state,code:pending.code});
    else $("gmailResult").textContent="Gmail connection canceled.";
+  }else if(googleReturnLost||pending){
+   googleReturnLost=false;
+   view("permissions");$("gmailSetup").open=true;
+   $("gmailResult").textContent="Couldn’t verify this return from Google. Start again in Safari and stay in the same tab.";
   }
 }
 function setMemoryBusy(value){
@@ -3489,9 +3494,7 @@ function showGmailStatus(data){
   $("gmailAction").disabled=gmailBusy||!(data.gmail||data.googleReady);
   $("gmailAction").dataset.connected=String(data.gmail===true);
   $("gmailAction").textContent=data.gmail?"Disconnect Gmail":"Connect Gmail";
-  $("gmailAddressRow").hidden=privateBeta||!!data.gmail||!data.googleReady;
   $("googleSetupNote").hidden=!!(data.gmail||data.googleReady);
-  if(data.gmail)$("gmailAddress").value="";
 }
 async function readGmailStatus(){
  if(!session||privateBeta)return;
@@ -3506,21 +3509,16 @@ async function readGmailStatus(){
 }
 async function gmailRequest(body){
  if(!session||gmailBusy)return;
- if(body.action==="gmail_start"&&!privateBeta){
-  body.address=$("gmailAddress").value.trim().toLowerCase();
-  if(!/^[a-z0-9.]{1,64}@gmail\.com$/.test(body.address)){
-   $("gmailResult").textContent="Enter your @gmail.com address first.";$("gmailAddress").focus();return;
-  }
- }
  gmailAttempt++;
  const e=epoch,msg=$("gmailResult");gmailBusy=true;$("gmailAction").disabled=true;msg.textContent="Checking Gmail…";
  try{
   const r=await api(body,"flo-next-workspace");if(e!==epoch)return;
-  if(r.data?.error==="mailbox_mismatch"){msg.textContent=privateBeta?"Choose the Gmail account you use to sign in to Cora.":"Google returned a different address. Enter the address you want to connect and choose that same account.";return}
+  if(r.data?.error==="mailbox_mismatch"){msg.textContent=privateBeta?"Choose the Gmail account you use to sign in to Cora.":"Choose the approved studio Google account. No inbox was connected.";return}
+  if(r.data?.error==="mailbox_unavailable"){msg.textContent="Google couldn’t verify this inbox. Check that Gmail is enabled for the account and try again.";return}
   if(!r.ok)throw Error();
   if(body.action==="gmail_start"){
    const dest=new URL(r.data.url);
-   if(dest.origin!=="https://accounts.google.com"||dest.pathname!=="/o/oauth2/v2/auth")throw Error();
+   if(dest.origin!=="https://accounts.google.com"||dest.pathname!=="/o/oauth2/v2/auth"||!/^[\w-]{43}$/.test(dest.searchParams.get("state")||""))throw Error();
    sessionStorage.setItem(googleKey,JSON.stringify({user:session.user.id,state:dest.searchParams.get("state"),until:Date.now()+600000}));
    location.assign(dest.href);return;
   }
@@ -3922,10 +3920,10 @@ function startPreview(){
 }
 function clearPreview(){
  lastBanter=0;
- privateBeta=false;googleReturn=null;gmailBusy=false;
+ privateBeta=false;googleReturn=null;googleReturnLost=false;gmailBusy=false;
  try{sessionStorage.removeItem(googleKey)}catch{}
- gmailAttempt++;$("gmailAddress").value="";$("gmailHelp").textContent="";
- $("gmailAddressRow").hidden=$("googleSetupNote").hidden=true;
+ gmailAttempt++;$("gmailHelp").textContent="";
+ $("googleSetupNote").hidden=true;
  $("gmailSetup").hidden=true;$("gmailSetup").open=false;$("gmailResult").textContent=$("gmailBadge").textContent="";
  $("icloudBadge").textContent="Check connection";
  studioHeadline=morningHeadline="";weeklyRead++;for(const id of ["weeklyToday","weeklyStudio","monitorSettings"])$(id).replaceChildren();
