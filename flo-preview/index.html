@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.16.3">
+<meta name="flo-release" content="2026.12.16.4">
 <meta name="theme-color" content="#072422">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./brand/cora-180.png">
@@ -610,7 +610,8 @@ main.privateBeta #floNav button{width:33.33%}
 <button id="icloudConnect">Connect iCloud</button></form><p id="icloudResult" role="status"></p><button type="button" id="schoolTools" class="quiet" hidden></button><button id="icloudDisconnect" class="quiet" hidden>Disconnect iCloud</button></div></details>
 <details id="gmailSetup" hidden><summary>Gmail <small id="gmailBadge"></small></summary>
 <div class="pref-detail"><p id="gmailHelp"></p>
-<p>Google grants read access to the mailbox. When you ask, Cora can share up to ten recent inbox previews with OpenAI to write your reply, even if you close Cora. Replies stay in chat history. No sending, attachments or automatic scans.</p>
+<p id="gmailScope"></p>
+<p>Google grants read access to the mailbox. When you ask, Cora shares previews with OpenAI to write your reply, even if you close Cora. Replies stay in chat history. No sending, attachments or automatic scans.</p>
 <p>Disconnect here to stop access. You can also revoke it in your <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener noreferrer">Google Account</a>.</p>
 <p id="googleSetupNote" hidden>Google setup is pending. Your existing connections are unchanged.</p>
 <button type="button" id="gmailAction" disabled>Connect Gmail</button>
@@ -2083,6 +2084,7 @@ async function enterFlo(next,mode){
  $("icloudConnect").textContent=privateBeta?"Connect Home calendar":"Connect iCloud";
  $("gmailSetup").hidden=false;
  $("gmailHelp").textContent=privateBeta?"Use the Gmail address you sign in with.":"Use the approved studio Google account. Ask for Gmail by name or ask for both inboxes. iCloud stays your default.";
+ $("gmailScope").textContent=privateBeta?"Up to 10 recent inbox previews per request.":"Search your Gmail inbox by sender, topic or date. Cora can review up to 50 matching previews per request.";
  $("googleSetupNote").hidden=true;
  $("gmailAction").disabled=true;
  $("gmailBadge").textContent=$("gmailResult").textContent="";
@@ -3922,7 +3924,7 @@ function clearPreview(){
  lastBanter=0;
  privateBeta=false;googleReturn=null;googleReturnLost=false;gmailBusy=false;
  try{sessionStorage.removeItem(googleKey)}catch{}
- gmailAttempt++;$("gmailHelp").textContent="";
+ gmailAttempt++;$("gmailHelp").textContent=$("gmailScope").textContent="";
  $("googleSetupNote").hidden=true;
  $("gmailSetup").hidden=true;$("gmailSetup").open=false;$("gmailResult").textContent=$("gmailBadge").textContent="";
  $("icloudBadge").textContent="Check connection";
