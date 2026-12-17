@@ -26,9 +26,10 @@ main .flo-masthead #settingsButton{width:44px;height:44px;padding:0;background:n
 [data-pose=input] .mouth{transform:scale(.65,.55) rotate(-9deg)}
 [data-pose=unavailable] .mouth{transform:scaleY(.1)}
 @media(prefers-reduced-motion:no-preference){
- [data-pose=working] .coraEyes{animation:glance 1s ease-in-out alternate infinite}
+ [data-pose=working] .coraEyes{animation:glance 1.4s ease-in-out alternate 2}
  [data-pose=completed] .face{animation:coraNod .38s ease-out}
- [data-pose=surprise] .coraEyes{transition:transform .2s ease-out}
+ [data-pose=banter] .coraEyes{animation:coraSlowBlink .8s ease-in-out}
+ @keyframes coraSlowBlink{30%,45%{transform:scaleY(.1)}70%{transform:translateX(3px)}}
  .paused .face,.paused .coraEyes{animation-play-state:paused}
  @keyframes glance{from{transform:translateX(-4px)}to{transform:translateX(4px)}}
  @keyframes coraNod{50%{transform:translateY(3px) rotate(5deg)}}
@@ -190,10 +191,8 @@ main #scheduleView #days{margin-top:0;padding-top:0}
 #todayView #coming .agenda-row small{font-weight:450}
 #todayView .todayCard summary:focus-visible,#coming summary:focus-visible{outline:3px solid var(--pine);outline-offset:-3px;box-shadow:none;border-radius:8px}
 @media(max-height:700px){main #todayView .hello{padding-block:0 8px}main #todayView .hello h1{font-size:2rem}.hello .friend{width:60px}.brandLock .coraWord{font-size:2.5rem}#login.panel{margin-block:8px}#loginFace{width:65px}}
-/* The button's hit area stays fixed while its portrait breathes. */
+/* The portrait moves inside a fixed hit area. */
 #todayView .hello .friend .face{transform-origin:center;animation:none}
 @media(prefers-reduced-motion:no-preference){
- #todayView .hello .friend[data-awake] .face{animation:coraBreath 3.8s ease-in-out infinite}
  #todayView[data-pose=working] .hello .friend .coraEyes{animation:none}
- @keyframes coraBreath{0%,100%{scale:1}50%{scale:1.035}}
 }
