@@ -42,11 +42,12 @@ self.addEventListener("push",e=>{
  let p={};try{p=e.data?.json()||{}}catch{}
  const reminder=p.type==="reminder"&&typeof p.id==="string"&&UUID.test(p.id);
  const test=p.type==="test";
- const update=["brief","inbox"].includes(p.type)&&UUID.test(p.id??"");
- const body=update?(p.type==="brief"?"Your morning brief is ready.":"Your inbox update is ready."):test?"Your Cora notifications are working.":reminder?"A reminder from Cora is ready.":p.type==="preparation_ready"?"I've prepared something for you.":"Cora has something for you to review.";
+ const update=["brief","inbox","attention","hello"].includes(p.type)&&UUID.test(p.id??"");
+ const body=update&&p.type==="hello"?"A little note from Cora.":update&&p.type==="attention"?"Something needs your attention.":p.type==="review"&&UUID.test(p.turnId??"")?"Your reply is ready.":update?(p.type==="brief"?"Your morning brief is ready.":"Your inbox update is ready."):test?"Your Cora notifications are working.":reminder?"A reminder from Cora is ready.":p.type==="preparation_ready"?"I've prepared something for you.":"Cora has something for you to review.";
  const tag=update?"flo-"+p.type+"-"+p.id:test?"flo-next-test":reminder?"flo-next-reminder-"+p.id:"flo-next-update";
- e.waitUntil(Promise.all([self.registration.showNotification("Cora",{body,tag,data:update?{type:p.type,id:p.id}:{...(p.type==="review"&&UUID.test(p.turnId??"")?{turnId:p.turnId}:{}),type:reminder?"reminder":test?"test":p.type==="preparation_ready"?"preparation":"review",...(reminder?{id:p.id}:{})}}),reminder?self.clients.matchAll({type:"window",includeUncontrolled:true}).then(list=>{
-  for(const w of list)if(ownWindow(w.url))w.postMessage({type:"flo_reminder_arrived"});
+ const refresh=reminder?"flo_reminder_arrived":update&&["attention","hello"].includes(p.type)?"flo_attention_arrived":null;
+ e.waitUntil(Promise.all([self.registration.showNotification("Cora",{body,tag,data:update?{type:p.type,id:p.id}:{...(p.type==="review"&&UUID.test(p.turnId??"")?{turnId:p.turnId}:{}),type:reminder?"reminder":test?"test":p.type==="preparation_ready"?"preparation":"review",...(reminder?{id:p.id}:{})}}),refresh?self.clients.matchAll({type:"window",includeUncontrolled:true}).then(list=>{
+  for(const w of list)if(ownWindow(w.url))w.postMessage({type:refresh});
  }).catch(()=>{}):Promise.resolve()]));
 });
 self.addEventListener("notificationclick",e=>{
@@ -57,7 +58,7 @@ self.addEventListener("notificationclick",e=>{
   const windows=await self.clients.matchAll({type:"window",includeUncontrolled:true});
   const client=windows.find(w=>ownWindow(w.url));
   const data=e.notification.data;
-  const update=["brief","inbox"].includes(data?.type)&&UUID.test(data.id??"");
+  const update=["brief","inbox","attention","hello"].includes(data?.type)&&UUID.test(data.id??"");
   const destination=update?"today":data?.type==="review"?"ask":data?.type==="preparation"?"today":null;
   const at=Date.now();
   const target=update?{item:data.type,itemId:data.id}:destination==="ask"&&UUID.test(data?.turnId??"")?{turnId:data.turnId}:{};

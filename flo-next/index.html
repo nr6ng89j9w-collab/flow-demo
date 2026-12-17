@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.16.5">
+<meta name="flo-release" content="2026.12.16.6">
 <meta name="theme-color" content="#072422">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./brand/cora-180.png">
@@ -467,6 +467,23 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 #exchangeRows>details{border-top:1px solid var(--chat-edge);margin-top:12px}
 #floNav button[data-waiting]:not([aria-current]){position:relative}
 #floNav button[data-waiting]:not([aria-current])::after{content:"";position:absolute;right:17%;top:5px;width:9px;height:9px;background:var(--pink);border-radius:50%;box-shadow:0 0 0 2px var(--navy)}
+#attentionPanel fieldset{margin:0;padding:0;border:none;min-width:0}
+#attentionPanel legend{padding:8px 0;font-weight:700}
+#attentionPanel label{display:flex;align-items:flex-start;gap:10px;min-height:44px;font-size:1rem;margin:0;padding:10px 0;border-top:1px solid var(--line);color:var(--pine)}
+#attentionPanel small{display:block;margin-top:3px;font-weight:400;font-size:.88rem;line-height:1.4}
+#attentionPanel input[type=checkbox]{flex:none;width:22px;height:22px;min-height:22px;margin:1px 0;accent-color:var(--pine)}
+#attentionPanel .noticeHours{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#attentionPanel .noticeHours label{display:block;min-width:0}
+#attentionPanel select{width:100%;font-size:1rem;min-height:44px;padding:8px 10px;margin-top:6px}
+#attentionPanel button{width:100%}
+#attentionPanel .hint,#attentionPanel button.quiet,#attentionPanel small{color:var(--pine)}
+#attentionToday .flo-paper{margin:10px 0;padding:15px 16px;border-radius:20px;background:var(--blush);color:var(--pine)}
+#attentionToday .flo-paper p{font-size:.94rem;line-height:1.42;margin:6px 0;overflow-wrap:anywhere}
+#attentionToday .flo-paper button.quiet{color:var(--pine)}
+#attentionToday .noticeActions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#attentionToday .noticeActions button{width:auto;margin:0;padding:5px 0;min-height:44px}
+#attentionToday .noticeActions .dismissNotice{margin-left:auto}
+#attentionToday .noticeTime{font-size:.78rem;opacity:.83}
 .swipeNotice{touch-action:pan-y pinch-zoom;overscroll-behavior-x:contain}
 #inboxFlags .reminder-line,#todayAlertRows .reminder-line{background:var(--chat-wash);border:0;border-radius:16px;margin:8px 0;padding:10px 14px;color:var(--chat-ink)}
 .swipeNotice button.quiet,#todayAlertRows .swipeNotice button{color:var(--chat-accent);background:transparent;font-size:14px;padding-inline:6px}
@@ -558,6 +575,7 @@ main.privateBeta #floNav button{width:33.33%}
 <div id="nextEvent" aria-live="polite" aria-label="Up next"></div></section>
 <button id="startAsk">Ask Cora anything… <span aria-hidden="true">›</span></button>
 
+<section id="attentionToday" aria-label="From Cora" hidden></section>
 <section id="inboxReview" hidden><h2>From your inbox</h2><div id="inboxFlags"></div></section><section id="todayAlerts" aria-label="Reminders" aria-live="polite" hidden><h2>Reminders</h2><div id="todayAlertRows"></div></section><div id="coming"></div><div id="otherTasks"></div><section id="dailyStudio" class="weeklyCard"><h2>Studio today</h2><button class="quiet" id="briefHelp" hidden>Update settings</button><div id="weeklyToday" hidden></div><button id="discussBrief" disabled><div id="briefBody">Checking today’s update…</div><strong>Discuss with Cora →</strong></button></section>
 <button id="seeWeek" class="quiet">View calendar →</button><div id="laterWeek"></div></section>
 <section id="scheduleView" class="work-view" hidden><h1>Calendar</h1>
@@ -576,6 +594,29 @@ main.privateBeta #floNav button{width:33.33%}
 <button class="quiet" id="askStudio">Discuss studio health</button> <button class="quiet" id="refreshStudio">Refresh studio health</button></section>
 <section id="payrollView" class="work-view" hidden=""><div class="flo-ask-heading"><h1>Payroll</h1></div><button class="quiet" id="askPayroll">Ask Cora about the payroll steps</button><div id="payrollAccessNote" class="flo-paper" hidden="">Payroll is available to the studio owner and development collaborator for local review.</div><div id="payrollWork" hidden=""><div id="payrollImport" class="flo-paper"><h2>1 · Import report</h2><p>Choose an Arketa payroll report to review instructor payments.</p><label for="payFile">Payroll report (.xlsx or .csv)</label><input id="payFile" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><button id="payOpenFile" type="button" disabled="">Open report</button><p id="payFileName" class="caption" role="status"></p><button type="button" id="paySample" class="flo-link" hidden="">Try a fictional sample</button><p class="caption">Your report stays on this device for this session. It is not uploaded or sent to AI.</p><p id="payImportStatus" role="status" class="caption"></p></div><div id="payMap" class="flo-paper" hidden=""><h2>Report opened, but needs setup</h2><p>Cora can read this file, but could not confidently identify the final instructor payments. No checks have been prepared.</p><p class="caption" id="payMapStatus" role="status"></p><button type="button" id="payChooseAnother" class="secondary">Choose another report</button><details id="payManualOptions" class="flo-details"><summary>Advanced import setup</summary><p>Only use this if you know which fields contain the final compensation totals.</p><label for="paySheet">Summary sheet</label><select id="paySheet"></select><label for="payHeaderRow">Header row number</label><input id="payHeaderRow" type="number" min="1" max="50" step="1" value="1"><div class="flo-quick-actions"><div><label for="payNameColumn">Instructor</label><select id="payNameColumn"></select></div><div><label for="payAmountColumn">Final pay amount</label><select id="payAmountColumn"></select></div></div><div class="flo-quick-actions"><div><label for="payStart">Period starts</label><input type="date" id="payStart"></div><div><label for="payEnd">Period ends</label><input type="date" id="payEnd"></div></div><label for="payExpected">Arketa's report total ($)</label><input id="payExpected" inputmode="decimal" placeholder="0.00" autocomplete="off"><label class="studio-toggle"><input id="payFinalConfirm" type="checkbox"><span>I selected final compensation totals, including adjustments, and excluded session detail.</span></label><button id="payReview" type="button">Review payroll</button></details></div><div id="payReviewPanel" hidden=""><div class="flo-brief"><div class="eyebrow" id="payReviewPeriod"></div><h2 class="pay-total" id="payReviewTotal"></h2><p id="payReviewCount"></p><p class="caption" id="payReconcile"></p></div><div class="flo-paper" id="payReviewRows"></div><div class="flo-paper" id="payReviewDates" hidden=""><h3>Pay period</h3><p id="payReviewRange" class="pay-period-range" hidden=""></p><div id="payReviewDateFields"><p class="caption">Confirm the dates from the report.</p><div class="pay-date-fields"><div><label for="payReviewStart">Starts</label><input type="date" id="payReviewStart"></div><div><label for="payReviewEnd">Ends</label><input type="date" id="payReviewEnd"></div></div></div></div><label class="studio-toggle"><input id="payApproveConfirm" type="checkbox"><span>I checked these amounts against the original report.</span></label><button type="button" id="payApprove" disabled="">Approve print proof</button><p class="caption">Pilot: unsigned, non-negotiable proof only. Actual check stock, tax treatment, payment history and remote printer are not verified.</p><button type="button" id="payStartOver" class="flo-link">Start over</button></div><div id="payApprovedPanel" class="flo-paper" hidden=""><h2>Ready to print</h2><p id="payApprovedText"></p><div id="payProofPreview" class="pay-proof-preview"></div><button id="payPrint" type="button">Share / print PDF</button><button id="paySavePDF" type="button" class="secondary">Save PDF</button><p class="caption">Choose Print in the iPhone share menu. If it isn't available, save the PDF to Files, open it, then tap Share → Print. Plain paper proof only; no payment is made.</p><button id="payBack" type="button" class="flo-link">Back to review</button></div><p id="payActionStatus" role="status" class="caption"></p></div></section><div id="payrollPrintProof" hidden></div>
 <section id="settingsView" hidden><div id="settingsHome"><h1>Settings</h1><div class="accountName"></div><section class="prefs"><h2>Assistant</h2><div id="assistantControls"></div>
+<details id="attentionPanel" class="flo-paper" hidden>
+<summary>Notifications</summary>
+<p class="hint">Choose what can interrupt you. Details stay inside Cora.</p>
+<button type="button" class="quiet" id="verifyAlerts">Set up or test this iPhone →</button>
+<form id="attentionForm">
+<fieldset id="attentionFields" disabled>
+<legend>Send me a heads-up</legend>
+<label><input type="checkbox" value="gmail"><span>Important Gmail<small>Client problems, billing issues and deadlines. FYI and Skip stay quiet.</small></span></label>
+<p class="hint" id="mailConsent">Opting in checks up to 50 new studio inbox previews about every 15 minutes, even when Cora is closed. Read-only. The filter uses no AI and saves counts for up to eight days. It can miss messages.</p>
+<label><input type="checkbox" value="studio"><span>Studio changes<small>Low bookings a day ahead or a change in the local price we track.</small></span></label>
+<label><input type="checkbox" value="tasks"><span>Tasks due today<small>One heads-up for open items on your list.</small></span></label>
+<label><input type="checkbox" value="replies"><span>Unread replies<small>When you leave Ask Cora before a reply arrives.</small></span></label>
+<label><input type="checkbox" value="friendly"><span>A note from Cora<small>A friendly afternoon check-in, at most once a week.</small></span></label>
+<div class="noticeHours"><label>From<select id="alertStart"></select></label><label>Until<select id="alertEnd"></select></label></div>
+<p class="hint">Central time. Up to three heads-ups a day, plus unread replies. Scheduled reminders, morning briefs and iCloud dates keep their own settings.</p>
+<button type="submit">Save notifications</button>
+<button type="button" class="quiet" id="alertsOff" hidden>Turn these alerts off</button>
+</fieldset>
+</form>
+<p class="hint" id="attentionStatus" role="status"></p>
+<button type="button" class="quiet" id="alertRefresh">Refresh status</button>
+<button type="button" class="quiet" id="briefAlerts">Morning brief &amp; iCloud dates →</button>
+</details>
 <details class="flo-paper" id="tonePanel" hidden><summary>How Cora talks to me</summary>
 <form id="toneForm">
 <label for="toneChoice">Private chats</label>
@@ -612,7 +653,7 @@ main.privateBeta #floNav button{width:33.33%}
 <details id="gmailSetup" hidden><summary>Gmail <small id="gmailBadge"></small></summary>
 <div class="pref-detail"><p id="gmailHelp"></p>
 <p id="gmailScope"></p>
-<p>Google grants read access to the mailbox. When you ask, Cora shares previews with OpenAI to write your reply, even if you close Cora. Replies stay in chat history. No sending, attachments or automatic scans.</p>
+<p>Google grants read access to the mailbox. When you ask, Cora shares previews with OpenAI to write your reply, even if you close Cora. Replies stay in chat history. No sending or attachments. Automatic inbox checks are off by default.</p>
 <p>Disconnect here to stop access. You can also revoke it in your <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener noreferrer">Google Account</a>.</p>
 <p id="googleSetupNote" hidden>Google setup is pending. Your existing connections are unchanged.</p>
 <button type="button" id="gmailAction" disabled>Connect Gmail</button>
@@ -1640,6 +1681,7 @@ function archiveActive(){
 }
 function clearActive(){forget(active?.id);active=null;rendered=null;missing=false;clearTimeout(timeoutId);setBusy();saveChatState()}
 function resetView(){
+ resetAttention();
  resetTone();portrait.clear();actionTarget=null;setStatus("");$("actionExcerpt").textContent="";$("copyNote").textContent="";
  $("email").value="";$("loginCode").value="";$("gmailAction").removeAttribute("data-connected");
  if(session)try{localStorage.removeItem(reactionKey())}catch{}
@@ -2873,6 +2915,7 @@ function launchIntent(destination,at,turnId=null,item=null,itemId=null){
   url.searchParams.delete("item");url.searchParams.delete("id");url.searchParams.delete("open");url.searchParams.delete("at");url.searchParams.delete("turn");window.history.replaceState(null,"",url.href);
  }
  view(intent.destination);
+ if(intent.destination==="today"&&["hello","attention"].includes(intent.item)&&taskUUID.test(intent.itemId??""))void loadAttention(intent.itemId).finally(()=>{if(openingIntent===intent)openingIntent=null});
  if(intent.destination==="today"&&["brief","inbox"].includes(intent.item)&&taskUUID.test(intent.itemId??""))void revealUpdate(intent).finally(()=>{if(openingIntent===intent)openingIntent=null});
  if(intent.destination==="today"&&!intent.item)openingIntent=null;
  if(intent.destination==="ask"){
@@ -2899,6 +2942,7 @@ async function recoverLaunchIntent(){
 if("serviceWorker"in navigator){
  navigator.serviceWorker.addEventListener("message",e=>{
   if(e.data?.type==="flo_reminder_arrived"&&session&&screen==="today"&&!document.hidden)void refreshTodayReminders();
+  if(e.data?.type==="flo_attention_arrived"&&session&&screen==="today"&&!document.hidden)void loadAttention();
   if(e.data?.type==="flo_next_notification_open"){
    if(e.data.reminderId)queueReminderOpen(e.data.reminderId);
    else launchIntent(e.data.destination,e.data.at,e.data.turnId,e.data.item,e.data.itemId);
@@ -2920,7 +2964,7 @@ window.addEventListener("pageshow",openNotificationReminder);
 document.addEventListener("visibilitychange",()=>{
  document.documentElement.classList.toggle("paused",document.hidden);
  if(document.hidden){clearTimeout(timeoutId);clearTimeout(reminderOpenTimer);reminderOpenTimer=null;}
- else{resumeChat();openNotificationReminder();if(session)void refreshTodayReminders(true);}
+ else{resumeChat();openNotificationReminder();if(screen==="today")void loadAttention();if(session)void refreshTodayReminders(true);}
 });
 // Local-only recovery while visible catches a missed focus/message event. No server polling.
 setInterval(()=>{if(session&&!document.hidden)void recoverClickInbox();},4000);
@@ -3327,7 +3371,9 @@ function showBrief(ready,status){
 }
 function view(name){
  if(!session||privateBeta&&["studio","payroll","memory"].includes(name))return;
+ if(name!=="today"){alertRead++;$("attentionToday").hidden=true;$("attentionToday").replaceChildren()}
  if(name==="settings"&&screen!=="settings")void toneSettings("read");
+ $("attentionPanel").hidden=!!privateBeta;
  if(name==="settings"&&screen!=="settings"&&screen!=="memory"&&screen!=="permissions")settingsOrigin=screen;
  if(name==="ask"&&screen!=="ask")askOrigin=screen;
  if(name!=="ask"&&["banter","completed"].includes($("chat").dataset.pose))pose("ready");
@@ -3348,7 +3394,7 @@ function view(name){
   }else button.removeAttribute("aria-current");
  }
  if(["today","studio","settings"].includes(name))void weeklyReview();
- if(name==="today"){greetingNow();void agenda();$("todayView").scrollTop=todayOffset;void morning();void todayTasks();void todayInbox();void refreshTodayReminders();}
+ if(name==="today"){greetingNow();void agenda();$("todayView").scrollTop=todayOffset;void morning();void todayTasks();void todayInbox();void loadAttention();void refreshTodayReminders();}
  if(name==="studio")void loadStudio();
  if(name==="permissions"){void refreshPermissionStatus();$("permissionsTitle").focus();}
  if(name==="schedule")void loadWeek();
@@ -3969,6 +4015,162 @@ $("permissionControls").append($("betaInfo"));
 $("routineMount").append($("memoryRoutine"));
 $("permissionsOpen").onclick=()=>view("permissions");
 $("permissionsBack").onclick=()=>{view("settings");$("permissionsOpen").focus();};
+// These settings are independent of routine reminder and daily brief consent.
+let alertRead=0,alertWrite=0,alertRevision=null,alertEpoch=null,alertGrant=null,alertSaving=false;
+const alertChoices=Array.from($("attentionFields").querySelectorAll("input[type=checkbox]"));
+for(let h=6;h<=22;h++){
+ const label=(h%12||12)+" "+(h<12?"AM":"PM");
+ if(h<22)$("alertStart").add(new Option(label,String(h)));
+ if(h>6)$("alertEnd").add(new Option(label,String(h)));
+}
+function resetAttention(){
+ alertRead++;alertWrite++;alertRevision=alertEpoch=alertGrant=null;alertSaving=false;
+ $("attentionPanel").open=false;$("attentionPanel").hidden=true;$("attentionForm").reset();
+ $("attentionFields").disabled=true;$("attentionStatus").textContent="";
+ $("attentionToday").replaceChildren();$("attentionToday").hidden=true;
+}
+const attentionAPI=(operation,fields={})=>api({action:"attention",operation,...fields},"flo-next-workspace");
+async function alertDevice(){
+ const {endpoint}=await currentReminderDevice();
+ if(!endpoint)throw Error("device_unavailable");
+ const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(endpoint));
+ return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function configureAlerts(save=false,off=false){
+ if(!session||privateBeta||alertSaving)return;
+ const e=epoch,seq=++alertWrite,status=$("attentionStatus"),fields=$("attentionFields");
+ const current=()=>e===epoch&&seq===alertWrite&&session&&!privateBeta;
+ const kinds=off?[]:alertChoices.filter(x=>x.checked&&!x.disabled).map(x=>x.value);
+ const start=Number($("alertStart").value),end=Number($("alertEnd").value);
+ if(save){
+  if(alertRevision===null)return;
+  if(!off&&start>=end){status.textContent="Choose an end time later than the start.";return}
+  if(kinds.includes("friendly")&&(start>=16||end<=12)){status.textContent="Include part of noon to 4 PM for friendly notes, or uncheck that option.";return}
+  if(!confirm(kinds.length?"Save these alerts for this verified iPhone?"+(kinds.includes("gmail")?" Cora will check up to 50 new Gmail previews about every 15 minutes in the background. Only counts are saved.":""):"Turn off these alerts and stop any background Gmail checks?"))return;
+ }
+ fields.disabled=true;alertSaving=save;status.textContent=save?"Saving…":"Checking settings…";
+ try{
+  const device=save&&kinds.length?await alertDevice():null;
+  if(!current())return;
+  const r=save?await attentionAPI("save",{confirmed:true,revision:alertRevision,epoch:alertEpoch,gmailRevision:kinds.includes("gmail")?alertGrant:null,kinds,start:off?8:start,end:off?20:end,device}):await attentionAPI("settings");
+  if(!current())return;
+  const data=r.data;
+  if(!r.ok||!Number.isSafeInteger(data?.revision)||!Number.isSafeInteger(data?.epoch)||data.gmail&&!Number.isSafeInteger(data.gmailRevision)||
+     !Array.isArray(data.kinds)||!Number.isInteger(data.start)||!Number.isInteger(data.end)||
+     save&&(data.revision!==alertRevision+1||data.kinds.length!==kinds.length||!kinds.every(k=>data.kinds.includes(k))))throw Error();
+  alertRevision=data.revision;alertEpoch=data.epoch;alertGrant=data.gmailRevision;
+  for(const choice of alertChoices){
+   choice.disabled=choice.value==="gmail"&&!data.gmail;
+   choice.checked=data.kinds.includes(choice.value)&&!choice.disabled&&(choice.value!=="gmail"||data.gmailCurrent);
+  }
+  $("alertStart").value=String(data.start);$("alertEnd").value=String(data.end);
+  $("alertsOff").hidden=!data.kinds.length;fields.disabled=false;
+  const messages=[data.kinds.length?(data.enabled?(save?"Saved for this iPhone.":"On for a verified iPhone."):"Paused. Verify this phone and save again."):"These alerts are off."];
+  if(!data.gmail)messages.push("Connect studio Gmail to turn on inbox alerts.");
+  else if(data.kinds.includes("gmail")){
+   if(!data.gmailCurrent)messages.push("Gmail changed. Select Important Gmail and save to restart.");
+   else if(data.scanFailed)messages.push("Gmail check unavailable. Check the connection.");
+   else if(data.lastScan)messages.push("Last Gmail check · "+alertTime(data.lastScan));
+   else messages.push("Waiting for the first Gmail check.");
+  }
+  status.textContent=messages.join(" ");
+  if(save){alertRead++;$("attentionToday").replaceChildren();$("attentionToday").hidden=true;if(screen==="today")void loadAttention()}
+ }catch(err){
+  if(!current())return;
+  const missingDevice=err?.message==="device_unavailable";
+  if(missingDevice)fields.disabled=false;
+  else alertRevision=null;
+  status.textContent=missingDevice?"Set up this iPhone and send a test first.":"Couldn’t verify your settings. Refresh status before trying again.";
+ }finally{if(current())alertSaving=false}
+}
+$("attentionPanel").ontoggle=()=>{if($("attentionPanel").open)void configureAlerts()};
+$("alertRefresh").onclick=()=>void configureAlerts();
+$("attentionForm").onsubmit=event=>{event.preventDefault();void configureAlerts(true)};
+$("alertsOff").onclick=()=>void configureAlerts(true,true);
+$("verifyAlerts").onclick=()=>{view("permissions");$("betaInfo").open=true;$("betaInfo").scrollIntoView({block:"start"})};
+$("briefAlerts").onclick=()=>{$("morningPanel").open=true;$("morningPanel").scrollIntoView({block:"start"})};
+function alertTime(iso){
+ return new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/Chicago"}).format(new Date(iso))+" CT";
+}
+function friendlyNote(tone,at){
+ const week=Math.floor(Date.parse(at)/604800000);
+ const notes=tone==="light"||tone==="invited"?[
+  "Hey boss. Fancy five minutes with your coffee while it’s still hot?",
+  "A wee breather, boss. The to-do list can manage without supervision for five minutes.",
+  "Hey boss. Here’s a small vote for a walk round the block. No checklist required.",
+  "A little afternoon hello. I’ve very deliberately left out the to-do list."
+ ]:["A little afternoon hello. Enjoy a quiet moment when you can.","Hope your afternoon is going well. Take a moment for yourself when it suits you."];
+ return notes[week%notes.length];
+}
+function attentionCard(item,tone){
+ const card=taskElement("article",undefined,"flo-paper"),row=taskElement("div",undefined,"noticeActions");
+ const info=item.info;
+ let headline,detail,open=null;
+ if(item.kind==="gmail"){
+  const counts=["client","billing","deadline","fyi","skip","excluded"].map(k=>info[k]);
+  if(!counts.every(c=>Number.isInteger(c)&&c>=0&&c<=50)||counts.reduce((a,b)=>a+b,0)>50)return null;
+  const important=info.client+info.billing+info.deadline;
+  headline=important?"Gmail · "+important+" may need attention":"Gmail · FYI";
+  const describe=(count,label)=>count?count+" "+label+(count===1?"":"s"):"";
+  detail=[describe(info.client,"client issue"),describe(info.billing,"billing issue"),describe(info.deadline,"deadline")].filter(Boolean).join(" · ");
+  const note=[info.fyi+" FYI",info.skip+" to skip",info.excluded&&describe(info.excluded,"possible security notice")+" excluded"].filter(Boolean).join(" · ");
+  detail=(detail?detail+". ":"")+note+(info.partial?". Partial check. Some previews were unavailable or beyond the limit.":"");
+  if(important)open=taskButton("Review in Ask Cora →",()=>{
+   view("ask");
+   if(!field.value&&!selectedReply&&!floMedia.stage.length){
+    field.value="Review my recent studio Gmail. Which client issues, billing problems or deadlines need attention?";
+    field.dispatchEvent(new Event("input"));
+   }
+   field.focus();
+  },true);
+ }else if(item.kind==="studio"){
+  headline=info.reason==="pricing"?"A local price changed":"Room in an upcoming class";
+  detail=info.reason==="pricing"?"The tracked drop-in price changed since yesterday’s check.":"A class was under 25% booked at the 24-hour check. Bookings may have changed.";
+  open=taskButton("Open Studio →",()=>view("studio"),true);
+ }else if(item.kind==="tasks"){
+  headline="Due today";detail="There’s an open task on your list for today.";
+  open=taskButton("View tasks →",()=>{view("ask");void showAssignments()},true);
+ }else if(item.kind==="friendly"){
+  headline="A note from Cora";detail=friendlyNote(tone,item.created);
+ }else return null;
+ card.tabIndex=-1;card.dataset.notice=item.id;
+ card.append(taskElement("strong",headline),taskElement("p",detail),taskElement("div",alertTime(item.created),"noticeTime"));
+ if(open)row.append(open);
+ const dismiss=dismissButton(()=>{dismiss.disabled=true;void loadAttention(null,item.id)});
+ row.append(dismiss);card.append(row);swipeAway(card,dismiss);
+ return card;
+}
+async function loadAttention(focusId=null,dismiss=null){
+ if(!session||privateBeta||screen!=="today")return;
+ const seq=++alertRead,e=epoch,box=$("attentionToday");
+ if(!dismiss){box.hidden=true;box.replaceChildren()}
+ const current=()=>e===epoch&&seq===alertRead&&screen==="today"&&!privateBeta;
+ try{
+  const r=dismiss?await attentionAPI("dismiss",{id:dismiss,confirmed:true}):await attentionAPI("today");
+  if(!current())return;
+  if(!r.ok||!Array.isArray(r.data?.items))throw Error();
+  box.replaceChildren();
+  const rows=r.data.items.filter(x=>taskUUID.test(x?.id)&&Number.isFinite(Date.parse(x.created))&&x.info).slice(0,12);
+  const cards=rows.map(x=>attentionCard(x,r.data.tone)).filter(Boolean);
+  const chosen=cards.find(card=>card.dataset.notice===focusId);
+  if(focusId&&!chosen)box.append(taskElement("p","That update is no longer available.","flo-paper"));
+  if(r.data.mailIssue)box.append(taskButton("Gmail check unavailable · Review settings",()=>{view("settings");$("attentionPanel").open=true;void configureAlerts()},true));
+  if(chosen)box.append(chosen);
+  const rest=cards.filter(card=>card!==chosen);
+  if(rest.length)box.append(rest.shift());
+  if(rest.length){
+   const more=taskElement("details",undefined,"flo-paper");
+   more.append(taskElement("summary",rest.length+" more from Cora"),...rest);box.append(more);
+  }
+  box.hidden=!box.childElementCount;
+  if(focusId){const target=chosen||box.firstElementChild;target?.focus();target?.scrollIntoView({block:"center"})}
+ }catch{
+  if(!current())return;
+  box.replaceChildren();box.hidden=!(dismiss||focusId);
+  if(!box.hidden)box.append(taskButton("Couldn’t verify this update · Refresh",()=>void loadAttention(focusId),true));
+ }
+}
+
 let toneSeq=0,toneRevision=null;
 function resetTone(){
  toneSeq++;toneRevision=null;$("tonePanel").open=false;$("tonePanel").hidden=true;
