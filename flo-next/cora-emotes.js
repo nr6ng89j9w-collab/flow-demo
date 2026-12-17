@@ -19,6 +19,7 @@ const CoraEmotes = (() => {
   };
   const ordinary = Object.keys(library).filter(key => key !== "cheeky");
   const idle = ["blink", "blink", "look", "look", "thinking", "sleepy", "tilt"];
+  const quiet = ["blink","look"];
   const ease = (t, a, b) => {
     const v = Math.max(0, Math.min(1, (t - a) / (b - a)));
     return v * v * (3 - 2 * v);
@@ -230,7 +231,7 @@ const CoraEmotes = (() => {
       }
       eye(left,34+x,38+y,width,l); eye(right,65+x,38+y,width,r);
       eyebrow(34+x,28+y-3*raise,raise);
-      mouth.style.transform='translate('+(x*.47)+'px,'+(y*.35)+'px) rotate('+slant+'deg) scale('+curve+','+height+')'+
+      if (!quiet.includes(kind)) mouth.style.transform='translate('+(x*.47)+'px,'+(y*.35)+'px) rotate('+slant+'deg) scale('+curve+','+height+')'+
         (rest ? ' scale('+(1-.35*rest)+','+(1-.45*rest)+') rotate('+(-9*rest)+'deg)' : '');
       // Non-scaling stroke keeps even a flattened smile legible.
       if (height!==1) mouth.setAttribute("vector-effect","non-scaling-stroke");
@@ -241,7 +242,7 @@ const CoraEmotes = (() => {
 
   // A single frame owner per portrait. App events can request ordinary reactions
   // through react(). Only an intentional gesture can enter the private path.
-  function mount(host, {ready, privateReady, verify, settled, gallery=false}) {
+  function mount(host, {ready, privateReady=()=>false, verify, settled=()=>{}, gallery=false}) {
     const svg=host.querySelector("svg");
     let animation, frame=0, generation=0, last="", taps=[], pending=false;
     const running=()=>!!animation || pending;
@@ -314,6 +315,10 @@ const CoraEmotes = (() => {
       else start(kind);
     }
     return {running, reset, clear(){reset(); last=""}, react, tap, preview,
+      attentive(ambient=false){
+        if (!ambient && animation?.ambient) stop();
+        return !running() && start(last==="look"?"blink":"look",ambient);
+      },
       idle(first){return !running() && start(first&&last!=="look" ? "look" : choose(idle,last),true)}};
   }
   return Object.freeze({mount, labels:Object.freeze(Object.fromEntries(

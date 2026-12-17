@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.16.9">
+<meta name="flo-release" content="2026.12.16.10">
 <meta name="theme-color" content="#072422">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./brand/cora-180.png">
@@ -227,7 +227,9 @@ main.chat-open{--page-gutter:clamp(14px,4vw,20px);padding-inline:var(--page-gutt
 html:has(main.chat-open #chat:not([hidden])),body:has(main.chat-open #chat:not([hidden])){overflow:clip;overscroll-behavior:none}
 main.chat-open:has(#chat:not([hidden])){position:absolute;inset-inline:0;top:var(--chat-page-top,0px);width:100%;height:var(--chat-height,100dvh);overflow:clip}
 main.chat-open #chat:not([hidden]){overflow:clip}
-main.keyboard-up:has(#chat:not([hidden])) :is(#floNav,.chat-bar){display:none}
+main.keyboard-up:has(#chat:not([hidden])) #floNav,main.keyboard-up.short-chat .chat-bar{display:none}
+main.keyboard-up #chat .chat-bar{padding-block:env(safe-area-inset-top) 0}
+main.keyboard-up #chat .chat-bar h1{font-size:1.25rem}
 .chat-bar{position:relative;display:flex;align-items:center;justify-content:center;flex:none;min-height:44px;border-bottom:1px solid #f1ebef}
 .chat-bar #backToday{position:absolute;inset-inline-start:0;top:0;min-height:44px;margin:0;padding:0 8px 0 2px;font-size:.94rem}
 .chat-bar h1{margin:0;color:#32272e;font:650 1rem/1.25 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:-.022em}
@@ -717,7 +719,7 @@ main.privateBeta #floNav button{width:33.33%}
 <g class="coraEyes" fill="white" stroke="none"><circle cx="34" cy="38" r="4.6"/><circle cx="65" cy="38" r="4.6"/></g>
 <path class="mouth" d="M14 50a36 36 0 0 0 72 0" fill="none"/><circle class="oh" cx="50" cy="67" r="8" fill="none"/></svg></template>
 <script src="./chat-media.js?v=cora1"></script>
-<script src="../flo-next/cora-emotes.js?v=2"></script>
+<script src="../flo-next/cora-emotes.js?v=3"></script>
 <script>
 "use strict";
 const BASE="https://imtxvyqiahgrnfjdnbma.supabase.co", PUBLIC="sb_publishable_awP_kZNQyF04BXqGgpJYLQ_gk-vBFCo";
@@ -874,7 +876,7 @@ let restingHeight=0, viewportWidth=0, openingUntil=0;
 function sizeChatViewport(){
  const vv=window.visualViewport;
  if($("chat").hidden||!vv||Math.abs(vv.scale-1)>.02){
-  chatShell.classList.remove("keyboard-up");
+  chatShell.classList.remove("keyboard-up","short-chat");
   chatShell.style.removeProperty("--chat-page-top");
   chatShell.style.removeProperty("--chat-height");
   return;
@@ -897,6 +899,7 @@ function sizeChatViewport(){
  const keyboardUp=reduced&&(focused||chatShell.classList.contains("keyboard-up"));
  if(!focused&&!keyboardUp)restingHeight=vv.height;
  chatShell.classList.toggle("keyboard-up",keyboardUp||opening);
+ chatShell.classList.toggle("short-chat",vv.height<310);
 }
 function scheduleChatViewport(){
  if(viewportFrame||$("chat").hidden)return;
@@ -1668,6 +1671,7 @@ function updateDelivery(id,note){
  label.textContent=note;el.dataset.delivery=note;
 }
 function chatStatus(text,state="idle"){
+ if(state==="interrupted")chatPortrait.stop();
  pose(state==="interrupted"?"unavailable":state==="working"?"working":"ready");
  $("status").dataset.state=state;setStatus(text)}
 function updateSendButton(){
@@ -1709,6 +1713,7 @@ function archiveActive(){
 function clearActive(){forget(active?.id);active=null;rendered=null;missing=false;clearTimeout(timeoutId);setBusy();saveChatState()}
 function resetView(){
  resetAttention();
+ chatPortrait.clear();
  resetTone();portrait.clear();actionTarget=null;setStatus("");$("actionExcerpt").textContent="";$("copyNote").textContent="";
  $("email").value="";$("loginCode").value="";$("gmailAction").removeAttribute("data-connected");
  if(session)try{localStorage.removeItem(reactionKey())}catch{}
@@ -2414,6 +2419,8 @@ async function poll(){
   if(d.state==="complete"){
    if(document.hidden)return;
    missing=false;
+   const fresh=rendered!==id&&d.seen===false&&!findBubble(id,false);
+   const received=performance.now();
    if(rendered!==id){
     const alreadyShown=!!findBubble(id,false);
     if(d.attachments?.length)floMedia.register(id,d.attachments);
@@ -2444,6 +2451,7 @@ async function poll(){
    if(!active.question)await syncRecent(false,id);
    if(e!==epoch||active?.id!==id)return;
    clearActive();chatStatus("");pose(d.result?.proposal?"input":d.result?.status==="answered"?"ready":d.result?.status==="unavailable"?"unavailable":"ready");
+   if(fresh&&performance.now()-received<3000)chatPortrait.reply(d);
   }else if(d.state==="failed"){
    bubble(d.failure==="work_expired"?"This request timed out. Check for any changes before sending it again.":
     "I couldn’t finish this request. Check the result before asking me to try the task again.",false,id);
@@ -2492,6 +2500,7 @@ $("compose").addEventListener("submit",e=>{
  if(outbox.length>=12){chatStatus("Your messages are waiting. Let Cora catch up before sending another.","interrupted");return}
  const item={id:crypto.randomUUID(),question:q,review:false};
  item.attachments=floMedia.consume(item.id);
+ chatPortrait.sent(item.id,!quote&&!item.attachments.length);
  outbox.push(item);field.value="";selectReply(null);field.dispatchEvent(new Event("input"));
  bubble(q,true,item.id,new Date().toISOString());if(active||outbox.length>1)updateDelivery(item.id,"Waiting to send");
  field.focus({preventScroll:true});
@@ -3022,17 +3031,21 @@ function mountTodayPortrait(button){
  }
  const today=$("todayView"),gallery=$("emoteGallery"),choice=$("emoteChoice"),replay=$("emoteReplay"),hint=$("emoteHint");
  const stage=$("emoteStage"),main=document.querySelector("main");
- let onScreen=false,awake=false,timer=0,busy=false,unavailable=false,highlight="",shown="",firstLook=true;
+ let onScreen=false,awake=false,timer=0,busy=false,unavailable=false,partial=false,highlight="",shown="",firstLook=true;
  const checks=new Set();
  function visible(){return session&&!document.hidden&&!motion.matches&&!main.inert&&$("welcomeFlo").hidden}
+ // An incomplete feed affects what it's safe to celebrate, not whether the
+ // portrait is alive. Keep the resting expression and move only gently.
+ const quiet=()=>busy||unavailable||today.dataset.pose==="unavailable";
  function ready(kind){
-  return visible()&&screen==="today"&&onScreen&&!today.hidden&&!unavailable&&today.dataset.pose!=="unavailable"&&(!busy||kind==="thinking");
+  return visible()&&screen==="today"&&onScreen&&!today.hidden&&
+   (!kind||!quiet()||kind==="blink"||kind==="look"||busy&&kind==="thinking"&&today.dataset.pose!=="unavailable");
  }
  function reviewing(){return visible()&&screen==="settings"&&gallery.open&&!gallery.hidden&&!$("openingDeveloper").hidden}
  function privateReady(){
   if(!session||session.expires<=Date.now()||active||inFlight||outbox.length||pendingDecision||memoryPending||pendingReminderOpen||
      pushBusy||memoryBusy||gmailBusy||alertSaving||$("chat").dataset.pose==="unavailable"||document.querySelector("dialog[open]"))return false;
-  if(busy||unavailable||["working","unavailable"].includes(today.dataset.pose)||!$("notice").hidden||
+  if(busy||unavailable||partial||["working","unavailable"].includes(today.dataset.pose)||!$("notice").hidden||
      !$("todayAlerts").hidden||!$("inboxReview").hidden||today.querySelector("details[open]"))return false;
   return privateBeta||["attention","weekly","tasks","inbox","reminders"].every(key=>checks.has(key));
  }
@@ -3086,14 +3099,14 @@ function mountTodayPortrait(button){
  function idle(){
   clearTimeout(timer);timer=0;
   if(!ready()||face.running())return;
-  if(highlight&&highlight!==shown){
+  if(!quiet()&&!partial&&highlight&&highlight!==shown){
    shown=highlight;
    if(face.react("news")){firstLook=false;return}
   }
   timer=setTimeout(function idleEmote(){
    timer=0;
    if(!ready()||face.running())return;
-   if(face.idle(firstLook))firstLook=false;
+   if(quiet()?face.attentive(true):face.idle(firstLook))firstLook=false;
    else idle();
   },firstLook?1800+Math.random()*1200:7000+Math.random()*6500);
  }
@@ -3105,19 +3118,20 @@ function mountTodayPortrait(button){
   if(enabled===awake&&ready()&&(timer||face.running()))return;
   awake=enabled;clearTimeout(timer);timer=0;face.reset();
   button.toggleAttribute("data-awake",awake);
-  if(awake){if(busy)face.react("thinking");else idle()}
+  if(awake&&!(busy&&face.react("thinking")))idle();
  }
  button.onclick=event=>{
   if(motion.matches){$("startAsk").click();return}
   if(!ready())return;
+  if(quiet()){if(event.isTrusted)face.attentive();return}
   if(event.isTrusted)firstLook=false;
   face.tap(event);
  };
  function agendaState(state){
-  if(!["checking","ready","incomplete"].includes(state))return;
+  if(!["checking","ready","partial","incomplete"].includes(state))return;
   face.reset();clearTimeout(timer);timer=0;
-  busy=state==="checking";unavailable=state==="incomplete";
-  if(busy)face.react("thinking");else idle();
+  busy=state==="checking";unavailable=state==="incomplete";partial=state==="partial";
+  if(!busy||!face.react("thinking"))idle();
  }
  function weekly(d,visible){
   // Keep the existing once-per-week, verified positive comparison.
@@ -3129,7 +3143,7 @@ function mountTodayPortrait(button){
  }
  function clear(){
   face.clear();preview.clear();checks.clear();gallery.open=false;choice.selectedIndex=0;tone(null);
-  clearTimeout(timer);timer=0;awake=busy=unavailable=false;highlight=shown="";firstLook=true;
+  clearTimeout(timer);timer=0;awake=busy=unavailable=partial=false;highlight=shown="";firstLook=true;
   button.removeAttribute("data-awake");delete today.dataset.pose;
  }
  new IntersectionObserver(([entry])=>{onScreen=entry.intersectionRatio>=.5;sync()},{threshold:[0,.5]}).observe(button);
@@ -3141,14 +3155,57 @@ function mountTodayPortrait(button){
 }
 const portrait=mountTodayPortrait(document.querySelector("#todayView .friend"));
 
+// Only a reply to a message sent while watching this conversation may animate.
+// No gesture, timer or eligibility flag is restored from chat history or storage.
+function mountChatPortrait(button){
+ let watching=null,last=-Infinity;
+ function visible(){
+  return session&&session.expires>Date.now()&&screen==="ask"&&!document.hidden&&!motion.matches&&
+   !$("chat").hidden&&$("welcomeFlo").hidden&&!chatShell.inert&&!!button.getClientRects().length;
+ }
+ function ready(){
+  return visible()&&followingThread&&!active&&!outbox.length&&!missing&&!pendingDecision&&!pendingReminderOpen&&
+   !selectedReply&&!floMedia.busy&&!floMedia.stage.length&&!field.value&&!document.querySelector("dialog[open]")&&
+   ($("chat").dataset.pose||"ready")==="ready";
+ }
+ const face=typeof CoraEmotes==="undefined"?null:CoraEmotes.mount(button,{ready});
+ function stop(){watching=null;face?.reset()}
+ document.addEventListener("visibilitychange",stop);
+ window.addEventListener("pagehide",stop);
+ motion.addEventListener("change",stop);
+ return {
+  stop,clear(){stop();last=-Infinity;face?.clear()},
+  sent(id,plain){
+   stop();
+   if(plain&&visible())watching=id;
+  },
+  reply(d){
+   if(watching!==d.turnId)return;
+   watching=null;
+   const r=d.result;
+   if(!face||!ready()||d.failure||d.attachments?.length||r?.status!=="answered"||!r.answer||
+      r.proposal||r.reaction||r.code||!Array.isArray(r.sources)||r.sources.length||!Array.isArray(r.drafts)||r.drafts.length||
+      !["thinking","tilt","wink","brow","news","bounce"].includes(d.gesture)||performance.now()-last<5500)return;
+   for(const a of button.querySelector(".coraEyes").getAnimations())a.cancel();
+   if(face.react(d.gesture))last=performance.now();
+  },
+  rest(){face?.reset()},
+  idle(){
+   if(face&&ready()&&performance.now()-last>5500)face.attentive(true);
+  }
+ };
+}
+const chatPortrait=mountChatPortrait(document.querySelector(".chat-bar .friend"));
+
 let blinkTimer;
 function scheduleBlink(){
  clearTimeout(blinkTimer);
  document.documentElement.classList.toggle("paused",document.hidden);
  if(document.hidden||motion.matches){for(const eyes of document.querySelectorAll(".coraEyes"))for(const a of eyes.getAnimations())a.cancel();return}
  blinkTimer=setTimeout(()=>{
+  chatPortrait.idle();
   for(const eyes of document.querySelectorAll(".coraEyes")){
-   if(!eyes.closest("#todayView,#emoteGallery,#welcomeFlo[data-opening]")&&!eyes.closest('[data-pose="banter"],[data-pose="completed"]')&&eyes.getClientRects().length&&!eyes.closest('[data-pose="working"],[data-pose="unavailable"]'))
+   if(!eyes.closest("#todayView,#emoteGallery,#welcomeFlo[data-opening],[data-reaction]")&&!eyes.closest('[data-pose="banter"],[data-pose="completed"]')&&eyes.getClientRects().length&&!eyes.closest('[data-pose="working"],[data-pose="unavailable"]'))
     eyes.animate([{transform:"scaleY(1)"},{transform:"scaleY(.06)"},{transform:"scaleY(1)"}],180);
   }
   scheduleBlink();
@@ -3165,6 +3222,7 @@ function pose(state){
   lastBanter=Date.now();
  }
  clearTimeout(poseTimer);
+ if(state!=="ready")chatPortrait.rest();
  if(state==="banter"||state==="completed"){
   if(screen!=="ask"||document.hidden)return;
   for(const a of $("chat").querySelector(".coraEyes").getAnimations())a.cancel();
@@ -3476,6 +3534,7 @@ function showBrief(ready,status){
 }
 function view(name){
  if(!session||privateBeta&&["studio","payroll","memory"].includes(name))return;
+ if(name!=="ask")chatPortrait.stop();
  if(name!=="today"){alertRead++;$("attentionToday").hidden=true;$("attentionToday").replaceChildren()}
  if(name==="settings"&&screen!=="settings")void toneSettings("read");
  $("attentionPanel").hidden=!!privateBeta;
@@ -3571,7 +3630,8 @@ async function agenda(){
  const {personal,classes,events}=await commitments(weekStart());
  if(seq!==agendaRequest||e!==epoch||screen!=="today")return;
  box.replaceChildren();
- portrait.agendaState(["ready","unlinked"].includes(personal.status)&&classes.status==="ready"?"ready":"incomplete");
+ const feeds=[personal.status,classes.status];
+ portrait.agendaState(feeds.includes("unavailable")||classes.status==="unlinked"?"incomplete":feeds.includes("partial")?"partial":"ready");
  if(privateBeta)$("digest").textContent=personal.status==="ready"?"Home calendar":personal.status==="unlinked"?"Connect your calendar to see your day here.":"Some calendar information is unavailable.";
  const now=new Intl.DateTimeFormat("en-GB",{timeZone:calendarZone,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date());
  const rows=byDay(events,day),next=rows.find(r=>r.sort>=now);
