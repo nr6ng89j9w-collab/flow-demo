@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.16.7">
+<meta name="flo-release" content="2026.12.16.8">
 <meta name="theme-color" content="#072422">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./brand/cora-180.png">
@@ -526,6 +526,15 @@ main.chat-open #messages{padding:18px max(14px,var(--page-gutter)) 12px;gap:12px
 html:has(#welcomeFlo[data-opening]){overflow:hidden}
 #welcomeFlo[data-opening]:not([data-revealing])~main{visibility:hidden}
 #openingDeveloper button{width:100%;text-align:left}
+#todayView .hello .friend{touch-action:manipulation}
+#todayView .hello .friend[data-reaction="cheeky"],[data-reaction="cheeky"] .face{overflow:visible}
+[data-reaction="cheeky"] .face{pointer-events:none}
+#emoteStage{display:grid;place-items:center;padding:38px 16px;background:var(--pine);border-radius:18px;margin:4px 0 12px}
+#emoteStage .face{width:90px;transform-origin:center}
+#emoteGallery .emoteControls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding-bottom:12px}
+#emoteGallery select{flex:1 1 145px;min-width:0;margin:0;min-height:46px;background:white;color:var(--pine);border:0;border-radius:14px;padding:8px}
+#emoteGallery #emoteReplay{width:auto;text-align:center;min-height:46px;margin:0;padding:8px 16px}
+#emoteGallery #emoteHint{display:block;margin:0 0 10px}
 @media(max-height:660px){#loginFace{width:60px}#login{margin-top:6px}}
 #floUpgrade{position:fixed;inset:calc(env(safe-area-inset-top) + 8px) 12px auto;max-width:430px;margin:auto;z-index:10000;background:white;color:var(--navy);box-shadow:0 4px 24px #171d3a33;padding:12px;border-radius:16px}#floUpgrade strong{display:block}#floUpgrade button{margin:6px 8px 0 0}
 #todayView .weeklyCard h2,#studioView .weeklyCard h2{margin:4px 0 12px}
@@ -579,7 +588,7 @@ main.privateBeta #floNav button{width:33.33%}
 </section>
 <section id="memoryPanel" class="panel" hidden><h1>Memory</h1><p class="muted">Cora uses relevant details you’ve asked her to remember. Your studio reports stay separate.</p><div id="memoryStatus" role="status" class="muted"></div><div id="memoryRoutine" class="push-pilot" hidden><strong>Remember what I ask</strong><p class="hint">Optional: save preferences, communication style, and routine business policies you explicitly ask Cora to remember, without an approval card. This does not collect ordinary conversations, authorize other actions, or overwrite existing notes. Turn it off anytime. Existing saved notes remain until you choose to forget them.</p><div class="push-controls"><button type="button" class="quiet" id="memoryRoutineEnable" disabled>Allow routine memory</button><button type="button" class="quiet" id="memoryRoutineDisable" disabled>Turn off</button></div><p class="hint" id="memoryRoutineStatus" role="status"></p></div><div id="memoryNotes"></div><details id="memoryAdd" hidden><summary>Add a memory</summary><form id="memoryForm" hidden><p class="hint">Keep passwords, payment details and private client information out of notes.</p><label for="memoryCategory">Category</label><select id="memoryCategory"><option value="business">Business policy</option><option value="preference">Preference</option><option value="personality">Communication style</option><option value="identity">Role or identity</option><option value="experience">Experience</option></select><label for="memoryText">What should Cora remember?</label><textarea id="memoryText" maxlength="400" rows="3" required></textarea><button id="memorySave" type="submit">Save note</button></form></details><button id="memoryBack" class="quiet" type="button">Back to Settings</button></section>
 <section id="todayView" hidden>
-<div id="notice" role="status" tabindex="-1" hidden></div><div class="hello"><button class="friend" aria-label="Open Ask Cora"></button><h1>hey boss</h1><span>Here’s what your day looks like.</span></div>
+<div id="notice" role="status" tabindex="-1" hidden></div><div class="hello"><button class="friend" aria-label="Play a Cora emote"></button><h1>hey boss</h1><span>Here’s what your day looks like.</span></div>
 <section class="todayCard"><div id="todayDate"></div><h2 id="greeting">Welcome back.</h2>
 <div id="digest" role="status">Checking today’s update…</div>
 <div id="todayTasks" aria-label="Priorities">Checking assignments…</div>
@@ -654,7 +663,13 @@ main.privateBeta #floNav button{width:33.33%}
 <button id="sendFreddy" type="button">Send request</button></div>
 <div id="exchangeRows"></div>
 </details>
-<button class="quiet" id="askSettings">Ask Cora about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div><details class="flo-paper"><summary>Weekly monitoring</summary><div id="monitorSettings"></div></details></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><section id="openingDeveloper" class="prefs" hidden><h2>Developer</h2><div><button class="quiet" id="replayOpening" type="button">Replay opening animation</button><small hidden id="motionOff">Reduce Motion is on.</small></div></section><p>Collective Operations and Resource Assistant</p><small class="caption" aria-label="Installed build" id="installedBuild"></small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
+<button class="quiet" id="askSettings">Ask Cora about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div><details class="flo-paper"><summary>Weekly monitoring</summary><div id="monitorSettings"></div></details></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><section id="openingDeveloper" class="prefs" hidden><h2>Developer</h2><div><button class="quiet" id="replayOpening" type="button">Replay opening animation</button><small hidden id="motionOff">Reduce Motion is on.</small></div>
+<details id="emoteGallery" hidden><summary>Emote Gallery</summary>
+<div id="emoteStage" aria-hidden="true"></div>
+<div class="emoteControls"><select id="emoteChoice" aria-label="Cora emote"></select>
+<button type="button" id="emoteReplay">Replay</button></div>
+<small id="emoteHint" role="status" hidden></small>
+</details></section><p>Collective Operations and Resource Assistant</p><small class="caption" aria-label="Installed build" id="installedBuild"></small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
 <section class="prefs"><h2>Connections</h2><div><details id="icloudSetup"><summary>iCloud <small id="icloudBadge">Check connection</small></summary><div class="pref-detail"><strong id="calendarMode">Home calendar and Mail</strong>
 <p id="calendarHelp">Connect your Home calendar and iCloud Mail. You choose whether Cora can review recent inbox messages and suggest events.</p>
 <form id="icloudForm"><label for="appleAddress">Apple Account email</label><input type="email" id="appleAddress" required autocomplete="off">
@@ -702,6 +717,7 @@ main.privateBeta #floNav button{width:33.33%}
 <g class="coraEyes" fill="white" stroke="none"><circle cx="34" cy="38" r="4.6"/><circle cx="65" cy="38" r="4.6"/></g>
 <path class="mouth" d="M14 50a36 36 0 0 0 72 0" fill="none"/><circle class="oh" cx="50" cy="67" r="8" fill="none"/></svg></template>
 <script src="./chat-media.js?v=cora1"></script>
+<script src="../flo-next/cora-emotes.js?v=1"></script>
 <script>
 "use strict";
 const BASE="https://imtxvyqiahgrnfjdnbma.supabase.co", PUBLIC="sb_publishable_awP_kZNQyF04BXqGgpJYLQ_gk-vBFCo";
@@ -2996,66 +3012,130 @@ for(const target of document.querySelectorAll(".friend,[data-flo-tab=ask]")){
 }
 for(const id of ["welcomeFace","loginFace"])$(id).append($("character").content.cloneNode(true));
 const motion=matchMedia("(prefers-reduced-motion: reduce)");
-// The Today portrait owns its geometry. Other copies of the SVG stay untouched.
+// The standard Ask button and the chat portrait keep their shortcuts. If the
+// optional motion asset fails to load, the original Today shortcut also works.
 function mountTodayPortrait(button){
- const svg=button.querySelector("svg"),eyes=svg.querySelector(".coraEyes"),mouth=svg.querySelector(".mouth"),oh=svg.querySelector(".oh");
- const duration={blink:220,look:1280,thinking:1250,news:1230};
- let onScreen=false,active=false,frame=0,timer=0,busy=false,unavailable=false,highlight="",shown="",paused=false;
- const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
- function reset(){
-  clearTimeout(timer);cancelAnimationFrame(frame);frame=0;
-  for(const el of [svg,eyes,mouth,oh])el.removeAttribute("style");
-  delete button.dataset.reaction;
+ if(typeof CoraEmotes==="undefined"){
+  button.setAttribute("aria-label","Open Ask Cora");
+  const noop=()=>{};
+  return {sync:noop,clear:noop,agendaState:noop,weekly:noop,safety:noop,tone:noop};
  }
- function play(kind){
-  if(!Object.hasOwn(duration,kind)||!active||document.hidden||motion.matches||!session||screen!=="today"||paused||unavailable)return;
-  reset();button.dataset.reaction=kind;
-  const start=performance.now();
-  function tick(now){
-   const t=Math.min(1,Math.max(0,(now-start)/duration[kind]));
-   const pulse=(a,b,c,d)=>ease((t-a)/(b-a))*(1-ease((t-c)/(d-c)));
-   if(kind==="blink")eyes.style.transform="scaleY("+(1-.94*pulse(0,.4,.55,1))+")";
-   else if(kind==="news"){
-    const wide=pulse(0,.16,.78,1);
-    eyes.style.transform="scale("+(1+.25*wide)+")";
-    mouth.style.opacity=String(1-wide);oh.style.display="block";oh.style.opacity=String(wide);
-    svg.style.transform="translateY("+(-3*pulse(.06,.2,.22,.42))+"px)";
-   }else eyes.style.transform="translateX("+((kind==="thinking"?3:4)*pulse(0,.27,.58,1))+"px)";
-   if(t<1)frame=requestAnimationFrame(tick);
-   else{reset();idle()}
+ const today=$("todayView"),gallery=$("emoteGallery"),choice=$("emoteChoice"),replay=$("emoteReplay"),hint=$("emoteHint");
+ const stage=$("emoteStage"),main=document.querySelector("main");
+ let onScreen=false,awake=false,timer=0,busy=false,unavailable=false,highlight="",shown="";
+ const checks=new Set();
+ function visible(){return session&&!document.hidden&&!motion.matches&&!main.inert&&$("welcomeFlo").hidden}
+ function ready(kind){
+  return visible()&&screen==="today"&&onScreen&&!today.hidden&&!unavailable&&today.dataset.pose!=="unavailable"&&(!busy||kind==="thinking");
+ }
+ function reviewing(){return visible()&&screen==="settings"&&gallery.open&&!gallery.hidden&&!$("openingDeveloper").hidden}
+ function privateReady(){
+  if(!session||session.expires<=Date.now()||active||inFlight||outbox.length||pendingDecision||memoryPending||pendingReminderOpen||
+     pushBusy||memoryBusy||gmailBusy||alertSaving||$("chat").dataset.pose==="unavailable"||document.querySelector("dialog[open]"))return false;
+  if(busy||unavailable||["working","unavailable"].includes(today.dataset.pose)||!$("notice").hidden||
+     !$("todayAlerts").hidden||!$("inboxReview").hidden||today.querySelector("details[open]"))return false;
+  return privateBeta||["attention","weekly","tasks","inbox","reminders"].every(key=>checks.has(key));
+ }
+ // 'available' on the authenticated tone read is specific to a direct, enabled
+ // builder/owner or founder/private account (resolveVoice). Never use names,
+ // payroll access, a local flag or a previous user's cached preferences.
+ function playful(v){
+  return v?.available===true&&Number.isSafeInteger(v.revision)&&v.revision>=0&&["light","invited"].includes(v.mode);
+ }
+ async function verify(){
+  const user=session.user.id,version=epoch,seq=toneSeq;
+  const r=await api({action:"tone",operation:"read"}).catch(()=>null);
+  if(version!==epoch||user!==session?.user.id||seq!==toneSeq)return false;
+  if(!r?.ok||!playful(r.data)){tone(null);return false}
+  return true;
+ }
+ const face=CoraEmotes.mount(button,{ready,privateReady,verify,settled:idle});
+ stage.append($("character").content.cloneNode(true));
+ const preview=CoraEmotes.mount(stage,{ready:reviewing,privateReady,verify,gallery:true,settled:()=>galleryStatus()});
+ for(const [key,label] of Object.entries(CoraEmotes.labels)){
+  if(key!=="cheeky")choice.add(new Option(label,key));
+ }
+ gallery.hidden=false;
+ function galleryStatus(){
+  const blocked=choice.value==="cheeky"&&!privateReady();
+  choice.disabled=motion.matches;
+  replay.disabled=motion.matches||blocked;
+  hint.hidden=!blocked;
+  hint.textContent=blocked?"Cora’s keeping it quiet while something needs attention.":"";
+ }
+ function tone(v){
+  const option=choice.querySelector('[value="cheeky"]');
+  if(playful(v)){
+   if(!option)choice.add(new Option(CoraEmotes.labels.cheeky,"cheeky"));
+  }else{
+   if(choice.value==="cheeky")preview.reset();
+   option?.remove();
   }
-  frame=requestAnimationFrame(tick);
+  if(gallery.open)galleryStatus();
  }
+ function safety(key,safe){
+  if(safe)checks.add(key);else checks.delete(key);
+  if(gallery.open)galleryStatus();
+ }
+ function playSelected(event){
+  galleryStatus();
+  if(!replay.disabled)preview.preview(choice.value,event);
+ }
+ choice.onchange=playSelected;replay.onclick=playSelected;
+ gallery.ontoggle=()=>{preview.reset();galleryStatus()};
  function idle(){
-  if(!active||busy||paused||unavailable)return;
-  if(highlight&&highlight!==shown){shown=highlight;play("news");return}
-  timer=setTimeout(()=>play(Math.random()<.75?"blink":"look"),7200+Math.random()*8000);
+  clearTimeout(timer);timer=0;
+  if(!ready()||face.running())return;
+  if(highlight&&highlight!==shown){
+   shown=highlight;
+   if(face.react("news"))return;
+  }
+  timer=setTimeout(function idleEmote(){
+   timer=0;
+   if(!ready()||face.running())return;
+   if(!face.idle())idle();
+  },10500+Math.random()*11500);
  }
  function sync(){
-  const enabled=!!session&&onScreen&&!document.hidden&&!motion.matches&&screen==="today"&&!$("todayView").hidden;
-  const blocked=$("todayView").dataset.pose==="unavailable";
-  if(enabled===active&&blocked===paused)return;
-  active=enabled;paused=blocked;reset();button.toggleAttribute("data-awake",active);
-  if(active){if(busy)play("thinking");else idle()}
+  const enabled=!!(visible()&&screen==="today"&&onScreen&&!today.hidden);
+  button.setAttribute("aria-label",motion.matches?"Open Ask Cora":"Play a Cora emote");
+  if(!reviewing())preview.reset();
+  if(gallery.open)galleryStatus();
+  if(enabled===awake&&ready()&&(timer||face.running()))return;
+  awake=enabled;clearTimeout(timer);timer=0;face.reset();
+  button.toggleAttribute("data-awake",awake);
+  if(awake){if(busy)face.react("thinking");else idle()}
  }
+ button.onclick=event=>{
+  if(motion.matches){$("startAsk").click();return}
+  if(!ready())return;
+  face.tap(event);
+ };
  function agendaState(state){
   if(!["checking","ready","incomplete"].includes(state))return;
-  reset();busy=state==="checking";unavailable=state==="incomplete";
-  if(busy)play("thinking");else idle();
+  face.reset();clearTimeout(timer);timer=0;
+  busy=state==="checking";unavailable=state==="incomplete";
+  if(busy)face.react("thinking");else idle();
  }
  function weekly(d,visible){
-  // A complete, current, positive week with a real comparison, no concurrent
-  // concern, and an actual matching headline. A completed fetch alone is insufficient.
+  // Keep the existing once-per-week, verified positive comparison.
   const ok=visible&&d?.today===okcDay()&&d.weekOf===weekStart()&&d.from===plusDays(d.weekOf,-7)&&d.through===plusDays(d.weekOf,-1)&&
    !d.late&&Number.isFinite(d.netUSD)&&d.netUSD>0&&Number.isFinite(d.weeklyChangePct)&&d.weeklyChangePct>=10;
   highlight=ok?d.weekOf:"";
-  if(!ok&&button.dataset.reaction==="news"){reset();idle()}
-  if(ok&&active&&!busy&&!paused&&!unavailable&&highlight!==shown){reset();idle()}
+  if(!ok&&button.dataset.reaction==="news")face.reset();
+  idle();
  }
- function clear(){active=busy=unavailable=paused=false;highlight=shown="";reset();button.removeAttribute("data-awake");delete $("todayView").dataset.pose}
+ function clear(){
+  face.clear();preview.clear();checks.clear();gallery.open=false;choice.selectedIndex=0;tone(null);
+  clearTimeout(timer);timer=0;awake=busy=unavailable=false;highlight=shown="";
+  button.removeAttribute("data-awake");delete today.dataset.pose;
+ }
  new IntersectionObserver(([entry])=>{onScreen=entry.intersectionRatio>=.5;sync()},{threshold:[0,.5]}).observe(button);
+ new MutationObserver(sync).observe($("welcomeFlo"),{attributes:true,attributeFilter:["hidden","data-opening"]});
  document.addEventListener("visibilitychange",sync);motion.addEventListener("change",sync);
- return {sync,clear,agendaState,weekly};
+ window.addEventListener("pagehide",()=>{face.reset();preview.reset();clearTimeout(timer);timer=0});
+ window.addEventListener("pageshow",sync);
+ return {sync,clear,agendaState,weekly,safety,tone};
 }
 const portrait=mountTodayPortrait(document.querySelector("#todayView .friend"));
 
@@ -3066,7 +3146,7 @@ function scheduleBlink(){
  if(document.hidden||motion.matches){for(const eyes of document.querySelectorAll(".coraEyes"))for(const a of eyes.getAnimations())a.cancel();return}
  blinkTimer=setTimeout(()=>{
   for(const eyes of document.querySelectorAll(".coraEyes")){
-   if(!eyes.closest("#todayView,#welcomeFlo[data-opening]")&&!eyes.closest('[data-pose="banter"],[data-pose="completed"]')&&eyes.getClientRects().length&&!eyes.closest('[data-pose="working"],[data-pose="unavailable"]'))
+   if(!eyes.closest("#todayView,#emoteGallery,#welcomeFlo[data-opening]")&&!eyes.closest('[data-pose="banter"],[data-pose="completed"]')&&eyes.getClientRects().length&&!eyes.closest('[data-pose="working"],[data-pose="unavailable"]'))
     eyes.animate([{transform:"scaleY(1)"},{transform:"scaleY(.06)"},{transform:"scaleY(1)"}],180);
   }
   scheduleBlink();
@@ -3111,12 +3191,13 @@ function openOffer({id,answer}){
 }
 async function todayInbox(all=false){
  if(privateBeta)return;
+ portrait.safety("inbox",false);
  const seq=++inboxRequest,e=epoch,box=$("inboxFlags"),section=$("inboxReview");
  try{
   const r=await api({p_action:all===true?"all":"list"},"inbox-today");
   if(seq!==inboxRequest||epoch!==e||screen!=="today")return;
   if(!r.ok||!Array.isArray(r.data))throw Error();
-  box.replaceChildren();section.hidden=!r.data.length;
+  box.replaceChildren();section.hidden=!r.data.length;portrait.safety("inbox",true);
   const ids=r.data.filter(x=>x.state!=="canceled").map(x=>x.id);
   async function act(action,selected){
    for(const b of box.querySelectorAll("button"))b.disabled=true;
@@ -3168,8 +3249,12 @@ async function refreshTodayReminders(onResume=false){
  try{
   const data=await readTodayReminders();if(e!==epoch||document.hidden)return;
   // Background arrivals update Today without interrupting the current screen.
-  paintTodayReminders(data,pendingReminderOpen?.id);
- }catch{if(e===epoch&&screen==="today"&&!$("todayAlertRows").children.length)reminderNotice("Couldn’t load reminders.");}
+  paintTodayReminders(data,pendingReminderOpen?.id);portrait.safety("reminders",true);
+ }catch{
+  if(e!==epoch)return;
+  portrait.safety("reminders",false);
+  if(screen==="today"&&!$("todayAlertRows").children.length)reminderNotice("Couldn’t load reminders.");
+ }
 }
 async function openChangeTracker(){
  if(screen!=="studio")view("studio");
@@ -3270,7 +3355,7 @@ async function weeklyReview(action="list"){
  if(privateBeta)return;
  if(!session||document.hidden||!["today","studio","settings"].includes(screen))return;
  const e=epoch,seq=++weeklyRead,where=screen;
- if(where==="today"){studioHeadline="";portrait.weekly(null,false);paintDigest()}
+ if(where==="today"){portrait.safety("weekly",false);studioHeadline="";portrait.weekly(null,false);paintDigest()}
  const root=where==="settings"?$("monitorSettings"):$(where==="today"?"weeklyToday":"weeklyStudio");
  try{
   const result=await api({p_action:action},"weekly");
@@ -3334,6 +3419,7 @@ async function weeklyReview(action="list"){
   if(where==="today"){
    const market=publicBrief(d);
    const [headline,action,short]=todayFocus({d,down:alert&&movement<0,lead,next,top,m,concern,due,market,month,week});
+   portrait.safety("weekly",!(alert&&movement<0)&&!concern);
    studioHeadline=short;paintDigest();
    root.replaceChildren(taskElement("strong",headline));
    if(action)root.append(taskElement("p",action));
@@ -3950,10 +4036,12 @@ function hiddenPriorityState(){
 }
 async function todayTasks(){
  if(privateBeta)return;
+ portrait.safety("tasks",false);
  const e=epoch,seq=++taskRead;try{
   const r=await api({action:"list"},"flo-next-assignments");if(e!==epoch||seq!==taskRead)return;
   if(!r.ok||!Array.isArray(r.data?.tasks)||!r.data.tasks.every(taskValid))throw Error();
   const openTasks=r.data.tasks.filter(t=>!["completed","canceled"].includes(t.status)&&t.task_id!=="a04115b5-f84b-447b-9044-6c1287bea3d6").sort((a,b)=>(a.due_date||"9999").localeCompare(b.due_date||"9999"));
+  portrait.safety("tasks",true);
   const hidden=hiddenPriorityState();
   const key=t=>t.task_id+":"+t.revision;
   function paint(){
@@ -4159,6 +4247,7 @@ function attentionCard(item,tone){
 }
 async function loadAttention(focusId=null,dismiss=null){
  if(!session||privateBeta||screen!=="today")return;
+ portrait.safety("attention",false);
  const seq=++alertRead,e=epoch,box=$("attentionToday");
  if(!dismiss){box.hidden=true;box.replaceChildren()}
  const current=()=>e===epoch&&seq===alertRead&&screen==="today"&&!privateBeta;
@@ -4170,6 +4259,8 @@ async function loadAttention(focusId=null,dismiss=null){
   const rows=r.data.items.filter(x=>taskUUID.test(x?.id)&&Number.isFinite(Date.parse(x.created))&&x.info).slice(0,12);
   const cards=rows.map(x=>attentionCard(x,r.data.tone)).filter(Boolean);
   const chosen=cards.find(card=>card.dataset.notice===focusId);
+  portrait.safety("attention",!r.data.mailIssue&&(!focusId||!!chosen)&&cards.length===r.data.items.length&&
+   rows.every(x=>x.kind==="friendly"||x.kind==="gmail"&&!x.info.client&&!x.info.billing&&!x.info.deadline&&!x.info.excluded));
   if(focusId&&!chosen)box.append(taskElement("p","That update is no longer available.","flo-paper"));
   if(r.data.mailIssue)box.append(taskButton("Gmail check unavailable · Review settings",()=>{view("settings");$("attentionPanel").open=true;void configureAlerts()},true));
   if(chosen)box.append(chosen);
@@ -4194,6 +4285,7 @@ function resetTone(){
  $("toneForm").reset();$("toneStatus").textContent="";$("toneSave").disabled=$("toneClear").disabled=false;
 }
 async function toneSettings(operation){
+ portrait.tone(null);
  const e=epoch,seq=++toneSeq,form=$("toneForm"),status=$("toneStatus"),reading=operation==="read";
  if(!session||!reading&&toneRevision===null)return;
  const body={action:"tone",operation};
@@ -4208,6 +4300,7 @@ async function toneSettings(operation){
   if(e!==epoch||seq!==toneSeq)return;
   const v=r.data;
   if(!r.ok||!v?.available||!Number.isSafeInteger(v.revision)||!["professional","light","invited"].includes(v.mode))throw Error();
+  portrait.tone(v);
   toneRevision=v.revision;$("toneChoice").value=v.mode;$("toneDirect").checked=v.direct===true;$("toneReferences").checked=v.references===true;
   $("tonePanel").hidden=false;
   status.textContent=reading?"":operation==="clear"?"Choices cleared. Teasing stays off.":"Saved for your private chats.";
