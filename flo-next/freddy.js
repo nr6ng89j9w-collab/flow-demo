@@ -10,10 +10,13 @@
   $("code").textContent=hex(new Uint8Array(hash)).slice(0,32).match(/.{4}/g).join(" ");
  }catch{state.textContent="This browser needs secure storage to pair.";return}
  const node=(name,text)=>{const el=document.createElement(name);el.textContent=text;return el};
- function card(row){
+ function card(row,pair){
   const article=node("article",""),form=node("form","");
-  article.append(node("small","Requested "+new Date(row.created).toLocaleString()),node("h2",row.question));
-  for(const [name,label,type,max] of [["source","Source report or dashboard","text",100],["start","Period start","date"],["end","Period end","date"],["findings","Findings, units and limitations","textarea",1200]]){
+  if(pair)article.append(node("h2","New finding"),node("p","Aggregate studio information only. Leave out names, personal details, account credentials and links. The owner reviews this before Cora can use it."));
+  else article.append(node("small","Requested "+new Date(row.created).toLocaleString()),node("h2",row.question));
+  const fields=[["source","Source report or dashboard","text",100],["start","Period start","date"],["end","Period end","date"],["findings","Findings, units and limitations","textarea",1200]];
+  if(pair)fields.unshift(["question","Question for Cora","text",400]);
+  for(const [name,label,type,max] of fields){
    const l=node("label",label),field=node(type==="textarea"?"textarea":"input","");
    field.name=name;field.required=true;if(max)field.maxLength=max;
    if(type==="textarea")field.rows=5;else field.type=type;
@@ -24,9 +27,38 @@
    event.preventDefault();
    const data=Object.fromEntries(new FormData(form));
    if(data.end<data.start){state.textContent="Check the report dates.";return}
-   refresh({id:row.id,...data});
+   if(pair){
+    for(const k of Object.keys(data))data[k]=data[k].trim().replace(/\s+/g," ");
+    if(Object.values(data).some(s=>!s)){state.textContent="Complete all fields.";return}
+    refresh({id:row.id,pair,...data},"finding");
+   }else refresh({id:row.id,...data});
   };
   article.append(form);article.dataset.id=row.id;return article;
+ }
+ function renderReviews(data){
+  const section=$("findings"),reviews=$("reviews"),rows=data?.reviews,pair=data?.expires;
+  reviews.replaceChildren();reviews.hidden=true;
+  if(!Array.isArray(rows)||!pair){
+   section.hidden=true;section.replaceChildren();delete section.dataset.pair;return;
+  }
+  if(section.dataset.pair!==pair||rows.some(r=>r.id===section.querySelector("article")?.dataset.id)){
+   section.dataset.pair=pair;section.hidden=false;
+   const open=node("button","Share a finding");
+   open.onclick=()=>{
+    const article=card({id:crypto.randomUUID()},pair),cancel=node("button","Cancel");
+    cancel.onclick=()=>section.replaceChildren(open);
+    article.append(cancel);section.replaceChildren(article);article.querySelector("input").focus();
+   };
+   section.replaceChildren(open);
+  }
+  if(!rows.length)return;
+  reviews.hidden=false;reviews.append(node("h2","Your findings"));
+  for(const row of rows){
+   const item=node("article","");
+   item.append(node("small",row.status==="shared"?"Owner replied":row.status==="approved"?"Approved for Cora":"Awaiting owner review"),node("h3",row.question));
+   if(row.status==="shared"&&typeof row.reply==="string")item.append(node("p",row.reply));
+   reviews.append(item);
+  }
  }
  function salesCard(period){
   const article=node("article",""),form=node("form","");
@@ -89,22 +121,35 @@
    const res=await fetch("https://imtxvyqiahgrnfjdnbma.supabase.co/rest/v1/rpc/flo_next_freddy",{method:"POST",headers:{apikey:"sb_publishable_awP_kZNQyF04BXqGgpJYLQ_gk-vBFCo","Content-Type":"application/json"},credentials:"omit",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(15000),body:JSON.stringify({p_key:key,p_action:action,p_body:body||{}})});
    const data=await res.json();
    if(data?.message==="unpaired"){
-    $("items").replaceChildren();$("pair").hidden=false;state.textContent="This browser isn’t paired.";return
+    renderReviews(null);$("items").replaceChildren();$("pair").hidden=false;state.textContent="This browser isn’t paired.";return
    }
    if(!res.ok||!Array.isArray(data?.items))throw Error();
    $("pair").hidden=true;
-   const previous=new Map([...$("items").children].map(el=>[el.dataset.id,el]));
+   const previous=new Map($("items").dataset.pair===data.expires?[...$("items").children].map(el=>[el.dataset.id,el]):[]);
+   $("items").dataset.pair=data.expires;
    const cards=data.items.map(row=>previous.get(row.id)||card(row));
    if(data.membership)cards.unshift(previous.get("membership-"+data.membership.from)||membershipCard(data.membership));
    if(data.missingMonths?.length)cards.unshift(previous.get("months-"+data.missingMonths.join("-"))||monthlyCard(data.missingMonths));
    if(data.sales)cards.unshift(previous.get("sales-"+data.sales.end)||salesCard(data.sales));
    $("items").replaceChildren(...cards);
+   renderReviews(data);
+   if(action==="finding"&&!data.reviews?.some(row=>row.id===body.id))throw Error();
    state.textContent=(action==="members"?"Weekly counts updated. ":action==="months"?"Monthly totals imported. ":action==="sales"?"Studio Health updated. ":body?"Submitted for owner review. ":"Connected. ")+(cards.length?cards.length+" pending.":"No open requests.");
-  }catch{state.textContent=body?"Submission unconfirmed. Check dates and refresh before retrying.":"Couldn’t reach Cora. Try again."}
+  }catch{
+   $("reviews").hidden=true;$("reviews").replaceChildren();
+   state.textContent=body?"Submission unconfirmed. Check dates and refresh before retrying.":"Couldn’t reach Cora. Try again.";
+  }
   finally{busy=false;document.querySelectorAll("button").forEach(b=>b.disabled=false)}
  }
  $("refresh").onclick=()=>refresh();
- const check=()=>{if(!document.hidden&&!$("items").querySelector("form"))refresh()};
+ const check=()=>{
+  if(document.hidden){
+   $("reviews").hidden=true;
+   return;
+  }
+  // A refresh preserves forms only for requests still open in the same pairing.
+  if($("findings").dataset.pair||!document.querySelector("#items form,#findings form"))refresh();
+ };
  document.addEventListener("visibilitychange",check);
  setInterval(check,300000);
  await refresh();

@@ -333,78 +333,111 @@ main #payrollImport h2{margin-top:4px}
   }
 }
 @media screen and (max-height:700px){main #todayView .hello{--inset:6px;padding-block:16px 14px}}
-/* Frosted cream. The highlights sit behind content so letters, selection
-   and the avatar never pass through a blur. Long feeds use painted light
-   instead of a separate compositor layer for each message or calendar row. */
-@media screen{
+/* Smoked glass. The light belongs to the scrolling viewport, not the
+   cards. Moving a pane across it changes the colour visible through it.
+   Leave the portrait, input focus ring, and print palette independent. */
+/* WebKit versions without reduced-transparency support treat even a
+   negated query as unknown. Apply that preference positively below. */
+@media screen and (not (prefers-contrast:more)) and (not (forced-colors:active)){
  main{
-  --cream-light:
-   radial-gradient(ellipse 70% 110% at -12% 115%,#0786733b,transparent 85%),
-   radial-gradient(ellipse 60% 115% at 107% 30%,#ec567735,transparent 86%),
-   linear-gradient(147deg,#ffffffad 0%,#fffaf347 40%,#ffffff10 62%,#fff9f35e 100%);
-  --cream-edge:inset 0 1.5px 0 #ffffffed,inset 1px 0 0 #ffffff95,
-   inset -1px -1px 0 #ffffff87,inset 0 -4px 9px #73443918,
-   inset 0 0 0 1px #fff9f35c,0 4px 9px #00161324;
-  --milk-light:linear-gradient(145deg,#ffffffcd,transparent 62%,#f0dccb50);
-  --milk-edge:inset 0 1px 0 white,inset 0 0 0 1px #ffffff99,inset 0 -2px 5px #7344390d,0 1px 3px #07242215;
-  --cream-base:rgb(255 237 218 / 90%);
-  --milk-base:rgb(255 250 243 / 84%);
-  --frost:blur(12px) saturate(120%);
+  --pane:rgb(28 63 58 / .49);
+  --edge-light:inset 0 1px 0 #ffffff55,inset 1px 0 0 #d8fff52e,
+    inset 0 -1px 0 #ebfff838,inset -1px 0 0 #fff4ee21,
+    inset 0 0 12px #effff908,0 5px 12px -6px #00141161;
+  --shine:linear-gradient(144deg,#eafffa15 0%,#f6fffc06 34%,#001c2012 68%,#fff4ea0a);
+  --frost:blur(19px) saturate(135%);--inset-frost:blur(9px) saturate(110%);
+  --glow:radial-gradient(ellipse 65% 38% at -7% 31%,#088f7882,transparent 94%),
+   radial-gradient(ellipse 70% 46% at 110% 72%,#bc3c666b,transparent 88%),
+   radial-gradient(ellipse 85% 60% at 70% 18%,#00665433,transparent 80%);
+ }
+ main:has(:is(#todayView,.work-view,#settingsView,#login):not([hidden])){
+  background-color:#072422;background-image:linear-gradient(#072422,transparent 13%,transparent 86%,#072422),var(--glow);
+  background-repeat:no-repeat
+ }
+ main :is(#todayView,#scheduleView,#studioView,#settingsView,#payrollView){background:transparent}
+ main #todayView .horizon:not(.lens){border-radius:0 0 26px 26px;overflow:hidden}
+ main #messages{
+  --glow:radial-gradient(ellipse 79% 78% at 105% 24%,#be335c66,transparent 80%),
+    radial-gradient(ellipse 83% 68% at -12% 60%,#07867399,transparent 86%);
+  background-color:#072422;background-image:linear-gradient(#072422,transparent 12%,transparent 86%,#072422),var(--glow)
  }
  main :is(.todayCard,.loginCard,.weeklyCard,.prefs,#memoryPanel,
     .flo-paper:not(.prefs *,.salesCard),#studioRows .entry,#studioRows .health-metric,
-    .sources section:not(:first-child),#otherTasks .priorityRow,#todayAlertRows>*,#inboxFlags>*,
+    .sources section,#otherTasks>.entry,#otherTasks .priorityRow,#todayAlertRows>*,#inboxFlags>*,
     #notice:not(:empty),#floUpgrade,#messageActions,.picker-surface,.task-link,
-    #chat #messages .draft-card,#quotedBar,#latestMessage,#earlierMessages){
-  background-color:var(--cream-base);background-image:var(--cream-light);box-shadow:var(--cream-edge)
- }
- main :is(.loginCard,.todayCard,#messageActions,.picker-surface){
+    #chat #messages .draft-card,#quotedBar,#latestMessage,#chat #messages #earlierMessages,
+    #todayView #coming,#todayView #laterWeek .entry,#scheduleView #scheduleRows,
+    #scheduleView :is(.week-nav,#days),#chat #messages .bubble){
+  --pine:#fffaf6;--ink:#fffaf6;--muted:#d6e5df;--forest:#94eed5;
+  --chat-ink:var(--ink);--chat-muted:var(--muted);--chat-accent:var(--ink);
+  --line:#ecfff533;--edge:var(--line);--chat-edge:var(--line);--paper:#143732;
+  --chat-surface:var(--paper);--wash:var(--paper);--chat-wash:var(--paper);
+  color:var(--ink);background-color:var(--solid-glass,var(--pane));background-image:var(--shine);
+  box-shadow:var(--edge-light);
   -webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost)
  }
+ main :is(.prefs,.todayCard,.weeklyCard,#memoryPanel,#otherTasks,#scheduleRows,#coming,.sources,.flo-paper) :is(.entry,.health-metric,.flo-paper,.push-pilot){
+  --ink:var(--pine);--muted:#d6e5df;--line:#ecfff533;--chat-edge:var(--line);--chat-ink:var(--ink)
+ }
+ main #todayView .todayCard{border-radius:24px;margin-top:5px}
  main #todayView .todayCard .priorityRow{background:transparent}
- main :is(#todayView #coming,#todayView #laterWeek .entry,#scheduleView #scheduleRows){
-  background-color:var(--paper);background-image:var(--cream-light);box-shadow:var(--cream-edge)
- }
- /* The week selector is a single pane formed by two adjoining rows. */
- main #scheduleView :is(.week-nav,#days){
-  background-color:var(--cream-base);background-image:var(--cream-light);
-  background-size:100% 200%;background-repeat:no-repeat
- }
- main #scheduleView .week-nav{box-shadow:var(--week-top,inset 0 1.5px 0 white,inset 1px 0 #ffffff95,inset -1px 0 #ffffff87)}
- main #scheduleView #days{background-position:bottom;box-shadow:var(--week-base,inset 1px 0 #ffffff95,inset -1px -1px #ffffff87,inset 0 -6px 7px -5px #73443926)}
- main :is(#studioView .sources .health-metric,#studioFinance .salesGrid>div,
+ main #todayView :is(.agenda-row small,.todayCard .agenda-row summary span),
+ main #scheduleView #scheduleRows .entry summary small{color:var(--muted)}
+ main #todayView .scheduleIssue{margin:6px 0 0;font-size:.9rem}
+ main #todayView #startAsk span::before{content:"↗︎"}
+ main #todayView #laterWeek .entry{--pane:rgb(28 63 58 / .71)}
+ main #scheduleView :is(.week-nav,#days){background-size:100% 200%}
+ main #scheduleView .week-nav{box-shadow:inset 0 1px #ffffff57,inset 1px 0 #d8fff52e,inset -1px 0 #fff4ee21}
+ main #scheduleView #days{background-position:bottom;box-shadow:inset 1px 0 #d8fff52e,inset -1px 0 #fff4ee21,inset 0 -1px #ebfff838}
+ main #scheduleView #days button[aria-pressed=true]{background:#006554;color:white;box-shadow:var(--edge-light)}
+ main #scheduleView .entry[data-source=teaching] summary::before{background:#70dec0}
+ main :is(#studioView .sources .health-metric,#studioFinance .salesGrid>div,#exchangeRows .entry,
     #settingsView .prefs .pref-detail,#settingsView .prefs .pref-row,#settingsView .prefs .push-pilot,
-    .loginCard input:not([type=checkbox]),#payrollWork input:not([type=checkbox]),.flo-paper select,.flo-paper textarea){
-  background-color:var(--milk-base);background-image:var(--milk-light);box-shadow:var(--milk-edge)
+    .loginCard input:not([type=checkbox]),#payrollWork input:not([type=checkbox]),
+    .flo-paper select,.prefs select,.prefs input:not([type=checkbox]),.prefs textarea,.flo-paper textarea,
+    #chat #messages .draft-card textarea,.flo-paper input:not([type=checkbox])){
+  color-scheme:dark;
+  color:#fffaf6;background-color:var(--solid-inset,rgb(10 36 34 / .49));background-image:var(--shine);
+  -webkit-backdrop-filter:var(--inset-frost);backdrop-filter:var(--inset-frost);
+  box-shadow:inset 0 1px #fff3,inset 0 0 0 1px #fffffa18;
  }
- /* Keep the reflection near the rim, even on a long reply. Paint behind
-    the message so reactions, selection and attachment controls stay clear. */
+ main :is(.loginCard,.prefs,.flo-paper) :is(input,textarea)::placeholder{color:#d6e5df}
+ main :is(.loginCard,.prefs,.flo-paper) option{background:#0b312d;color:white}
+ main #login[data-invites] #loginError,main #login #loginError{color:#ffbece}
+ main #studioView .sources section:first-child,main #chat #messages .bubble.me{
+  --pane:rgb(180 19 89 / .56);
+  --shine:linear-gradient(135deg,#ffbddb46,#ff578e2c 48%,#fc39891e 78%,#ffb3ce32);
+  --edge-light:inset 0 1px #ffdfeeab,inset 1px 0 #ffd9ea54,inset -1px 0 #ff9ac168,
+    inset 0 -1px #ffbfd866,inset 0 1px 7px #ffb0d328,0 4px 10px -4px #210f1d4f;
+  --forest:#ffe9f4;--muted:#fff3f8;
+  --frost:blur(16px) saturate(165%)
+ }
+ main #studioView .sources section:first-child .health-metric{--shine:linear-gradient(140deg,#ffddec16,#ffdcec02)}
  main #chat #messages .bubble{
-  --bubble-tint:rgb(255 237 218 / 86%);
-  --bubble-light:var(--cream-light);
-  background-color:var(--bubble-tint);
-  background-image:
-   radial-gradient(ellipse 76% 15px at 22% 0,#ffffffa6,transparent),
-   radial-gradient(ellipse 52% 12px at 86% 100%,#ffffff54,transparent),
-   var(--bubble-light);
-  box-shadow:inset 0 1.5px 0 #ffffffde,inset 1px 0 0 #ffffff8a,
-   inset -1px -1px 0 #ffffff6b,inset 0 -3px 6px #64314815,0 3px 6px #00131138
+  --frost:blur(14px) saturate(130%);
+  background-image:radial-gradient(ellipse 85% 16px at 16% -6px,#fff4,transparent),
+   radial-gradient(ellipse 58% 12px at 88% calc(100% + 5px),#ffffff21,transparent),var(--shine)
  }
- main #chat #messages .bubble.me{
-  --bubble-tint:rgb(255 92 135 / 94%);
-  --bubble-light:radial-gradient(ellipse 70% 120% at 110% 98%,#ff66c49c,transparent),
-   linear-gradient(145deg,#fff9f366,transparent 56%,#ffabc52b)
+ main #chat #messages .bubble :is(.reaction,.delivery-note,.quiet,a,strong){color:inherit}
+ main #chat #messages .bubble .sent-media .media-open{border-radius:13px;background:var(--solid-inset,#10222070);color:white}
+ main #chat #messages .sent-media .file-tile .media-open{box-shadow:inset 0 1px #ffffff42}
+ main #chat #messages .sent-media .doc-meta small{color:#fff3f8}
+ main :is(.loginCard,.todayCard,#coming,.entry,.flo-paper,.prefs,.weeklyCard,.task-link,.draft-card,.picker-surface,.bubble,#floUpgrade,#memoryPanel) button:not(.quiet):not([aria-pressed]),
+ main #studioFinance .salesCard button.quiet,main #payrollWork button:not(.quiet),main #payFile::file-selector-button{--pine:#072422;--forest:#006554}
+ main #todayView .weeklyCard #discussBrief{--pine:#fffaf6}
+ main :is(#messageActions,.picker-surface,#latestMessage,#earlierMessages,#floUpgrade){--pane:rgb(15 49 46 / .86)}
+ main :is(.prefs,.loginCard,.flo-paper,.entry,.weeklyCard,.todayCard,.bubble,#days,.week-nav) :focus-visible{
+  outline:2px solid #ffb3dd;outline-offset:1px;box-shadow:none
+ }
+ @media (prefers-reduced-transparency:reduce){
+  main,main #messages{background-image:none;--solid-glass:#18413b;--solid-inset:#102f2a;--inset-frost:none}
+  main #studioView .sources section:first-child,main #chat #messages .bubble.me{--solid-glass:#952855}
+  main,main *{--frost:none!important;--shine:none!important;--edge-light:none!important}
+  main #chat #messages .bubble{background-image:none}
  }
 }
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
- main{
-  --cream-base:var(--vanilla);--milk-base:var(--paper);--frost:none;
-  --cream-light:none;--milk-light:none;--cream-edge:none;--milk-edge:none;
-  --week-top:none;--week-base:none
- }
  main #todayView .horizon.lens,main #todayView .hello::after{display:none}
  main #floNav,main .flo-masthead :is(#refreshPage,#settingsButton){background:#103831;box-shadow:none}
  main #floNav::before{background:var(--forest);box-shadow:none}
- main #chat #messages .bubble{background:var(--vanilla);box-shadow:none}
- main #chat #messages .bubble.me{background:var(--rose)}
 }

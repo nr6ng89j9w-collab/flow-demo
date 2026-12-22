@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.22.5">
+<meta name="flo-release" content="2026.12.22.8">
 <meta name="theme-color" content="#072422">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./brand/cora-180.png">
@@ -564,7 +564,7 @@ main.privateBeta :is(#dailyStudio,#todayTasks,#exchange,#memoryOpen,#assignments
 main.privateBeta details:has(>#monitorSettings),main.privateBeta .prefs:has(>#updateControls){display:none!important}
 main.privateBeta #floNav button{width:33.33%}
 #gmailSetup button{width:100%}#gmailSetup a{color:inherit;text-decoration:underline}
-</style><link rel="icon" href="../flo-next/icons/cora-32.png"><link rel="stylesheet" href="../flo-next/cora.css?v=11">
+</style><link rel="icon" href="../flo-next/icons/cora-32.png"><link rel="stylesheet" href="../flo-next/cora.css?v=13">
 <link rel="preload" href="../flo-next/fonts/arima-700.ttf" as="font" type="font/ttf" crossorigin>
 <script defer src="../flo-next/cora-opening.js?v=1"></script>
 </head><body>
@@ -623,6 +623,7 @@ main.privateBeta #floNav button{width:33.33%}
 <section class="todayCard"><div id="todayDate"></div><h2 id="greeting">Welcome back.</h2>
 <div id="digest" role="status">Checking today’s update…</div>
 <div id="todayTasks" aria-label="Priorities">Checking assignments…</div>
+<div id="coverageToday" role="status" hidden></div>
 <div id="nextEvent" aria-live="polite" aria-label="Up next"></div></section>
 <button id="startAsk">Ask Cora anything… <span aria-hidden="true">›</span></button>
 
@@ -635,6 +636,8 @@ main.privateBeta #floNav button{width:33.33%}
 <form id="personalLinkForm"><label for="originalEmail">Original app email</label><input id="originalEmail" type="email" required autocomplete="off"><label for="originalPass">Original app password</label><input id="originalPass" type="password" required autocomplete="off"><button id="submitPersonal">Link Home calendar</button></form></details>
 <p id="linkResult" role="status"></p><div id="scheduleRows"></div><button class="quiet" id="thisWeek">This week</button> <button class="quiet" id="unlinkPersonal" hidden>Disconnect Home calendar</button></section>
 <section id="studioView" class="work-view" hidden><h1>Studio Health</h1><p class="hint">Arketa and ClassPass may overlap. Review each source separately.</p>
+<details id="coverageStudio" class="flo-paper" hidden></details>
+<button id="reviewFreddy" type="button" class="quiet">Review Freddy’s findings →</button>
 <div class="sources"><section><h2>Arketa</h2><div id="studioFinance" aria-live="polite"></div></section><section><h2>ClassPass</h2><div id="studioChannel" aria-live="polite"></div></section></div>
 <details class="flo-paper" id="salesHistory" hidden></details>
 <details class="flo-paper" id="tracker" hidden><summary>Track a change</summary><div id="decisionBody"></div><p id="decisionStatus" class="hint" role="status"></p></details>
@@ -679,12 +682,12 @@ main.privateBeta #floNav button{width:33.33%}
 <button type="button" class="quiet" id="toneClear">Clear my choices</button>
 <p role="status" id="toneStatus"></p></form></details><details class="flo-paper" id="exchange">
 <summary><strong>Freddy</strong> · Business reports</summary>
-<p class="hint">Daily sales appear automatically in Studio Health when Freddy submits them. Other reports need approval.</p>
+<p class="hint">Sales and membership counts go to Studio Health. Review new findings before Cora uses them. Freddy can see the review status. Sharing a reply takes a separate confirmation.</p>
 <p id="exchangeStatus" role="status"></p>
 <details id="deviceSetup"><summary>Pair browser</summary>
 <p>In Dot, open <a href="https://nr6ng89j9w-collab.github.io/flow-demo/flo-next/freddy.html" rel="noreferrer" target="_blank">Freddy’s inbox</a>. Enter the code that browser shows. Pair only a browser you trust.</p>
 <label>Browser code<input type="text" id="exchangeCode" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="50"></label>
-<p class="hint">This replaces any previous browser for 30 days. Access is limited to assigned requests and submitting responses.</p>
+<p class="hint">This replaces any previous browser for 30 days. The browser can see assigned requests, submit reports and check its own findings for replies.</p>
 <button id="pairFreddy" type="button">Pair browser</button></details>
 <button id="unpairFreddy" type="button" class="quiet" hidden>Revoke browser</button>
 <button id="salesToggle" class="quiet" hidden></button><button id="exchangeRefresh" type="button" class="quiet">Refresh reports</button>
@@ -1013,7 +1016,7 @@ $("emojiToggle").onclick=()=>{
  const picker=$("draftEmojiPicker");
  picker.hidden=!picker.hidden;$("emojiToggle").setAttribute("aria-expanded",String(!picker.hidden));
 };
-for(const control of [$("emojiToggle"),$("draftEmojiPicker")]){
+for(const control of [$("emojiToggle"),$("draftEmojiPicker"),$("addMedia"),$("mediaTray")]){
  control.addEventListener("mousedown",event=>{if(document.activeElement===$("question"))event.preventDefault()});
 }
 document.addEventListener("pointerdown",event=>{
@@ -1206,7 +1209,10 @@ document.addEventListener("keydown",event=>{
  if(event.key==="Escape"&&$("messageActions").open&&!$("messageActions").matches(":modal"))$("messageActions").close();
 });
 thread.addEventListener("mousedown",event=>{
- if(document.activeElement===$("question")&&event.target.closest(".bubble")&&!event.target.closest("a,button,input,textarea"))event.preventDefault();
+ // Let the preview dialog take focus on click. Blurring the composer on
+ // press restores the dock and can move the attachment before release.
+ if(document.activeElement===$("question")&&event.target.closest(".bubble")&&
+    (event.target.closest(".media-open,.message-menu")||!event.target.closest("a,button,input,textarea")))event.preventDefault();
 });
 $("messageActions").addEventListener("click",event=>{
  if(event.target!==$("messageActions"))return;
@@ -1906,8 +1912,45 @@ function clearExchange(){
  $("exchange").open=$("deviceSetup").open=false;
  $("exchange").querySelectorAll("button").forEach(b=>b.disabled=false);
 }
+$("reviewFreddy").onclick=()=>{
+ if(!session||privateBeta)return;
+ view("settings");
+ if($("exchange").open)void exchange();else $("exchange").open=true;
+ $("exchange").scrollIntoView({block:"start"});
+};
+function freddyReply(card,r){
+ if(r.shared){card.append(taskElement("strong","Shared with Freddy"),taskElement("p",r.shared,"exchangeText"));return}
+ if(!r.replyOpen){card.append(taskElement("p","The original pairing has ended.","hint"));return}
+ const id=r.id,version=r.submitted_at;
+ const input=taskElement("textarea"),label=taskElement("label","Reply to Freddy"),status=taskElement("p","","hint");
+ status.setAttribute("role","status");
+ input.rows=4;input.maxLength=700;input.autocomplete="off";label.append(input);
+ const draft=taskButton("Draft with Cora",async()=>{
+  if(exchangeBusy||!session||privateBeta||draft.disabled)return;
+  const before=input.value,seq=exchangeSequence,e=epoch;
+  if(before.trim()&&!confirm("Replace this text with a new draft?"))return;
+  const current=()=>e===epoch&&seq===exchangeSequence&&session&&!privateBeta&&card.isConnected;
+  status.textContent="Drafting from the approved report…";draft.disabled=true;
+  try{
+   const result=await api({action:"freddy_draft",id,version,confirmed:true});
+   if(!current())return;
+   const text=result.data?.body;
+   if(!result.ok||typeof text!=="string"||!text.trim()||text.length>700)throw Error();
+   if(input.value!==before){status.textContent="Kept your edits. Nothing shared.";return}
+   input.value=text;status.textContent="Review and edit before sharing. Nothing shared.";
+  }catch{if(current())status.textContent="Couldn’t draft a reply. Nothing shared."}
+  finally{if(current())draft.disabled=false}
+ },true);
+ const send=taskButton("Review & share",()=>{
+  if(!session||privateBeta||exchangeBusy||draft.disabled||!card.isConnected)return;
+  const reply=input.value.trim().replace(/\s+/g," ");
+  if(!reply||reply.length>700){status.textContent="Enter a reply of up to 700 characters.";return}
+  if(confirm("Share this exact reply with the paired Freddy browser?\n\n"+reply))void exchange("share_reply",{id,version,reply,confirmed:true});
+ });
+ card.append(taskElement("p","Write a reply or have Cora draft one using only this approved report. Keep personal details out.","hint"),label,draft,send,status);
+}
 async function exchange(action="list",body={}){
- if(!session||exchangeBusy)return;
+ if(!session||privateBeta||exchangeBusy)return;
  const seq=++exchangeSequence,version=epoch;
  const current=()=>seq===exchangeSequence&&version===epoch&&session;
  const status=$("exchangeStatus"),box=$("exchangeRows");
@@ -1919,6 +1962,7 @@ async function exchange(action="list",body={}){
   if(!current())return;
   if(!r.ok||!Array.isArray(r.data?.items))throw Error();
   const {expires,seen,items}=r.data;
+  if(action==="share_reply"&&!items.some(r=>r.id===body.id&&r.shared===body.reply))throw Error();
   $("salesToggle").hidden=true;
   if(expires)getSales("list").then(x=>{if(current()&&x.ok)salesControls(x.data)}).catch(()=>{});
   if(action==="pair")$("exchangeCode").value="";
@@ -1930,14 +1974,16 @@ async function exchange(action="list",body={}){
   box.replaceChildren();
   for(const r of items){
    const card=taskElement("details",undefined,"entry"),id=r.id,version=r.submitted_at;
-   const label=r.approved_at?"Approved":version?"Review":r.assigned?"Pending":"Unassigned";
-   card.append(taskElement("summary",label+" · "+r.question),taskElement("p","Requested "+date(r.created_at),"hint"));
+   const label=r.shared?"Shared":r.approved_at?"Approved":version?"Review":r.assigned?"Pending":"Unassigned";
+   card.append(taskElement("summary",label+(r.fromFreddy?" · Freddy asks · ":" · ")+r.question),taskElement("p",(r.fromFreddy?"Submitted ":"Requested ")+date(r.created_at),"hint"));
+   if(r.fromFreddy&&body.id===id)card.open=true;
    if(version){
     card.append(taskElement("strong",r.source_name),taskElement("p",r.period_start+" – "+r.period_end),taskElement("p",r.findings,"exchangeText"));
     if(!r.approved_at)card.append(taskButton("Approve for Cora",()=>exchange("approve",{id,version})));
+    else if(r.fromFreddy)freddyReply(card,r);
     else card.append(taskElement("p","Approved "+date(r.approved_at),"hint"),taskButton("Discuss with Cora",()=>discuss("Approved Freddy report · "+r.source_name+" · "+r.period_start+" – "+r.period_end+" · "+r.findings),true));
    }
-   if(!r.approved_at&&expires&&(version||!r.assigned))card.append(taskButton(version?"Request correction":"Send to paired browser",()=>{
+   if(!r.fromFreddy&&!r.approved_at&&expires&&(version||!r.assigned))card.append(taskButton(version?"Request correction":"Send to paired browser",()=>{
     if(confirm("Send the original question to the paired browser and discard any unapproved response?"))void exchange("return",{id,version});
    },true));
    card.append(taskButton("Remove",()=>{if(confirm("Remove this request and its report permanently? Existing chat replies will remain."))void exchange("remove",{id})},true));
@@ -3660,10 +3706,13 @@ function view(name){
  if(name==="permissions"){void refreshPermissionStatus();$("permissionsTitle").focus();}
  if(name==="schedule")void loadWeek();
  if(name==="payroll"&&!payAllowed)void openPayroll();
- if(name==="ask"){requestAnimationFrame(()=>{
-  if($("chat").hidden)return;
+ if(name==="ask"){
+  // Settle the restored thread before its first tap. A delayed jump can
+  // move a file button between pointerdown and pointerup in WebKit.
+  sizeChatViewport();
   if(threadEpoch!==epoch){threadEpoch=epoch;followLatest()}else scrollReply();
- });if(active?.stage==="delivered")void poll();}
+  if(active?.stage==="delivered")void poll();
+ }
 }
 async function openPayroll(){
  const e=epoch, note=$("payrollAccessNote");note.hidden=false;note.textContent="Checking access…";
@@ -3680,8 +3729,7 @@ function actionRow(parent,label,context){
 const calendarZone="America/Chicago",dayMs=86400000;
 const okcDate=new Intl.DateTimeFormat("en-CA",{timeZone:calendarZone,year:"numeric",month:"2-digit",day:"2-digit"});
 const plusDays=(day,n)=>new Date(Date.parse(day+"T00:00:00Z")+n*dayMs).toISOString().slice(0,10);
-function weekStart(){
- const today=okcDate.format(new Date());
+function weekStart(today=okcDate.format(new Date())){
  return plusDays(today,-((new Date(today+"T12:00:00Z").getUTCDay()+6)%7));
 }
 let weekOffset=0,weekRequest=0,displayedWeek="";
@@ -3714,7 +3762,7 @@ function appointment(box,{x,time},day){
  if(box.id==="nextEvent"||box.id==="coming"){
   item.classList.add("agenda-row");
   const title=taskElement("span",x.title);title.append(taskElement("small",x.teaching?"Teaching":"Home"));
-  summary.replaceChildren(taskElement("time",box.id==="nextEvent"?"Up next · "+clock:clock),title);
+  summary.replaceChildren(taskElement("time",box.id==="nextEvent"&&x.kind!=="date"&&day===x.start_day?"Up next · "+clock:clock),title);
  }else if(box.id==="scheduleRows"||box.id==="laterWeek"){
   const title=taskElement("span",x.title);
   title.append(taskElement("small",x.teaching?"Teaching":"Home"));
@@ -3745,27 +3793,97 @@ function weekStrip(later){
  strip.addEventListener("focusin",e=>e.target.closest(".entry")?.scrollIntoView({inline:"nearest",block:"nearest"}));
  update();
 }
+// Compare only verified public slots in this signed-in session. Never persist a roster.
+const coverageSlots=new Map(),dismissedCoverage=new Set();
+function clearCoverage(box){
+ box.hidden=true;box.replaceChildren();
+}
+function showCoverage(data,today){
+ const box=$(today?"coverageToday":"coverageStudio");
+ clearCoverage(box);
+ if(privateBeta||!session||!data||!Array.isArray(data.slots)||data.slots.length>100)return;
+ const now=Date.now(),asOf=Date.parse(data.checkedAt);
+ if(!Number.isFinite(asOf)||Math.abs(asOf-now)>300000)return;
+ const time=t=>new Date(t).toLocaleString("en-US",{timeZone:calendarZone,weekday:"short",hour:"numeric",minute:"2-digit"});
+ const notices=[];
+ for(const [key,s] of coverageSlots)if(s.at<now)coverageSlots.delete(key);
+ for(const s of data.slots){
+  const at=Date.parse(s?.starts);
+  if(!Number.isFinite(at)||at<now||typeof s.label!=="string"||!s.label||s.label.length>100||!/^[a-f0-9]{24}$/.test(s.key))continue;
+  const before=coverageSlots.get(s.key);
+  if(before&&before.checked>asOf)continue;
+  const moved=before&&before.at!==at&&Math.min(at,before.at)<=now+86400000?before.at:before?.moved;
+  coverageSlots.set(s.key,{at,checked:asOf,moved});
+  if(today&&at>now+86400000)continue;
+  const reason=s.issue==="unassigned"?"No instructor listed":s.issue==="overlap"?"Instructor overlap":"";
+  const detail=[reason,moved&&moved!==at?"Moved from "+time(moved):""].filter(Boolean).join(" · ");
+  if(detail)notices.push({at,detail,label:s.label,key:s.revision||[s.key,at,detail].join("/"),revision:s.revision});
+ }
+ notices.sort((a,b)=>a.at-b.at);
+ if(today){
+  const saved=hiddenPriorityState("coverage");
+  const first=notices.find(x=>!dismissedCoverage.has(x.key)&&!saved.ids.has(x.revision));
+  if(!first)return;
+  const action=taskButton(first.detail+" · "+first.label+" · "+time(first.at),()=>{
+   view("studio");$("coverageStudio").open=true;
+  },true);
+  const dismiss=dismissButton(()=>{
+   dismissedCoverage.add(first.key);
+   if(/^[a-f0-9]{24}$/.test(first.revision))saved.hide(first.revision);
+   showCoverage(data,true);
+  });
+  dismiss.setAttribute("aria-label","Dismiss coverage alert");
+  const row=taskElement("div",undefined,"priorityRow");row.append(action,dismiss);swipeAway(row,dismiss);box.append(row);
+ }else{
+  box.append(taskElement("summary","Instructor coverage · "+(notices.length?notices.length+" to check":data.partial?"Partial roster":"Next seven days")));
+  box.open=notices.length>0;
+  for(const n of notices)box.append(taskElement("strong",n.detail),taskElement("p",n.label+" · "+time(n.at)));
+  if(!notices.length)box.append(taskElement("p",data.slots.length?"No issues found in verified sessions.":"No public group sessions verified."));
+  if(data.partial)box.append(taskElement("p","Some times or assignments couldn’t be verified. Check the roster in Arketa.","hint"));
+  box.append(taskElement("small","Public groups · OKC time · Checked "+time(asOf)+". Time changes compare visits during this session."));
+ }
+ box.hidden=false;
+}
+// A partial week alone doesn't tell us that today is incomplete. Older
+// readers don't return day-level verification, so keep their warning.
+function scheduleStatus(feed,day){
+ if(feed.status!=="partial")return feed.status;
+ const dates=feed.partialDays,first=weekStart(day);
+ if(!Array.isArray(dates)||!dates.length||dates.length>7)return "partial";
+ const valid=new Set(Array.from({length:7},(_,i)=>plusDays(first,i)));
+ return dates.every(d=>valid.has(d))&&!dates.includes(day)?"ready":"partial";
+}
+function scheduleIssues(home,teaching){
+ const notes=[];
+ if(home==="unlinked")notes.push("Home calendar isn’t connected");
+ else if(home!=="ready")notes.push(home==="partial"?"Some Home events may be missing":"Home calendar unavailable");
+ if(teaching!=="ready")notes.push(teaching==="partial"?"Some teaching times couldn’t be verified":"Teaching schedule unavailable");
+ return notes;
+}
 async function agenda(){
  const e=epoch,seq=++agendaRequest,box=$("nextEvent"),day=okcDay();
+ clearCoverage($("coverageToday"));
  $("todayDate").dataset.day=day;
  $("coming").replaceChildren();$("laterWeek").replaceChildren();
  portrait.agendaState("checking");
  box.textContent=privateBeta?"Checking Home calendar…":"Checking Home and teaching times…";
  const {personal,classes,events}=await commitments(weekStart());
  if(seq!==agendaRequest||e!==epoch||screen!=="today")return;
+ showCoverage(classes.coverage,true);
  box.replaceChildren();
- const feeds=[personal.status,classes.status];
- portrait.agendaState(feeds.includes("unavailable")||classes.status==="unlinked"?"incomplete":feeds.includes("partial")?"partial":"ready");
+ const feeds=[scheduleStatus(personal,day),scheduleStatus(classes,day)],notes=scheduleIssues(...feeds);
+ portrait.agendaState(feeds.includes("unavailable")||feeds[1]==="unlinked"?"incomplete":feeds.includes("partial")?"partial":"ready");
  if(privateBeta)$("digest").textContent=personal.status==="ready"?"Home calendar":personal.status==="unlinked"?"Connect your calendar to see your day here.":"Some calendar information is unavailable.";
  const now=new Intl.DateTimeFormat("en-GB",{timeZone:calendarZone,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date());
- const rows=byDay(events,day),next=rows.find(r=>r.sort>=now);
+ const rows=byDay(events,day),next=rows.find(r=>r.sort>=now)||rows.find(r=>!r.sort);
  if(next)appointment(box,next,day);
- else orgText(box,"p",[personal,classes].every(x=>x.status==="ready")?"No more timed events today.":"No upcoming times verified.");
+ else if(!notes.length)orgText(box,"p","No more timed events today.");
+ if(notes.length)orgText(box,"p",notes.join(" · "),"scheduleIssue");
  if(personal.status==="unlinked")box.append(taskButton("Connect Home calendar",()=>{view("permissions");$("icloudSetup").open=true},true));
- else if(personal.status!=="ready"||classes.status!=="ready")box.append(taskButton("Schedule incomplete · Retry",agenda,true));
+ if(notes.length&&!(personal.status==="unlinked"&&notes.length===1))box.append(taskButton("Retry schedule",agenda,true));
  if(rows.length>Number(!!next)){
-  const rest=rows.filter(r=>r!==next),laterToday=rest.filter(r=>r.sort>=now);
-  for(const [title,list] of [["Coming up",laterToday],["Earlier today",rest.filter(r=>!laterToday.includes(r))]]){
+  const rest=rows.filter(r=>r!==next);
+  for(const [title,list] of [["Today",rest.filter(r=>!r.sort)],["Coming up",rest.filter(r=>r.sort>=now)],["Earlier today",rest.filter(r=>r.sort&&r.sort<now)]]){
    if(!list.length)continue;
    const panel=$("coming");
    orgText(panel,"h2",title);
@@ -3800,18 +3918,16 @@ async function loadWeek(){
  const notes=["Oklahoma City time"];
  $("unlinkPersonal").dataset.direct=String(personal.source==="icloud_direct");
  $("personalLink").hidden=personal.status!=="unlinked";$("unlinkPersonal").hidden=!["ready","partial"].includes(personal.status);
- if(personal.status==="unlinked")notes.push("Apple Calendar isn’t connected");
- else if(personal.status!=="ready")notes.push(personal.status==="partial"?"Some personal events may be missing":"Home calendar unavailable");
- if(classes.status!=="ready")notes.push(classes.status==="partial"?"Some teaching times could not be verified":"Teaching schedule unavailable");
  $("unlinkPersonal").textContent=personal.source==="icloud_direct"?"Disconnect iCloud":"Disconnect Home calendar";
- $("calendarStatus").textContent=notes.join(" · ");
  if(selectedDay<first||selectedDay>last)selectedDay=weekOffset===0?okcDay():first;
  function select(day){
   selectedDay=day;
   for(const b of $("days").children)b.setAttribute("aria-pressed",String(b.dataset.day===day));
   box.replaceChildren();orgText(box,"h3",weekDate(day,{weekday:"long",...short}));
   const rows=byDay(events,day);
-  if(!rows.length)orgText(box,"p",classes.status==="ready"&&personal.status==="ready"?"Nothing scheduled":"No events shown","empty-day");
+  const issues=scheduleIssues(scheduleStatus(personal,day),scheduleStatus(classes,day));
+  $("calendarStatus").textContent=[...notes,...issues].join(" · ");
+  if(!rows.length)orgText(box,"p",issues.length?"No verified events to show":"Nothing scheduled","empty-day");
   for(const row of rows)appointment(box,row,day);
  }
  for(let i=0;i<7;i++){
@@ -4182,6 +4298,7 @@ async function loadMarket(seq,e){
 }
 async function loadStudio(){
  const seq=++workspaceRequest,e=epoch,box=$("studioRows");
+ clearCoverage($("coverageStudio"));
  box.textContent="Checking bookings…";
  void loadDecisions(seq,e);void loadMarket(seq,e);void refreshSales();void studioReport("classpass","studioChannel",seq);
  try{
@@ -4189,6 +4306,7 @@ async function loadStudio(){
   if(e!==epoch||seq!==workspaceRequest)return;
   if(!r.ok||!Array.isArray(r.data?.schedule?.records))throw Error();
   const data=r.data.schedule,tz={timeZone:"America/Chicago"};
+  showCoverage(r.data.coverage,false);
   const day=d=>new Intl.DateTimeFormat("en-CA",{...tz,year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
   const rows=data.records.filter(x=>day(new Date(x.start_time))===day(new Date()));
   box.replaceChildren();
@@ -4213,14 +4331,21 @@ $("askPayroll").onclick=()=>discuss("Payroll · Import an Arketa spreadsheet, re
 $("askSettings").onclick=()=>discuss("Cora settings · Saved memory, daily studio briefs, alerts and account permissions.");
 $("refreshStudio").onclick=()=>void loadStudio();
 let taskRead=0;
-function hiddenPriorityState(){
- const key="flo-hidden-priorities:"+session.user.id,day=okcDay();
- let ids=new Set();
- try{
-  const saved=JSON.parse(localStorage.getItem(key));
-  if(saved?.day===day&&Array.isArray(saved.ids))ids=new Set(saved.ids);
- }catch{}
- return {ids,save(){try{localStorage.setItem(key,JSON.stringify({day,ids:[...ids].slice(-100)}))}catch{}}};
+function hiddenPriorityState(kind="priorities"){
+ // Migrate existing day-limited IDs. Only opaque IDs and revisions are kept.
+ const key="flo-hidden-"+kind+":"+session.user.id;
+ const load=()=>{
+  try{
+   const saved=JSON.parse(localStorage.getItem(key));
+   if(Array.isArray(saved?.ids))return new Set(saved.ids.filter(x=>typeof x==="string"&&
+    (kind==="coverage"?/^[a-f0-9]{24}$/.test(x):/^[a-f0-9-]{36}:\d+$/.test(x))).slice(-300));
+  }catch{}
+  return new Set();
+ };
+ const ids=load();
+ function save(){try{localStorage.setItem(key,JSON.stringify({ids:[...ids].slice(-300)}))}catch{}}
+ return {ids,hide(id){for(const old of load())ids.add(old);ids.add(id);save()},
+  restore(keys){for(const old of load())ids.add(old);for(const id of keys)ids.delete(id);save()}};
 }
 async function todayTasks(){
  if(privateBeta)return;
@@ -4249,12 +4374,12 @@ async function todayTasks(){
    const item=taskElement("details",undefined,"entry");
    item.append(taskElement("summary",t.title),taskElement("p",assignmentStates[t.status]+(t.due_date?" · Due "+t.due_date:"")),taskButton("Discuss with Cora",()=>discuss(t.title)));
    const row=taskElement("div",undefined,"priorityRow");
-   const hide=dismissButton(()=>{hidden.ids.add(key(t));hidden.save();paint()});
-   hide.setAttribute("aria-label","Dismiss for today · "+t.title);
+   const hide=dismissButton(()=>{hidden.hide(key(t));paint()});
+   hide.setAttribute("aria-label","Dismiss until updated · "+t.title);
    row.append(item,hide);swipeAway(row,hide);
    (t===tasks[0]?box:more).append(row);
   }
-  if(count)box.append(taskButton("Show "+count+" dismissed today",()=>{hidden.ids.clear();hidden.save();paint()},true));
+  if(count)box.append(taskButton("Show "+count+" dismissed",()=>{hidden.restore(openTasks.map(key));paint()},true));
   }
   paint();
  }catch{if(e===epoch&&seq===taskRead){$("otherTasks").replaceChildren();$("todayTasks").replaceChildren(taskButton("Assignments unavailable · Retry",todayTasks,true))}}
@@ -4311,6 +4436,7 @@ function startPreview(){
  if(new URL(location.href).searchParams.get("setup")==="icloud"){view("settings");view("permissions");$("icloudSetup").open=true;}
 }
 function clearPreview(){
+ coverageSlots.clear();dismissedCoverage.clear();clearCoverage($("coverageToday"));clearCoverage($("coverageStudio"));
  showRefresh("");drag=null;
  lastBanter=0;
  privateBeta=false;googleReturn=null;googleReturnLost=false;gmailBusy=false;
