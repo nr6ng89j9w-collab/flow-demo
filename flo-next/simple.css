@@ -433,3 +433,12 @@ main #todayView .dayGrid #taskTile {
 #voiceStage #callHint[data-caption]{font:500 clamp(16px,4.4vw,19px)/1.42 Inter,sans-serif;letter-spacing:-.015em;max-height:17dvh;overflow:auto;overflow-wrap:anywhere;text-align:center;margin:8px auto}
 main #chat #messages .coraPanel .panelLine.picked{border-radius:13px;padding:10px;border:1px solid #ffbddd99;background:#ff9fc328}
 main #chat #messages .panelLine.picked span::before{content:"Cora’s pick";display:block;font:700 12px/1.5 Inter,sans-serif;color:#ffcee8;margin-bottom:3px}
+
+/* A single cue on the existing Studio controls. Leave the grid and hit targets in place. */
+main #studioShortcuts .glassTile[data-guided]{outline:1.5px solid #ffbfddc4;outline-offset:2px}
+main #studioShortcuts #studioLinks button[data-guided] svg:first-child{color:#ffc3e0}
+main #studioShortcuts #studioLinks button[data-guided] small{color:#ffdaed;font-weight:650}
+main #studioShortcuts button[data-guided] .tileHeading:before,
+main #studioShortcuts #studioLinks button[data-guided] span:before{content:"✦";color:#ffc3e0;margin-right:.3em;font-size:.9em}
+main #studioShortcuts button[data-guided] .tileHeading{justify-content:flex-start}
+main #studioShortcuts button[data-guided] .tileHeading svg{margin-left:auto}

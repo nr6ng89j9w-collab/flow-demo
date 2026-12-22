@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.22.21">
+<meta name="flo-release" content="2026.12.22.22">
 <meta name="theme-color" content="#072422">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./brand/cora-180.png">
@@ -565,7 +565,7 @@ main.privateBeta details:has(>#monitorSettings),main.privateBeta .prefs:has(>#up
 main.privateBeta #floNav button{width:33.33%}
 #gmailSetup button{width:100%}#gmailSetup a{color:inherit;text-decoration:underline}
 </style><link rel="icon" href="../flo-next/icons/cora-32.png"><link rel="stylesheet" href="../flo-next/cora.css?v=17">
-<link rel="stylesheet" href="../flo-next/simple.css?v=5">
+<link rel="stylesheet" href="../flo-next/simple.css?v=6">
 <link rel="preload" href="../flo-next/fonts/arima-700.ttf" as="font" type="font/ttf" crossorigin>
 <script defer src="../flo-next/cora-opening.js?v=1"></script>
 </head><body>
@@ -3702,6 +3702,11 @@ async function readPriority(){
  if((wasTask||["overdue","due"].includes(backgroundPick?.kind))&&!checkingTask&&!$("todayTasks").contains(document.activeElement))repaintPriority?.();
  paintDigest();
 }
+async function takeKey(day,take){
+ const bytes=new TextEncoder().encode(JSON.stringify([session.user.id,day,take]));
+ const hash=new Uint8Array(await crypto.subtle.digest("SHA-256",bytes));
+ return Array.from(hash.slice(0,12),v=>v.toString(16).padStart(2,"0")).join("");
+}
 async function paintDigest(){
  const pick=currentPriority();
  const suggestion=pick&&Object.hasOwn(takeOptions,pick.kind)?takeOptions[pick.kind]:null;
@@ -3713,10 +3718,8 @@ async function paintDigest(){
  // A daily brief can repeat on subsequent opens. Store only its opaque
  // fingerprint so that a changed suggestion can surface independently.
  const day=suggestion&&pick.kind!=="market"?[pick.kind,pick.key]:suggestion||studioHeadline?weekStart():preparedBrief?.job_id||okcDay();
- const bytes=new TextEncoder().encode(JSON.stringify([session.user.id,day,take]));
- const hash=new Uint8Array(await crypto.subtle.digest("SHA-256",bytes));
+ const id=await takeKey(day,take);
  if(read!==digestRead||!session)return;
- const id=Array.from(hash.slice(0,12),v=>v.toString(16).padStart(2,"0")).join("");
  const saved=hiddenPriorityState("takes"),button=$("digest");
  if(saved.ids.has(id))return;
  button.hidden=false;
@@ -3951,7 +3954,7 @@ function view(name,section="home"){
  if(name==="ask"&&screen!=="ask")askOrigin=screen;
  if(name!=="ask"&&["banter","completed"].includes($("chat").dataset.pose))pose("ready");
  if(screen==="today")todayOffset=$("todayView").scrollTop;
- if(name!=="studio"){clearTimeout(salesTimer);salesRead++;salesBusy=false;}
+ if(name!=="studio"){resetStudioCue();clearTimeout(salesTimer);salesRead++;salesBusy=false;}
  if($("updatesSheet").open)$("updatesSheet").close();
  screen=name;
  syncUpdates();
@@ -4049,6 +4052,7 @@ function appointment(box,{x,time},day){
 // Compare only verified public slots in this signed-in session. Never persist a roster.
 const coverageSlots=new Map(),dismissedCoverage=new Set();
 function clearCoverage(box){
+ delete box.dataset.cueUntil;
  box.hidden=true;box.replaceChildren();
 }
 function showCoverage(data,today){
@@ -4089,6 +4093,9 @@ function showCoverage(data,today){
   dismiss.setAttribute("aria-label","Dismiss coverage alert");
   const row=taskElement("div",undefined,"priorityRow");row.append(action,dismiss);swipeAway(row,dismiss);box.append(row);
  }else{
+  const hidden=hiddenPriorityState("coverage").ids;
+  const first=notices.find(x=>x.at<=now+86400000&&!dismissedCoverage.has(x.key)&&!hidden.has(x.revision));
+  if(first)box.dataset.cueUntil=String(Math.min(first.at,asOf+300000));
   box.append(taskElement("summary",notices.length?notices.length+" to check":data.partial?"Partial roster":"Next seven days"));
   box.open=true;
   for(const n of notices)box.append(taskElement("strong",n.detail),taskElement("p",n.label+" · "+time(n.at)));
@@ -4378,6 +4385,9 @@ function renderSales(data){
  };
  const sameLength=r.end.slice(-2)===r.priorEnd.slice(-2);
  const gap=(Date.parse(data.today)-Date.parse(r.end))/86400000;
+ if(data.enabled===true&&data.today===okcDay()&&gap===1&&!r.provisional&&sameLength&&Number(r.end.slice(-2))>=7&&
+    Number.isSafeInteger(net)&&Number.isSafeInteger(oldNet)&&oldNet>0&&net<=.9*oldNet)
+  box.dataset.cueUntil=String(Date.now()+90000);
  const source="Arketa · "+period+(r.provisional?" · Partial day":gap>1?" · Last available":"");
  const summary="Net after refunds was "+money(net)+", "+change(net,oldNet)+" from "+prior+".";
  const context=source+". "+summary+" Gross "+money(gross)+" vs "+money(oldGross)+". Refunds "+money(refunds)+" vs "+money(oldRefunds)+". "+(sameLength?"":"The periods differ in length. ")+"Sales by Payment Type, creation date. No ClassPass payouts.";
@@ -4428,12 +4438,14 @@ async function refreshSales(){
   const res=await getSales("list");
   if(n!==salesRead||e!==epoch||screen!=="studio")return;
   if(!res.ok||!res.data)throw Error();
+  delete box.dataset.cueUntil;
   renderMonths(res.data);
   if(res.data.report)renderSales(res.data);
   else if(res.data.enabled)box.textContent="Waiting for the first sales report.";
   else if(!box.querySelector(".health-metrics"))await studioReport("financials","studioFinance",workspaceRequest);
  }catch{
   if(n===salesRead&&e===epoch){
+   delete box.dataset.cueUntil;
    if(!box.querySelector(".salesCard"))box.textContent="Sales unavailable. Refresh to try again.";
    else if(!box.querySelector(".salesError"))box.append(taskElement("p","Couldn’t refresh. Showing the last report.","hint salesError"));
   }
@@ -4575,7 +4587,7 @@ $("refreshStudio").onclick=async()=>{
  if(!session||privateBeta||screen!=="studio")return;
  const button=$("refreshStudio");
  button.disabled=true;
- try{await loadStudio()}finally{button.disabled=false}
+ try{await Promise.all([loadStudio(),studioPriority()])}finally{button.disabled=false}
 };
 let taskRead=0;
 const priorityKey=t=>t.task_id+":"+t.revision;
@@ -4904,6 +4916,8 @@ function studioPage(name){
  if(!session||privateBeta||screen!=="studio"||!Object.hasOwn(studioTitles,name))return;
  const previous=studioSection;
  studioSection=name;
+ resetStudioCue();
+ if(name==="home")void studioPriority();
  for(const node of $("studioView").querySelectorAll("[data-studio]"))node.hidden=node.dataset.studio!==name;
  $("studioTitle").textContent=studioTitles[name];
  $("studioBack").hidden=name==="home";
@@ -5015,6 +5029,7 @@ $("saveNote").onclick=async()=>{
  finally{if(epoch===version)$("saveNote").disabled=false}
 };
 function clearDashboard(){
+ resetStudioCue();delete $("studioFinance").dataset.cueUntil;
  clearPriority();repaintPriority=null;clearPanel();todayPick=null;studioDestination="brief";
  for(const key of ["dayPlan","taskTile","insight"])$(key).removeAttribute("data-focus");
  studioSection="home";decisionsReady=null;settingsOrigin="today";askOrigin=null;
@@ -5059,6 +5074,63 @@ function paintBookings(data,message="Bookings unavailable"){
   col.append(taskElement("small",value?String(value):"–"),bar,name);bars.append(col);
  }
 }
+// Studio can draw attention to one existing destination. Never focus, navigate,
+ // open a report, reorder buttons or act on behalf of the owner.
+let studioCue=null,studioCueRead=0,studioCueTimer;
+function studioHome(){
+ return session&&!privateBeta&&!document.hidden&&screen==="studio"&&studioSection==="home";
+}
+function resetStudioCue(){
+ ++studioCueRead;clearTimeout(studioCueTimer);studioCue=null;
+ for(const card of $("studioShortcuts").querySelectorAll("[data-guided]")){
+  card.removeAttribute("data-guided");card.removeAttribute("aria-description");
+ }
+ $("reportsLink").querySelector("small").textContent="Brief, trends & market";
+}
+function guideStudio(){
+ clearTimeout(studioCueTimer);
+ if(!studioHome())return;
+ const now=Date.now();
+ const p=studioCue?.end>now&&studioCue.account===session.user.id&&studioCue.epoch===epoch&&
+  !hiddenPriorityState("takes").ids.has(studioCue.id)?studioCue:null;
+ const roster=Number($("coverageStudio").dataset.cueUntil);
+ const sales=Number($("studioFinance").dataset.cueUntil);
+ const [target,why,until]=roster>now?["coverageLink","Check instructor coverage in the next 24 hours",roster]:
+  p?.kind==="bookings"?["bookingTile","Check the day-ahead openings",p.end]:
+  sales>now?["moneyTile","Compare net sales with last month",sales]:
+  p?["reportsLink",p.kind==="market"?"Compare local pricing":"Check membership changes",p.end]:[];
+ for(const key of ["coverageLink","bookingTile","moneyTile","reportsLink"]){
+  const el=$(key);
+  el.toggleAttribute("data-guided",target===key);
+  if(target===key)el.setAttribute("aria-description","Cora’s pick. "+why);
+  else el.removeAttribute("aria-description");
+ }
+ $("reportsLink").querySelector("small").textContent=target==="reportsLink"?why:"Brief, trends & market";
+ if(target)studioCueTimer=setTimeout(guideStudio,until-now+5);
+}
+async function studioPriority(){
+ resetStudioCue();
+ if(!studioHome())return;
+ guideStudio();
+ const seq=studioCueRead,e=epoch,account=session.user.id;
+ const valid=()=>seq===studioCueRead&&studioHome()&&epoch===e&&session.user.id===account;
+ try{
+  const r=await api({},"priority");
+  if(!valid()||!r.ok)return;
+  const {kind,ref,until}=r.data||{},end=Date.parse(until);
+  if(typeof kind!=="string"||!Object.hasOwn(takeOptions,kind)||typeof ref!=="string"||
+    !/^[0-9.-]{1,32}$/.test(ref)||!(end>Date.now()&&end<=Date.now()+21*60000))return;
+  const id=await takeKey(kind==="market"?weekStart():[kind,ref],takeOptions[kind][0]);
+  if(!valid())return;
+  studioCue={kind,id,end,epoch:e,account};
+  guideStudio();
+ }catch{}
+}
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden)resetStudioCue();
+ else if(studioHome())void studioPriority();
+});
+setInterval(()=>{if(studioHome())void studioPriority()},10*60000);
 function syncStudioTiles(){
  if(!session||privateBeta||screen!=="studio")return;
  const finance=$("studioFinance"),sales=finance.querySelector(".salesTotal");
@@ -5068,6 +5140,7 @@ function syncStudioTiles(){
  value.style.setProperty("--digits",String(value.textContent.length));
  const period=finance.querySelector(".salesCard .hint");
  $("salesPeriod").replaceChildren(...(sales&&period?["Arketa net",taskElement("span",period.textContent.replace(/^Arketa · /,""))]:["Arketa & ClassPass"]));
+ guideStudio();
  const coverage=$("coverageStudio").querySelector("summary");
  $("coverageLine").textContent=coverage?coverage.textContent:$("rosterStatus").textContent.startsWith("Checking")?"Checking…":"Check coverage";
 }
