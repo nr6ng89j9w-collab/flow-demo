@@ -234,3 +234,13 @@ main #todayView .dayGrid #taskTile {
  #voiceStage .voiceOrb{width:min(85vw,43dvh)}
  #voiceStage #callHint{margin:7px auto;font-size:1.35rem}
 }
+@media screen {
+ #takeSheet{color:white;border:1px solid #ffffff45;border-radius:26px;background:#143d38;padding:24px;width:min(92vw,410px);margin:auto}
+ #takeSheet::backdrop{background:#00100f99}
+ #takeSheet h2{font:700 1.8rem/1.3 var(--display);margin:0 42px 0 0}
+ #takeSheet p{line-height:1.5;overflow-wrap:anywhere}
+ #takeSheet button{display:block;border:none;color:white;min-height:46px;font:600 15px/1.35 Inter,sans-serif;background:none;width:100%;border-radius:26px;margin:8px 0 0;padding:11px}
+ #takeSheet #takeAdd{background:#ff66c4;color:#072422}
+ #takeSheet #takeReview{background:#27514d}
+ #takeSheet #takeClose{font-size:22px;position:absolute;top:9px;right:12px;width:46px;margin:0}
+}

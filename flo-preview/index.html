@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.22.16">
+<meta name="flo-release" content="2026.12.22.17">
 <meta name="theme-color" content="#072422">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./brand/cora-180.png">
@@ -565,7 +565,7 @@ main.privateBeta details:has(>#monitorSettings),main.privateBeta .prefs:has(>#up
 main.privateBeta #floNav button{width:33.33%}
 #gmailSetup button{width:100%}#gmailSetup a{color:inherit;text-decoration:underline}
 </style><link rel="icon" href="../flo-next/icons/cora-32.png"><link rel="stylesheet" href="../flo-next/cora.css?v=17">
-<link rel="stylesheet" href="../flo-next/simple.css?v=1">
+<link rel="stylesheet" href="../flo-next/simple.css?v=2">
 <link rel="preload" href="../flo-next/fonts/arima-700.ttf" as="font" type="font/ttf" crossorigin>
 <script defer src="../flo-next/cora-opening.js?v=1"></script>
 </head><body>
@@ -775,6 +775,13 @@ main.privateBeta #floNav button{width:33.33%}
 <input id="libraryInput" hidden type="file" accept="image/*" multiple><input id="cameraInput" hidden type="file" accept="image/*" capture="environment"><input id="filesInput" hidden type="file" accept="application/pdf,.pdf,image/*,.heic,.heif" multiple>
 <dialog id="mediaPreview" aria-labelledby="mediaPreviewTitle"><div class="preview-bar"><strong id="mediaPreviewTitle"></strong><button id="closeMediaPreview" type="button" aria-label="Close preview">Done</button></div><div id="mediaPreviewBody"></div></dialog>
 <dialog id="messageActions" aria-label="Message actions"><p id="actionExcerpt"></p><div id="emojiChoices"></div><div class="action-row"><button type="button" id="previewMessageFile" hidden>Preview file</button><button type="button" id="replyAction"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6-6 6 6 6M5 12h8c4 0 6 2 7 5"/></svg>Reply</button><button type="button" id="copyAction"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg>Copy text</button><button type="button" id="reviseAction" hidden><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 16-1 4 4-1L20 7l-3-3Z"/></svg>Use as draft</button><button class="quiet" type="button" id="closeActions">Close</button></div><p id="actionStamp"></p><p class="copy-note" id="copyNote" role="status"></p></dialog>
+<dialog id="takeSheet" aria-labelledby="takeTitle">
+ <h2 id="takeTitle">Cora’s take</h2><p id="takeText"></p>
+ <button id="takeReview" type="button">View details</button>
+ <button id="takeAdd" type="button">Add to To-do</button>
+ <button id="takeDismiss" type="button">Dismiss from Today</button>
+ <button id="takeClose" aria-label="Close" type="button">×</button>
+</dialog>
 <dialog id="noteSheet" aria-labelledby="noteTitle">
  <h2 id="noteTitle">Quick note</h2>
  <textarea id="noteInput" rows="5" aria-label="Quick note" maxlength="700" placeholder="Jot something down…"></textarea>
@@ -1645,7 +1652,7 @@ async function showAssignments(){
  }catch{if(v.epoch===epoch&&assignmentView===v){v.status.textContent="Couldn't verify your list.";v.card.insertBefore(taskButton("Try again",()=>{if(assignmentView===v)showAssignments()},true),v.status)}}
  finally{if(v.epoch===epoch){inFlight=false;scrollReply()}}
 }
-function proposeAssignment(intent,t=null,proposalId=null){
+function proposeAssignment(intent,t=null,proposalId=null,onCreated=null){
  const v=assignmentCard(t?"Edit assignment":"New assignment • review first");v.proposalId=proposalId;
  const initial=t?{title:t.title,owner:t.owner_name,dueDate:t.due_date}:intent;
  const title=document.createElement("textarea");title.value=initial.title;title.maxLength=400;title.rows=2;title.setAttribute("aria-label","Assignment");
@@ -1680,6 +1687,7 @@ function proposeAssignment(intent,t=null,proposalId=null){
    const task=r.data?.task;
    const receipt=b.action==="delete"?r.data?.deleted===true&&r.data.taskId===taskId:taskValid(task)&&task.task_id===taskId&&task.title===b.title&&task.owner_name===b.owner&&task.due_date===b.dueDate&&task.status===(b.action==="create"?"open":b.status)&&task.revision===(b.action==="create"?1:b.revision+1);
    if(r.ok&&receipt){
+    if(b.action==="create"&&onCreated)onCreated();
     v.attempt=null;if(proposalId)closeProposal(proposalId);retireAssignment(b.action==="delete"?"Assignment deleted.":b.action==="create"?"Added to your assignment list.":"Assignment updated.");return;
    }
    if([400,403,404,409].includes(r.status)){
@@ -3578,10 +3586,27 @@ function todayFocus({d,down,lead,next,top,m,concern,due,market,month,week}){
  return [d.mtdThrough?month:d.netUSD!=null?week:"Waiting for completed Arketa sales reports.","",""];
 }
 let studioHeadline="",morningHeadline="";
-function paintDigest(){
+let digestRead=0;
+async function paintDigest(){
  const take=studioHeadline||(preparedBrief?morningHeadline:"");
  $("digest").textContent=take;
- $("digest").hidden=!take;
+ const read=++digestRead;
+ $("digest").hidden=true;
+ if(!session||!take||privateBeta)return;
+ // A daily brief can repeat on subsequent opens. Store only its opaque
+ // fingerprint so that a changed suggestion can surface independently.
+ const day=studioHeadline?weekStart():preparedBrief?.job_id||okcDay();
+ const bytes=new TextEncoder().encode(JSON.stringify([session.user.id,day,take]));
+ const hash=new Uint8Array(await crypto.subtle.digest("SHA-256",bytes));
+ if(read!==digestRead||!session)return;
+ const id=Array.from(hash.slice(0,12),v=>v.toString(16).padStart(2,"0")).join("");
+ const saved=hiddenPriorityState("takes"),button=$("digest");
+ if(saved.ids.has(id))return;
+ button.hidden=false;
+ button.onclick=()=>showTake(take,()=>revealSection($("dailyStudio")),()=>{
+  saved.hide(id);
+  if(read===digestRead)button.hidden=true;
+ });
 }
 let weeklyRead=0;
 async function weeklyReview(action="list"){
@@ -3917,13 +3942,14 @@ function showCoverage(data,today){
   const saved=hiddenPriorityState("coverage");
   const first=notices.find(x=>!dismissedCoverage.has(x.key)&&!saved.ids.has(x.revision));
   if(!first)return;
-  const action=taskButton(first.detail+" · "+first.label+" · "+time(first.at),()=>{
+  const text=first.detail+" · "+first.label+" · "+time(first.at);
+  const action=taskButton(text,()=>showTake(text,()=>{
    view("studio");$("coverageStudio").open=true;
-  },true);
+  },()=>dismiss.click(),true),true);
   const dismiss=dismissButton(()=>{
    dismissedCoverage.add(first.key);
    if(/^[a-f0-9]{24}$/.test(first.revision))saved.hide(first.revision);
-   showCoverage(data,true);
+   if(action.isConnected&&screen==="today")showCoverage(data,true);
   });
   dismiss.setAttribute("aria-label","Dismiss coverage alert");
   const row=taskElement("div",undefined,"priorityRow");row.append(action,dismiss);swipeAway(row,dismiss);box.append(row);
@@ -4436,7 +4462,7 @@ function hiddenPriorityState(kind="priorities"){
   try{
    const saved=JSON.parse(localStorage.getItem(key));
    if(Array.isArray(saved?.ids))return new Set(saved.ids.filter(x=>typeof x==="string"&&
-    (kind==="coverage"?/^[a-f0-9]{24}$/.test(x):/^[a-f0-9-]{36}:\d+$/.test(x))).slice(-300));
+    (kind!=="priorities"?/^[a-f0-9]{24}$/.test(x):/^[a-f0-9-]{36}:\d+$/.test(x))).slice(-300));
   }catch{}
   return new Set();
  };
@@ -4509,21 +4535,44 @@ $("allTasks").onclick=$("restTasks").onclick=()=>{
  if(!session||privateBeta)return;
  view("ask");void showAssignments();
 };
-$("newTask").onclick=()=>{
+$("newTask").onclick=()=>openNewTask("");
+function openNewTask(title,onCreated){
  if(!session||privateBeta)return;
  view("ask");
  if(!assignmentReady()||assignmentView?.attempt){setStatus("Finish the current request first.");return}
- proposeAssignment({title:"",owner:"flo",dueDate:null});
+ proposeAssignment({title,owner:"flo",dueDate:null},null,null,onCreated);
  assignmentView.card.querySelector("textarea").focus();
-};
+}
 function revealSection(node){
  if(node instanceof HTMLDetailsElement)node.open=true;
  node.scrollIntoView({block:"start"});
 }
-$("digest").onclick=$("openTake").onclick=()=>{
+$("openTake").onclick=()=>{
  if(!$("coverageToday").hidden)$("coverageToday").querySelector("button")?.click();
- else revealSection($("dailyStudio"));
+ else if(!$("digest").hidden)$("digest").click();
 };
+function showTake(text,review,dismiss,coverage=false){
+ if(!session||privateBeta||screen!=="today")return;
+ const dialog=$("takeSheet"),version=epoch;
+ const run=fn=>()=>{
+  if(!dialog.open||version!==epoch||!session||screen!=="today"||privateBeta)return;
+  dialog.close();fn();
+ };
+ $("takeText").textContent=text;
+ $("takeReview").textContent=coverage?"Review coverage":"View studio brief";
+ $("takeReview").onclick=run(review);
+ $("takeDismiss").onclick=run(dismiss);
+ // The same assignment editor requires an explicit save. Cancel or a
+ // failed receipt leaves the suggestion available for later.
+ $("takeAdd").onclick=run(()=>openNewTask(("Review "+text).replace(/\s+/g," ").slice(0,400),dismiss));
+ $("takeClose").onclick=()=>dialog.close();
+ dialog.showModal();
+}
+function clearTake(){
+ $("takeText").textContent="";
+ for(const id of ["takeReview","takeDismiss","takeAdd","takeClose"])$(id).onclick=null;
+}
+$("takeSheet").onclose=()=>{if(!$("takeSheet").open)clearTake()};
 $("bookingTile").onclick=()=>revealSection($("studioRows"));
 $("moneyTile").onclick=()=>revealSection($("studioDetail"));
 $("reportsLink").onclick=()=>revealSection($("weeklyStudio").hidden?$("studioDetail"):$("weeklyStudio"));
@@ -4617,6 +4666,9 @@ $("saveNote").onclick=async()=>{
  finally{if(epoch===version)$("saveNote").disabled=false}
 };
 function clearDashboard(){
+ digestRead++;$("digest").onclick=null;
+ if($("takeSheet").open)$("takeSheet").close();
+ clearTake();
  quickText="";noteReady=false;noteLabel();checkingTask=null;
  if($("noteSheet").open)$("noteSheet").close();
  $("saveNote").disabled=false;$("noteInput").value="";
