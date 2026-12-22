@@ -117,12 +117,47 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
   $("voiceReplay").hidden = !replay || !available;
   paint("choice",available ? "How would you like to talk?" : "Finish your draft or current chat turn before starting voice mode.");
  }
+ // The renderer returns exactly two independently checked sentences. Fetch
+ // chunks can divide a length field or include parts of both audio frames.
+ async function pair(response,s) {
+  const reader=response.body.getReader();
+  const bytes=new Uint8Array(2160008);
+  let offset=0,size=0;
+  async function fill(end){
+   if(end>bytes.length)throw Error();
+   while(size<end){
+    const {done,value}=await reader.read();
+    if(done||!valid(s)||value.length>bytes.length-size)throw Error();
+    bytes.set(value,size);
+    size+=value.length;
+   }
+  }
+  async function frame(last){
+   try{
+    await fill(offset+4);
+    const length=new DataView(bytes.buffer).getUint32(offset);
+    offset+=4;
+    if(length<2400||length%2||(!last&&length>2160000-2400))throw Error();
+    await fill(offset+length);
+    const samples=new Int16Array(bytes.buffer,offset,length/2);
+    offset+=length;
+    if(last&&(size!==offset||!(await reader.read()).done))throw Error();
+    return samples;
+   } catch {
+    void reader.cancel().catch(()=>{});
+    throw Error("http_503");
+   }
+  }
+  const lead=await frame(false);
+  return {lead,tail:frame(true).catch(()=>null),cancel:()=>void reader.cancel().catch(()=>{})};
+ }
  async function remote(s, action, body) {
   const access = await token();
   if (!valid(s)) throw Error();
   const playback = action === "speak" || action === "reply";
   const response = await fetch(url + "?voice=" + action + "-v1", {
    method:"POST",body,headers:{apikey:key,Authorization:"Bearer " + access,
+    ...(action==="reply"?{Accept:"application/vnd.cora.pcm-pair"}:{}),
     "Content-Type":playback ? "application/json" : "application/octet-stream","X-Cora-Voice":grant},
    credentials:"omit",cache:"no-store",redirect:"error",
    signal:AbortSignal.any([s.controller.signal,AbortSignal.timeout(35000)])
@@ -134,6 +169,7 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
    throw Error("http_"+response.status);
   }
   if (playback) {
+   if(action==="reply"&&response.headers.get("content-type")==="application/vnd.cora.pcm-pair")return pair(response,s);
    if (response.headers.get("content-type") !== "application/octet-stream") throw Error();
    const bytes = await response.arrayBuffer();
    if (bytes.byteLength < 2400 || bytes.byteLength > 2160000 || bytes.byteLength % 2) throw Error();
@@ -146,6 +182,27 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
  // A thinking pause is not the end of an utterance. The face still sends
  // immediately. Keep a short rolling lead-in until speech starts.
  const pauseFrames=24;
+ // A steady fan above the normal silence threshold used to keep the mic
+ // open for the whole 30 seconds. Count a quiet, steady floor only after
+ // substantially louder speech. Preserve the full pause for soft speech.
+ function settled(s,rms) {
+  s.peak=Math.max(s.peak,rms);
+  const levels=s.levels;
+  levels.push(rms);
+  if(levels.length>pauseFrames)levels.shift();
+  if(levels.length<pauseFrames)return false;
+  const high=Math.max(...levels),low=Math.min(...levels);
+  return high<.019 && high*6<s.peak && high-low<.003;
+ }
+ // Local developer timings only. Retain one turn, without audio, text,
+ // account IDs, network reporting or persistent storage.
+ function elapsed(phase,from,to=performance.now()){
+  try{
+   const name="Cora voice "+phase;
+   performance.clearMeasures(name);
+   performance.measure(name,{start:from,end:to});
+  }catch{}
+ }
  function listen(s) {
   if (!valid(s)) return;
   if (s.audio.state !== "running" || s.track.readyState !== "live") { stop("Microphone paused. Tap the mic to start again."); return; }
@@ -154,6 +211,9 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
   s.frames = [];
   s.loud = s.quiet = s.elapsed = 0;
   s.heard = false;
+  s.peak=0;
+  s.levels=[];
+  s.startedReply=false;
   s.node = new AudioWorkletNode(s.audio,"cora-capture",{channelCount:1,channelCountMode:"explicit"});
   s.source.connect(s.node);
   // An output keeps WebKit processing the node. The worklet emits silence.
@@ -185,7 +245,7 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
     return;
    }
    // Worklet frames cover 50 ms each. Leave dictation entirely under user control.
-   if (s.frames.length >= 600 || (s.mode === "talk" && s.heard && s.quiet >= pauseFrames)) void finish(s);
+   if (s.frames.length >= 600 || (s.mode === "talk" && s.heard && (settled(s,rms)||s.quiet >= pauseFrames))) void finish(s);
   };
   s.timeout = setTimeout(()=>{ if (valid(s)) stop("Microphone timed out. Try again."); },32000);
   $("voiceFinish").textContent = s.mode === "talk" ? "Send now" : "Done";
@@ -231,6 +291,7 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
  }
  async function finish(s) {
   if (!valid(s) || !s.node) return;
+  s.sentAt=performance.now();
   disconnect(s);
   if (!s.heard || s.frames.length < 5) { stop("I didn’t catch that. Try again."); return; }
   paint("processing","Transcribing…");
@@ -243,6 +304,8 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
    if (s.mode === "dictate") s.track.stop();
    const text = await remote(s,s.mode,data);
    if (!valid(s)) return;
+   s.transcribedAt=performance.now();
+   if(s.mode==="talk")elapsed("transcription",s.sentAt,s.transcribedAt);
    if (field.value !== s.draft) { stop("Your draft changed. Try again."); return; }
    if (s.mode === "dictate") {
     const prefix = s.draft && !/\s$/.test(s.draft) ? " " : "";
@@ -281,6 +344,8 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
  function caption(id,result) {
   const s=current;
   if(!s||!valid(s)||s.pending!==id||!speakable(result))return;
+  s.answeredAt=performance.now();
+  elapsed("chat",s.transcribedAt,s.answeredAt);
   s.caption=result.answer.replaceAll("**","");
   paint("processing","Getting Cora’s voice…");
  }
@@ -304,32 +369,12 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
   paint("processing","Getting Cora’s voice…");
   try {
    if(s.audioFailure)throw s.audioFailure;
-   const samples = s.prepared || await remote(s,"speak",JSON.stringify({turnId:id}));
+   const clip = s.prepared || await remote(s,"speak",JSON.stringify({turnId:id}));
    s.prepared=null;
    if (!valid(s)) return;
    if (s.audio.state !== "running" || field.value) throw Error();
-   // Let the output device drain before switching back to capture or
-   // closing Web Audio. WebKit may signal ended before the last sound plays.
-   const buffer = s.audio.createBuffer(1,samples.length+3600,24000);
-   const channel = buffer.getChannelData(0);
-   for (let i=0;i<samples.length;i++) channel[i] = samples[i]/32768;
-   const player = s.player = s.audio.createBufferSource();
-   player.buffer = buffer;
-   player.connect(s.audio.destination);
-   player.onended = () => {
-    if (!valid(s) || player !== s.player) return;
-    cancelAnimationFrame(s.frame);
-    s.player = null;
-    if (s.mode !== "talk") { stop(); return; }
-    if(s.turns>=5)return hold(s);
-    s.caption="";
-    paint("processing","Getting ready to listen…");
-    listen(s);
-   };
-   paint("speaking","Cora is speaking");
-   const started=s.audio.currentTime;
-   player.start(started);
-   animate(s,player,samples,started);
+   s.pair=clip.tail?clip:null;
+   play(s,clip.lead||clip,!!clip.tail);
   } catch (e) {
    if (!valid(s)) return;
    if(s.mode==="talk"&&grant&&["http_429","http_502","http_503"].includes(e?.message)){
@@ -341,6 +386,46 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
    if(e?.message==="http_422"||e?.message==="http_403")replay=null;
    stop((note||"Couldn’t play the audio. Try replay.")+" The reply is in chat.");
   }
+ }
+ function play(s,samples,more){
+   // Let the output device drain before switching back to capture or
+   // closing Web Audio. WebKit may signal ended before the last sound plays.
+   const buffer = s.audio.createBuffer(1,samples.length+(more?0:3600),24000);
+   const channel = buffer.getChannelData(0);
+   for (let i=0;i<samples.length;i++) channel[i] = samples[i]/32768;
+   const player = s.player = s.audio.createBufferSource();
+   player.buffer = buffer;
+   player.connect(s.audio.destination);
+   player.onended = async () => {
+    if (!valid(s) || player !== s.player) return;
+    cancelAnimationFrame(s.frame);
+    s.player = null;
+    if(more){
+     const pending=s.pair;
+     paint("processing","Getting Cora’s voice…");
+     const tail=await pending.tail;
+     if(!valid(s)||s.pair!==pending)return;
+     s.pair=null;
+     if(!tail||s.audio.state!=="running"||field.value)return hold(s,true);
+     try { play(s,tail,false); } catch { hold(s,true); }
+    }else resumeAfterSpeech(s);
+   };
+   paint("speaking","Cora is speaking");
+   const started=s.audio.currentTime;
+   player.start(started);
+   if(s.mode==="talk"&&!s.startedReply){
+    s.startedReply=true;
+    if(s.answeredAt)elapsed("speech",s.answeredAt);
+    elapsed("send to playback",s.sentAt);
+   }
+   animate(s,player,samples,started);
+ }
+ function resumeAfterSpeech(s) {
+  if (s.mode !== "talk") { stop(); return; }
+  if(s.turns>=5)return hold(s);
+  s.caption="";
+  paint("processing","Getting ready to listen…");
+  listen(s);
  }
  async function begin(mode,quick=false) {
   if (current || !grant || !identity() || document.hidden || (!quick && panel.dataset.state !== "choice")) return;
@@ -414,7 +499,13 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
  $("voiceInterrupt").onclick = ()=>{
   const s = current;
   if (!s?.player || !valid(s)) return;
+  s.pair?.cancel();
+  s.pair=null;
+  s.player.onended=null;
   s.player.stop();
+  s.player=null;
+  cancelAnimationFrame(s.frame);
+  resumeAfterSpeech(s);
  };
  const close = ()=>{ if (current || !panel.hidden) stop(); };
  document.addEventListener("visibilitychange",()=>{if (document.hidden) close();});
