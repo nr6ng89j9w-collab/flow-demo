@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.22.13">
+<meta name="flo-release" content="2026.12.22.16">
 <meta name="theme-color" content="#072422">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./brand/cora-180.png">
@@ -126,7 +126,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:#A
 .draft-card{width:100%;background:#fff;border:1px solid #dedce0;border-radius:18px}
 .draft-card select{border-color:#dedce0}
 .draft-card textarea{font-size:16px}
-.draft-card .draft-label{color:var(--flo-accent)}
+.draft-card .draft-label{color:var(--pine,var(--flo-accent))}
 .task-row{border-color:var(--line)}
 @media(max-width:360px){
  main{padding-left:15px;padding-right:15px}
@@ -565,6 +565,7 @@ main.privateBeta details:has(>#monitorSettings),main.privateBeta .prefs:has(>#up
 main.privateBeta #floNav button{width:33.33%}
 #gmailSetup button{width:100%}#gmailSetup a{color:inherit;text-decoration:underline}
 </style><link rel="icon" href="../flo-next/icons/cora-32.png"><link rel="stylesheet" href="../flo-next/cora.css?v=17">
+<link rel="stylesheet" href="../flo-next/simple.css?v=1">
 <link rel="preload" href="../flo-next/fonts/arima-700.ttf" as="font" type="font/ttf" crossorigin>
 <script defer src="../flo-next/cora-opening.js?v=1"></script>
 </head><body>
@@ -600,44 +601,53 @@ main.privateBeta #floNav button{width:33.33%}
 <section id="todayView" hidden>
 <div id="notice" role="status" tabindex="-1" hidden></div>
 <div class="hello">
- <svg class="horizon" viewBox="0 0 360 164" preserveAspectRatio="none" aria-hidden="true">
-  <defs>
-   <filter id="bendHorizon" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency=".018 .011" numOctaves="2" seed="4" result="relief"/>
-    <feDisplacementMap in="SourceGraphic" in2="relief" scale="32" xChannelSelector="R" yChannelSelector="G"/>
-    <feGaussianBlur stdDeviation="2.2"/>
-   </filter>
-  </defs>
-  <g id="horizonArt">
-  <path fill="var(--emerald)" d="M0 16C51 16 28 79 65 79S83 141 103 164H0Z"/>
-  <path fill="var(--rose)" d="M360 0C317 0 343 64 300 64S279 136 257 164H360Z"/>
-  <path fill="var(--rose)" d="M0 83C33 83 19 121 46 121Q69 121 75 164H0Z"/>
-  <path fill="var(--emerald)" d="M360 88C324 88 346 128 310 128Q290 128 285 164H360Z"/>
-  </g>
- </svg>
- <svg class="horizon lens" viewBox="0 0 360 164" preserveAspectRatio="none" aria-hidden="true">
-  <use href="#horizonArt" filter="url(#bendHorizon)"/>
- </svg>
- <button class="friend" aria-label="Play a Cora emote"></button><h1>hey boss</h1>
+ <div class="dayHeading"><h1 id="greeting">Welcome back.</h1>
+ <button id="dateLink"><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M4 5h16v15H4zM4 10h16M8 3v4M16 3v4"/></svg><span id="todayDate"></span><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+ <div class="dayPortrait"><canvas id="breeze" aria-hidden="true"></canvas><button class="friend" aria-label="Play a Cora emote"></button></div>
 </div>
-<section class="todayCard"><div id="todayDate"></div><h2 id="greeting">Welcome back.</h2>
-<div id="digest" role="status">Checking today’s update…</div>
-<div id="todayTasks" aria-label="Priorities">Checking assignments…</div>
-<div id="coverageToday" role="status" hidden></div>
-<div id="nextEvent" aria-live="polite" aria-label="Up next"></div></section>
-<button id="startAsk">Ask Cora anything… <span aria-hidden="true">›</span></button>
-
+<div class="dayGrid">
+ <div class="dayColumn">
+  <section class="glassTile" id="dayPlan"><button id="openPlan" class="tileHeading" data-flo-tab="schedule">Schedule <svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M5 19 19 5 M5 5h14v14"/></svg></button>
+   <div id="nextEvent" aria-live="polite" aria-label="Up next"></div>
+  </section>
+  <section class="glassTile" id="insight">
+   <button class="tileHeading" id="openTake">Cora’s take <svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M5 19 19 5 M5 5h14v14"/></svg></button>
+   <div id="coverageToday" role="status" hidden></div>
+   <button type="button" id="digest" hidden></button>
+  </section>
+ </div>
+ <div class="dayColumn">
+  <button id="quickNote" class="glassTile" aria-haspopup="dialog"><span class="tileHeading">Quick note <svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M4 20 5 15 16 4Q18 2 20 4T20 8L9 19Z M14 6l4 4"/></svg></span><span id="noteText">Jot something down…</span><svg class="flourish" viewBox="0 0 135 32" fill="none" aria-hidden="true"><path d="M2 25C30 17 111 2 76 15S53 31 93 18Q109 14 113 17C125 28 130 7 124 6Q118 5 118 14Q111 5 109 11Q107 19 121 23" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg></button>
+  <section class="glassTile" id="taskTile">
+   <div class="tileHeading"><button id="allTasks">To-do</button><button id="newTask" aria-label="Add to-do"><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></button></div>
+   <div id="todayTasks" aria-label="Priorities"></div><button id="restTasks" hidden></button>
+   <div id="taskFeedback" role="status"></div>
+  </section>
+ </div>
+</div>
 <section id="attentionToday" aria-label="From Cora" hidden></section>
 <section id="inboxReview" hidden><h2>From your inbox</h2><div id="inboxFlags"></div></section><section id="todayAlerts" aria-label="Reminders" aria-live="polite" hidden><h2>Reminders</h2><div id="todayAlertRows"></div></section><div id="coming"></div><div id="otherTasks"></div><section id="dailyStudio" class="weeklyCard"><h2>Studio today</h2><button class="quiet" id="briefHelp" hidden>Update settings</button><div id="weeklyToday" hidden></div><button id="discussBrief" disabled><div id="briefBody">Checking today’s update…</div><strong>Discuss with Cora →</strong></button></section>
-<button id="seeWeek" class="quiet">View calendar →</button><div id="laterWeek"></div></section>
+<button id="seeWeek" class="quiet">View calendar →</button> <button id="refreshToday" class="quiet">Refresh today</button><div id="laterWeek"></div></section>
 <section id="scheduleView" class="work-view" hidden><h1>Calendar</h1>
 <div class="week-nav"><button class="quiet" id="prevWeek" aria-label="Previous week">‹</button><strong id="weekLabel"></strong><button class="quiet" id="nextWeek" aria-label="Next week">›</button></div>
 <div id="days" role="group" aria-label="Choose day"></div><p class="hint" id="calendarStatus" role="status"></p><details id="personalLink" hidden><summary>Link Home calendar</summary><p>Sign in to your original Flo account to reuse its iCloud connection. Cora will read only the calendar named Home.</p>
 <form id="personalLinkForm"><label for="originalEmail">Original app email</label><input id="originalEmail" type="email" required autocomplete="off"><label for="originalPass">Original app password</label><input id="originalPass" type="password" required autocomplete="off"><button id="submitPersonal">Link Home calendar</button></form></details>
 <p id="linkResult" role="status"></p><div id="scheduleRows"></div><button class="quiet" id="thisWeek">This week</button> <button class="quiet" id="unlinkPersonal" hidden>Disconnect Home calendar</button></section>
-<section id="studioView" class="work-view" hidden><h1>Studio Health</h1><p class="hint">Arketa and ClassPass may overlap. Review each source separately.</p>
+<section id="studioView" class="work-view" hidden>
+<div class="studioTop"><h1>Studio</h1><span id="bookPeriod"></span></div>
+<div id="studioShortcuts">
+ <button class="glassTile" id="bookingTile"><span class="tileHeading">Bookings <svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M5 19 19 5 M5 5h14v14"/></svg></span><span id="bookingTotal">Checking…</span><span id="bookingBars"></span></button>
+ <button class="glassTile" id="moneyTile"><span class="tileHeading">Financials <svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M5 19 19 5 M5 5h14v14"/></svg></span><strong id="quickSales"></strong><span id="salesPeriod">View reports</span></button>
+ <button class="glassTile" data-flo-tab="payroll" id="payTile"><span class="tileHeading">Payroll <svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M5 19 19 5 M5 5h14v14"/></svg></span><strong>Review</strong><span>On this device</span></button>
+ <div class="glassTile" id="studioLinks">
+  <button id="coverageLink"><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M2 20v-1a6 6 0 0 1 12 0v1 M12 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M16 4a4 4 0 0 1 0 7M17 14q5 1 5 6"/></svg><span>Instructor coverage<small id="coverageLine">Check the roster</small></span><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <button id="reportsLink"><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M6 3h8l5 5v13H6ZM14 3v6h5M9 13h6M9 17h4"/></svg><span>Reports<small>Attendance and class trends</small></span><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <button id="reviewFreddy" type="button"><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M2 13l4-9h12l4 9v7H2zM2 13h6l2 3h4l2-3h6"/></svg><span>Freddy<small>Review findings</small></span><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+ </div>
+</div>
+<h2 id="studioDetail" tabindex="-1">Studio Health</h2><p class="hint">Arketa and ClassPass may overlap. Review each source separately.</p>
 <details id="coverageStudio" class="flo-paper" hidden></details>
-<button id="reviewFreddy" type="button" class="quiet">Review Freddy’s findings →</button>
+
 <div class="sources"><section><h2>Arketa</h2><div id="studioFinance" aria-live="polite"></div></section><section><h2>ClassPass</h2><div id="studioChannel" aria-live="polite"></div></section></div>
 <details class="flo-paper" id="salesHistory" hidden></details>
 <details class="flo-paper" id="tracker" hidden><summary>Track a change</summary><div id="decisionBody"></div><p id="decisionStatus" class="hint" role="status"></p></details>
@@ -720,7 +730,7 @@ main.privateBeta #floNav button{width:33.33%}
 <p id="gmailResult" role="status"></p></div></details></div></section>
 <section class="prefs"><h2>Mail actions</h2><div><div class="pref-row"><strong>Save email drafts</strong><small>Unavailable</small></div><div class="pref-row"><strong>Send email</strong><small>Unavailable</small></div></div></section>
 <section class="prefs"><h2>Assistant</h2><div id="permissionControls"><details id="routinePrefs"><summary>Memory auto-save <small id="routineBadge"></small></summary><div class="pref-detail" id="routineMount"><p id="routineLoading" class="hint" role="status"></p></div></details></div></section></div></section>
-<section id="chat" hidden><div class="chat-bar"><button id="backToday" class="quiet" hidden>‹ Today</button><div class="chat-contact"><button class="friend" aria-label="Focus message"></button><div><h1>Ask Cora</h1><span>Personal assistant</span></div></div><button id="chatSettings" type="button" aria-label="Settings" title="Settings"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7m5 0h4M4 17h3m5 0h8"/><circle cx="13.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg></button></div>
+<section id="chat" hidden><div class="chat-bar"><button id="backToday" class="quiet" hidden>‹ Today</button><div class="chat-contact"><button class="friend" aria-label="Focus message"></button><div><h1>Cora</h1><span>Personal assistant</span></div></div><button id="voiceStart" type="button" hidden aria-label="Start voice mode" aria-haspopup="dialog" aria-describedby="voiceTerms" title="Voice mode · Pause to send"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4.5-8v12M12 3v18m4.5-14v10m4.5-7v4"/></svg>Voice</button><button id="chatSettings" type="button" aria-label="Settings" title="Settings"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7m5 0h4M4 17h3m5 0h8"/><circle cx="13.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg></button></div>
 <div class="thread-viewport"><div id="chatWelcome"><button class="friend" aria-label="Focus message"></button><h2>What’s on your mind?</h2><div class="starter-choices"><button type="button" data-start="What’s on my calendar this week?">My week</button><button type="button" data-start="How is the studio doing today?">Studio update</button></div></div><div id="messages" role="log" aria-label="Conversation with Cora" aria-live="polite" aria-relevant="additions"></div><button id="latestMessage" type="button" aria-label="Go to latest message" hidden>↓ Latest</button></div>
 <div id="status" role="status" aria-atomic="true"></div>
 <div class="chat-recovery"><button id="check" class="quiet" hidden>Check request</button><button id="dismiss" class="quiet" hidden>Stop tracking</button><button id="recoverOld" class="quiet" hidden>Check previous request</button></div>
@@ -742,7 +752,7 @@ main.privateBeta #floNav button{width:33.33%}
   <p>Cora keeps sent text in chat and discards the audio. Use text for mail and approvals.</p>
  </div>
 </div>
-<div id="mediaTray" role="group" aria-label="Staged attachments" hidden></div><span id="attachmentAnnouncement" role="status" aria-atomic="true"></span><div id="mediaIssues" role="status" hidden></div><div id="quotedBar" hidden><div><strong>Replying to message</strong><span id="quotedText"></span></div><button type="button" class="quiet" id="cancelQuote" aria-label="Cancel reply">×</button></div><div class="composer"><button type="button" id="addMedia" aria-label="Add photos or files" title="Add photos or files" aria-haspopup="dialog"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><textarea enterkeyhint="send" id="question" maxlength="2000" rows="1" placeholder="Message Cora" aria-label="Message Cora"></textarea><button type="button" id="emojiToggle" aria-label="Insert emoji" aria-expanded="false" aria-controls="draftEmojiPicker" title="Insert emoji"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14.1c.9 1.6 2.2 2.4 4 2.4s3.1-.8 4-2.4"/><circle cx="9" cy="10" r=".45"/><circle cx="15" cy="10" r=".45"/></svg></button><button id="voiceOpen" type="button" hidden aria-label="Dictate message" aria-describedby="voiceTerms" aria-expanded="false" aria-controls="voicePanel"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg></button><button id="voiceStart" type="button" hidden aria-label="Start voice mode" aria-haspopup="dialog" aria-describedby="voiceTerms" title="Voice mode · Pause to send"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4.5-8v12M12 3v18m4.5-14v10m4.5-7v4"/></svg></button><button id="send" type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></div><div id="draftEmojiPicker" role="group" aria-label="Insert into message" hidden><div id="draftEmojiChoices"></div><button id="insertNewline" type="button">New line ↵</button></div></form>
+<div id="mediaTray" role="group" aria-label="Staged attachments" hidden></div><span id="attachmentAnnouncement" role="status" aria-atomic="true"></span><div id="mediaIssues" role="status" hidden></div><div id="quotedBar" hidden><div><strong>Replying to message</strong><span id="quotedText"></span></div><button type="button" class="quiet" id="cancelQuote" aria-label="Cancel reply">×</button></div><div class="composer"><button type="button" id="addMedia" aria-label="Add photos or files" title="Add photos or files" aria-haspopup="dialog"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><textarea enterkeyhint="send" id="question" maxlength="2000" rows="1" placeholder="Message Cora" aria-label="Message Cora"></textarea><button type="button" id="emojiToggle" aria-label="Insert emoji" aria-expanded="false" aria-controls="draftEmojiPicker" title="Insert emoji"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14.1c.9 1.6 2.2 2.4 4 2.4s3.1-.8 4-2.4"/><circle cx="9" cy="10" r=".45"/><circle cx="15" cy="10" r=".45"/></svg></button><button id="voiceOpen" type="button" hidden aria-label="Dictate message" aria-describedby="voiceTerms" aria-expanded="false" aria-controls="voicePanel"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg></button><button id="send" type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></div><div id="draftEmojiPicker" role="group" aria-label="Insert into message" hidden><div id="draftEmojiChoices"></div><button id="insertNewline" type="button">New line ↵</button></div></form>
 <details class="beta-info" id="morningPanel"><summary>Morning studio update</summary>
 <p class="hint">Daily briefs start tomorrow at 7 AM Central. You can turn alerts on separately.</p>
 <button class="quiet" id="morningTest">In 2 minutes</button>
@@ -755,7 +765,7 @@ main.privateBeta #floNav button{width:33.33%}
 <p class="hint" id="alertInfo" role="status">Checking alert settings…</p>
 <button class="quiet" id="alertToggle" disabled>Enable alerts</button></details>
 <details class="beta-info" id="betaInfo"><summary>Notifications &amp; reminders</summary><div class="push-pilot"><p class="hint">Routine reminders use this verified iPhone. You can allow ordinary reminder requests once, or keep individual approvals.</p><div class="push-controls"><button type="button" class="quiet" id="pushPrepare">Set up</button><button type="button" class="quiet" id="pushEnable" disabled>Enable</button><button type="button" class="quiet" id="pushTest" disabled>Send test</button><button type="button" class="quiet" id="pushDisable" disabled>Turn off</button></div><div id="pushStatus" role="status" class="hint"></div><button type="button" class="quiet" id="remindersOpen">View reminders</button><div class="push-pilot"><strong>Routine reminders</strong><p class="hint">Allow Cora to schedule one-time reminders you explicitly request on this verified iPhone, up to 30 days ahead, until you turn permission off or your account or device authorization changes. No recurring reminders or other actions are authorized. Limits: 20 pending, five automatic reminders per hour and 20 per day.</p><div class="push-controls"><button type="button" class="quiet" id="autoEnable" disabled>Allow routine reminders</button><button type="button" class="quiet" id="autoDisable">Turn off</button></div><div class="hint" id="autoStatus" role="status">Check availability in notification settings.</div></div></div></details>
-</section><nav hidden class="nav" id="floNav" aria-label="Main navigation"><button data-flo-tab="today" class="active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v11H3z"></path><path d="M9 21v-8h6v8"></path></svg>Today</button><button data-flo-tab="schedule" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M7 3v4M17 3v4M3 10h18M8 14h2m4 0h2m-8 3h2"></path></svg>Calendar</button><button data-flo-tab="ask" class="">Ask Cora</button><button data-flo-tab="studio" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16V9m5 7V4m5 12v-6"></path></svg>Studio</button><button data-flo-tab="payroll" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4m4 0h2"/></svg>Payroll</button></nav></main>
+</section><nav hidden class="nav" id="floNav" aria-label="Main navigation"><button data-flo-tab="today" class="active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v11H3z"></path><path d="M9 21v-8h6v8"></path></svg>Today</button><button id="startAsk" aria-label="Ask Cora" data-flo-tab="ask"><span><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M20 11a8.5 8.5 0 0 1-9 8H8l-5 2 1.5-5A9 9 0 1 1 20 11Z M8 10h8M8 14h4"/></svg></span>Cora</button><button data-flo-tab="studio" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16V9m5 7V4m5 12v-6"></path></svg>Studio</button></nav></main>
 <dialog id="attachmentSheet" class="media-sheet" aria-labelledby="attachHeading"><div class="picker-surface">
 <div class="picker-head"><strong id="attachHeading">Add to message</strong><button type="button" id="cancelMedia" aria-label="Close attachment picker">×</button></div>
 <button type="button" id="voicePick" hidden><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg>Voice options</button>
@@ -765,14 +775,20 @@ main.privateBeta #floNav button{width:33.33%}
 <input id="libraryInput" hidden type="file" accept="image/*" multiple><input id="cameraInput" hidden type="file" accept="image/*" capture="environment"><input id="filesInput" hidden type="file" accept="application/pdf,.pdf,image/*,.heic,.heif" multiple>
 <dialog id="mediaPreview" aria-labelledby="mediaPreviewTitle"><div class="preview-bar"><strong id="mediaPreviewTitle"></strong><button id="closeMediaPreview" type="button" aria-label="Close preview">Done</button></div><div id="mediaPreviewBody"></div></dialog>
 <dialog id="messageActions" aria-label="Message actions"><p id="actionExcerpt"></p><div id="emojiChoices"></div><div class="action-row"><button type="button" id="previewMessageFile" hidden>Preview file</button><button type="button" id="replyAction"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6-6 6 6 6M5 12h8c4 0 6 2 7 5"/></svg>Reply</button><button type="button" id="copyAction"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg>Copy text</button><button type="button" id="reviseAction" hidden><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 16-1 4 4-1L20 7l-3-3Z"/></svg>Use as draft</button><button class="quiet" type="button" id="closeActions">Close</button></div><p id="actionStamp"></p><p class="copy-note" id="copyNote" role="status"></p></dialog>
+<dialog id="noteSheet" aria-labelledby="noteTitle">
+ <h2 id="noteTitle">Quick note</h2>
+ <textarea id="noteInput" rows="5" aria-label="Quick note" maxlength="700" placeholder="Jot something down…"></textarea>
+ <p id="noteInfo" role="status"></p>
+ <div><button id="cancelNote" type="button">Cancel</button><button id="saveNote" type="button">Save</button></div>
+</dialog>
 <dialog id="voiceStage" aria-label="Voice conversation with Cora">
- <div class="callBrand">Cora</div>
+ <div class="callBrand"><button id="voiceBack" aria-label="Back to chat"><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>Cora</div>
  <div class="callScene">
-  <button type="button" id="voiceFace" aria-label="Send now"></button>
+  <div class="voiceOrb"><canvas id="ribbon" aria-hidden="true"></canvas><button type="button" id="voiceFace" aria-label="Send now"></button></div>
   <div class="callActivity"><span class="callLevels" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="callStatus" role="status" aria-live="polite"></span></div>
   <div id="callHint"></div>
  </div>
- <div class="callControls">
+ <div class="callControls"><button type="button" id="typeInChat" aria-label="Type in chat"><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M20 11a8.5 8.5 0 0 1-9 8H8l-5 2 1.5-5A9 9 0 1 1 20 11Z M8 10h8M8 14h4"/></svg></button>
   <button type="button" id="voiceMute" aria-label="Mute microphone" aria-pressed="false">
    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/><path class="micSlash" d="M2 2l20 20"/></svg>
   </button>
@@ -1604,6 +1620,7 @@ async function showAssignments(){
   const tasks=r.data?.tasks,today=r.data?.today;
   if(!r.ok||!Array.isArray(tasks)||tasks.length>100||tasks.some(t=>!taskValid(t))||new Set(tasks.map(t=>t.task_id)).size!==tasks.length||typeof today!=="string"||!validDueDate(today))throw Error("invalid_list");
   const open=tasks.filter(t=>!["completed","canceled"].includes(t.status));
+  const hidden=hiddenPriorityState();
   v.card.insertBefore(taskElement("h3",open.length?open.length+" open assignment"+(open.length===1?"":"s"):"You're caught up."),v.status);
   for(const t of tasks){
    const row=taskElement("div",undefined,"task-row");
@@ -1611,6 +1628,15 @@ async function showAssignments(){
    const who=t.owner_name==="flo"?"Cora":"Devon",late=t.due_date&&t.due_date<today&&!["completed","canceled"].includes(t.status);
    row.append(taskElement("div",who+" · "+assignmentStates[t.status]+(t.due_date?" · "+(late?"Overdue: ":"Due ")+t.due_date:" · No deadline"),"draft-note"));
    row.append(taskButton("Edit",()=>{if(assignmentView===v&&assignmentReady())proposeAssignment(null,t)},true));
+   if(open.includes(t)&&hidden.ids.has(priorityKey(t))){
+    const restore=taskButton("Show on Today",()=>{
+     if(v.epoch!==epoch||assignmentView!==v||!assignmentReady())return;
+     hidden.restore(priorityKey(t));
+     restore.replaceWith(taskElement("span","Restored to Today.","draft-note"));
+    },true);
+    restore.setAttribute("aria-label","Show on Today · "+t.title);
+    row.append(restore);
+   }
    v.card.insertBefore(row,v.status);
   }
   const buttons=taskElement("div",undefined,"draft-actions");
@@ -1794,6 +1820,8 @@ function resetView(){
  welcomeBusy(false);$("staySigned").checked=false;pendingDecision=null;$("memoryText").value="";$("memoryAdd").open=false;clearExchange();resetEarlier();floMedia.reset(false);clearTimeout(outboxTimer);outbox=[];restoringChat=true;clearPreview();selectReply(null);restoringChat=false;if($("messageActions").open)$("messageActions").close();resetMorning();memoryRoutineState=null;$("memoryRoutine").hidden=true;clearTimeout(reminderOpenTimer);reminderOpenTimer=null;pendingReminderOpen=null;notificationSeen.clear();clearReminderOpenURL();waitingReminderOpens.clear();clickInboxBusy=false;reminderView=null;resetPushPilot();assignmentView=null;$("assignmentsOpen").hidden=true;chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
 async function jsonRequest(path,body,token=null){
  const headers={apikey:PUBLIC,"Content-Type":"application/json"};
+ if(path==="/functions/v1/flo-next-user"&&body?.action==="submit")
+  headers.Accept="application/vnd.cora.turn+json, application/json";
  if(token)headers.Authorization="Bearer "+token;
  const r=await fetch(BASE+path,{method:"POST",headers,body:JSON.stringify(body),cache:"no-store",keepalive:path.startsWith("/auth/v1/logout"),credentials:"omit",redirect:"error",signal:AbortSignal.timeout(body?.action==="icloud_connect"?45000:20000)});
  const j=await r.json().catch(()=>null);
@@ -2460,6 +2488,7 @@ async function transmit(){
   active.stage=active.attachments?.length?"upload_failed":"rejected";showHeld();saveChatState();chatStatus("You’re offline. Reconnect to send this message.","interrupted");return;
  }
  active.stage=active.attachments?.length?"uploading":"sending";active.started=Date.now();missing=false;inFlight=true;
+ let inline=null;
  updateDelivery(id,"");chatStatus("Sending…","sending");setBusy();saveChatState();
  try{
   if(active.attachments?.length){
@@ -2476,12 +2505,19 @@ async function transmit(){
    active.stage="sending";saveChatState();chatStatus("Sending…","sending");
   }
   const context=history.slice(-4);
+  chatStatus("Waiting for Cora…","working");
   const r=await api({action:"submit",turnId:id,question:q,history:historyReady||id.startsWith("voice_")?[]:context,
    ...(id.startsWith("voice_")?{historyRefs:active.voiceRefs||[]}:historyReady?{historyRefs:historyRefs.slice(-4)}:{}),...(active.attachments?.length?{attachmentIds:active.attachments.map(f=>f.id)}:{})});
   if(version!==epoch||active?.id!==id)return;
-  if(r.status===202&&r.data?.turnId===id){
+  const complete=r.status===200&&["complete","failed"].includes(r.data?.state);
+  if((r.status===202||complete)&&r.data?.turnId===id){
    floMedia.sent(active.attachments);floMedia.render(findBubble(id,true),id,q);
-   active.stage="waiting";chatStatus(r.data.jobState==="running"?"Cora is working…":"Sent · Waiting for Cora",r.data.jobState==="running"?"working":"queued");schedule(id.startsWith("voice_")?0:250);
+   active.stage="waiting";
+   if(complete)inline=r;
+   else{
+    chatStatus(r.data.jobState==="running"?"Cora is working…":"Sent · Waiting for Cora",r.data.jobState==="running"?"working":"queued");
+    schedule(id.startsWith("voice_")||Date.now()-active.started>=8000?0:250);
+   }
   }else if([400,403,409,429].includes(r.status)){
    active.stage="rejected";reviewRemaining();showHeld();
    if(r.status===403)chatStatus("This account doesn’t have permission to send.","interrupted");
@@ -2498,6 +2534,7 @@ async function transmit(){
  }catch{
   if(version===epoch&&active?.id===id){active.stage="checking";chatStatus("Checking whether your message arrived…","working");schedule(800)}
  }finally{if(version===epoch){inFlight=false;saveChatState();setBusy()}}
+ if(inline&&version===epoch&&active?.id===id){clearTimeout(timeoutId);void poll(inline)}
 }
 function interruptCheck(message){
  voiceUI?.failed(active?.id);
@@ -2510,13 +2547,13 @@ function resumeChat(){
  if(active.stage==="ready"){void transmit();return}
  if(!missing)void poll();
 }
-async function poll(){
+async function poll(inline=null){
  if(!active||!session||document.hidden||["review","rejected","ready","upload_failed","uploading"].includes(active.stage))return;
  if(inFlight){schedule(500);return}
  const e=epoch,id=active.id;inFlight=true;
  try{
   // Retry only a status lookup. A lost response never creates a new request.
-  const r=await api({action:"status",turnId:id}).catch(()=>null);
+  const r=inline??await api({action:"status",turnId:id}).catch(()=>null);
   if(e!==epoch||active?.id!==id)return;
   if(!r||r.status>=500){
    active.checkErrors=(active.checkErrors||0)+1;
@@ -2554,7 +2591,7 @@ async function poll(){
     if(d.result?.proposal||d.result?.sources?.some(s=>s.offeredDocument))reviewRemaining();
    }
    // Only acknowledge an answer that had a chance to be displayed in Ask Cora.
-   await wait(100);
+   await Promise.race([wait(100),new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))]);
    if(e!==epoch||active?.id!==id)return;
    if(document.hidden||screen!=="ask"){active.stage="delivered";chatStatus("");setBusy();return}
    const ack=d.seen?{ok:true,data:{acknowledged:true}}:await api({action:"acknowledge",turnId:id});
@@ -2580,7 +2617,7 @@ async function poll(){
    if(Date.now()-active.started>480000){interruptCheck("This is taking longer than usual. Check for Cora’s reply.");return}
    missing=false;setBusy();
    if(slowReply()){chatStatus("Still waiting. You can stop checking and come back later.","working");schedule(5000)}
-   else{chatStatus(d.state==="running"?"Cora is working…":"Sent · Waiting for Cora",d.state==="running"?"working":"queued");schedule(id.startsWith("voice_")&&Date.now()-active.started<15000?550:1800)}
+   else{chatStatus(d.state==="running"?"Cora is working…":"Sent · Waiting for Cora",d.state==="running"?"working":"queued");schedule(Date.now()-active.started<15000?550:1800)}
   }else interruptCheck("This request’s status is unavailable. Check again.");
  }catch{if(e===epoch&&active?.id===id)interruptCheck("Connection interrupted. Reconnect to check your message.")}
  finally{if(e===epoch){inFlight=false;if(!active){pumpSoon();if(pendingReminderOpen)scheduleReminderOpen()}}}
@@ -3142,9 +3179,9 @@ setInterval(()=>{if(session&&!document.hidden)void recoverClickInbox();},4000);
 
 let settingsOrigin="today",askOrigin=null,screen="today",todayOffset=0,preparedBrief=null,workspaceRequest=0;
 setupPayroll();
-for(const target of document.querySelectorAll(".friend,[data-flo-tab=ask]")){
+for(const target of document.querySelectorAll(".friend")){
  target.prepend($("character").content.cloneNode(true));
- if(target.matches(".friend"))target.onclick=()=>{
+ target.onclick=()=>{
   view("ask");$("question").focus()
  };
 }
@@ -3542,7 +3579,9 @@ function todayFocus({d,down,lead,next,top,m,concern,due,market,month,week}){
 }
 let studioHeadline="",morningHeadline="";
 function paintDigest(){
- $("digest").textContent=studioHeadline||morningHeadline||"Checking today’s update…";
+ const take=studioHeadline||(preparedBrief?morningHeadline:"");
+ $("digest").textContent=take;
+ $("digest").hidden=!take;
 }
 let weeklyRead=0;
 async function weeklyReview(action="list"){
@@ -3614,7 +3653,7 @@ async function weeklyReview(action="list"){
    const market=publicBrief(d);
    const [headline,action,short]=todayFocus({d,down:alert&&movement<0,lead,next,top,m,concern,due,market,month,week});
    portrait.safety("weekly",!(alert&&movement<0)&&!concern);
-   studioHeadline=short;paintDigest();
+   studioHeadline=d.late&&!top&&!concern&&!due&&!alert?"":short;paintDigest();
    root.replaceChildren(taskElement("strong",headline));
    if(action)root.append(taskElement("p",action));
    if(headline===month||headline===week)root.append(taskElement("div","Arketa after refunds · Excludes ClassPass","hint"));
@@ -3698,7 +3737,7 @@ async function refreshVisible(){
   if(refreshing===request)showRefresh(screen);
  }
 }
-refreshPage.onclick=refreshVisible;
+refreshPage.onclick=$("refreshToday").onclick=refreshVisible;
 for(const panel of [$("todayView"),$("scheduleView")]){
  panel.addEventListener("touchstart",e=>{
   resetPull();
@@ -3748,7 +3787,7 @@ function view(name){
  $("settingsButton").setAttribute("aria-label",$("settingsButton").textContent);
  const nav=$("floNav");
  for(const button of nav.querySelectorAll("button")){
-  if(button.dataset.floTab===name){
+  if(button.dataset.floTab===({schedule:"today",payroll:"studio"}[name]||name)){
    button.setAttribute("aria-current","page");
    nav.style.setProperty("--selected",[...nav.children].indexOf(button));
    if(nav.scrollWidth>nav.clientWidth)nav.scrollLeft+=button.getBoundingClientRect().left-nav.getBoundingClientRect().left-(nav.clientWidth-button.clientWidth)/2;
@@ -3756,7 +3795,7 @@ function view(name){
  }
  if(["studio","settings"].includes(name))void weeklyReview();
  if(name==="today"){void readToday();$("todayView").scrollTop=todayOffset;}
- if(name==="studio")void loadStudio();
+ if(name==="studio"){$("studioView").scrollTop=0;syncStudioTiles();void loadStudio()}
  if(name==="permissions"){void refreshPermissionStatus();$("permissionsTitle").focus();}
  if(name==="schedule")void loadWeek();
  if(name==="payroll"&&!payAllowed)void openPayroll();
@@ -3816,7 +3855,7 @@ function appointment(box,{x,time},day){
  if(box.id==="nextEvent"||box.id==="coming"){
   item.classList.add("agenda-row");
   const title=taskElement("span",x.title);title.append(taskElement("small",x.teaching?"Teaching":"Home"));
-  summary.replaceChildren(taskElement("time",box.id==="nextEvent"&&x.kind!=="date"&&day===x.start_day?"Up next · "+clock:clock),title);
+  summary.replaceChildren(taskElement("time",clock),title);
  }else if(box.id==="scheduleRows"||box.id==="laterWeek"){
   const title=taskElement("span",x.title);
   title.append(taskElement("small",x.teaching?"Teaching":"Home"));
@@ -3927,16 +3966,17 @@ async function agenda(){
  box.replaceChildren();
  const feeds=[scheduleStatus(personal,day),scheduleStatus(classes,day)],notes=scheduleIssues(...feeds);
  portrait.agendaState(feeds.includes("unavailable")||feeds[1]==="unlinked"?"incomplete":feeds.includes("partial")?"partial":"ready");
- if(privateBeta)$("digest").textContent=personal.status==="ready"?"Home calendar":personal.status==="unlinked"?"Connect your calendar to see your day here.":"Some calendar information is unavailable.";
+
  const now=new Intl.DateTimeFormat("en-GB",{timeZone:calendarZone,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date());
  const rows=byDay(events,day),next=rows.find(r=>r.sort>=now)||rows.find(r=>!r.sort);
- if(next)appointment(box,next,day);
+ const soon=rows.filter(row=>row.sort>=now||!row.sort).sort((a,b)=>Number(!a.sort)-Number(!b.sort)).slice(0,3);
+ if(next)for(const row of soon)appointment(box,row,day);
  else if(!notes.length)orgText(box,"p","No more timed events today.");
  if(notes.length)orgText(box,"p",notes.join(" · "),"scheduleIssue");
  if(personal.status==="unlinked")box.append(taskButton("Connect Home calendar",()=>{view("permissions");$("icloudSetup").open=true},true));
  if(notes.length&&!(personal.status==="unlinked"&&notes.length===1))box.append(taskButton("Retry schedule",agenda,true));
- if(rows.length>Number(!!next)){
-  const rest=rows.filter(r=>r!==next);
+ if(rows.length>soon.length){
+  const rest=rows.filter(r=>!soon.includes(r));
   for(const [title,list] of [["Today",rest.filter(r=>!r.sort)],["Coming up",rest.filter(r=>r.sort>=now)],["Earlier today",rest.filter(r=>r.sort&&r.sort<now)]]){
    if(!list.length)continue;
    const panel=$("coming");
@@ -4353,13 +4393,14 @@ async function loadMarket(seq,e){
 async function loadStudio(){
  const seq=++workspaceRequest,e=epoch,box=$("studioRows");
  clearCoverage($("coverageStudio"));
- box.textContent="Checking bookings…";
+ box.textContent="Checking bookings…";paintBookings(null,"Checking…");
  void loadDecisions(seq,e);void loadMarket(seq,e);void refreshSales();void studioReport("classpass","studioChannel",seq);
  try{
   const r=await api({action:"schedule"},"flo-next-workspace");
   if(e!==epoch||seq!==workspaceRequest)return;
   if(!r.ok||!Array.isArray(r.data?.schedule?.records))throw Error();
   const data=r.data.schedule,tz={timeZone:"America/Chicago"};
+  paintBookings(data);
   showCoverage(r.data.coverage,false);
   const day=d=>new Intl.DateTimeFormat("en-CA",{...tz,year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
   const rows=data.records.filter(x=>day(new Date(x.start_time))===day(new Date()));
@@ -4375,7 +4416,7 @@ async function loadStudio(){
    if(!data.records.length)orgText(sessions,"p","No sessions returned.");
    box.append(sessions);
    if(r.data.checkedAt)orgText(box,"p","Arketa · Updated "+new Date(r.data.checkedAt).toLocaleTimeString("en-US",{...tz,hour:"numeric",minute:"2-digit"})+" OKC","hint");
- }catch{if(e===epoch&&seq===workspaceRequest)box.textContent="Bookings couldn’t load. Tap Refresh to try again.";}
+ }catch{if(e===epoch&&seq===workspaceRequest){paintBookings(null);box.textContent="Bookings couldn’t load. Tap Refresh to try again.";}}
 }
 $("askStudio").onclick=()=>{
  const summary=[...$("studioRows").querySelectorAll(":scope > p")].map(p=>p.textContent).join(" · ");
@@ -4385,10 +4426,13 @@ $("askPayroll").onclick=()=>discuss("Payroll · Import an Arketa spreadsheet, re
 $("askSettings").onclick=()=>discuss("Cora settings · Saved memory, daily studio briefs, alerts and account permissions.");
 $("refreshStudio").onclick=()=>void loadStudio();
 let taskRead=0;
+const priorityKey=t=>t.task_id+":"+t.revision;
+const unsavedDismissals=new Map();
 function hiddenPriorityState(kind="priorities"){
  // Migrate existing day-limited IDs. Only opaque IDs and revisions are kept.
  const key="flo-hidden-"+kind+":"+session.user.id;
  const load=()=>{
+  if(unsavedDismissals.has(key))return new Set(unsavedDismissals.get(key));
   try{
    const saved=JSON.parse(localStorage.getItem(key));
    if(Array.isArray(saved?.ids))return new Set(saved.ids.filter(x=>typeof x==="string"&&
@@ -4396,10 +4440,19 @@ function hiddenPriorityState(kind="priorities"){
   }catch{}
   return new Set();
  };
- const ids=load();
- function save(){try{localStorage.setItem(key,JSON.stringify({ids:[...ids].slice(-300)}))}catch{}}
- return {ids,hide(id){for(const old of load())ids.add(old);ids.add(id);save()},
-  restore(keys){for(const old of load())ids.add(old);for(const id of keys)ids.delete(id);save()}};
+ // Read the latest set on each edit so an older list cannot undo another restore.
+ const state={ids:load(),hide:id=>change(id,true),restore:id=>change(id,false)};
+ function change(id,hide){
+  const ids=load();
+  if(hide)ids.add(id);else ids.delete(id);
+  const recent=[...ids].slice(-300);
+  try{
+   localStorage.setItem(key,JSON.stringify({ids:recent}));
+   unsavedDismissals.delete(key);
+  }catch{unsavedDismissals.set(key,recent)}
+  state.ids=new Set(recent);
+ }
+ return state;
 }
 async function todayTasks(){
  if(privateBeta)return;
@@ -4410,44 +4463,271 @@ async function todayTasks(){
   const openTasks=r.data.tasks.filter(t=>!["completed","canceled"].includes(t.status)&&t.task_id!=="a04115b5-f84b-447b-9044-6c1287bea3d6").sort((a,b)=>(a.due_date||"9999").localeCompare(b.due_date||"9999"));
   portrait.safety("tasks",true);
   const hidden=hiddenPriorityState();
-  const key=t=>t.task_id+":"+t.revision;
   function paint(){
   if(e!==epoch||seq!==taskRead)return;
-  const visible=openTasks.filter(t=>!hidden.ids.has(key(t))),tasks=visible.slice(0,3);
-  const count=openTasks.length-visible.length;
+  const visible=openTasks.filter(t=>!hidden.ids.has(priorityKey(t))),tasks=visible.slice(0,4);
+  $("restTasks").hidden=visible.length<=tasks.length;
+  $("restTasks").textContent="View all "+visible.length;
   const box=$("todayTasks");box.replaceChildren();
   const more=$("otherTasks");more.replaceChildren();
-  if(!tasks.length)box.textContent=count?"Nothing else needs attention.":"No open assignments.";
+  if(!tasks.length)box.textContent="All clear.";
   if(r.data.tasks.some(t=>t.status==="completed")){const done=taskElement("details",undefined,"entry");
    done.append(taskElement("summary","Completed assignments"));
    for(const t of r.data.tasks.filter(t=>t.status==="completed"))orgText(done,"p","Completed · "+t.title);
    more.append(done);
   }
-  if(tasks.length>1)orgText(more,"h2","More priorities");
+
   for(const t of tasks){
    const item=taskElement("details",undefined,"entry");
    item.append(taskElement("summary",t.title),taskElement("p",assignmentStates[t.status]+(t.due_date?" · Due "+t.due_date:"")),taskButton("Discuss with Cora",()=>discuss(t.title)));
    const row=taskElement("div",undefined,"priorityRow");
-   const hide=dismissButton(()=>{hidden.hide(key(t));paint()});
+   const hide=dismissButton(()=>{if(e===epoch){hidden.hide(priorityKey(t));paint()}});
    hide.setAttribute("aria-label","Dismiss until updated · "+t.title);
-   row.append(item,hide);swipeAway(row,hide);
-   (t===tasks[0]?box:more).append(row);
+   const check=taskButton("",()=>completeTask(t,check,e,seq));
+   check.className="finishTask";
+   check.setAttribute("aria-label","Complete · "+t.title);
+   item.append(hide);
+   row.append(check,item);swipeAway(row,hide);
+   box.append(row);
   }
-  if(count)box.append(taskButton("Show "+count+" dismissed",()=>{hidden.restore(openTasks.map(key));paint()},true));
   }
   paint();
- }catch{if(e===epoch&&seq===taskRead){$("otherTasks").replaceChildren();$("todayTasks").replaceChildren(taskButton("Assignments unavailable · Retry",todayTasks,true))}}
+ }catch{if(e===epoch&&seq===taskRead){$("restTasks").hidden=true;$("otherTasks").replaceChildren();$("todayTasks").replaceChildren(taskButton("Assignments unavailable · Retry",todayTasks,true))}}
 }
 function discuss(text){
  view("ask");selectReply(replyPreview(text));$("question").focus();
 }
 $("discussBrief").onclick=()=>{if(preparedBrief)discuss("Today · Studio brief · "+preparedBrief.result.answer)};
-$("startAsk").onclick=()=>{view("ask");$("question").focus()};
+
 $("backToday").onclick=()=>view(askOrigin||"today");
 $("chatSettings").onclick=()=>$("settingsButton").click();
 $("settingsButton").onclick=()=>view(["settings","memory","permissions"].includes(screen)?settingsOrigin:"settings");
-// Drag the dock to step through visible destinations without intercepting
-// horizontal gestures in messages, calendar cards or dismissible alerts.
+// Keep shortcuts on the same access-controlled routes and approval flows.
+$("dateLink").onclick=$("openPlan").onclick=()=>$("seeWeek").click();
+$("payTile").onclick=()=>view("payroll");
+$("allTasks").onclick=$("restTasks").onclick=()=>{
+ if(!session||privateBeta)return;
+ view("ask");void showAssignments();
+};
+$("newTask").onclick=()=>{
+ if(!session||privateBeta)return;
+ view("ask");
+ if(!assignmentReady()||assignmentView?.attempt){setStatus("Finish the current request first.");return}
+ proposeAssignment({title:"",owner:"flo",dueDate:null});
+ assignmentView.card.querySelector("textarea").focus();
+};
+function revealSection(node){
+ if(node instanceof HTMLDetailsElement)node.open=true;
+ node.scrollIntoView({block:"start"});
+}
+$("digest").onclick=$("openTake").onclick=()=>{
+ if(!$("coverageToday").hidden)$("coverageToday").querySelector("button")?.click();
+ else revealSection($("dailyStudio"));
+};
+$("bookingTile").onclick=()=>revealSection($("studioRows"));
+$("moneyTile").onclick=()=>revealSection($("studioDetail"));
+$("reportsLink").onclick=()=>revealSection($("weeklyStudio").hidden?$("studioDetail"):$("weeklyStudio"));
+$("coverageLink").onclick=()=>revealSection($("coverageStudio").hidden?$("studioRows"):$("coverageStudio"));
+$("voiceBack").onclick=()=>$("voiceHangup").click();
+$("typeInChat").onclick=()=>{
+ $("voiceHangup").click();
+ if(session&&screen==="ask")$("question").focus();
+};
+
+// Only an intentional check sends a revision-bound edit. Swiping only hides it.
+let checkingTask=null;
+async function completeTask(t,button,e,seq){
+ if(e!==epoch||seq!==taskRead||privateBeta||!session||screen!=="today"||checkingTask)return;
+ const op=checkingTask={};
+ const feedback=$("taskFeedback");
+ button.disabled=true;
+ feedback.textContent="Saving…";
+ try{
+  const r=await api({action:"update",taskId:t.task_id,revision:t.revision,title:t.title,
+   owner:t.owner_name,dueDate:t.due_date,status:"completed",confirmed:true},"flo-next-assignments");
+  if(e!==epoch||checkingTask!==op)return;
+  const saved=r.data?.task;
+  if(!r.ok||!taskValid(saved)||saved.task_id!==t.task_id||saved.revision!==t.revision+1||
+    saved.title!==t.title||saved.owner_name!==t.owner_name||saved.due_date!==t.due_date||saved.status!=="completed")throw Error();
+  feedback.textContent="";
+  if(screen==="today")await todayTasks();
+ }catch{
+  if(e===epoch&&checkingTask===op)feedback.replaceChildren(taskButton("Change unconfirmed · Check list",()=>{
+    if(e!==epoch)return;
+    feedback.textContent="";void todayTasks();
+  },true));
+ }finally{
+  if(checkingTask===op)checkingTask=null;
+ }
+}
+
+// A scratch note never goes to chat. Only a remembered sign-in may persist it,
+// in the same device vault, under that session's key. Sign-out clears both.
+let quickText="",noteReady=false;
+function noteLabel(){
+ $("noteText").textContent=quickText||"Jot something down…";
+}
+function noteScope(){
+ return deviceId&&deviceId===currentDevice()?deviceId:null;
+}
+async function loadQuickNote(){
+ const version=epoch,id=noteScope();
+ noteReady=false;
+ $("quickNote").disabled=true;
+ try{
+  if(id){
+   const [device,record]=await Promise.all([readDevice(),vaultTransaction("readonly",s=>s.get("scratch"))]);
+   if(version!==epoch||noteScope()!==id||device?.id!==id)return;
+   if(record?.id===id){
+    const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:record.iv,additionalData:new TextEncoder().encode("scratch:"+session.user.id)},device.key,record.sealed);
+    if(version!==epoch||noteScope()!==id)return;
+    quickText=new TextDecoder().decode(plain).slice(0,700);
+   }
+  }
+  noteReady=true;noteLabel();
+ }catch{
+  if(version===epoch)$("noteText").textContent="Note unavailable · Retry";
+ }finally{if(version===epoch)$("quickNote").disabled=false}
+}
+$("quickNote").onclick=()=>{
+ if(!session||screen!=="today")return;
+ if(!noteReady)return void loadQuickNote();
+ $("noteInput").value=quickText;
+ $("noteInfo").textContent=noteScope()?"On this device until sign-out.":"This session only. Closing Cora clears this note.";
+ $("noteSheet").showModal();$("noteInput").focus();
+};
+$("cancelNote").onclick=()=>$("noteSheet").close();
+$("noteSheet").onclose=()=>{$("noteInput").value=""};
+$("saveNote").onclick=async()=>{
+ if(!session||screen!=="today"||!$("noteSheet").open||!noteReady||$("saveNote").disabled)return;
+ const text=$("noteInput").value.trim(),version=epoch,id=noteScope();
+ $("saveNote").disabled=true;
+ try{
+  if(id)await lockedDevice(async()=>{
+   const device=await readDevice();
+   if(version!==epoch||device?.id!==id||noteScope()!==id)throw Error();
+   const iv=crypto.getRandomValues(new Uint8Array(12));
+   const sealed=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:new TextEncoder().encode("scratch:"+session.user.id)},device.key,new TextEncoder().encode(text));
+   if(version!==epoch||noteScope()!==id)throw Error();
+   await vaultTransaction("readwrite",s=>text?s.put({id,iv,sealed},"scratch"):s.delete("scratch"));
+  });
+  if(epoch!==version||noteScope()!==id)return;
+  quickText=text;noteLabel();$("noteSheet").close();
+ }catch{if(epoch===version)$("noteInfo").textContent="Couldn’t save. Try again."}
+ finally{if(epoch===version)$("saveNote").disabled=false}
+};
+function clearDashboard(){
+ quickText="";noteReady=false;noteLabel();checkingTask=null;
+ if($("noteSheet").open)$("noteSheet").close();
+ $("saveNote").disabled=false;$("noteInput").value="";
+ $("restTasks").hidden=true;$("digest").hidden=true;
+ for(const id of ["taskFeedback","bookingTotal","bookingBars","bookPeriod","quickSales","salesPeriod","coverageLine"])$(id).replaceChildren();
+}
+
+// Chart only the seven displayed Central calendar days. Keep partial and
+// missing results explicit and never invent comparisons or payroll amounts.
+function paintBookings(data,message="Bookings unavailable"){
+ const total=$("bookingTotal"),bars=$("bookingBars"),period=$("bookPeriod");
+ total.textContent=message;bars.replaceChildren();period.textContent="";
+ if(!data)return;
+ if(data.has_more!==false||data.invalid>0){total.textContent="Partial schedule · Review";return}
+ const today=okcDay(),days=Array.from({length:7},(_,i)=>plusDays(today,i));
+ const values=days.map(()=>0);
+ for(const row of data.records){
+  if(!Number.isSafeInteger(row.booked)||row.booked<0||!Number.isFinite(Date.parse(row.start_time)))return;
+  const i=days.indexOf(okcDate.format(new Date(row.start_time)));
+  if(i>=0)values[i]+=row.booked;
+ }
+ const stamp=d=>weekDate(d,{month:"short",day:"numeric"});
+ period.textContent=stamp(days[0])+" – "+stamp(days[6]);
+ total.replaceChildren(taskElement("strong",values.reduce((a,b)=>a+b,0).toLocaleString("en-US")),"Upcoming classes");
+ const peak=Math.max(1,...values);
+ for(const [i,value] of values.entries()){
+  const col=taskElement("span"),bar=taskElement("i"),name=weekDate(days[i],{weekday:"short"});
+  bar.style.height=value?Math.max(6,70*value/peak)+"px":"2px";
+  bar.className=value===peak?"peak":value?"":"zero";
+  col.setAttribute("aria-label",name+" · "+value+" bookings");
+  col.append(bar,name);bars.append(col);
+ }
+}
+function syncStudioTiles(){
+ if(!session||privateBeta||screen!=="studio")return;
+ const finance=$("studioFinance"),sales=finance.querySelector(".salesTotal");
+ $("quickSales").textContent=sales?.textContent||"Reports";
+ $("salesPeriod").textContent=sales?"Net · "+finance.querySelector(".salesCard .hint").textContent:"Arketa & ClassPass";
+ const coverage=$("coverageStudio").querySelector("summary");
+ $("coverageLine").textContent=coverage?coverage.textContent.replace(/^Instructor coverage · /,""):"View schedule";
+}
+const tileObserver=new MutationObserver(syncStudioTiles);
+for(const id of ["studioFinance","coverageStudio"])tileObserver.observe($(id),{childList:true,subtree:true});
+
+function initContours(){
+function contour(id,mini){
+ const canvas=$(id),ctx=canvas.getContext("2d");
+ let width=0,brush;
+ if(!ctx)return ()=>{};
+ const size=mini?18:32,steps=mini?96:176;
+ const points=Array.from({length:steps+1},(_,j)=>{
+  const a=j*Math.PI*2/steps;
+  return [a,Math.cos(a),Math.sin(a)];
+ });
+ function draw(seconds,strength){
+  if(!canvas.offsetWidth)return;
+  const pixels=Math.round(canvas.offsetWidth*Math.min(devicePixelRatio,2));
+  if(pixels!==width){
+   width=canvas.width=canvas.height=pixels;
+   ctx.setTransform(width/400,0,0,width/400,width/2,width/2);
+   brush=ctx.createLinearGradient(-130,-130,132,134);
+   brush.addColorStop(0,"#ff9dbf");brush.addColorStop(.24,"#ff70c7");
+   brush.addColorStop(.48,"#ffdaaf");brush.addColorStop(.69,"#6deccc");brush.addColorStop(1,"#42d8c9");
+  }
+  ctx.clearRect(-200,-200,400,400);
+  ctx.lineWidth=mini?1.28:.8;
+  ctx.strokeStyle=brush;
+  const t=seconds*(mini ? .37 : .58),amp=1+strength*.32;
+  for(let i=0;i<size;i++){
+   const f=i/(size-1),p=f-.5;
+   ctx.globalAlpha=(mini ? .46 : .57)+.26*Math.cos(f*Math.PI*2);
+   ctx.beginPath();
+   for(const [a,x,y] of points){
+    const r=(mini?124:116)+amp*(17*Math.sin(3*a+t+2.8*p)+10*Math.cos(2*a-1.4*t-3.3*p)+6*Math.sin(5*a-t+2*p))+
+       p*19+9*Math.sin(a+t*.7+p);
+    const tilt=7*Math.sin(2*a+p*3+t*.8);
+    ctx.lineTo(x*r-y*tilt,y*r+x*tilt);
+   }
+   ctx.closePath();ctx.stroke();
+  }
+ }
+ return draw;
+}
+ const ring=contour("ribbon",false),breeze=contour("breeze",true),stage=$("voiceStage");
+ let last=-100,frameId=0;
+ function frame(now){
+  frameId=0;
+  const voice=stage.open;
+  if(document.hidden||(!voice&&$("todayView").hidden))return;
+  if(now-last>=(voice?30:50)||motion.matches){
+   last=now;
+   const t=motion.matches?0:now/1000;
+   if(voice)ring(t,Number(stage.style.getPropertyValue("--volume"))||0);
+   else breeze(t,0);
+  }
+  if(!motion.matches)frameId=requestAnimationFrame(frame);
+ }
+ function start(){
+  last=-100;
+  if(!frameId)frameId=requestAnimationFrame(frame);
+ }
+ const views=new MutationObserver(start);
+ views.observe(stage,{attributes:true,attributeFilter:["open"]});
+ views.observe($("todayView"),{attributes:true,attributeFilter:["hidden"]});
+ document.addEventListener("visibilitychange",start);
+ window.addEventListener("resize",start);
+ motion.addEventListener("change",start);start();
+}
+initContours();
+
+// A drag in the dock steps through visible destinations.
 const dock=$("floNav");
 let drag=null,swiped=false;
 dock.addEventListener("pointerdown",e=>{
@@ -4481,15 +4761,18 @@ function greetingNow(){
  const clock=new Date(),opts={timeZone:"America/Chicago"};
  $("todayDate").textContent=new Intl.DateTimeFormat("en-US",{...opts,weekday:"long",month:"long",day:"numeric"}).format(clock);
  const h=Number(new Intl.DateTimeFormat("en-US",{...opts,hour:"numeric",hourCycle:"h23"}).format(clock));
- $("greeting").textContent=(h<12?"Good morning":h<18?"Good afternoon":"Good evening")+(session.user.firstName?", "+String(session.user.firstName).slice(0,30):"") + ".";
+ const name=session.user.firstName?.slice(0,30)||"boss";
+ $("greeting").replaceChildren(h<12?"Good morning,":h<18?"Good afternoon,":"Good evening,",document.createElement("br"),name,taskElement("span","."));
 }
 function startPreview(){
  document.querySelector(".accountName").textContent=session.user.firstName||"Your account";
  $("floNav").hidden=false;$("settingsButton").hidden=false;
- initTodayReminders();todayOffset=0;screen="";view("today");
+ void loadQuickNote();initTodayReminders();todayOffset=0;screen="";view("today");
  if(new URL(location.href).searchParams.get("setup")==="icloud"){view("settings");view("permissions");$("icloudSetup").open=true;}
 }
 function clearPreview(){
+ unsavedDismissals.clear();
+ clearDashboard();
  coverageSlots.clear();dismissedCoverage.clear();clearCoverage($("coverageToday"));clearCoverage($("coverageStudio"));
  showRefresh("");drag=null;
  lastBanter=0;

@@ -1,0 +1,236 @@
+/* Today, conversation and Studio share the same three-way dock. */
+@media screen {
+ main:has(:is(#todayView,#studioView,#chat):not([hidden])),#voiceStage {
+  --day-sky:radial-gradient(ellipse at 95% 25%,#07867357,transparent 49%),radial-gradient(ellipse at 8% 76%,#96245140,transparent 45%),#072422;
+  background:var(--day-sky)
+ }
+ main:has(#studioView:not([hidden])) .coraWord {display:none}
+ main:has(#studioView:not([hidden])) .flo-masthead{justify-content:flex-end}
+ main:has(:is(#todayView,#studioView):not([hidden])) .flo-masthead{background:transparent}
+ main:has(#todayView:not([hidden])) .flo-masthead #refreshPage:not(:disabled,:focus-visible,[style*="--pull"]){position:absolute;clip-path:inset(50%);pointer-events:none}
+ main #todayView,main #studioView{--grid-gap:clamp(10px,3vw,16px);scrollbar-width:none;padding-top:0}
+ main #todayView .hello{width:100%;max-width:600px;margin:auto;display:flex;flex-direction:row;align-items:center;justify-content:space-between;text-align:left;gap:0;padding:clamp(10px,3.6dvh,42px) 0 1.7dvh;background:none;overflow:visible}
+ main #todayView .hello::after{display:none}
+ main #todayView .dayHeading{z-index:1;min-width:0;flex:1}
+ main #todayView .hello h1#greeting{font:700 clamp(1.88rem,9.65vw,2.9rem)/1.05 var(--display);letter-spacing:-.057em;color:#fff9f2;margin:0;padding:0;overflow-wrap:anywhere}
+ #todayView #greeting span{color:#ff66c4;font:inherit}
+ main .lineIcon,#voiceStage .lineIcon{width:19px;height:19px;flex:none;stroke:currentColor;stroke-width:1.85;fill:none;stroke-linecap:round;stroke-linejoin:round}
+ main #todayView #dateLink,main :is(#todayView,#studioView) :is(.glassTile button,button.glassTile){
+  appearance:none;text-align:left;color:inherit;background:transparent;box-shadow:none;border:0;border-radius:0;margin:0;padding:0;min-width:0;min-height:44px;font:inherit;letter-spacing:inherit;white-space:normal
+ }
+ main #todayView #dateLink{display:flex;align-items:center;gap:6px;color:#f0dccb;font-size:clamp(12px,3.55vw,16px);font-weight:510;letter-spacing:-.025em}
+ main #todayView .hello #todayDate{margin:0;font:inherit;letter-spacing:inherit;color:inherit;text-transform:none}
+ #dateLink .lineIcon{width:15px}
+ .dayPortrait{display:grid;place-items:center;position:relative;margin-right:min(3.5vw,20px)}
+ #breeze,#ribbon{display:block;position:absolute;pointer-events:none;aspect-ratio:1;height:auto}
+ #breeze{width:min(33.5vw,165px)}
+ main #todayView .hello .friend{flex:none;position:relative;margin:0;padding:0;aspect-ratio:1;width:min(18.5vw,92px);height:auto;border:0;box-shadow:0 8px 24px #06262475;border-radius:50%;background:none;overflow:visible}
+ :is(.dayGrid,#studioShortcuts){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--grid-gap);min-height:clamp(400px,calc(100dvh - 355px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),660px);max-width:600px;margin:0 auto 24px}
+ .dayColumn{display:flex;flex-direction:column;gap:var(--grid-gap);min-width:0}
+ main :is(#todayView,#studioView) :is(.dayGrid,#studioShortcuts) .glassTile{
+  --inset:clamp(12px,3.85vw,22px);
+  position:relative;display:flex;flex-direction:column;isolation:isolate;overflow:hidden;
+  padding:var(--inset);border-radius:clamp(21px,7.1vw,34px);border:1px solid transparent;letter-spacing:-.022em;
+  font:450 clamp(14px,3.8vw,16px)/1.43 Inter,sans-serif;text-align:left;overflow-wrap:anywhere;
+ --glow:#14c7a51c;--shine:#ffffff33;--tint:#c4ffef0c;--shade:#04262761;--light:#9afbe728;--rim:#c9fff5;
+ background:
+  radial-gradient(ellipse 88% 47% at 98% 104%,var(--light),transparent),
+  linear-gradient(135deg,var(--shine),transparent 37%,#ffffff08 72%,#ffffff1a),
+  linear-gradient(118deg,var(--tint),var(--shade)),
+  radial-gradient(ellipse at 77% 63%,var(--glow),transparent 75%);
+ -webkit-backdrop-filter:blur(16px) saturate(143%);backdrop-filter:blur(16px) saturate(143%);
+ color:#fffdfa;border-color:#ffffff30;
+ box-shadow:0 8px 19px #000f1029,inset 0 1px 3px #ffffff4a,inset 1px 0 8px #ffffff0d,inset 0 -2px 5px #ffffff14
+}
+/* Light catches opposite edges, leaving the center clear for text. */
+main :is(#todayView,#studioView) .glassTile::before {
+ content:"";position:absolute;pointer-events:none;inset:-1px;padding:1.5px;border-radius:inherit;
+ background:linear-gradient(133deg,#fff 1%,#ffffff33 23%,transparent 43%,transparent 60%,#ffffff25 79%,var(--rim));
+ -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+ -webkit-mask-composite:xor;mask-composite:exclude
+}
+/* Rose tint over the same refracting surface as Schedule and Quick note. */
+main #todayView .dayGrid #taskTile {
+ --glow:#ff2380af;--tint:#ff4c9994;--shade:#bf0c6b61;--shine:#ffd1eb24;--light:#ff92cb62;--rim:#ffd4e8;
+ border-color:#ffb8dc66
+}
+ main :is(#todayView,#studioView) :is(.dayGrid,#studioShortcuts) .glassTile{background-color:rgba(6,43,38,.22)}
+ main #todayView .dayGrid #taskTile{background-color:rgba(82,0,49,.31);--glow:#f5207e92}
+ main :is(#todayView,#studioView) :is(.dayGrid,#studioShortcuts) .tileHeading{display:flex;align-items:center;justify-content:space-between;width:100%;font:690 clamp(16px,4.48vw,20px)/1.3 Inter,sans-serif;letter-spacing:-.048em;gap:2px}
+ main #todayView button.tileHeading,main #todayView #taskTile .tileHeading{margin:-10px 0 0}
+ main #todayView #taskTile .tileHeading{margin-right:-10px;width:calc(100% + 10px)}
+ main #todayView #newTask{width:44px;display:grid;place-items:center}
+ #quickNote .lineIcon{color:#ffabd4}
+ #dayPlan,#taskTile{flex:1.38 0 auto}
+ main #todayView #dayPlan{min-height:243px}
+ main #todayView #taskTile{min-height:245px}
+ #quickNote,#insight{flex:1 0 auto;min-height:158px}
+ main #todayView #insight:has(#coverageToday[hidden]):has(#digest[hidden]),main #todayView #insight:has(#coverageToday:not([hidden])) #digest,
+ main.privateBeta #todayView #taskTile,main.privateBeta #todayView #insight{display:none}
+ main.privateBeta .dayGrid{min-height:240px}
+ main #todayView .dayGrid #insight #digest,main #todayView #noteText{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;text-overflow:ellipsis;overflow:hidden;margin:.8em 0 0;min-height:0;flex:none;color:inherit;font:inherit;white-space:pre-wrap
+ }
+ main #todayView #noteText{-webkit-line-clamp:4;margin-bottom:6px}
+ #quickNote .flourish{width:90%;max-height:37px;align-self:flex-end;color:#ff95c7;margin-top:auto}
+ main #todayView .dayGrid #nextEvent,main #todayView .dayGrid #todayTasks,main #todayView .dayGrid #coverageToday{
+  display:flex;flex-direction:column;justify-content:space-evenly;align-items:stretch;gap:6px;flex:1;
+  margin:4px 0 0;padding:0;border:none;border-radius:0;font:inherit;color:inherit;background:none;box-shadow:none
+ }
+ main #todayView .dayGrid #todayTasks{gap:0;margin-inline:-5px}
+ main #todayView .dayGrid :is(#nextEvent,#todayTasks,#coverageToday) :is(.priorityRow,.entry,summary,p,button){
+  margin:0;padding:0;background:none;box-shadow:none;border:0;color:inherit;font:inherit;text-align:left;white-space:normal;min-width:0
+ }
+ main #todayView .dayGrid :is(#nextEvent,#todayTasks,#coverageToday) .priorityRow{display:flex;align-items:flex-start;gap:0}
+ main #todayView .dayGrid #coverageToday .priorityRow{display:block}
+ main #todayView .dayGrid #todayTasks .priorityRow+.priorityRow{border-top:1px solid #ffdeef45}
+ main #todayView .dayGrid .entry summary{display:flex;min-height:46px;align-items:center;cursor:pointer;list-style:none}
+ main #todayView .dayGrid .entry summary::-webkit-details-marker{display:none}
+ main #todayView .dayGrid :is(#nextEvent,#todayTasks) .entry{flex:1 1 auto;display:block}
+ main #todayView .dayGrid :is(#nextEvent,#todayTasks) .entry summary::after{display:none}
+ main #todayView .dayGrid #nextEvent{gap:15px;justify-content:space-around;margin-top:10px}
+ main #todayView .dayGrid #nextEvent .entry{position:relative;padding-left:14px;flex:none}
+ main #todayView .dayGrid #nextEvent .entry::before{position:absolute;content:"";background:#b3d1c9;left:0;top:5px;width:7px;height:7px;border-radius:50%}
+ main #todayView .dayGrid #nextEvent .entry:first-child::before{background:#90fce1;box-shadow:0 0 0 3px #75f7d825,0 0 11px #75f7d84f}
+ main #todayView .dayGrid #nextEvent .entry:not(:last-child)::after{content:"";position:absolute;left:3px;top:15px;bottom:-13px;width:1px;background:#d6fff94f}
+ main #todayView .dayGrid #nextEvent .entry summary{display:block;line-height:1.35;min-height:44px}
+ main #todayView .dayGrid #nextEvent .entry summary span{display:block;color:inherit;font:inherit;font-weight:550}
+ main #todayView .dayGrid #nextEvent .entry:not([open]) summary span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ main #todayView .dayGrid #nextEvent .entry:not([open]) small{display:none}
+ main #todayView .dayGrid #nextEvent .entry summary time{display:block;width:auto;font:530 clamp(12px,3.2vw,14px)/1.4 Inter,sans-serif;color:#def2ed;margin-bottom:2px}
+ main #todayView .dayGrid #nextEvent .entry:first-child time{color:#9fffe4;font-weight:730}
+ main #todayView .dayGrid #todayTasks .priorityRow summary{font-size:clamp(13.5px,3.62vw,15.5px);font-weight:540;letter-spacing:-.028em;line-height:1.33;overflow-wrap:anywhere}
+ main #todayView .dayGrid #todayTasks button.finishTask{display:grid;place-items:center;flex:0 0 40px;margin-left:-9px;height:46px}
+ .finishTask::after{content:"";border:1.4px solid #ffe3f2;border-radius:50%;width:17px;height:17px}
+ .finishTask:disabled::after{background:#ffdeee7a}
+ main #todayView .dayGrid :is(#todayTasks,#coverageToday,#nextEvent) :is(.entry p,.entry button,.dismissNotice,button.quiet),
+ main #todayView .dayGrid #restTasks, main #todayView #taskFeedback{font:600 13px/1.4 Inter,sans-serif;color:inherit;overflow-wrap:anywhere}
+ main #todayView .dayGrid .entry button,main #todayView .dayGrid button.quiet{text-decoration:underline;text-underline-offset:3px}
+ main #todayView .dayGrid .dismissNotice{position:static;opacity:1;width:auto;height:auto;display:block;transform:none}
+ main #todayView .dayGrid .dismissNotice::before{display:none}
+ #noteSheet{color:white;border:1px solid #ffffff45;border-radius:26px;background:#143d38;padding:22px;width:min(92vw,410px);margin:auto}
+ #noteSheet::backdrop{background:#00100f99}
+ #noteSheet h2{margin-top:0}
+ #noteSheet textarea{width:100%;border-radius:16px;border:1px solid #b7ddd86b;background:#082725;color:white;font:16px/1.5 Inter,sans-serif;padding:12px}
+ #noteSheet textarea::placeholder{color:#d2e6e3}
+ #noteSheet p{font-size:14px}
+ #noteSheet div{display:flex;justify-content:flex-end;gap:14px}
+ #noteSheet button{background:#f2dacd;color:#072422;border:0;border-radius:30px;min-height:44px;padding:8px 20px}
+ #noteSheet #saveNote{background:#ff66c4}
+ /* Studio shortcuts point at the existing full reports. */
+ main #studioView .studioTop{display:flex;align-items:center;justify-content:space-between;margin:4px auto 16px;max-width:600px}
+ main #studioView .studioTop h1{margin:0}
+ #bookPeriod{font-size:14px}
+ #bookingTile,#studioLinks{grid-column:1/-1}
+ #studioShortcuts{grid-template-rows:auto auto auto}
+ main #studioView #studioShortcuts button.glassTile{justify-content:center;gap:6px}
+ main #studioView #studioShortcuts strong{display:block;font:700 clamp(1.5rem,7.6vw,2.4rem)/1.1 var(--display);letter-spacing:-.05em;padding-top:.25em}
+ main #studioView #studioShortcuts #bookingTotal strong{font-size:2.7rem}
+ #bookingTotal{display:flex;align-items:baseline;gap:12px;font-size:14px;color:#b1f7e5}
+ #bookingTotal strong{color:white}
+ #bookingBars{display:flex;justify-content:space-between;gap:4%;align-items:end}
+ #bookingBars:empty{display:none}
+ #bookingBars span{flex:1;text-align:center;font-size:12px;color:#ecf9f6}
+ #bookingBars i{display:block;border-radius:8px;margin:9px auto 7px;background:linear-gradient(#7fe1cc,#0c594f);box-shadow:inset 0 1px 3px #ffffff42}
+ #bookingBars i.peak{background:linear-gradient(#fff1d5,#ffbd99)}
+ #bookingBars i.zero{background:#8bc0b3}
+ #studioShortcuts #studioLinks{padding-block:0}
+ main #studioView #studioShortcuts #studioLinks button{min-height:74px;flex:1;display:flex;align-items:center;gap:13px;width:100%;font-size:16px;font-weight:590}
+ main #studioView #studioShortcuts #studioLinks button+button{border-top:1px solid #ffffff2d}
+ #studioLinks span{flex:1}
+ #studioLinks small,#salesPeriod,#payTile>span:last-child{font:430 13.5px/1.45 Inter,sans-serif;color:#e2eeea;display:block}
+ #studioLinks button svg:first-child{color:#9df3df}
+ #studioDetail{scroll-margin-top:12px}
+ /* Keep all three routes reachable without covering message actions. */
+ main #floNav,main.privateBeta #floNav{--tabs:3;margin:18px 2px max(12px,env(safe-area-inset-bottom));border-radius:44px;overflow:visible;padding:4px 0;background:linear-gradient(133deg,#ffffff13,#04292361);border:1px solid #e9fffa3b;box-shadow:inset 0 1px 1px #ffffff26,0 10px 32px #00191342}
+ main.privateBeta #floNav{--tabs:2}
+ main #floNav::before{display:none}
+ main #floNav button,main.privateBeta #floNav button{display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:12px;height:59px;width:100%;gap:4px;color:#d5e6e1}
+ main #floNav button[aria-current],main #floNav button[aria-current] svg{color:#ff9dda}
+ main #floNav #startAsk>span{display:grid;place-items:center;margin-top:-23px;width:54px;height:54px;flex:none;border-radius:50%;background:#ff66c4;color:#072422;box-shadow:0 0 0 5px #12302c,0 5px 15px #05282488}
+ main #floNav #startAsk span svg{color:#072422;width:26px;height:26px}
+ main:not(.short-chat) #chat .chat-bar{display:flex;justify-content:space-between;gap:5px;background:transparent}
+ main #chat .chat-contact{justify-content:flex-start;flex:1;min-width:0}
+ main #chat .chat-contact h1{font-size:clamp(21px,7vw,31px);letter-spacing:-.04em;color:white}
+ main #chat #voiceStart{display:flex;justify-content:center;align-items:center;gap:7px;padding:0 13px;min-height:44px;height:44px;color:white;font-size:15px;background:#163e3bc9;border:1px solid #ffffff45;border-radius:24px}
+ main #chat #voiceStart svg{color:#ff99cc}
+ main #chat #messages{background:var(--day-sky)}
+ main #chat #messages .bubble.me{--pane:rgba(4,83,73,.78);background-color:var(--pane);background-image:linear-gradient(134deg,#06786499,#014b4040);box-shadow:inset 0 1px 2px #aeffef59,0 3px 10px #00141126;color:white;border-color:#84e8d63a}
+ main #chat #compose .composer{background:#163e3b;color:white;border:1px solid #ffffff45;box-shadow:inset 0 1px 1px #ffffff26}
+ main #chat #compose .composer :is(#question,#addMedia,#emojiToggle,#voiceOpen){color:white;background:transparent;-webkit-text-fill-color:currentColor}
+ main #chat #compose #question::placeholder{color:#d1dfdb;opacity:1;-webkit-text-fill-color:#d1dfdb}
+ main #chat #compose .composer:has(#question:focus){outline:1px solid #ff9ada;outline-offset:0}
+ main #chat #compose .composer button:focus-visible{outline-color:#ff9ada}
+ #voiceStage .callBrand{position:relative;width:min(100%,440px);display:grid;place-items:center;min-height:44px}
+ #voiceStage #voiceBack{position:absolute;left:0;width:44px;height:44px;background:#ffffff0d;border:1px solid #ffffff35}
+ .voiceOrb{position:relative;display:grid;place-items:center;width:min(calc(100vw - 36px),50dvh,446px);aspect-ratio:1}
+ #ribbon{width:100%}
+ #voiceStage .voiceOrb #voiceFace{width:42%}
+ #voiceStage .callActivity{margin-top:0}
+ #voiceStage #callHint{color:#fff8f4;font:700 clamp(1.4rem,7vw,2.1rem)/1.25 var(--display);letter-spacing:-.04em;max-width:330px;margin:14px auto}
+ #voiceStage .callControls{align-items:center}
+ #voiceStage #voiceMute{background:var(--pink);width:72px;height:72px;color:#072422;border:1px solid #ffc4e1;box-shadow:0 0 0 7px #ff68b719}
+ #voiceStage #typeInChat,#voiceStage #voiceHangup{background:#173c38;border:1px solid #ffffff47;color:white}
+ @media(max-height:720px){
+  main #todayView .hello{padding:10px 0 6px}
+  main #todayView .dayGrid{min-height:370px}
+  main #todayView #dayPlan,main #todayView #taskTile{min-height:216px}
+  main #todayView #quickNote{min-height:138px}
+  main #floNav button{height:54px}
+ }
+ @media(max-height:500px){
+  .voiceOrb{width:min(42vw,45dvh)}
+  #voiceStage #callHint{font-size:1.2rem;margin:6px auto}
+  #voiceStage #voiceMute{width:50px;height:50px}
+ }
+ @media(max-width:360px){
+  main #chat .chat-contact h1{font-size:20px}
+  main #chat #voiceStart{padding-inline:8px;gap:4px;font-size:13px}
+  main #todayView .dayGrid .tileHeading{font-size:15px}
+  .dayPortrait{margin-right:3px}
+ }
+ @media(prefers-contrast:more),(prefers-reduced-transparency:reduce),(forced-colors:active){
+  main :is(#todayView,#studioView) :is(.dayGrid,#studioShortcuts) .glassTile,main #chat #messages .bubble.me{
+   background:#103e38;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid currentColor
+  }
+  main #todayView .dayGrid #taskTile{background:#842354}
+  main :is(#todayView,#studioView) .glassTile::before{display:none}
+ }
+}
+@media screen {
+ main:has(#todayView:not([hidden])) .flo-header,main:has(#studioView:not([hidden])) .flo-header,
+ main:has(#chat:not([hidden])) .flo-masthead,main #chat,main #chat #compose,main #chat .thread-viewport,main #chat #messages{background:transparent}
+ main #todayView .hello{overflow:clip}
+ main #todayView .dayPortrait{margin-right:min(6.1vw,30px)}
+ main #todayView .dayGrid #todayTasks .priorityRow summary::before{display:none}
+ main #todayView .dayGrid #todayTasks .priorityRow{border-radius:0}
+ main #chat #compose .composer:has(#question:focus){outline-width:2px}
+ main #chat #compose #addMedia{color:#072422!important}
+ main #todayView .dayGrid .glassTile,main #studioView #studioShortcuts .glassTile{font-weight:400}
+ main #todayView .dayGrid #todayTasks .priorityRow summary,main #todayView .dayGrid #nextEvent .entry summary span{font-weight:500}
+ main #todayView .dayGrid .tileHeading,main #studioView #studioShortcuts .tileHeading{font-weight:650}
+ main #studioView #studioShortcuts #studioLinks button small{letter-spacing:0;font-weight:400}
+ main #studioView #studioShortcuts{row-gap:12px}
+ main #studioView #studioShortcuts #studioLinks{padding-block:3px}
+ main #studioView #studioShortcuts #studioLinks button{min-height:68px}
+ main #studioView .sources section:first-child{
+  --pane:rgb(10 57 51 / .75);--shine:linear-gradient(135deg,#80dbd22e,#ffffff09);
+  --edge-light:inset 0 1px 1px #fff5;--forest:#e0fffa
+ }
+ main #floNav #startAsk{justify-content:center;border-radius:36px;background:none;color:#d5e6e1}
+ main #floNav #startAsk[aria-current]{color:#ff9dda}
+ main #floNav{padding-block:1px}
+ main #chat #messages .bubble.me{--shine:linear-gradient(135deg,#17bda444,#03564b44);--edge-light:inset 0 1px 2px #aeffef59,0 3px 10px #00141126}
+ body #voiceStage .voiceOrb #voiceFace{min-width:105px}
+}
+@media screen and (max-height:500px){
+ #voiceStage .callBrand{min-height:34px}
+ #voiceStage .callScene{padding:0}
+ #voiceStage .voiceOrb{width:36dvh}
+ #voiceStage #callHint{font:500 1rem/1.2 Inter,sans-serif;min-height:1.2em;margin:2px auto}
+ #voiceStage .callActivity{margin-top:0;font-size:16px;min-height:22px}
+}
+@media screen and (min-height:501px) and (max-height:625px){
+ #voiceStage .voiceOrb{width:min(85vw,43dvh)}
+ #voiceStage #callHint{margin:7px auto;font-size:1.35rem}
+}
