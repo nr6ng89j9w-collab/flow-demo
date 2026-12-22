@@ -1,11 +1,14 @@
 @font-face{font-family:"Arima Madurai";font-weight:500;src:url(fonts/arima-500.ttf) format("truetype");font-display:swap}
 @font-face{font-family:"Arima Madurai";font-weight:700;src:url(fonts/arima-700.ttf) format("truetype");font-display:swap}
 :root,body,main{
+ --rose:#ec5677;--vanilla:#f0dccb;--emerald:#078673;--forest:#006554;
  color-scheme:light;--pine:#072422;--blush:#e8c9dc;--pink:#ff66c4;--paper:#fff9fc;--navy:var(--pine);--peri:var(--pink);--pale:var(--blush);
  --bg:var(--pine);--ink:var(--blush);--muted:var(--blush);--wash:var(--blush);--chat-wash:var(--blush);--chat-ink:var(--blush);--chat-muted:var(--blush);--chat-edge:#58726e;--chat-user:var(--pink);--chat-flo:var(--blush);--chat-accent:var(--pink);--chat-surface:var(--pine);--green:var(--pine);--line:#58726e;
  --display:"Arima Madurai",Georgia,serif;--heading:700 2rem/1.2 var(--display);
  background:var(--pine);color:var(--blush);font-family:Inter,system-ui,sans-serif
 }
+/* Keep the original launch artwork and portrait palette. */
+main{--blush:var(--vanilla);--paper:#fff9f3;--peri:var(--rose);--chat-user:var(--rose)}
 html,body,main.chat-open,#todayView,#settingsView,.work-view,#chat,.thread-viewport,#messages,main #compose,#floNav,.flo-header,.flo-masthead,.chat-bar{background:var(--pine);color:var(--blush)}
 main .flo-masthead{display:flex;justify-content:space-between;min-height:56px;padding:calc(6px + env(safe-area-inset-top)) 18px 6px;gap:6px}
 .coraWord,#welcomeFlo h1{font:700 2rem/1.25 var(--display);letter-spacing:-.04em;color:white}
@@ -39,7 +42,7 @@ main button:not(.quiet):not(.friend):not(.flo-build):not([data-flo-tab]){backgro
 main :is(button,input,select,textarea,summary,a):focus-visible{outline:3px solid white;outline-offset:2px;box-shadow:0 0 0 6px var(--pine)}
 main a,main .quiet,main .hint,main .caption,main .muted,main small{color:var(--ink)}
 main :is(.todayCard,#coming,.loginCard,.entry,.weeklyCard,.prefs,.flo-paper,.health-metric,.task-link,.draft-card,.push-pilot,#days,.week-nav,#scheduleRows,#memoryPanel,.sources section,#marketWatch,#inboxFlags>*,#todayAlertRows>*,#otherTasks .priorityRow,.picker-surface,#messageActions,#chat .bubble){
- --ink:var(--pine);--muted:#354e49;--chat-ink:var(--pine);--chat-accent:var(--pine);--chat-muted:#354e49;--chat-edge:#bc9fb1;--line:#bc9fb1;--edge:#bc9fb1;--chat-wash:var(--paper);--chat-surface:var(--paper);--wash:var(--blush);
+ --ink:var(--pine);--muted:#354e49;--chat-ink:var(--pine);--chat-accent:var(--pine);--chat-muted:#354e49;--chat-edge:#c5b4a6;--line:#c5b4a6;--edge:var(--line);--chat-wash:var(--paper);--chat-surface:var(--paper);--wash:var(--blush);
  background:var(--blush);color:var(--pine);border:none;border-radius:20px;padding:16px;min-width:0;overflow-wrap:anywhere;box-shadow:none
 }
 main :is(.entry,.weeklyCard,.prefs,.flo-paper,.todayCard,.loginCard,.health-metric,.draft-card,.push-pilot,#memoryPanel,#marketWatch,.sources,.priorityRow) :is(strong,summary,label,a,small,p,.quiet,h2,h3,.hint,.caption,.muted){color:var(--pine)}
@@ -104,7 +107,8 @@ main.keyboard-up #chat .chat-bar .friend{--size:50px;--drop:6px}
 #chat .chat-contact span{display:none}
 #chat .chat-bar h1{font-size:1.65rem}
 #chat #messages .bubble{border-radius:19px;padding:12px 15px;background:var(--blush);color:var(--pine);font-size:1rem}
-#chat #messages .bubble.me{background:var(--pink)}
+#chat #messages .bubble:not(.me){border-bottom-left-radius:6px}
+#chat #messages .bubble:where(.me){background:var(--rose);border-bottom-right-radius:6px}
 #chat #messages .bubble :is(.reply-paragraph,.delivery-note,.reaction,a,strong,.hint){color:var(--pine)}
 #chat #compose .composer{background:white;border:0;border-radius:26px;padding:4px 6px}
 /* Focus belongs around the entire composer. Keep the text clear of both adjacent controls. */
@@ -125,7 +129,7 @@ main.keyboard-up #chat .chat-bar .friend{--size:50px;--drop:6px}
 #settingsView .prefs>h2{font:700 .8rem/1.4 Inter,sans-serif;color:var(--pine);margin:0}
 #settingsView .prefs > div :is(summary,button),#settingsView .prefs details summary{font-size:1rem}
 #todayView #startAsk{background:var(--pink);color:var(--pine);border-radius:99px}
-#chat #compose #send:before{background:var(--pink)}
+#chat #compose :is(#addMedia,#send):before{background:var(--pink)}
 #chat #compose #send:disabled:before{background:var(--blush)}
 #chat #compose #send:active:not(:disabled):before{background:white}
 #scheduleView .week-nav{border-radius:20px 20px 0 0;padding:6px 12px;margin-bottom:0}
@@ -171,9 +175,9 @@ main .entry button:not(.quiet){background:var(--pine);color:white}
 #todayView #dailyStudio button.quiet{color:var(--pine)}
 #studioView .sources .health-metric{background:var(--paper);border-radius:14px;padding:12px}
 #studioView .sources .health-metric:only-child strong{font:700 2rem/1.3 Inter,sans-serif}
-#studioView .health-metric progress{appearance:none;display:block;border:none;background:#cbaec0;border-radius:8px;overflow:hidden;height:8px}
-#studioView progress::-webkit-progress-bar{background:#cbaec0}
-#studioView progress::-webkit-progress-value{background:var(--pine);border-radius:10px}
+#studioView .health-metric progress{appearance:none;display:block;border:none;background:var(--vanilla);border-radius:8px;overflow:hidden;height:8px}
+#studioView progress::-webkit-progress-bar{background:var(--vanilla)}
+#studioView progress::-webkit-progress-value{background:var(--emerald);border-radius:10px}
 #settingsView :is(.caption,small){font-size:.84rem}
 #todayView .agenda-row small{font-weight:450;font-size:.84rem;color:#354e49}
 #todayView .todayCard .agenda-row summary{display:grid;grid-template-columns:14px 1fr auto;gap:2px 9px}
@@ -200,4 +204,207 @@ main #scheduleView #days{margin-top:0;padding-top:0}
 #todayView .hello .friend .face{transform-origin:center;animation:none}
 @media(prefers-reduced-motion:no-preference){
  #todayView[data-pose=working] .hello .friend .coraEyes{animation:none}
+}
+
+/* Reserve a full row for the dock, outside the scroller and chat composer. */
+main #floNav{
+ --tabs:5;--selected:0;position:relative;isolation:isolate;
+ display:grid;grid-template-columns:repeat(var(--tabs),minmax(0,1fr));overflow:visible;
+ margin:6px -4px max(7px,env(safe-area-inset-bottom));padding:5px;
+ border:1px solid #31564e;border-radius:38px;background:#103831;
+ touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none
+}
+main.privateBeta #floNav{--tabs:3}
+main #floNav::before{
+ content:"";position:absolute;left:5px;top:5px;bottom:5px;width:calc((100% - 10px)/var(--tabs));
+ background:var(--forest);box-shadow:inset 0 0 0 1px var(--emerald);border-radius:32px;
+ transform:translateX(calc(100% * var(--selected)));opacity:0;pointer-events:none
+}
+main #floNav:has([aria-current])::before{opacity:1}
+main #floNav button,main.privateBeta #floNav button{
+ width:100%;min-width:0;align-content:center;gap:3px;border-radius:32px;
+ padding:5px 0;color:var(--vanilla);font:550 clamp(.65rem,3.05vw,.74rem)/1.2 Inter,sans-serif
+}
+main #floNav button[aria-current],main #floNav button[aria-current] svg{color:white;font-weight:750}
+main #floNav button svg{pointer-events:none}
+main #floNav button svg:not(.face){margin-block:1.5px}
+@media(prefers-reduced-motion:no-preference){
+ main #floNav::before{transition:transform .32s cubic-bezier(.22,.9,.28,1.06),opacity .16s}
+ main #floNav button[aria-current] svg{animation:dockLift .32s ease-out}
+ @keyframes dockLift{40%{transform:translateY(-2px) scale(1.08)}}
+ main .entry summary::after{transition:transform .18s ease}
+ main .entry[open]>:not(summary){animation:readIn .2s ease-out}
+ @keyframes readIn{from{transform:translateY(-3px);opacity:.4}}
+}
+
+/* Refresh progress stays in the toolbar so content never shifts under a finger. */
+main #refreshNote{margin-left:auto;font:600 .8rem/1.2 Inter,sans-serif;color:var(--vanilla)}
+main .flo-masthead :is(#refreshPage,#settingsButton){
+ flex:none;position:relative;width:44px;height:44px;padding:0;display:grid;place-items:center;
+ border:0;border-radius:50%;color:var(--vanilla);background:#103831
+}
+#refreshPage svg{position:absolute;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#refreshPage svg+svg{width:42px;height:42px;transform:rotate(-90deg);stroke:var(--pink);stroke-linecap:butt;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--pull,0) * 100)}
+#refreshPage:disabled{opacity:1;--pull:.66}
+@media(prefers-reduced-motion:no-preference){
+ #refreshPage svg:first-child{transform:rotate(calc(var(--pull,0)*240deg))}
+ #refreshPage:disabled svg+svg{animation:spinRefresh .9s linear infinite}
+ @keyframes spinRefresh{to{transform:rotate(270deg)}}
+}
+#todayView,#scheduleView{overscroll-behavior-y:contain}
+#todayView{padding-top:6px}
+main #todayView .hello{position:relative;isolation:isolate;margin:0;border-radius:0;padding-bottom:12px}
+#todayView .horizon{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+#todayView .horizon.lens{display:none}
+main #todayView .hello h1{font-size:min(2.5rem,10vw);line-height:1.16;color:var(--vanilla)}
+main #todayView .todayCard{border-radius:0 0 24px 24px;padding-bottom:10px}
+#todayView #todayDate,main #settingsView #settingsHome>.prefs>h2,#todayView #coming h2{color:var(--forest);letter-spacing:.07em}
+main #todayView #greeting{font-size:clamp(1.48rem,7.4vw,1.88rem);letter-spacing:-.04em}
+#todayView #coming{background:var(--paper)}
+#todayView #coming .entry{background:none}
+#todayView #startAsk span{font-size:0}
+#todayView #startAsk span::before{content:"↗";font:500 1.35rem/1 Inter,sans-serif}
+#todayView #dailyStudio h2{margin-top:0}
+#todayView #laterWeek .stripHeading{display:flex;align-items:center;gap:6px;margin:6px 0 10px}
+#todayView .stripHeading button.quiet{border:1px solid #567871;border-radius:50%;width:44px;padding:0;flex:none;color:var(--vanilla);font-size:1.4rem}
+#todayView #laterWeek .stripHeading h2{margin:0 auto 0 0}
+#laterWeek .weekStrip{
+ display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;gap:10px;
+ overscroll-behavior-x:contain;align-items:flex-start;padding-block:4px
+}
+#todayView #laterWeek .entry{margin:0;flex:0 0 85%;scroll-snap-align:start;padding:12px;background:var(--paper)}
+#todayView #laterWeek .entry:last-child{scroll-snap-align:end}
+#todayView #laterWeek .entry summary:focus-visible{outline:2px solid var(--pine);outline-offset:1px;box-shadow:none}
+main .entry[data-source=teaching] summary::before{background:var(--emerald)}
+main .entry[data-source=home] summary::before{background:var(--rose)}
+main :is(#laterWeek,#scheduleRows) .entry summary{display:grid;grid-template-columns:4px minmax(0,1fr) auto;gap:4px 12px}
+main :is(#laterWeek,#scheduleRows) .entry summary::before{grid-area:1/1/3/2;height:100%;border-radius:5px}
+main :is(#laterWeek,#scheduleRows) .entry summary::after{grid-area:1/3/3/4}
+main :is(#laterWeek,#scheduleRows) .entry summary time{font-size:.84rem;color:var(--forest)}
+main :is(#laterWeek,#scheduleRows) .entry summary small{display:inline;font:450 .86rem/1.4 Inter,sans-serif;color:var(--muted);letter-spacing:0}
+main :is(#laterWeek,#scheduleRows) .entry summary small::before{content:" · "}
+main #scheduleView #unlinkPersonal{color:var(--vanilla);padding-inline-start:0;font-weight:450}
+main #scheduleView #days button{position:relative;padding-bottom:12px}
+main #scheduleView #days button[data-events]::after{content:"";position:absolute;bottom:6px;left:calc(50% - 2.5px);width:5px;height:5px;border-radius:50%;background:currentColor}
+main #scheduleView #days button[aria-pressed=true]{color:white;background:var(--forest);border-radius:24px}
+main #scheduleView #scheduleRows{background:var(--paper)}
+main #scheduleView #scheduleRows h3{background:none}
+main #scheduleView #scheduleRows .entry{background:none}
+main #studioView .sources section:first-child{background:var(--rose)}
+main #studioView .sources section:first-child>.hint{color:var(--pine)}
+main #studioView #studioFinance .salesCard{padding:0;background:none;margin-bottom:0}
+main #studioView #studioFinance .salesGrid{border:none;padding:0;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(118px,100%),1fr))}
+#studioFinance .salesGrid>div{padding:12px;border-radius:14px;background:var(--paper);min-width:0}
+#studioFinance .salesGrid strong{margin-top:4px;letter-spacing:-.02em}
+#studioView #studioFinance .salesCard button.quiet{width:100%;color:white;background:var(--pine);border-radius:24px}
+#studioView .sources .health-metric:only-child strong,#studioFinance .salesCard .salesTotal{font-size:clamp(2rem,9vw,2.6rem);letter-spacing:-.045em;overflow-wrap:anywhere}
+#studioView .sources .health-metric summary::after{color:var(--forest)}
+main #payrollImport #payFile{display:block;width:100%;padding:6px}
+main #payrollImport h2{margin-top:4px}
+#payFile::file-selector-button{min-height:44px;padding:0 14px;margin-right:10px;font:650 .9rem Inter,sans-serif;color:white;background:var(--forest);border:0;border-radius:10px}
+#payrollWork #payOpenFile{width:100%;margin-top:12px;border:0}
+#payrollWork #payOpenFile:disabled{opacity:1;background:#435c57;color:white}
+
+/* Refract only the static artwork. The two copies share the same paths so
+   the edge lines up at every size, including in WebKit. */
+@media screen{
+  main{--glass-rim:inset 0 1px 0 #ffffff73,inset 0 0 0 1px #ffffff2e,inset 0 -2px 5px #ffffff0d}
+  main #todayView .hello{--inset:10px;--curve:28px;padding-block:24px 20px}
+  #todayView .horizon.lens{
+   display:block;clip-path:inset(var(--inset) round var(--curve));background:var(--pine)
+  }
+  #todayView .hello::after{
+   content:"";position:absolute;inset:var(--inset);border-radius:var(--curve);z-index:-1;pointer-events:none;
+   background:linear-gradient(152deg,#ffffff27,transparent 48%,#ffffff0c);
+   box-shadow:var(--glass-rim),0 5px 10px #00131136
+  }
+  main .flo-masthead :is(#refreshPage,#settingsButton),main #floNav{
+   box-shadow:var(--glass-rim),0 4px 10px #00131133;
+   background:linear-gradient(160deg,#ffffff16,transparent 60%),#103831
+  }
+  main #floNav{
+   border-color:transparent;
+   background:radial-gradient(ellipse at 25% -40%,#07867368,transparent 65%),
+              linear-gradient(160deg,#ffffff15,transparent 62%,#ec56771c),#103831
+  }
+  main #floNav::before{
+   background:linear-gradient(155deg,#078673,#005c4d);
+   box-shadow:var(--glass-rim),0 2px 6px #00131144
+  }
+}
+@media screen and (max-height:700px){main #todayView .hello{--inset:6px;padding-block:16px 14px}}
+/* Frosted cream. The highlights sit behind content so letters, selection
+   and the avatar never pass through a blur. Long feeds use painted light
+   instead of a separate compositor layer for each message or calendar row. */
+@media screen{
+ main{
+  --cream-light:
+   radial-gradient(ellipse 70% 110% at -12% 115%,#0786733b,transparent 85%),
+   radial-gradient(ellipse 60% 115% at 107% 30%,#ec567735,transparent 86%),
+   linear-gradient(147deg,#ffffffad 0%,#fffaf347 40%,#ffffff10 62%,#fff9f35e 100%);
+  --cream-edge:inset 0 1.5px 0 #ffffffed,inset 1px 0 0 #ffffff95,
+   inset -1px -1px 0 #ffffff87,inset 0 -4px 9px #73443918,
+   inset 0 0 0 1px #fff9f35c,0 4px 9px #00161324;
+  --milk-light:linear-gradient(145deg,#ffffffcd,transparent 62%,#f0dccb50);
+  --milk-edge:inset 0 1px 0 white,inset 0 0 0 1px #ffffff99,inset 0 -2px 5px #7344390d,0 1px 3px #07242215;
+  --cream-base:rgb(255 237 218 / 90%);
+  --milk-base:rgb(255 250 243 / 84%);
+  --frost:blur(12px) saturate(120%);
+ }
+ main :is(.todayCard,.loginCard,.weeklyCard,.prefs,#memoryPanel,
+    .flo-paper:not(.prefs *,.salesCard),#studioRows .entry,#studioRows .health-metric,
+    .sources section:not(:first-child),#otherTasks .priorityRow,#todayAlertRows>*,#inboxFlags>*,
+    #notice:not(:empty),#floUpgrade,#messageActions,.picker-surface,.task-link,
+    #chat #messages .draft-card,#quotedBar,#latestMessage,#earlierMessages){
+  background-color:var(--cream-base);background-image:var(--cream-light);box-shadow:var(--cream-edge)
+ }
+ main :is(.loginCard,.todayCard,#messageActions,.picker-surface){
+  -webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost)
+ }
+ main #todayView .todayCard .priorityRow{background:transparent}
+ main :is(#todayView #coming,#todayView #laterWeek .entry,#scheduleView #scheduleRows){
+  background-color:var(--paper);background-image:var(--cream-light);box-shadow:var(--cream-edge)
+ }
+ /* The week selector is a single pane formed by two adjoining rows. */
+ main #scheduleView :is(.week-nav,#days){
+  background-color:var(--cream-base);background-image:var(--cream-light);
+  background-size:100% 200%;background-repeat:no-repeat
+ }
+ main #scheduleView .week-nav{box-shadow:var(--week-top,inset 0 1.5px 0 white,inset 1px 0 #ffffff95,inset -1px 0 #ffffff87)}
+ main #scheduleView #days{background-position:bottom;box-shadow:var(--week-base,inset 1px 0 #ffffff95,inset -1px -1px #ffffff87,inset 0 -6px 7px -5px #73443926)}
+ main :is(#studioView .sources .health-metric,#studioFinance .salesGrid>div,
+    #settingsView .prefs .pref-detail,#settingsView .prefs .pref-row,#settingsView .prefs .push-pilot,
+    .loginCard input:not([type=checkbox]),#payrollWork input:not([type=checkbox]),.flo-paper select,.flo-paper textarea){
+  background-color:var(--milk-base);background-image:var(--milk-light);box-shadow:var(--milk-edge)
+ }
+ /* Keep the reflection near the rim, even on a long reply. Paint behind
+    the message so reactions, selection and attachment controls stay clear. */
+ main #chat #messages .bubble{
+  --bubble-tint:rgb(255 237 218 / 86%);
+  --bubble-light:var(--cream-light);
+  background-color:var(--bubble-tint);
+  background-image:
+   radial-gradient(ellipse 76% 15px at 22% 0,#ffffffa6,transparent),
+   radial-gradient(ellipse 52% 12px at 86% 100%,#ffffff54,transparent),
+   var(--bubble-light);
+  box-shadow:inset 0 1.5px 0 #ffffffde,inset 1px 0 0 #ffffff8a,
+   inset -1px -1px 0 #ffffff6b,inset 0 -3px 6px #64314815,0 3px 6px #00131138
+ }
+ main #chat #messages .bubble.me{
+  --bubble-tint:rgb(255 92 135 / 94%);
+  --bubble-light:radial-gradient(ellipse 70% 120% at 110% 98%,#ff66c49c,transparent),
+   linear-gradient(145deg,#fff9f366,transparent 56%,#ffabc52b)
+ }
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
+ main{
+  --cream-base:var(--vanilla);--milk-base:var(--paper);--frost:none;
+  --cream-light:none;--milk-light:none;--cream-edge:none;--milk-edge:none;
+  --week-top:none;--week-base:none
+ }
+ main #todayView .horizon.lens,main #todayView .hello::after{display:none}
+ main #floNav,main .flo-masthead :is(#refreshPage,#settingsButton){background:#103831;box-shadow:none}
+ main #floNav::before{background:var(--forest);box-shadow:none}
+ main #chat #messages .bubble{background:var(--vanilla);box-shadow:none}
+ main #chat #messages .bubble.me{background:var(--rose)}
 }

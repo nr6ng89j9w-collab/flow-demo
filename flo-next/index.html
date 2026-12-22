@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.17.2">
+<meta name="flo-release" content="2026.12.22.5">
 <meta name="theme-color" content="#072422">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./brand/cora-180.png">
@@ -564,7 +564,7 @@ main.privateBeta :is(#dailyStudio,#todayTasks,#exchange,#memoryOpen,#assignments
 main.privateBeta details:has(>#monitorSettings),main.privateBeta .prefs:has(>#updateControls){display:none!important}
 main.privateBeta #floNav button{width:33.33%}
 #gmailSetup button{width:100%}#gmailSetup a{color:inherit;text-decoration:underline}
-</style><link rel="icon" href="../flo-next/icons/cora-32.png"><link rel="stylesheet" href="../flo-next/cora.css?v=6">
+</style><link rel="icon" href="../flo-next/icons/cora-32.png"><link rel="stylesheet" href="../flo-next/cora.css?v=11">
 <link rel="preload" href="../flo-next/fonts/arima-700.ttf" as="font" type="font/ttf" crossorigin>
 <script defer src="../flo-next/cora-opening.js?v=1"></script>
 </head><body>
@@ -573,7 +573,15 @@ main.privateBeta #floNav button{width:33.33%}
 <button type="button" id="skipOpening" aria-label="Skip opening animation" hidden></button>
 </section>
 <main>
-<header class="flo-header"><div class="flo-masthead"><div class="coraWord"><span class="cora-wordmark">Cora</span></div><button type="button" id="settingsButton" aria-label="Settings" class="flo-build" hidden>Settings</button></div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
+<header class="flo-header"><div class="flo-masthead">
+<div class="coraWord"><span class="cora-wordmark">Cora</span></div>
+<span id="refreshNote" role="status"></span>
+<button type="button" id="refreshPage" class="quiet" aria-label="Refresh" hidden>
+ <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.1 6.5M20 5v6h-6"/></svg>
+ <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" pathLength="100"/></svg>
+</button>
+<button type="button" id="settingsButton" aria-label="Settings" class="flo-build" hidden>Settings</button>
+</div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
 <section id="login" class="panel" hidden>
 <div class="brandLock"><div class="coraWord"><span class="cora-wordmark">Cora</span></div><div id="loginFace"></div>Your day, handled.</div><div class="loginCard"><h1>Welcome back.</h1><button type="button" class="quiet" id="previousLogin" hidden>Return to previous app</button>
 <form id="loginForm" autocomplete="on">
@@ -590,7 +598,28 @@ main.privateBeta #floNav button{width:33.33%}
 </section>
 <section id="memoryPanel" class="panel" hidden><h1>Memory</h1><p class="muted">Cora uses relevant details you’ve asked her to remember. Your studio reports stay separate.</p><div id="memoryStatus" role="status" class="muted"></div><div id="memoryRoutine" class="push-pilot" hidden><strong>Remember what I ask</strong><p class="hint">Optional: save preferences, communication style, and routine business policies you explicitly ask Cora to remember, without an approval card. This does not collect ordinary conversations, authorize other actions, or overwrite existing notes. Turn it off anytime. Existing saved notes remain until you choose to forget them.</p><div class="push-controls"><button type="button" class="quiet" id="memoryRoutineEnable" disabled>Allow routine memory</button><button type="button" class="quiet" id="memoryRoutineDisable" disabled>Turn off</button></div><p class="hint" id="memoryRoutineStatus" role="status"></p></div><div id="memoryNotes"></div><details id="memoryAdd" hidden><summary>Add a memory</summary><form id="memoryForm" hidden><p class="hint">Keep passwords, payment details and private client information out of notes.</p><label for="memoryCategory">Category</label><select id="memoryCategory"><option value="business">Business policy</option><option value="preference">Preference</option><option value="personality">Communication style</option><option value="identity">Role or identity</option><option value="experience">Experience</option></select><label for="memoryText">What should Cora remember?</label><textarea id="memoryText" maxlength="400" rows="3" required></textarea><button id="memorySave" type="submit">Save note</button></form></details><button id="memoryBack" class="quiet" type="button">Back to Settings</button></section>
 <section id="todayView" hidden>
-<div id="notice" role="status" tabindex="-1" hidden></div><div class="hello"><button class="friend" aria-label="Play a Cora emote"></button><h1>hey boss</h1><span>Here’s what your day looks like.</span></div>
+<div id="notice" role="status" tabindex="-1" hidden></div>
+<div class="hello">
+ <svg class="horizon" viewBox="0 0 360 164" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+   <filter id="bendHorizon" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".018 .011" numOctaves="2" seed="4" result="relief"/>
+    <feDisplacementMap in="SourceGraphic" in2="relief" scale="32" xChannelSelector="R" yChannelSelector="G"/>
+    <feGaussianBlur stdDeviation="2.2"/>
+   </filter>
+  </defs>
+  <g id="horizonArt">
+  <path fill="var(--emerald)" d="M0 16C51 16 28 79 65 79S83 141 103 164H0Z"/>
+  <path fill="var(--rose)" d="M360 0C317 0 343 64 300 64S279 136 257 164H360Z"/>
+  <path fill="var(--rose)" d="M0 83C33 83 19 121 46 121Q69 121 75 164H0Z"/>
+  <path fill="var(--emerald)" d="M360 88C324 88 346 128 310 128Q290 128 285 164H360Z"/>
+  </g>
+ </svg>
+ <svg class="horizon lens" viewBox="0 0 360 164" preserveAspectRatio="none" aria-hidden="true">
+  <use href="#horizonArt" filter="url(#bendHorizon)"/>
+ </svg>
+ <button class="friend" aria-label="Play a Cora emote"></button><h1>hey boss</h1>
+</div>
 <section class="todayCard"><div id="todayDate"></div><h2 id="greeting">Welcome back.</h2>
 <div id="digest" role="status">Checking today’s update…</div>
 <div id="todayTasks" aria-label="Priorities">Checking assignments…</div>
@@ -604,7 +633,7 @@ main.privateBeta #floNav button{width:33.33%}
 <div class="week-nav"><button class="quiet" id="prevWeek" aria-label="Previous week">‹</button><strong id="weekLabel"></strong><button class="quiet" id="nextWeek" aria-label="Next week">›</button></div>
 <div id="days" role="group" aria-label="Choose day"></div><p class="hint" id="calendarStatus" role="status"></p><details id="personalLink" hidden><summary>Link Home calendar</summary><p>Sign in to your original Flo account to reuse its iCloud connection. Cora will read only the calendar named Home.</p>
 <form id="personalLinkForm"><label for="originalEmail">Original app email</label><input id="originalEmail" type="email" required autocomplete="off"><label for="originalPass">Original app password</label><input id="originalPass" type="password" required autocomplete="off"><button id="submitPersonal">Link Home calendar</button></form></details>
-<p id="linkResult" role="status"></p><div id="scheduleRows"></div><button class="quiet" id="unlinkPersonal" hidden>Disconnect Home calendar</button> <button class="quiet" id="thisWeek">This week</button> <button class="quiet" id="refreshSchedule">Refresh</button></section>
+<p id="linkResult" role="status"></p><div id="scheduleRows"></div><button class="quiet" id="thisWeek">This week</button> <button class="quiet" id="unlinkPersonal" hidden>Disconnect Home calendar</button></section>
 <section id="studioView" class="work-view" hidden><h1>Studio Health</h1><p class="hint">Arketa and ClassPass may overlap. Review each source separately.</p>
 <div class="sources"><section><h2>Arketa</h2><div id="studioFinance" aria-live="polite"></div></section><section><h2>ClassPass</h2><div id="studioChannel" aria-live="polite"></div></section></div>
 <details class="flo-paper" id="salesHistory" hidden></details>
@@ -3537,8 +3566,69 @@ function showBrief(ready,status){
  help.textContent=/couldn’t/i.test(body.textContent)?"Retry brief":"Update settings";
  help.onclick=()=>{if($("todayView").dataset.pose==="unavailable"){void morning()}else{view("settings");$("morningPanel").open=true}};
 }
+// Keep the refresh gesture inside the two read-only scrolling surfaces.
+// Use the same account-bound reads as opening the tab.
+function readToday(){
+ greetingNow();
+ return Promise.allSettled([weeklyReview(),agenda(),morning(),todayTasks(),todayInbox(),loadAttention(),refreshTodayReminders()]);
+}
+const refreshPage=$("refreshPage"),refreshNote=$("refreshNote");
+let pull=null,refreshing=null;
+function resetPull(){
+ pull=null;
+ refreshPage.style.removeProperty("--pull");
+ if(!refreshing)refreshNote.textContent="";
+}
+function showRefresh(name){
+ refreshing=null;resetPull();
+ refreshPage.disabled=false;
+ refreshPage.hidden=name!=="today"&&name!=="schedule";
+ refreshPage.setAttribute("aria-label",name==="schedule"?"Refresh calendar":"Refresh today");
+}
+async function refreshVisible(){
+ if(!session||document.hidden||refreshing||refreshPage.hidden)return;
+ const request=refreshing={tab:screen};
+ resetPull();
+ refreshPage.disabled=true;
+ refreshNote.textContent="Refreshing…";
+ try{
+  if(screen==="today")await readToday();
+  else if(screen==="schedule")await loadWeek();
+ }finally{
+  if(refreshing===request)showRefresh(screen);
+ }
+}
+refreshPage.onclick=refreshVisible;
+for(const panel of [$("todayView"),$("scheduleView")]){
+ panel.addEventListener("touchstart",e=>{
+  resetPull();
+  if(refreshing||panel.scrollTop>0||e.touches.length!==1||e.target.closest("button,a,details,form,.swipeNotice,.weekStrip,input,textarea,select"))return;
+  const {clientX:x,clientY:y}=e.touches[0];
+  pull={x,y,locked:false,progress:0};
+ },{passive:true});
+ panel.addEventListener("touchmove",e=>{
+  if(!pull)return;
+  if(panel.scrollTop>0||e.touches.length!==1||!e.cancelable)return resetPull();
+  const dy=e.touches[0].clientY-pull.y,dx=Math.abs(e.touches[0].clientX-pull.x);
+  if(!pull.locked&&Math.max(dx,Math.abs(dy))<8)return;
+  if(dy<=0||(!pull.locked&&dy<dx*1.5))return resetPull();
+  pull.locked=true;
+  e.preventDefault();
+  pull.progress=Math.min(1,dy/82);
+  refreshPage.style.setProperty("--pull",pull.progress);
+  const prompt=pull.progress===1?"Release":"Pull down";
+  if(refreshNote.textContent!==prompt)refreshNote.textContent=prompt;
+ },{passive:false});
+ panel.addEventListener("touchcancel",resetPull,{passive:true});
+ panel.addEventListener("touchend",()=>{
+  const ready=pull?.progress===1;
+  resetPull();
+  if(ready)void refreshVisible();
+ },{passive:true});
+}
 function view(name){
  if(!session||privateBeta&&["studio","payroll","memory"].includes(name))return;
+ if(refreshing?.tab===name)return;
  if(name!=="ask")chatPortrait.stop();
  if(name!=="today"){alertRead++;$("attentionToday").hidden=true;$("attentionToday").replaceChildren()}
  if(name==="settings"&&screen!=="settings")void toneSettings("read");
@@ -3549,6 +3639,7 @@ function view(name){
  if(screen==="today")todayOffset=$("todayView").scrollTop;
  if(name!=="studio"){clearTimeout(salesTimer);salesRead++;salesBusy=false;}
  screen=name;
+ showRefresh(name);
  $("todayView").hidden=name!=="today";portrait.sync();for(const tab of ["schedule","studio","payroll"])$(tab+"View").hidden=name!==tab;
  $("chat").hidden=name!=="ask";$("settingsView").hidden=!["settings","permissions"].includes(name);$("settingsHome").hidden=name!=="settings";$("permissionsPage").hidden=name!=="permissions";$("memoryPanel").hidden=true;
  const backName={today:"Today",studio:"Studio",schedule:"Calendar",payroll:"Payroll",settings:"Settings"}[askOrigin];
@@ -3559,11 +3650,12 @@ function view(name){
  for(const button of nav.querySelectorAll("button")){
   if(button.dataset.floTab===name){
    button.setAttribute("aria-current","page");
+   nav.style.setProperty("--selected",[...nav.children].indexOf(button));
    if(nav.scrollWidth>nav.clientWidth)nav.scrollLeft+=button.getBoundingClientRect().left-nav.getBoundingClientRect().left-(nav.clientWidth-button.clientWidth)/2;
   }else button.removeAttribute("aria-current");
  }
- if(["today","studio","settings"].includes(name))void weeklyReview();
- if(name==="today"){greetingNow();void agenda();$("todayView").scrollTop=todayOffset;void morning();void todayTasks();void todayInbox();void loadAttention();void refreshTodayReminders();}
+ if(["studio","settings"].includes(name))void weeklyReview();
+ if(name==="today"){void readToday();$("todayView").scrollTop=todayOffset;}
  if(name==="studio")void loadStudio();
  if(name==="permissions"){void refreshPermissionStatus();$("permissionsTitle").focus();}
  if(name==="schedule")void loadWeek();
@@ -3616,15 +3708,42 @@ function appointment(box,{x,time},day){
  const clock=/^\d{2}:\d{2}$/.test(time)?(Number(time.slice(0,2))%12||12)+time.slice(2)+(Number(time.slice(0,2))<12?" AM":" PM"):time;
  const label=(box.id==="laterWeek"?weekDate(day,{weekday:"short"})+" · ":"")+clock+" · "+x.title,context=weekDate(day,{weekday:"long",month:"short",day:"numeric"})+" · "+(x.teaching?"Teaching":"Home")+" · Central";
  const item=taskElement("details",undefined,"entry");
+ item.dataset.source=x.teaching?"teaching":"home";
  const end=x.kind==="floating"?x.end?.slice(11,16):x.kind==="utc"&&Number.isFinite(Date.parse(x.end))?new Date(x.end).toLocaleTimeString("en-US",{timeZone:calendarZone,hour:"numeric",minute:"2-digit"}):null;
  const summary=taskElement("summary",label);
  if(box.id==="nextEvent"||box.id==="coming"){
   item.classList.add("agenda-row");
   const title=taskElement("span",x.title);title.append(taskElement("small",x.teaching?"Teaching":"Home"));
   summary.replaceChildren(taskElement("time",box.id==="nextEvent"?"Up next · "+clock:clock),title);
+ }else if(box.id==="scheduleRows"||box.id==="laterWeek"){
+  const title=taskElement("span",x.title);
+  title.append(taskElement("small",x.teaching?"Teaching":"Home"));
+  summary.replaceChildren(taskElement("time",box.id==="laterWeek"?weekDate(day,{weekday:"short",day:"numeric",month:"short"})+" · "+clock:clock),title);
  }
  item.append(summary,taskElement("p",context+(end?" · Ends "+end:"")),taskButton("Discuss with Cora",()=>discuss("Calendar · "+context+" · "+label)));
  box.append(item);
+}
+function weekStrip(later){
+ const cards=[...later.querySelectorAll(".entry")];
+ if(cards.length<2)return;
+ const strip=taskElement("div",undefined,"weekStrip");
+ strip.setAttribute("role","group");
+ strip.setAttribute("aria-label","Upcoming events");
+ const go=step=>strip.scrollBy({left:step*(cards[1].offsetLeft-cards[0].offsetLeft),behavior:motion.matches?"instant":"smooth"});
+ const prev=taskButton("‹",()=>go(-1),true),next=taskButton("›",()=>go(1),true);
+ prev.setAttribute("aria-label","Previous event");
+ next.setAttribute("aria-label","Next event");
+ const row=taskElement("div",undefined,"stripHeading");
+ row.append(later.querySelector("h2"),prev,next);
+ strip.append(...cards);
+ later.append(row,strip);
+ function update(){
+  prev.disabled=strip.scrollLeft<2;
+  next.disabled=strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-2;
+ }
+ strip.addEventListener("scroll",update,{passive:true});
+ strip.addEventListener("focusin",e=>e.target.closest(".entry")?.scrollIntoView({inline:"nearest",block:"nearest"}));
+ update();
 }
 async function agenda(){
  const e=epoch,seq=++agendaRequest,box=$("nextEvent"),day=okcDay();
@@ -3659,9 +3778,10 @@ async function agenda(){
   for(const row of byDay(events,upcoming).filter(r=>r.x.start_day===upcoming)){
    if(!count)orgText(later,"h2","Later this week");
    appointment(later,row,upcoming);
-   if(++count===3)return;
+   if(++count===3)return weekStrip(later);
   }
  }
+ weekStrip(later);
 }
 $("seeWeek").onclick=()=>{selectedDay=okcDay();weekOffset=0;view("schedule")};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&session&&screen==="today"){greetingNow();void agenda();void morning();void todayInbox()}});
@@ -3696,7 +3816,9 @@ async function loadWeek(){
  }
  for(let i=0;i<7;i++){
   const day=plusDays(first,i),b=taskButton(weekDate(day,{weekday:"short"}).slice(0,2)+"\n"+Number(day.slice(-2)),()=>select(day));
-  b.dataset.day=day;b.setAttribute("aria-label",weekDate(day,{weekday:"long",...short}));$("days").append(b);
+  const count=byDay(events,day).length;
+  b.toggleAttribute("data-events",count>0);
+  b.dataset.day=day;b.setAttribute("aria-label",weekDate(day,{weekday:"long",...short})+(count?" · "+count+(count===1?" event":" events"):""));$("days").append(b);
  }
  select(selectedDay);
 }
@@ -3821,7 +3943,6 @@ $("unlinkPersonal").onclick=async()=>{
 $("prevWeek").onclick=()=>{weekOffset--;void loadWeek();};
 $("nextWeek").onclick=()=>{weekOffset++;void loadWeek();};
 $("thisWeek").onclick=()=>{weekOffset=0;void loadWeek();};
-$("refreshSchedule").onclick=()=>void loadWeek();
 setInterval(()=>void loadWeek(),5*60000);
 setInterval(()=>{
  if(document.hidden||!session||screen!=="today")return;
@@ -4146,7 +4267,37 @@ $("startAsk").onclick=()=>{view("ask");$("question").focus()};
 $("backToday").onclick=()=>view(askOrigin||"today");
 $("chatSettings").onclick=()=>$("settingsButton").click();
 $("settingsButton").onclick=()=>view(["settings","memory","permissions"].includes(screen)?settingsOrigin:"settings");
-$("floNav").onclick=e=>{const b=e.target.closest("[data-flo-tab]");if(b){view(b.dataset.floTab);if(b.dataset.floTab==="ask")$("question").focus()}};
+// Drag the dock to step through visible destinations without intercepting
+// horizontal gestures in messages, calendar cards or dismissible alerts.
+const dock=$("floNav");
+let drag=null,swiped=false;
+dock.addEventListener("pointerdown",e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ swiped=false;
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,from:screen};
+});
+dock.addEventListener("pointermove",e=>{
+ if(e.pointerId!==drag?.id||!(e.buttons&1))return;
+ if(Math.abs(e.clientX-drag.x)>=32&&!dock.hasPointerCapture(e.pointerId))dock.setPointerCapture(e.pointerId);
+});
+dock.addEventListener("pointercancel",()=>{drag=null});
+dock.addEventListener("pointerup",e=>{
+ if(e.pointerId!==drag?.id)return;
+ const {x,y,from}=drag;
+ drag=null;
+ const dx=e.clientX-x;
+ if(from!==screen||Math.abs(dx)<Math.max(32,1.5*Math.abs(e.clientY-y)))return;
+ swiped=true;
+ const tabs=[...dock.querySelectorAll("[data-flo-tab]")].filter(b=>b.offsetWidth);
+ const index=tabs.findIndex(b=>b.hasAttribute("aria-current"));
+ const next=tabs[index-Math.sign(dx)];
+ if(index>=0&&next)view(next.dataset.floTab);
+});
+dock.onclick=e=>{
+ if(swiped&&e.detail)return;
+ const b=e.target.closest("[data-flo-tab]");
+ if(b){view(b.dataset.floTab);if(b.dataset.floTab==="ask")$("question").focus()}
+};
 function greetingNow(){
  const clock=new Date(),opts={timeZone:"America/Chicago"};
  $("todayDate").textContent=new Intl.DateTimeFormat("en-US",{...opts,weekday:"long",month:"long",day:"numeric"}).format(clock);
@@ -4160,6 +4311,7 @@ function startPreview(){
  if(new URL(location.href).searchParams.get("setup")==="icloud"){view("settings");view("permissions");$("icloudSetup").open=true;}
 }
 function clearPreview(){
+ showRefresh("");drag=null;
  lastBanter=0;
  privateBeta=false;googleReturn=null;googleReturnLost=false;gmailBusy=false;
  try{sessionStorage.removeItem(googleKey)}catch{}
