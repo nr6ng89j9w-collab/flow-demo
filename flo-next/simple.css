@@ -403,3 +403,33 @@ main #todayView .dayGrid #taskTile {
   main #settingsView #settingsHome .prefs :is(#memoryOpen,#recoverOld,#permissionsOpen,#askSettings){min-height:46px}
  }
 }
+
+/* A single transient workspace view under the relevant reply. */
+@media screen {
+ main #chat #messages .coraPanel{
+  align-self:flex-start;flex:none;box-sizing:border-box;width:min(94%,420px);margin:0 0 6px;
+  padding:3px 15px 9px;border:1px solid #d6fff94a;border-radius:22px;
+  background:linear-gradient(140deg,#759e952e,#effffd07),#0c3530bb;
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  color:white;box-shadow:inset 0 1px #ffffff1a,0 7px 20px #00171426;overflow-wrap:anywhere
+ }
+ main #chat #messages .coraPanel[data-panel="tasks"]{background:linear-gradient(135deg,#f674af47,#d8558f14),#4a1f37db;border-color:#ffcfe54f}
+ main #chat #messages .coraPanel button.quiet{background:transparent;border:none;color:inherit;min-height:44px;padding:0;margin:0;box-shadow:none;text-align:left}
+ main #chat #messages .panelHeading{display:flex;align-items:center;font:720 17px/1.25 Inter,sans-serif}
+ main #chat #messages .panelHeading .panelTitle{font:inherit;flex:1}
+ main #chat #messages .panelHeading .panelTitle:after{content:"↗";margin-left:7px;color:#ffb9da}
+ main #chat #messages .panelHeading button:last-child{width:44px;text-align:center;margin-right:-11px;color:#ffffffbf;font:400 23px/1 Inter,sans-serif}
+ main #chat #messages .coraPanel .panelLine:is(button,div){border-radius:0;display:flex;align-items:center;min-height:44px;justify-content:space-between;width:100%;border-top:1px solid #fff2;padding:10px 0;gap:10px;font:540 15px/1.35 Inter,sans-serif}
+ main #chat #messages .panelLine small{font:550 12px/1.4 Inter,sans-serif;text-align:right;min-width:64px;max-width:48%;color:#f2f5f3}
+ main #chat #messages .panelContent p{font:500 13px/1.45 Inter,sans-serif;color:#f4f7f6;margin:0 0 7px}
+ main #todayView .dayGrid .glassTile[data-focus]{outline:1.5px solid #ffbfddc4;outline-offset:2px}
+ main #todayView .dayGrid #todayTasks .entry summary[aria-description]{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding-block:6px}
+ main #todayView .dayGrid #todayTasks .entry summary[aria-description]::after{content:attr(aria-description);font:610 12px/1.4 Inter,sans-serif;letter-spacing:0;display:block;color:#ffdaec;margin:3px 0 0;transform:none}
+ @media(prefers-reduced-motion:no-preference){
+  main #chat #messages .coraPanel,main #todayView .dayGrid .glassTile[data-focus]{animation:coraPoint .38s ease-out}
+  @keyframes coraPoint{from{transform:translateY(4px);opacity:.76}to{transform:none;opacity:1}}
+ }
+}
+#voiceStage #callHint[data-caption]{font:500 clamp(16px,4.4vw,19px)/1.42 Inter,sans-serif;letter-spacing:-.015em;max-height:17dvh;overflow:auto;overflow-wrap:anywhere;text-align:center;margin:8px auto}
+main #chat #messages .coraPanel .panelLine.picked{border-radius:13px;padding:10px;border:1px solid #ffbddd99;background:#ff9fc328}
+main #chat #messages .panelLine.picked span::before{content:"Cora’s pick";display:block;font:700 12px/1.5 Inter,sans-serif;color:#ffcee8;margin-bottom:3px}

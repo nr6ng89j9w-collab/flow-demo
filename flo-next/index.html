@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.22.19">
+<meta name="flo-release" content="2026.12.22.21">
 <meta name="theme-color" content="#072422">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./brand/cora-180.png">
@@ -565,7 +565,7 @@ main.privateBeta details:has(>#monitorSettings),main.privateBeta .prefs:has(>#up
 main.privateBeta #floNav button{width:33.33%}
 #gmailSetup button{width:100%}#gmailSetup a{color:inherit;text-decoration:underline}
 </style><link rel="icon" href="../flo-next/icons/cora-32.png"><link rel="stylesheet" href="../flo-next/cora.css?v=17">
-<link rel="stylesheet" href="../flo-next/simple.css?v=4">
+<link rel="stylesheet" href="../flo-next/simple.css?v=5">
 <link rel="preload" href="../flo-next/fonts/arima-700.ttf" as="font" type="font/ttf" crossorigin>
 <script defer src="../flo-next/cora-opening.js?v=1"></script>
 </head><body>
@@ -849,7 +849,7 @@ main.privateBeta #floNav button{width:33.33%}
 <path class="mouth" d="M14 50a36 36 0 0 0 72 0" fill="none"/><circle class="oh" cx="50" cy="67" r="8" fill="none"/></svg></template>
 <script src="./chat-media.js?v=cora1"></script>
 <script src="../flo-next/cora-emotes.js?v=4"></script>
-<script src="../flo-next/cora-voice.js?v=5"></script>
+<script src="../flo-next/cora-voice.js?v=7"></script>
 <script>
 "use strict";
 const BASE="https://imtxvyqiahgrnfjdnbma.supabase.co", PUBLIC="sb_publishable_awP_kZNQyF04BXqGgpJYLQ_gk-vBFCo";
@@ -1728,6 +1728,7 @@ function proposeAssignment(intent,t=null,proposalId=null,onCreated=null){
    const task=r.data?.task;
    const receipt=b.action==="delete"?r.data?.deleted===true&&r.data.taskId===taskId:taskValid(task)&&task.task_id===taskId&&task.title===b.title&&task.owner_name===b.owner&&task.due_date===b.dueDate&&task.status===(b.action==="create"?"open":b.status)&&task.revision===(b.action==="create"?1:b.revision+1);
    if(r.ok&&receipt){
+    clearPanel();
     if(b.action==="create"&&onCreated)onCreated();
     v.attempt=null;if(proposalId)closeProposal(proposalId);retireAssignment(b.action==="delete"?"Assignment deleted.":b.action==="create"?"Added to your assignment list.":"Assignment updated.");return;
    }
@@ -2023,8 +2024,8 @@ async function mediaToken(){
 }
 async function api(body,endpoint="flo-next-user"){
  const e=epoch,access=await mediaToken();
- if(!["weekly","decision-reply","decisions","market","sales","exchange","inbox-today","earlier-messages","reaction-set","reaction-get","morning-rpc","flo-next-user","flo-next-assignments","flo-next-push","flo-next-reminders","flo-next-workspace"].includes(endpoint))throw Error("invalid_endpoint");
- const r=await jsonRequest(endpoint==="weekly"?"/rest/v1/rpc/flo_next_weekly":endpoint==="decision-reply"?"/rest/v1/rpc/flo_next_decision_reply":endpoint==="decisions"?"/rest/v1/rpc/flo_next_decisions":endpoint==="market"?"/rest/v1/rpc/flo_next_market":endpoint==="sales"?"/rest/v1/rpc/flo_next_sales":endpoint==="exchange"?"/rest/v1/rpc/flo_next_exchange":endpoint==="inbox-today"?"/rest/v1/rpc/flo_next_inbox_today":endpoint==="earlier-messages"?"/rest/v1/rpc/flo_next_earlier_messages":endpoint==="reaction-set"?"/rest/v1/rpc/flo_next_set_chat_reaction":endpoint==="reaction-get"?"/rest/v1/rpc/flo_next_get_chat_reactions":endpoint==="morning-rpc"?"/rest/v1/rpc/flo_next_morning_brief":"/functions/v1/"+endpoint,body,access);
+ if(!["priority","weekly","decision-reply","decisions","market","sales","exchange","inbox-today","earlier-messages","reaction-set","reaction-get","morning-rpc","flo-next-user","flo-next-assignments","flo-next-push","flo-next-reminders","flo-next-workspace"].includes(endpoint))throw Error("invalid_endpoint");
+ const r=await jsonRequest(endpoint==="priority"?"/rest/v1/rpc/flo_next_priority":endpoint==="weekly"?"/rest/v1/rpc/flo_next_weekly":endpoint==="decision-reply"?"/rest/v1/rpc/flo_next_decision_reply":endpoint==="decisions"?"/rest/v1/rpc/flo_next_decisions":endpoint==="market"?"/rest/v1/rpc/flo_next_market":endpoint==="sales"?"/rest/v1/rpc/flo_next_sales":endpoint==="exchange"?"/rest/v1/rpc/flo_next_exchange":endpoint==="inbox-today"?"/rest/v1/rpc/flo_next_inbox_today":endpoint==="earlier-messages"?"/rest/v1/rpc/flo_next_earlier_messages":endpoint==="reaction-set"?"/rest/v1/rpc/flo_next_set_chat_reaction":endpoint==="reaction-get"?"/rest/v1/rpc/flo_next_get_chat_reactions":endpoint==="morning-rpc"?"/rest/v1/rpc/flo_next_morning_brief":"/functions/v1/"+endpoint,body,access);
  if(e!==epoch)throw Error("signed_out");
  if(r.status===401){retainClick();resetView();$("loginError").textContent="Your session expired. Please sign in again.";throw Error("signed_out")}
  return r;
@@ -2639,6 +2640,7 @@ async function poll(inline=null){
     renderTurnResult(d.result,id);void refreshReactions([id]);
     chatStatus("");
     if(!alreadyShown)renderReplyExtras(id,()=>{
+     if(fresh)try{presentPanel(d)}catch{clearPanel()}
      for(const draft of Array.isArray(d.result?.drafts)?d.result.drafts:[])draftCard(draft);
      if(d.result?.proposal)renderProposal(d.result.proposal,id);
     });
@@ -2647,11 +2649,14 @@ async function poll(inline=null){
     // A message typed before an approval prompt cannot authorize that prompt.
     if(d.result?.proposal||d.result?.sources?.some(s=>s.offeredDocument))reviewRemaining();
    }
+   if(fresh)voiceUI?.caption?.(id,d.result);
    // Only acknowledge an answer that had a chance to be displayed in Ask Cora.
    await Promise.race([wait(100),new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))]);
    if(e!==epoch||active?.id!==id)return;
    if(document.hidden||screen!=="ask"){active.stage="delivered";chatStatus("");setBusy();return}
-   const ack=d.seen?{ok:true,data:{acknowledged:true}}:await api({action:"acknowledge",turnId:id});
+   const combined=fresh&&d.voiceReply===true&&await voiceUI?.accept?.(id,d.result);
+   if(e!==epoch||active?.id!==id)return;
+   const ack=d.seen||combined?{ok:true,data:{acknowledged:true}}:await api({action:"acknowledge",turnId:id});
    if(e!==epoch||active?.id!==id)return;
    if(!ack.ok||!ack.data?.acknowledged){interruptCheck("Reply received. Reconnect to finish syncing.");return}
    // The next question needs the verified preceding turn, even if history refresh is delayed.
@@ -3406,6 +3411,7 @@ function mountChatPortrait(button){
  return {
   stop,clear(){stop();last=-Infinity;face?.clear()},
   sent(id,plain){
+   clearPanel();
    stop();
    if(plain&&visible())watching=id;
   },
@@ -3646,29 +3652,67 @@ function publicBrief(d){
  return {changed,line,local,industry};
 }
 function todayFocus({d,down,lead,next,top,m,concern,due,market,month,week}){
- if(down)return [lead,next,"Arketa net sales are down. Check refunds and class availability first."];
- if(top)return [lead,next,top.label+" · "+top.slot+" CT is booking slowly a day ahead."];
+ if(down)return [lead,next,"Arketa net sales are down. Check refunds and class availability first.","financials"];
+ if(top)return [lead,next,top.label+" · "+top.slot+" CT is booking slowly a day ahead.","bookings"];
  if(concern)return [lead,next,"Last week · "+m.cancellations+" cancellations and "+m.joins+" first-time memberships."];
  if(due){
   const r=outcomeText(due,d.today);
   return [classTitle(due)+" · "+(r.attendance||r.bookings),r.advice,"Your class review is ready for "+due.slot+" CT."];
  }
- if(market.changed)return [market.line,"Compare what’s included before considering a price change.","Pilates on Western changed its group reformer drop-in price."];
+ if(market.changed)return [market.line,"Compare what’s included before considering a price change.","Pilates on Western changed its group reformer drop-in price.","market"];
  if(d.late&&d.mtdThrough)return ["Arketa sales are current only through "+d.mtdThrough+".","I’m waiting for a newer report before comparing this month.","I’m waiting for newer Arketa sales figures."];
- if(d.weeklyChangePct>=10)return [week,"Check which classes filled before adding more sessions.","Arketa net sales rose "+d.weeklyChangePct+"% last week."];
+ if(d.weeklyChangePct>=10)return [week,"Check which classes filled before adding more sessions.","Arketa net sales rose "+d.weeklyChangePct+"% last week.","financials"];
  return [d.mtdThrough?month:d.netUSD!=null?week:"Waiting for completed Arketa sales reports.","",""];
 }
-let studioHeadline="",morningHeadline="";
-let digestRead=0;
+let studioHeadline="",morningHeadline="",studioDestination="brief";
+let digestRead=0,backgroundPick=null,pickExpiry,pickRead=0,repaintPriority=null;
+const takeOptions={
+ bookings:["A class was under 25% booked at the day-ahead check. Check the open spots before promoting it.","bookings"],
+ members:["Cancellations outpaced new memberships last week. Check the reasons before changing the offer.","brief"],
+ market:["Pilates on Western changed its group reformer drop-in price.","market"]
+};
+function clearPriority(){
+ ++pickRead;clearTimeout(pickExpiry);backgroundPick=null;
+}
+function currentPriority(){
+ const p=backgroundPick;
+ return p&&session&&!privateBeta&&p.epoch===epoch&&p.account===session.user.id&&p.end>Date.now()?p:null;
+}
+async function readPriority(){
+ const seq=++pickRead,e=epoch,account=session.user.id;
+ let data;
+ try{
+  const r=await api({},"priority");
+  if(r.ok)data=r.data;
+ }catch{}
+ if(seq!==pickRead||e!==epoch||session?.user.id!==account||screen!=="today"||privateBeta||document.hidden)return;
+ const wasTask=["overdue","due"].includes(backgroundPick?.kind);
+ clearPriority();
+ const end=Date.parse(data?.until);
+ if(end>Date.now()&&end<=Date.now()+21*60000&&typeof data?.ref==="string"&&typeof data.kind==="string"&&
+    (["due","overdue"].includes(data.kind)&&/^[a-f0-9-]{36}:\d+$/.test(data.ref)||
+     Object.hasOwn(takeOptions,data.kind)&&/^[0-9.-]{1,32}$/.test(data.ref))){
+  backgroundPick={epoch:e,account,end,kind:data.kind,key:data.ref};
+  pickExpiry=setTimeout(()=>{
+   if(e!==epoch||!session)return;
+   clearPriority();
+   if(screen==="today"&&!document.hidden){paintDigest();if(!checkingTask)void todayTasks()}
+  },end-Date.now()+10);
+ }
+ if((wasTask||["overdue","due"].includes(backgroundPick?.kind))&&!checkingTask&&!$("todayTasks").contains(document.activeElement))repaintPriority?.();
+ paintDigest();
+}
 async function paintDigest(){
- const take=studioHeadline||(preparedBrief?morningHeadline:"");
+ const pick=currentPriority();
+ const suggestion=pick&&Object.hasOwn(takeOptions,pick.kind)?takeOptions[pick.kind]:null;
+ const take=suggestion?.[0]||studioHeadline||(preparedBrief?morningHeadline:"");
  $("digest").textContent=take;
  const read=++digestRead;
  $("digest").hidden=true;
  if(!session||!take||privateBeta)return;
  // A daily brief can repeat on subsequent opens. Store only its opaque
  // fingerprint so that a changed suggestion can surface independently.
- const day=studioHeadline?weekStart():preparedBrief?.job_id||okcDay();
+ const day=suggestion&&pick.kind!=="market"?[pick.kind,pick.key]:suggestion||studioHeadline?weekStart():preparedBrief?.job_id||okcDay();
  const bytes=new TextEncoder().encode(JSON.stringify([session.user.id,day,take]));
  const hash=new Uint8Array(await crypto.subtle.digest("SHA-256",bytes));
  if(read!==digestRead||!session)return;
@@ -3676,17 +3720,18 @@ async function paintDigest(){
  const saved=hiddenPriorityState("takes"),button=$("digest");
  if(saved.ids.has(id))return;
  button.hidden=false;
- button.onclick=()=>showTake(take,()=>{view("studio","reports");revealSection($("dailyStudio"))},()=>{
+ const destination=suggestion?.[1]||(studioHeadline?studioDestination:"brief");
+ button.onclick=()=>showTake(take,appPanels[destination][1],()=>{
   saved.hide(id);
   if(read===digestRead)button.hidden=true;
- });
+ },false,destination);
 }
 let weeklyRead=0;
 async function weeklyReview(action="list"){
  if(privateBeta)return;
  if(!session||document.hidden||!["today","studio","settings"].includes(screen))return;
  const e=epoch,seq=++weeklyRead,where=screen;
- if(where==="today"){portrait.safety("weekly",false);studioHeadline="";portrait.weekly(null,false);paintDigest()}
+ if(where==="today"){void readPriority();portrait.safety("weekly",false);studioHeadline="";portrait.weekly(null,false);paintDigest()}
  const root=where==="settings"?$("monitorSettings"):$(where==="today"?"weeklyToday":"weeklyStudio");
  try{
   const result=await api({p_action:action},"weekly");
@@ -3749,9 +3794,9 @@ async function weeklyReview(action="list"){
   const due=outcomes.find(t=>t.review>=d.weekOf&&t.review<=d.today);
   if(where==="today"){
    const market=publicBrief(d);
-   const [headline,action,short]=todayFocus({d,down:alert&&movement<0,lead,next,top,m,concern,due,market,month,week});
+   const [headline,action,short,destination="brief"]=todayFocus({d,down:alert&&movement<0,lead,next,top,m,concern,due,market,month,week});
    portrait.safety("weekly",!(alert&&movement<0)&&!concern);
-   studioHeadline=d.late&&!top&&!concern&&!due&&!alert?"":short;paintDigest();
+   studioHeadline=d.late&&!top&&!concern&&!due&&!alert&&!market.changed?"":short;studioDestination=destination;paintDigest();
    root.replaceChildren(taskElement("strong",headline));
    if(action)root.append(taskElement("p",action));
    if(headline===month||headline===week)root.append(taskElement("div","Arketa after refunds · Excludes ClassPass","hint"));
@@ -3805,6 +3850,38 @@ function showBrief(ready,status){
 }
 // Keep the refresh gesture inside the two read-only scrolling surfaces.
 // Use the same account-bound reads as opening the tab.
+// Decide which existing card warrants attention as live data arrives.
+ // Keep urgent coverage and near events ahead of the optional background pick.
+function guideToday(){
+ if(!session||screen!=="today"||document.hidden||privateBeta)return;
+ const issue=!$("coverageToday").hidden&&$("coverageToday").querySelector(".priorityRow");
+ const due=$("todayTasks").querySelector("[data-due],[data-pick]");
+ const now=new Intl.DateTimeFormat("en-GB",{timeZone:calendarZone,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date());
+ const minutes=t=>Number(t.slice(0,2))*60+Number(t.slice(3));
+ const next=$("nextEvent").querySelector("[data-start]");
+ const gap=next?minutes(next.dataset.start)-minutes(now):Infinity;
+ const target=issue?"insight":gap>=0&&gap<=30?"dayPlan":due?"taskTile":!$("digest").hidden?"insight":"";
+ for(const key of ["dayPlan","taskTile","insight"]){
+  const card=$(key);
+  if(card.hasAttribute("data-focus")!==(target===key))card.toggleAttribute("data-focus",target===key);
+ }
+}
+const todayObserver=new MutationObserver(guideToday);
+todayObserver.observe($("todayView").querySelector(".dayGrid"),{subtree:true,childList:true,attributes:true,attributeFilter:["hidden"]});
+document.addEventListener("visibilitychange",()=>{
+ if(!session||screen!=="today"||document.hidden||privateBeta)return;
+ if(!$("todayTasks").contains(document.activeElement)&&!checkingTask)void todayTasks();
+ guideToday();
+});
+setInterval(()=>{
+ if(!session||screen!=="today"||document.hidden||document.querySelector("dialog[open]"))return;
+ // Refresh normal read-only feeds at rollover, or as the next class starts.
+ const now=new Intl.DateTimeFormat("en-GB",{timeZone:calendarZone,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date());
+ const time=$("nextEvent").querySelector("[data-start]")?.dataset.start;
+ if($("todayDate").dataset.day!==okcDay())void readToday();
+ else if(time&&time<now&&!$("nextEvent").contains(document.activeElement))void agenda();
+ guideToday();
+},60000);
 function readToday(){
  greetingNow();
  return Promise.allSettled([weeklyReview(),agenda(),morning(),todayTasks(),todayInbox(),loadAttention(),refreshTodayReminders()]);
@@ -3866,7 +3943,7 @@ for(const panel of [$("todayView"),$("scheduleView")]){
 function view(name,section="home"){
  if(!session||privateBeta&&["studio","payroll","memory"].includes(name))return;
  if(refreshing?.tab===name)return;
- if(name!=="ask"){chatPortrait.stop();voiceUI?.leave()}
+ if(name!=="ask"){clearPanel();chatPortrait.stop();voiceUI?.leave()}
  if(name!=="today"){alertRead++;$("attentionToday").hidden=true;$("attentionToday").replaceChildren()}
  if(name==="settings"&&screen!=="settings")void toneSettings("read");
  $("attentionPanel").hidden=!!privateBeta;
@@ -3957,12 +4034,12 @@ function byDay(events,day){
  }).sort((a,b)=>a.sort.localeCompare(b.sort));
 }
 function appointment(box,{x,time},day){
- const clock=/^\d{2}:\d{2}$/.test(time)?(Number(time.slice(0,2))%12||12)+time.slice(2)+(Number(time.slice(0,2))<12?" AM":" PM"):time;
+ const clock=clockLabel(time);
  const label=clock+" · "+x.title,context=weekDate(day,{weekday:"long",month:"short",day:"numeric"})+" · "+(x.teaching?"Teaching":"Home")+" · Central";
  const item=taskElement("details",undefined,"entry");
  item.dataset.source=x.teaching?"teaching":"home";
  const end=x.kind==="floating"?x.end?.slice(11,16):x.kind==="utc"&&Number.isFinite(Date.parse(x.end))?new Date(x.end).toLocaleTimeString("en-US",{timeZone:calendarZone,hour:"numeric",minute:"2-digit"}):null;
- if(box.id==="nextEvent")item.classList.add("agenda-row");
+ if(box.id==="nextEvent"){item.classList.add("agenda-row");if(time.includes(":"))item.dataset.start=time}
  const summary=taskElement("summary"),title=taskElement("span",x.title);
  title.append(taskElement("small",x.teaching?"Teaching":"Home"));
  summary.append(taskElement("time",clock),title);
@@ -4050,10 +4127,8 @@ async function agenda(){
  const feeds=[scheduleStatus(personal,day),scheduleStatus(classes,day)],notes=scheduleIssues(...feeds);
  portrait.agendaState(feeds.includes("unavailable")||feeds[1]==="unlinked"?"incomplete":feeds.includes("partial")?"partial":"ready");
 
- const now=new Intl.DateTimeFormat("en-GB",{timeZone:calendarZone,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date());
- const rows=byDay(events,day),next=rows.find(r=>r.sort>=now)||rows.find(r=>!r.sort);
- const soon=rows.filter(row=>row.sort>=now||!row.sort).sort((a,b)=>Number(!a.sort)-Number(!b.sort)).slice(0,3);
- if(next)for(const row of soon)appointment(box,row,day);
+ const soon=dayRows(events,day).slice(0,3);
+ if(soon.length)for(const row of soon)appointment(box,row,day);
  else if(!notes.length)orgText(box,"p","No more timed events today.");
  if(notes.length)orgText(box,"p",notes.join(" · "),"scheduleIssue");
  if(personal.status==="unlinked")box.append(taskButton("Connect Home calendar",()=>{view("permissions");$("icloudSetup").open=true},true));
@@ -4531,18 +4606,215 @@ function hiddenPriorityState(kind="priorities"){
  }
  return state;
 }
+// A single contextual card, never a transcript parser. The server can suggest a
+// destination. Only local, fixed view handlers and normal authenticated reads run.
+const appPanels={
+ today:["Today",()=>view("today")],schedule:["Schedule",()=>openCardDay(0)],tomorrow:["Tomorrow",()=>openCardDay(1)],
+ tasks:["To-do",()=>showAssignments()],reminders:["Reminders",()=>showReminders()],
+ note:["Quick note",()=>{view("today");$("quickNote").click()}],
+ updates:["Updates",()=>{view("today");if(!$("openUpdates").hidden)openUpdates();else $("updatesSheet").showModal()}],
+ studio:["Studio",()=>view("studio")],bookings:["Bookings",()=>view("studio","bookings")],
+ financials:["Financials",()=>view("studio","financials")],coverage:["Instructor coverage",()=>view("studio","coverage")],
+ payroll:["Payroll",()=>view("payroll")],freddy:["Freddy",()=>view("studio","freddy")],
+ reports:["Reports",()=>view("studio","reports")],brief:["Studio brief",()=>{view("studio","reports");revealSection($("dailyStudio"))}],
+ tracker:["Track a change",()=>{view("studio","reports");void decisionsReady?.then(()=>{if(screen==="studio"&&studioSection==="reports")revealSection($("tracker"))})}],
+ market:["Market watch",()=>{view("studio","reports");void marketReady?.then(()=>{if(screen==="studio"&&studioSection==="reports")revealSection($("marketWatch"))})}],
+ settings:["Settings",()=>view("settings")],connections:["Connections",()=>view("permissions")],
+ notifications:["Notifications",()=>{view("settings");revealSection($("attentionPanel"))}],
+ tone:["Cora’s voice & style",()=>{view("settings");revealSection($("tonePanel"))}],
+ memory:["Memory",()=>$("memoryOpen").click()]
+};
+let marketReady=null,livePanel=null,todayPick=null;
+ // Keep only the record reference for the current Central day and sign-in.
+ // Applying a suggestion always requires a fresh, still-visible task revision.
+ function prioritizeToday(visible){
+  const p=todayPick||currentPriority();
+  if(!p)return null;
+  const selected=p.epoch===epoch&&p.account===session?.user.id&&(p===todayPick?p.day===okcDay():["due","overdue"].includes(p.kind))&&
+      visible.find(t=>priorityKey(t)===p.key);
+  if(!selected){todayPick=null;return null}
+  visible.unshift(...visible.splice(visible.indexOf(selected),1));
+  return selected;
+ }
+document.addEventListener("visibilitychange",()=>{if(document.hidden)clearPanel()});
+function openCardDay(offset){
+ selectedDay=plusDays(okcDay(),offset);
+ weekOffset=Math.round((Date.parse(weekStart(selectedDay))-Date.parse(weekStart()))/(7*dayMs));
+ view("schedule");
+}
+let pointerFlight;
+function endPoint(){
+ pointerFlight?.cancel();
+ pointerFlight=null;
+}
+const stillPanels=matchMedia("(prefers-reduced-motion: reduce)");
+stillPanels.addEventListener("change",endPoint);
+thread.addEventListener("scroll",endPoint,{passive:true});
+window.addEventListener("resize",endPoint);
+window.visualViewport?.addEventListener("resize",endPoint);
+document.addEventListener("pointerdown",endPoint,{passive:true});
+function pointToTask(card){
+ // Move the one existing face. Its header button stays put. The text
+ // highlight is sufficient with animations off or when the user scrolls.
+ const target=card.querySelector(".picked");
+ if(!target||stillPanels.matches||!followingThread||document.hidden||livePanel!==card||!card.isConnected||
+    screen!=="ask"||field.value||document.querySelector("dialog[open]"))return;
+ const face=$("chat").querySelector(".chat-bar .friend:not([data-voice]) svg.face");
+ if(!face?.animate)return;
+ const from=face.getBoundingClientRect(),to=target.getBoundingClientRect(),bounds=thread.getBoundingClientRect();
+ if(!from.width||to.top<bounds.top+20||to.bottom>bounds.bottom)return;
+ const x=to.right-from.x-from.width/2-8,y=to.top-from.y-from.height/2;
+ endPoint();
+ const home={translate:"0px 0px",scale:"1"};
+ const there={translate:x+"px "+y+"px",scale:".48"};
+ pointerFlight=face.animate([home,{...there,offset:.39},{...there,offset:.62},home],{duration:1350,easing:"ease-in-out"});
+}
+function clearPanel(){
+ endPoint();livePanel?.remove();livePanel=null;
+}
+function presentPanel(d){
+ clearPanel();
+ const r=d.result;
+ if(!session||document.hidden||screen!=="ask"||d.seen!==false||d.attachments?.length||d.turnId?.startsWith("voice_")||
+  r?.status!=="answered"||r.proposal||r.reaction||r.code||r.drafts?.length||
+  !Array.isArray(r.sources)||r.sources.some(x=>!x||x.status!=="available"||x.offeredDocument))return;
+ const source=r.sources.find(x=>x.status==="available"),tool=source?.tool;
+ const inferred={assignment_list:"tasks",reminder_list:"reminders",organizer:source?.window==="tomorrow"?"tomorrow":"schedule",
+  studio_bookings:"bookings",teaching_schedule:"coverage",sales_history:"financials",market:"market",decisions:"tracker",
+  business_reports:"reports",studio_briefing:"brief",memory:"memory"};
+ const name=d.panel??(r.sources.length===1&&Object.hasOwn(inferred,tool)?inferred[tool]:null);
+ if(typeof name!=="string"||!Object.hasOwn(appPanels,name)||privateBeta&&!["today","schedule","tomorrow","settings","connections"].includes(name))return;
+ if(name==="memory"&&$("memoryOpen").hidden||name==="tone"&&$("tonePanel").hidden)return;
+ const [title,open]=appPanels[name],version=epoch,account=session.user.id;
+ const card=livePanel=taskElement("section",undefined,"coraPanel");
+ card.dataset.panel=name;card.setAttribute("aria-label",title);
+ const current=()=>livePanel===card&&card.isConnected&&screen==="ask"&&!document.hidden&&version===epoch&&session?.user.id===account;
+ const canOpen=()=>{if(!current())return false;if(active||inFlight||memoryBusy){setStatus("Finish the current request first.");return false}return true};
+ const close=taskButton("×",()=>{
+   if(!current())return;
+   if(card.querySelector(".picked"))todayPick=null;
+   clearPanel();
+  },true);
+ close.setAttribute("aria-label","Dismiss "+title);
+ const jump=taskButton(title,()=>{if(canOpen())open()},true);
+ jump.classList.add("panelTitle");
+ const heading=taskElement("div",undefined,"panelHeading"),body=taskElement("div",undefined,"panelContent");
+ body.setAttribute("aria-live","polite");heading.append(jump,close);card.append(heading,body);thread.append(card);
+ const day=plusDays(okcDay(),Number(name==="tomorrow"));
+ const line=(label,detail,fn)=>{
+  const text=taskElement("span",label),detailNode=taskElement("small",detail);
+  const row=fn?taskButton("",()=>{if(canOpen())fn()},true):taskElement("div");
+  row.classList.add("panelLine");row.append(text,detailNode);body.append(row);
+ };
+ const info=text=>body.append(taskElement("p",text));
+ async function fill(){
+  if(name==="tasks"){
+   const tasks=await readTaskList();
+   if(!current())return;
+   const visible=visibleTasks(tasks);
+   const focus=r.sources.length===1&&tool==="assignment_list"&&visible.find(t=>t.task_id===d.focus?.task&&t.revision===d.focus?.revision);
+   if(d.focus&&!focus)info("The list has changed. Here’s what’s open now.");
+   if(focus){
+     todayPick={account,epoch:version,day,key:priorityKey(focus)};
+     prioritizeToday(visible);
+    }
+   for(const t of visible.slice(0,3)){
+    const due=t.due_date===day?"Today":t.due_date?weekDate(t.due_date,{month:"short",day:"numeric"}):"";
+    line(t.title,[t.owner_name==="devon"?"Devon":"Cora",t.due_date&&t.due_date<day?"Overdue":due].filter(Boolean).join(" · "),()=>{
+     if(assignmentReady()&&!assignmentView?.attempt)proposeAssignment(null,t);
+    });
+    if(focus===t){
+     body.lastElementChild.classList.add("picked");
+     body.lastElementChild.setAttribute("aria-description","Cora’s pick");
+    }
+   }
+   if(!visible.length)info("No open items showing on Today.");
+  }else if(name==="schedule"||name==="tomorrow"){
+   const {personal,classes,events}=await commitments(weekStart(day));
+   if(!current())return;
+   const issues=scheduleIssues(scheduleStatus(personal,day),scheduleStatus(classes,day));
+   const rows=dayRows(events,day);
+   info(weekDate(day,{weekday:"long",month:"short",day:"numeric"})+" · Central");
+   for(const {time,x} of rows.slice(0,3))line(x.title,clockLabel(time));
+   if(issues.length)info(issues.join(" · "));
+   else if(!rows.length)info("No upcoming events for this day.");
+  }else if(name==="bookings"&&tool==="studio_bookings"){
+   const r=await api({action:"schedule"},"flo-next-workspace");
+   if(!current())return;
+   const data=r.data?.schedule;
+   if(!r.ok||!Array.isArray(data?.records))throw Error();
+   info("Next classes · Central"+(data.has_more!==false||data.invalid>0?" · Partial schedule":""));
+   for(const x of data.records.filter(x=>Date.parse(x?.start_time)>=Date.now()).slice(0,3)){
+    const when=new Date(x.start_time).toLocaleString("en-US",{timeZone:calendarZone,weekday:"short",hour:"numeric",minute:"2-digit"});
+    line(x.name||x.class_name||"Class",when+" · "+(x.booked??"—")+"/"+(x.capacity??"—"));
+   }
+  }else if(name==="reminders"&&tool==="reminder_list"){
+   const r=await api({action:"list"},"flo-next-reminders");
+   if(!current())return;
+   if(!r.ok||!Array.isArray(r.data?.reminders)||!r.data.reminders.every(validReminderRecord))throw Error();
+   const rows=r.data.reminders.filter(x=>x.state==="scheduled").sort((a,b)=>Date.parse(a.runAt)-Date.parse(b.runAt));
+   for(const x of rows.slice(0,3))line(x.message,reminderWhen(x.runAt,x.timezone));
+   if(!rows.length)info("No scheduled reminders.");
+  }else if(name==="financials"&&tool==="sales_history"){
+   const data=await getSales("list");
+   if(!current())return;
+   const report=data.data?.report;
+   if(!data.ok||!report||!validDueDate(report.start)||!validDueDate(report.end)||!Number.isSafeInteger(report.cents?.[2]))throw Error();
+   const end=weekDate(report.end,{month:"short",day:"numeric",year:"numeric"});
+   const amount=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(report.cents[2]/100);
+   line("Arketa net",amount);
+   info(weekDate(report.start,{month:"short",day:"numeric"})+" – "+end+(report.provisional?" · Partial day":"")+" · Excludes ClassPass");
+  }else if(name==="coverage"&&tool==="teaching_schedule"){
+   const data=await api({action:"schedule"},"flo-next-workspace");
+   if(!current())return;
+   const coverage=data.data?.coverage;
+   if(!data.ok||!Array.isArray(coverage?.slots)||!Number.isFinite(Date.parse(coverage.checkedAt))||
+    Math.abs(Date.parse(coverage.checkedAt)-Date.now())>300000)throw Error();
+   const issues=coverage.slots.filter(s=>s&&["unassigned","overlap"].includes(s.issue)&&Date.parse(s.starts)>Date.now());
+   for(const x of issues.slice(0,3))line(x.label,x.issue==="unassigned"?"No instructor listed":"Overlap");
+   if(!issues.length)info("View the full teaching schedule.");
+   if(coverage.partial)info("Some teaching times couldn’t be verified.");
+  }else if(name==="market"&&tool==="market"){
+   const r=await api({},"market");
+   if(!current())return;
+   if(!r.ok||!Array.isArray(r.data))throw Error();
+   for(const x of r.data.slice(0,2))if(typeof x.observation==="string"&&x.source&&validDueDate(x.checked))line(x.observation,x.source+" · "+x.checked);
+   if(!body.children.length)info("No recent sources to show.");
+  }else if(["payroll","note"].includes(name))info("Private to this device");
+ }
+ void fill().catch(()=>{if(current())body.textContent="Couldn’t refresh. Open "+title+" to check."}).finally(()=>{
+  if(!current())return;
+  scrollReply();
+  if(card.querySelector(".picked"))requestAnimationFrame(()=>requestAnimationFrame(()=>pointToTask(card)));
+ });
+}
+function clockLabel(time){
+ return /^\d{2}:\d{2}$/.test(time)?(Number(time.slice(0,2))%12||12)+time.slice(2)+(Number(time.slice(0,2))<12?" AM":" PM"):time;
+}
+function dayRows(events,day){
+ const now=day===okcDay()?new Intl.DateTimeFormat("en-GB",{timeZone:calendarZone,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date()):"";
+ return byDay(events,day).filter(row=>row.sort>=now||!row.sort).sort((a,b)=>Number(!a.sort)-Number(!b.sort));
+}
+async function readTaskList(){
+ const r=await api({action:"list"},"flo-next-assignments");
+ if(!r.ok||!Array.isArray(r.data?.tasks)||!r.data.tasks.every(taskValid))throw Error();
+ return r.data.tasks;
+}
+function visibleTasks(tasks,hidden=hiddenPriorityState()){
+ return tasks.filter(t=>!["completed","canceled"].includes(t.status)&&t.task_id!=="a04115b5-f84b-447b-9044-6c1287bea3d6"&&!hidden.ids.has(priorityKey(t)))
+  .sort((a,b)=>(a.due_date||"9999").localeCompare(b.due_date||"9999"));
+}
+
 async function todayTasks(){
  if(privateBeta)return;
  portrait.safety("tasks",false);
  const e=epoch,seq=++taskRead;try{
-  const r=await api({action:"list"},"flo-next-assignments");if(e!==epoch||seq!==taskRead)return;
-  if(!r.ok||!Array.isArray(r.data?.tasks)||!r.data.tasks.every(taskValid))throw Error();
-  const openTasks=r.data.tasks.filter(t=>!["completed","canceled"].includes(t.status)&&t.task_id!=="a04115b5-f84b-447b-9044-6c1287bea3d6").sort((a,b)=>(a.due_date||"9999").localeCompare(b.due_date||"9999"));
+  const all=await readTaskList();if(e!==epoch||seq!==taskRead)return;
   portrait.safety("tasks",true);
   const hidden=hiddenPriorityState();
   function paint(){
   if(e!==epoch||seq!==taskRead)return;
-  const visible=openTasks.filter(t=>!hidden.ids.has(priorityKey(t))),tasks=visible.slice(0,4);
+  const visible=visibleTasks(all,hidden),pick=prioritizeToday(visible),tasks=visible.slice(0,4);
   $("restTasks").hidden=visible.length<=tasks.length;
   $("restTasks").textContent="View all "+visible.length;
   const box=$("todayTasks");box.replaceChildren();
@@ -4557,10 +4829,15 @@ async function todayTasks(){
    check.className="finishTask";
    check.setAttribute("aria-label","Complete · "+t.title);
    item.append(hide);
+   if(t.due_date&&t.due_date<=okcDay())row.dataset.due=t.due_date<okcDay()?"Overdue":"Due today";
+   if(t===pick)row.dataset.pick="Cora’s pick";
+    const label=[row.dataset.pick,row.dataset.due].filter(Boolean).join(" · ");
+    if(label)item.querySelector("summary").setAttribute("aria-description",label);
    row.append(check,item);swipeAway(row,hide);
    box.append(row);
   }
   }
+  repaintPriority=paint;
   paint();
  }catch{if(e===epoch&&seq===taskRead){$("restTasks").hidden=true;$("todayTasks").replaceChildren(taskButton("Assignments unavailable · Retry",todayTasks,true))}}
 }
@@ -4595,7 +4872,7 @@ $("openTake").onclick=()=>{
  if(!$("coverageToday").hidden)$("coverageToday").querySelector("button")?.click();
  else if(!$("digest").hidden)$("digest").click();
 };
-function showTake(text,review,dismiss,coverage=false){
+function showTake(text,review,dismiss,coverage=false,destination="brief"){
  if(!session||privateBeta||screen!=="today")return;
  const dialog=$("takeSheet"),version=epoch;
  const run=fn=>()=>{
@@ -4603,7 +4880,7 @@ function showTake(text,review,dismiss,coverage=false){
   dialog.close();fn();
  };
  $("takeText").textContent=text;
- $("takeReview").textContent=coverage?"Review coverage":"View studio brief";
+ $("takeReview").textContent=coverage?"Review coverage":destination==="brief"?"View studio brief":"View "+appPanels[destination][0];
  $("takeReview").onclick=run(review);
  $("takeDismiss").onclick=run(dismiss);
  // The same assignment editor requires an explicit save. Cancel or a
@@ -4635,7 +4912,7 @@ function studioPage(name){
  syncStudioTiles();
  if(name==="reports"){
   decisionsReady=loadDecisions(workspaceRequest,epoch);
-  void loadMarket(workspaceRequest,epoch);
+  marketReady=loadMarket(workspaceRequest,epoch);
   void weeklyReview();
  }else if(name==="financials")void studioReport("classpass","studioChannel",workspaceRequest);
  else if(name==="freddy")void exchange();
@@ -4738,6 +5015,8 @@ $("saveNote").onclick=async()=>{
  finally{if(epoch===version)$("saveNote").disabled=false}
 };
 function clearDashboard(){
+ clearPriority();repaintPriority=null;clearPanel();todayPick=null;studioDestination="brief";
+ for(const key of ["dayPlan","taskTile","insight"])$(key).removeAttribute("data-focus");
  studioSection="home";decisionsReady=null;settingsOrigin="today";askOrigin=null;
  $("permissionsBack").hidden=$("settingsTitle").hidden=$("studioTop").hidden=true;
  $("monitorPanel").open=$("openingDeveloper").open=false;

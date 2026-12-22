@@ -25,22 +25,26 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
  }
  reduced.addEventListener("change",resetMeter);
  function showCall(state,text) {
-  const muted=!!current.muted;
+  const muted=state==="resume"||!!current.muted;
   stage.dataset.state=state;
   resetMeter();
   const [label,hint,action]=({
    listening:["Listening","Pause to send or tap Cora","Send now"],
    waiting:["Thinking","",""],
    speaking:["Speaking","Tap Cora to interrupt","Interrupt Cora"],
+   resume:[text||"Mic off","Tap Cora to keep talking","Continue conversation"],
    muted:["Mic off","Tap Cora to resume","Resume listening"],
    processing:[text==="Starting microphone…"?"Connecting…":text==="Getting ready to listen…"?"":"Thinking","",""]
   })[state];
   if ($("callStatus").textContent!==label) $("callStatus").textContent=label;
-  $("callHint").textContent=hint;
+  const caption=state==="processing"||state==="speaking"||state==="resume"?current.caption:"";
+  $("callHint").toggleAttribute("data-caption",!!caption);
+  $("callHint").textContent=caption||hint;
   face.disabled=!action;
   face.setAttribute("aria-label",action||"Cora");
+  mute.disabled=state==="resume";
   mute.setAttribute("aria-pressed",String(muted));
-  mute.setAttribute("aria-label",muted?"Unmute microphone":"Mute microphone");
+  mute.setAttribute("aria-label",state==="resume"?"Microphone off":muted?"Unmute microphone":"Mute microphone");
   if (!stage.open) stage.showModal();
  }
  const Audio = window.AudioContext || window.webkitAudioContext;
@@ -91,6 +95,7 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
  function stop(note = "") {
   const s = current;
   current = null;
+  $("callHint").textContent="";$("callHint").removeAttribute("data-caption");
   if (s) {
    cancelAnimationFrame(s.frame);
    s.controller.abort();
@@ -115,7 +120,7 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
  async function remote(s, action, body) {
   const access = await token();
   if (!valid(s)) throw Error();
-  const playback = action === "speak";
+  const playback = action === "speak" || action === "reply";
   const response = await fetch(url + "?voice=" + action + "-v1", {
    method:"POST",body,headers:{apikey:key,Authorization:"Bearer " + access,
     "Content-Type":playback ? "application/json" : "application/octet-stream","X-Cora-Voice":grant},
@@ -138,15 +143,16 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
   if (typeof text !== "string" || !text.trim() || text.length > 2000) throw Error();
   return text.trim();
  }
- // Fourteen 50 ms frames leave room for short pauses in hands-free mode.
- const pauseFrames=14;
+ // A thinking pause is not the end of an utterance. The face still sends
+ // immediately. Keep a short rolling lead-in until speech starts.
+ const pauseFrames=24;
  function listen(s) {
   if (!valid(s)) return;
   if (s.audio.state !== "running" || s.track.readyState !== "live") { stop("Microphone paused. Tap the mic to start again."); return; }
   if(s.muted) { pause(s); return; }
   s.track.enabled = true;
   s.frames = [];
-  s.loud = s.quiet = 0;
+  s.loud = s.quiet = s.elapsed = 0;
   s.heard = false;
   s.node = new AudioWorkletNode(s.audio,"cora-capture",{channelCount:1,channelCountMode:"explicit"});
   s.source.connect(s.node);
@@ -158,13 +164,26 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
    if (!valid(s) || node !== s.node) return;
    let power = 0;
    for (const f of frame) power += f*f;
-   const rms=Math.sqrt(power/frame.length), loud = rms > 0.012;
+   const rms=Math.sqrt(power/frame.length), loud = rms > (s.heard ? 0.008 : 0.012);
    meter(rms*8);
+   s.elapsed++;
    s.frames.push(frame);
+   if(s.mode==="talk"&&!s.heard&&s.frames.length>12)s.frames.shift();
    s.loud = loud ? s.loud+1 : 0;
    s.quiet = loud ? 0 : s.quiet+1;
-   if (s.loud >= 3) s.heard = true;
-   if (!s.heard && s.frames.length >= 200) { stop("I didn’t hear you. Tap the mic to try again."); return; }
+   if (!s.heard && s.loud >= 3) {
+    s.heard=true;
+    if(s.mode==="talk"){
+     clearTimeout(s.timeout);
+     s.timeout=setTimeout(()=>{if(valid(s))stop("Microphone timed out. Try again.");},32000);
+    }
+   }
+   if (s.mode==="talk" && s.frames.length===500) $("callHint").textContent="Sending in 5 seconds";
+   if (!s.heard && s.elapsed >= 200) {
+    if(s.mode==="talk")hold(s);
+    else stop("I didn’t hear you. Tap the mic to try again.");
+    return;
+   }
    // Worklet frames cover 50 ms each. Leave dictation entirely under user control.
    if (s.frames.length >= 600 || (s.mode === "talk" && s.heard && s.quiet >= pauseFrames)) void finish(s);
   };
@@ -177,6 +196,16 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
   s.frames=[];
   paint("muted","Mic off");
   s.timeout=setTimeout(()=>{if(valid(s))stop("Voice mode ended while muted.");},60000);
+ }
+ // Pause the call without granting another upload or replay. Listening
+ // resumes only from the user's gesture and never across a changed grant.
+ function hold(s,showReply=false) {
+  disconnect(s);
+  s.frames=[];
+  if(!showReply)s.caption="";
+  s.prepared=s.audioFailure=null;
+  paint("resume",showReply?"Mic off · Tap Cora to resume":"");
+  s.timeout=setTimeout(()=>{if(valid(s))stop();},60000);
  }
  mute.onclick=()=>{
   const s=current;
@@ -246,13 +275,42 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
   meter(s.aperture);
   s.frame=requestAnimationFrame(()=>animate(s,player,pcm,started));
  }
+ // End the silent wait as soon as the server-checked answer is available.
+ // A live acknowledgement carries just the turn ID. No second speech request
+ // on network ambiguity, and replay still requires a deliberate tap.
+ function caption(id,result) {
+  const s=current;
+  if(!s||!valid(s)||s.pending!==id||!speakable(result))return;
+  s.caption=result.answer.replaceAll("**","");
+  paint("processing","Getting Cora’s voice…");
+ }
+ async function accept(id,result) {
+  const s=current;
+  if(!s||!valid(s)||s.pending!==id||!speakable(result))return false;
+  try {
+   const audio=await remote(s,"reply",JSON.stringify({turnId:id}));
+   if(valid(s)&&s.pending===id)s.prepared=audio;
+   return true;
+  } catch(error) {
+   if(valid(s)&&s.pending===id)s.audioFailure=error;
+   return false;
+  }
+ }
+ function speakable(result) {
+  return ["answered","clarify"].includes(result?.status)&&typeof result.answer==="string"&&result.answer.trim()&&result.answer.length<=520&&
+    !result.proposal&&!result.reaction&&!result.drafts?.length&&Array.isArray(result.sources)&&result.sources.every(x=>x&&!x.offeredDocument);
+ }
  async function read(s,id) {
   paint("processing","Getting Cora’s voice…");
   try {
-   const samples = await remote(s,"speak",JSON.stringify({turnId:id}));
+   if(s.audioFailure)throw s.audioFailure;
+   const samples = s.prepared || await remote(s,"speak",JSON.stringify({turnId:id}));
+   s.prepared=null;
    if (!valid(s)) return;
    if (s.audio.state !== "running" || field.value) throw Error();
-   const buffer = s.audio.createBuffer(1,samples.length,24000);
+   // Let the output device drain before switching back to capture or
+   // closing Web Audio. WebKit may signal ended before the last sound plays.
+   const buffer = s.audio.createBuffer(1,samples.length+3600,24000);
    const channel = buffer.getChannelData(0);
    for (let i=0;i<samples.length;i++) channel[i] = samples[i]/32768;
    const player = s.player = s.audio.createBufferSource();
@@ -262,9 +320,11 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
     if (!valid(s) || player !== s.player) return;
     cancelAnimationFrame(s.frame);
     s.player = null;
-    if (s.mode !== "talk" || s.refs.length >= 5) { stop(s.mode === "talk" ? "Five turns complete. Start again to keep talking." : ""); return; }
+    if (s.mode !== "talk") { stop(); return; }
+    if(s.turns>=5)return hold(s);
+    s.caption="";
     paint("processing","Getting ready to listen…");
-    s.timeout = setTimeout(()=>listen(s),200);
+    listen(s);
    };
    paint("speaking","Cora is speaking");
    const started=s.audio.currentTime;
@@ -272,6 +332,10 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
    animate(s,player,samples,started);
   } catch (e) {
    if (!valid(s)) return;
+   if(s.mode==="talk"&&grant&&["http_429","http_502","http_503"].includes(e?.message)){
+    hold(s,true);
+    return;
+   }
    const note=({http_422:"This reply is text only.",http_403:"Voice access changed. Reopen chat.",
     http_429:"Voice is busy. Try replay in a moment.",http_502:"Cora couldn’t connect to speech. Try replay."})[e?.message];
    if(e?.message==="http_422"||e?.message==="http_403")replay=null;
@@ -282,7 +346,7 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
   if (current || !grant || !identity() || document.hidden || (!quick && panel.dataset.state !== "choice")) return;
   if (!supported || navigator.onLine===false) { choose(); return; }
   if (mode !== "dictate" && (!ready() || field.value)) { stop("Finish your current message first."); return; }
-  const s = current = {identity:identity(),mode,draft:field.value,refs:[],controller:new AbortController()};
+  const s = current = {identity:identity(),mode,draft:field.value,refs:[],turns:0,controller:new AbortController()};
   try {
    paint("processing",mode === "replay" ? "Getting Cora’s voice…" : "Starting microphone…");
    // Resume on the user's gesture so later playback needs no hidden audio element.
@@ -312,11 +376,11 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
   if (!s || !valid(s) || s.pending !== id) return;
   clearTimeout(s.timeout);
   s.pending = null;
-  if (!["answered","clarify"].includes(result?.status) || typeof result.answer !== "string" || !result.answer.trim() || result.answer.length > 520 ||
-      result.proposal || result.reaction || result.drafts?.length || !Array.isArray(result.sources) || result.sources.some(x=>!x || x.offeredDocument)) {
+  if (!speakable(result)) {
    stop("Check Cora’s reply in chat."); return;
   }
-  s.refs.push(id);
+  s.turns++;
+  s.refs=[...s.refs,id].slice(-4);
   replay = id;
   void read(s,id);
  }
@@ -331,6 +395,14 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
  face.onclick=()=>{
   if(stage.dataset.state==="speaking")$("voiceInterrupt").click();
   else if(stage.dataset.state==="listening" && current)void finish(current);
+  else if(stage.dataset.state==="resume" && current && valid(current)){
+   if(!grant||!ready()||field.value){stop("Check chat before continuing.");return}
+   clearTimeout(current.timeout);
+   current.turns=0;
+   current.caption="";
+   current.muted=false;
+   listen(current);
+  }
   else if(stage.dataset.state==="muted")mute.click();
  };
  $("voicePick").onclick = ()=>{ $("attachmentSheet").close(); choose(); };
@@ -353,7 +425,7 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
  field.addEventListener("input",close);
  field.addEventListener("focus",close);
  return {
-  update,close,delivered,
+  update,close,delivered,caption,accept,
   leave(){ close(); replay = null; },
   access(value) {
    const next = typeof value === "string" && /^[1-9]\d*\.[1-9]\d*$/.test(value) ? value : null;
