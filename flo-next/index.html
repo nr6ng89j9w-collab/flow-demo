@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.22.17">
+<meta name="flo-release" content="2026.12.22.18">
 <meta name="theme-color" content="#072422">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./brand/cora-180.png">
@@ -565,7 +565,7 @@ main.privateBeta details:has(>#monitorSettings),main.privateBeta .prefs:has(>#up
 main.privateBeta #floNav button{width:33.33%}
 #gmailSetup button{width:100%}#gmailSetup a{color:inherit;text-decoration:underline}
 </style><link rel="icon" href="../flo-next/icons/cora-32.png"><link rel="stylesheet" href="../flo-next/cora.css?v=17">
-<link rel="stylesheet" href="../flo-next/simple.css?v=2">
+<link rel="stylesheet" href="../flo-next/simple.css?v=3">
 <link rel="preload" href="../flo-next/fonts/arima-700.ttf" as="font" type="font/ttf" crossorigin>
 <script defer src="../flo-next/cora-opening.js?v=1"></script>
 </head><body>
@@ -580,6 +580,9 @@ main.privateBeta #floNav button{width:33.33%}
 <button type="button" id="refreshPage" class="quiet" aria-label="Refresh" hidden>
  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.1 6.5M20 5v6h-6"/></svg>
  <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" pathLength="100"/></svg>
+</button>
+<button type="button" id="openUpdates" aria-label="Updates and reminders" aria-haspopup="dialog" aria-controls="updatesSheet" hidden>
+ <svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M18.6 10a6.6 6.6 0 0 0-13.2 0c0 4.6-2.1 5-2.1 7.3h17.4c0-2.3-2.1-2.7-2.1-7.3ZM10 20a2.4 2.4 0 0 0 4 0M12 2v1"/></svg>
 </button>
 <button type="button" id="settingsButton" aria-label="Settings" class="flo-build" hidden>Settings</button>
 </div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
@@ -625,9 +628,13 @@ main.privateBeta #floNav button{width:33.33%}
   </section>
  </div>
 </div>
-<section id="attentionToday" aria-label="From Cora" hidden></section>
-<section id="inboxReview" hidden><h2>From your inbox</h2><div id="inboxFlags"></div></section><section id="todayAlerts" aria-label="Reminders" aria-live="polite" hidden><h2>Reminders</h2><div id="todayAlertRows"></div></section><div id="coming"></div><div id="otherTasks"></div><section id="dailyStudio" class="weeklyCard"><h2>Studio today</h2><button class="quiet" id="briefHelp" hidden>Update settings</button><div id="weeklyToday" hidden></div><button id="discussBrief" disabled><div id="briefBody">Checking today’s update…</div><strong>Discuss with Cora →</strong></button></section>
-<button id="seeWeek" class="quiet">View calendar →</button> <button id="refreshToday" class="quiet">Refresh today</button><div id="laterWeek"></div></section>
+</section>
+<dialog id="updatesSheet" aria-labelledby="updatesTitle">
+ <div class="updatesHead"><h2 id="updatesTitle">Updates</h2><button type="button" id="closeUpdates" aria-label="Close updates" autofocus>×</button></div>
+ <p id="updatesEmpty" role="status" hidden>All caught up.</p>
+ <section id="attentionToday" aria-label="From Cora" hidden></section>
+<section id="inboxReview" hidden><h2>From your inbox</h2><div id="inboxFlags"></div></section><section id="todayAlerts" aria-label="Reminders" aria-live="polite" hidden><h2>Reminders</h2><div id="todayAlertRows"></div></section>
+</dialog>
 <section id="scheduleView" class="work-view" hidden><h1>Calendar</h1>
 <div class="week-nav"><button class="quiet" id="prevWeek" aria-label="Previous week">‹</button><strong id="weekLabel"></strong><button class="quiet" id="nextWeek" aria-label="Next week">›</button></div>
 <div id="days" role="group" aria-label="Choose day"></div><p class="hint" id="calendarStatus" role="status"></p><details id="personalLink" hidden><summary>Link Home calendar</summary><p>Sign in to your original Flo account to reuse its iCloud connection. Cora will read only the calendar named Home.</p>
@@ -641,7 +648,7 @@ main.privateBeta #floNav button{width:33.33%}
  <button class="glassTile" data-flo-tab="payroll" id="payTile"><span class="tileHeading">Payroll <svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M5 19 19 5 M5 5h14v14"/></svg></span><strong>Review</strong><span>On this device</span></button>
  <div class="glassTile" id="studioLinks">
   <button id="coverageLink"><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M2 20v-1a6 6 0 0 1 12 0v1 M12 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M16 4a4 4 0 0 1 0 7M17 14q5 1 5 6"/></svg><span>Instructor coverage<small id="coverageLine">Check the roster</small></span><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-  <button id="reportsLink"><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M6 3h8l5 5v13H6ZM14 3v6h5M9 13h6M9 17h4"/></svg><span>Reports<small>Attendance and class trends</small></span><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <button id="reportsLink"><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M6 3h8l5 5v13H6ZM14 3v6h5M9 13h6M9 17h4"/></svg><span>Reports<small>Today’s brief and class trends</small></span><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
   <button id="reviewFreddy" type="button"><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M2 13l4-9h12l4 9v7H2zM2 13h6l2 3h4l2-3h6"/></svg><span>Freddy<small>Review findings</small></span><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
  </div>
 </div>
@@ -651,6 +658,7 @@ main.privateBeta #floNav button{width:33.33%}
 <div class="sources"><section><h2>Arketa</h2><div id="studioFinance" aria-live="polite"></div></section><section><h2>ClassPass</h2><div id="studioChannel" aria-live="polite"></div></section></div>
 <details class="flo-paper" id="salesHistory" hidden></details>
 <details class="flo-paper" id="tracker" hidden><summary>Track a change</summary><div id="decisionBody"></div><p id="decisionStatus" class="hint" role="status"></p></details>
+<details id="dailyStudio" class="weeklyCard"><summary>Today’s brief</summary><button class="quiet" id="briefHelp" hidden>Update settings</button><div id="weeklyToday" hidden></div><button id="discussBrief" disabled><div id="briefBody">Checking today’s update…</div><strong>Discuss with Cora →</strong></button></details>
 <section id="weeklyStudio" class="weeklyCard" hidden></section><div id="marketWatch" class="flo-paper" hidden></div>
 <h2>Capacity</h2><div id="studioRows" aria-live="polite"></div>
 
@@ -1893,10 +1901,20 @@ async function rememberDevice(s,remember){
   deviceId=id;return true;
  });
 }
+// A reload can interrupt IndexedDB deletion after sign-out. Keep only the
+// revoked generation until its session and local Quick note are gone.
+const pendingClear=vaultName+":clearing";
+async function finishDeviceClear(id){
+ await lockedDevice(async()=>{
+  if(localStorage.getItem(vaultName)!==id&&(await readDevice())?.id===id)await clearDevice();
+  if(localStorage.getItem(pendingClear)===id)localStorage.removeItem(pendingClear);
+ });
+}
 async function forgetDevice(id){
  if(!id)return;
+ if(currentDevice()===id)try{localStorage.setItem(pendingClear,id)}catch{}
  revokeGeneration(id);
- await lockedDevice(async()=>{if((await readDevice())?.id===id)await clearDevice()});
+ await finishDeviceClear(id);
 }
 async function rotateDevice(expected,version){
  return lockedDevice(async()=>{
@@ -1930,7 +1948,12 @@ async function restoreDevice(){
   if(!navigator.locks||!window.indexedDB||!crypto.subtle){
    $("stayLabel").hidden=true;return;
   }
-  if(!currentDevice())return;
+  if(!currentDevice()){
+   let pending;
+   try{pending=localStorage.getItem(pendingClear)}catch{}
+   if(pending)await finishDeviceClear(pending);
+   return;
+  }
   welcomeBusy(true);
   const saved=await rotateDevice(null,epoch);
   if(saved){const mode=await accountMode(saved);if(epoch===version)await enterFlo(saved,mode)}
@@ -2123,7 +2146,7 @@ async function morning(action="list"){
   showBrief(ready,pending?.state==="running"?"Your update is being prepared.":pending?"Your next update is scheduled.":latest?.state==="failed"?"Cora couldn’t finish this update.":"Your morning update hasn’t been prepared yet.");
   const when=pending?new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",weekday:"short",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(new Date(pending.run_at)):"";
   $("morningStatus").textContent=pending?(pending.state==="running"?"Cora is preparing your update.":"Scheduled for "+when+". You can close Cora.") :
-   latest?.state==="failed"?"Cora couldn’t verify this update. You can try again.":latest?.state==="canceled"?"Preparation canceled.":ready?"Your morning brief is ready on Today.":"";
+   latest?.state==="failed"?"Cora couldn’t verify this update. You can try again.":latest?.state==="canceled"?"Preparation canceled.":ready?"Your morning brief is ready in Studio.":"";
   if(plan.data?.daily){
    $("morningStatus").textContent="Daily brief on · 7 AM Central. "+(pending?.state==="scheduled"?"":$("morningStatus").textContent);
    if(!ready&&pending?.state!=="running"&&!["failed","canceled"].includes(latest?.state))showBrief(null,"Your daily brief is scheduled for 7 AM Central.");
@@ -3046,16 +3069,16 @@ async function flushReminderOpen(){
  try{
   const data=await readTodayReminders();
   if(e!==epoch||pendingReminderOpen!==pending||document.hidden)return;
-  paintTodayReminders(data,pending.id);
+  paintTodayReminders(data,pending.id,true);
   if(!notificationReminderText(data,pending.id)&&pending.tries<2){
    pending.tries++;scheduleReminderOpen(1200);return;
   }
-  if(!notificationReminderText(data,pending.id))reminderNotice("This reminder is no longer available.");
+  if(!notificationReminderText(data,pending.id))reminderNotice("This reminder is no longer available.",true);
   completeReminderOpen(pending);
  }catch{
   if(e!==epoch||pendingReminderOpen!==pending)return;
   if(pending.tries<2){pending.tries++;scheduleReminderOpen(1500);}
-  else{reminderNotice("Couldn’t load your reminder.");completeReminderOpen(pending);}
+  else{reminderNotice("Couldn’t load your reminder.",true);completeReminderOpen(pending);}
  }finally{
   if(e===epoch){reminderTapBusy=false;if(pendingReminderOpen&&pendingReminderOpen!==pending)scheduleReminderOpen();}
  }
@@ -3461,14 +3484,34 @@ async function todayInbox(all=false){
   if(r.data.length>=8)box.append(taskButton(all===true?"Show fewer":"Show all dates",()=>todayInbox(all!==true),true));
  }catch{if(e===epoch&&seq===inboxRequest){section.hidden=false;box.replaceChildren(taskButton("Retry inbox update",todayInbox,true));}}
 }
-function reminderNotice(text){
+// Background updates only surface the bell. Open the sheet on a deliberate tap.
+const updateSections=[$("attentionToday"),$("inboxReview"),$("todayAlerts")];
+function syncUpdates(){
+ const empty=updateSections.every(section=>section.hidden);
+ $("updatesEmpty").hidden=!empty;
+ $("openUpdates").hidden=empty||!session||privateBeta||screen!=="today";
+}
+const updatesObserver=new MutationObserver(syncUpdates);
+for(const section of updateSections)updatesObserver.observe(section,{attributes:true,attributeFilter:["hidden"]});
+function openUpdates(target){
+ syncUpdates();
+ if($("openUpdates").hidden)return;
+ const sheet=$("updatesSheet");
+ if(!sheet.open)sheet.showModal();
+ if(target)target.scrollIntoView({block:"start"});
+ else sheet.scrollTop=0;
+}
+$("openUpdates").onclick=()=>openUpdates();
+$("closeUpdates").onclick=()=>$("updatesSheet").close();
+function reminderNotice(text,fromTap=false){
  const box=$("todayAlertRows");$("todayAlerts").hidden=false;
  const p=taskElement("div",undefined,"reminder-line");
  p.append(taskElement("p",text),taskButton("Retry",()=>void refreshTodayReminders()),dismissButton(()=>{
   p.remove();$("todayAlerts").hidden=!box.children.length;
  }));swipeAway(p,p.lastElementChild);box.append(p);
+ if(fromTap)openUpdates(p);
 }
-function paintTodayReminders(data,first){
+function paintTodayReminders(data,first,fromTap=false){
  lastReminderRows=data.reminders;
  const rows=lastReminderRows.filter(r=>["sending","provider_accepted","uncertain"].includes(r.state)&&!clearedToday.has(r.reminderId)).sort((a,b)=>Number(b.reminderId===first)-Number(a.reminderId===first)||Date.parse(b.runAt)-Date.parse(a.runAt));
  const box=$("todayAlertRows");box.replaceChildren();$("todayAlerts").hidden=!rows.length;
@@ -3481,6 +3524,7 @@ function paintTodayReminders(data,first){
   }));
   swipeAway(line,line.lastElementChild);box.append(line);if(screen==="today")shownToday.add(r.reminderId);
  }
+ if(fromTap&&rows[0]?.reminderId===first)openUpdates($("todayAlerts"));
 }
 async function refreshTodayReminders(onResume=false){
  if(privateBeta)return;
@@ -3603,7 +3647,7 @@ async function paintDigest(){
  const saved=hiddenPriorityState("takes"),button=$("digest");
  if(saved.ids.has(id))return;
  button.hidden=false;
- button.onclick=()=>showTake(take,()=>revealSection($("dailyStudio")),()=>{
+ button.onclick=()=>showTake(take,()=>{view("studio");revealSection($("dailyStudio"))},()=>{
   saved.hide(id);
   if(read===digestRead)button.hidden=true;
  });
@@ -3724,7 +3768,7 @@ function showBrief(ready,status){
  $("discussBrief").disabled=!ready;
  $("discussBrief").querySelector("strong").hidden=!ready;
  const lead=(body.querySelector("li,.reply-paragraph")||body).textContent.trim().split(/\n/)[0].replace(/^[-•* ]+/,"");
- morningHeadline=ready&&lead.length<=110?lead:ready?"Your studio brief is ready below.":body.textContent;paintDigest();
+ morningHeadline=ready&&lead.length<=110?lead:ready?"Your studio brief is ready.":body.textContent;paintDigest();
  $("todayView").dataset.pose=ready?"ready":/couldn’t/i.test(body.textContent)?"unavailable":"input";portrait.sync();
  const help=$("briefHelp");help.hidden=!!ready;
  help.textContent=/couldn’t/i.test(body.textContent)?"Retry brief":"Update settings";
@@ -3762,11 +3806,11 @@ async function refreshVisible(){
   if(refreshing===request)showRefresh(screen);
  }
 }
-refreshPage.onclick=$("refreshToday").onclick=refreshVisible;
+refreshPage.onclick=refreshVisible;
 for(const panel of [$("todayView"),$("scheduleView")]){
  panel.addEventListener("touchstart",e=>{
   resetPull();
-  if(refreshing||panel.scrollTop>0||e.touches.length!==1||e.target.closest("button,a,details,form,.swipeNotice,.weekStrip,input,textarea,select"))return;
+  if(refreshing||panel.scrollTop>0||e.touches.length!==1||e.target.closest("button,a,details,form,.swipeNotice,input,textarea,select"))return;
   const {clientX:x,clientY:y}=e.touches[0];
   pull={x,y,locked:false,progress:0};
  },{passive:true});
@@ -3802,7 +3846,9 @@ function view(name){
  if(name!=="ask"&&["banter","completed"].includes($("chat").dataset.pose))pose("ready");
  if(screen==="today")todayOffset=$("todayView").scrollTop;
  if(name!=="studio"){clearTimeout(salesTimer);salesRead++;salesBusy=false;}
+ if($("updatesSheet").open)$("updatesSheet").close();
  screen=name;
+ syncUpdates();
  showRefresh(name);
  $("todayView").hidden=name!=="today";portrait.sync();for(const tab of ["schedule","studio","payroll"])$(tab+"View").hidden=name!==tab;
  $("chat").hidden=name!=="ask";$("settingsView").hidden=!["settings","permissions"].includes(name);$("settingsHome").hidden=name!=="settings";$("permissionsPage").hidden=name!=="permissions";$("memoryPanel").hidden=true;
@@ -3872,44 +3918,16 @@ function byDay(events,day){
 }
 function appointment(box,{x,time},day){
  const clock=/^\d{2}:\d{2}$/.test(time)?(Number(time.slice(0,2))%12||12)+time.slice(2)+(Number(time.slice(0,2))<12?" AM":" PM"):time;
- const label=(box.id==="laterWeek"?weekDate(day,{weekday:"short"})+" · ":"")+clock+" · "+x.title,context=weekDate(day,{weekday:"long",month:"short",day:"numeric"})+" · "+(x.teaching?"Teaching":"Home")+" · Central";
+ const label=clock+" · "+x.title,context=weekDate(day,{weekday:"long",month:"short",day:"numeric"})+" · "+(x.teaching?"Teaching":"Home")+" · Central";
  const item=taskElement("details",undefined,"entry");
  item.dataset.source=x.teaching?"teaching":"home";
  const end=x.kind==="floating"?x.end?.slice(11,16):x.kind==="utc"&&Number.isFinite(Date.parse(x.end))?new Date(x.end).toLocaleTimeString("en-US",{timeZone:calendarZone,hour:"numeric",minute:"2-digit"}):null;
- const summary=taskElement("summary",label);
- if(box.id==="nextEvent"||box.id==="coming"){
-  item.classList.add("agenda-row");
-  const title=taskElement("span",x.title);title.append(taskElement("small",x.teaching?"Teaching":"Home"));
-  summary.replaceChildren(taskElement("time",clock),title);
- }else if(box.id==="scheduleRows"||box.id==="laterWeek"){
-  const title=taskElement("span",x.title);
-  title.append(taskElement("small",x.teaching?"Teaching":"Home"));
-  summary.replaceChildren(taskElement("time",box.id==="laterWeek"?weekDate(day,{weekday:"short",day:"numeric",month:"short"})+" · "+clock:clock),title);
- }
+ if(box.id==="nextEvent")item.classList.add("agenda-row");
+ const summary=taskElement("summary"),title=taskElement("span",x.title);
+ title.append(taskElement("small",x.teaching?"Teaching":"Home"));
+ summary.append(taskElement("time",clock),title);
  item.append(summary,taskElement("p",context+(end?" · Ends "+end:"")),taskButton("Discuss with Cora",()=>discuss("Calendar · "+context+" · "+label)));
  box.append(item);
-}
-function weekStrip(later){
- const cards=[...later.querySelectorAll(".entry")];
- if(cards.length<2)return;
- const strip=taskElement("div",undefined,"weekStrip");
- strip.setAttribute("role","group");
- strip.setAttribute("aria-label","Upcoming events");
- const go=step=>strip.scrollBy({left:step*(cards[1].offsetLeft-cards[0].offsetLeft),behavior:motion.matches?"instant":"smooth"});
- const prev=taskButton("‹",()=>go(-1),true),next=taskButton("›",()=>go(1),true);
- prev.setAttribute("aria-label","Previous event");
- next.setAttribute("aria-label","Next event");
- const row=taskElement("div",undefined,"stripHeading");
- row.append(later.querySelector("h2"),prev,next);
- strip.append(...cards);
- later.append(row,strip);
- function update(){
-  prev.disabled=strip.scrollLeft<2;
-  next.disabled=strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-2;
- }
- strip.addEventListener("scroll",update,{passive:true});
- strip.addEventListener("focusin",e=>e.target.closest(".entry")?.scrollIntoView({inline:"nearest",block:"nearest"}));
- update();
 }
 // Compare only verified public slots in this signed-in session. Never persist a roster.
 const coverageSlots=new Map(),dismissedCoverage=new Set();
@@ -3983,7 +4001,6 @@ async function agenda(){
  const e=epoch,seq=++agendaRequest,box=$("nextEvent"),day=okcDay();
  clearCoverage($("coverageToday"));
  $("todayDate").dataset.day=day;
- $("coming").replaceChildren();$("laterWeek").replaceChildren();
  portrait.agendaState("checking");
  box.textContent=privateBeta?"Checking Home calendar…":"Checking Home and teaching times…";
  const {personal,classes,events}=await commitments(weekStart());
@@ -4001,27 +4018,7 @@ async function agenda(){
  if(notes.length)orgText(box,"p",notes.join(" · "),"scheduleIssue");
  if(personal.status==="unlinked")box.append(taskButton("Connect Home calendar",()=>{view("permissions");$("icloudSetup").open=true},true));
  if(notes.length&&!(personal.status==="unlinked"&&notes.length===1))box.append(taskButton("Retry schedule",agenda,true));
- if(rows.length>soon.length){
-  const rest=rows.filter(r=>!soon.includes(r));
-  for(const [title,list] of [["Today",rest.filter(r=>!r.sort)],["Coming up",rest.filter(r=>r.sort>=now)],["Earlier today",rest.filter(r=>r.sort&&r.sort<now)]]){
-   if(!list.length)continue;
-   const panel=$("coming");
-   orgText(panel,"h2",title);
-   for(const row of list)appointment(panel,row,day);
-  }
- }
- const later=$("laterWeek");
- let count=0;
- for(const upcoming of [...new Set(events.map(x=>x.start_day).filter(d=>d>day))].sort()){
-  for(const row of byDay(events,upcoming).filter(r=>r.x.start_day===upcoming)){
-   if(!count)orgText(later,"h2","Later this week");
-   appointment(later,row,upcoming);
-   if(++count===3)return weekStrip(later);
-  }
- }
- weekStrip(later);
 }
-$("seeWeek").onclick=()=>{selectedDay=okcDay();weekOffset=0;view("schedule")};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&session&&screen==="today"){greetingNow();void agenda();void morning();void todayInbox()}});
 async function loadWeek(){
  if(!session||screen!=="schedule"||document.hidden)return;
@@ -4495,14 +4492,7 @@ async function todayTasks(){
   $("restTasks").hidden=visible.length<=tasks.length;
   $("restTasks").textContent="View all "+visible.length;
   const box=$("todayTasks");box.replaceChildren();
-  const more=$("otherTasks");more.replaceChildren();
   if(!tasks.length)box.textContent="All clear.";
-  if(r.data.tasks.some(t=>t.status==="completed")){const done=taskElement("details",undefined,"entry");
-   done.append(taskElement("summary","Completed assignments"));
-   for(const t of r.data.tasks.filter(t=>t.status==="completed"))orgText(done,"p","Completed · "+t.title);
-   more.append(done);
-  }
-
   for(const t of tasks){
    const item=taskElement("details",undefined,"entry");
    item.append(taskElement("summary",t.title),taskElement("p",assignmentStates[t.status]+(t.due_date?" · Due "+t.due_date:"")),taskButton("Discuss with Cora",()=>discuss(t.title)));
@@ -4518,7 +4508,7 @@ async function todayTasks(){
   }
   }
   paint();
- }catch{if(e===epoch&&seq===taskRead){$("restTasks").hidden=true;$("otherTasks").replaceChildren();$("todayTasks").replaceChildren(taskButton("Assignments unavailable · Retry",todayTasks,true))}}
+ }catch{if(e===epoch&&seq===taskRead){$("restTasks").hidden=true;$("todayTasks").replaceChildren(taskButton("Assignments unavailable · Retry",todayTasks,true))}}
 }
 function discuss(text){
  view("ask");selectReply(replyPreview(text));$("question").focus();
@@ -4529,7 +4519,7 @@ $("backToday").onclick=()=>view(askOrigin||"today");
 $("chatSettings").onclick=()=>$("settingsButton").click();
 $("settingsButton").onclick=()=>view(["settings","memory","permissions"].includes(screen)?settingsOrigin:"settings");
 // Keep shortcuts on the same access-controlled routes and approval flows.
-$("dateLink").onclick=$("openPlan").onclick=()=>$("seeWeek").click();
+$("dateLink").onclick=$("openPlan").onclick=()=>{selectedDay=okcDay();weekOffset=0;view("schedule")};
 $("payTile").onclick=()=>view("payroll");
 $("allTasks").onclick=$("restTasks").onclick=()=>{
  if(!session||privateBeta)return;
@@ -4575,7 +4565,7 @@ function clearTake(){
 $("takeSheet").onclose=()=>{if(!$("takeSheet").open)clearTake()};
 $("bookingTile").onclick=()=>revealSection($("studioRows"));
 $("moneyTile").onclick=()=>revealSection($("studioDetail"));
-$("reportsLink").onclick=()=>revealSection($("weeklyStudio").hidden?$("studioDetail"):$("weeklyStudio"));
+$("reportsLink").onclick=()=>$("dailyStudio").scrollIntoView({block:"start"});
 $("coverageLink").onclick=()=>revealSection($("coverageStudio").hidden?$("studioRows"):$("coverageStudio"));
 $("voiceBack").onclick=()=>$("voiceHangup").click();
 $("typeInChat").onclick=()=>{
@@ -4666,6 +4656,8 @@ $("saveNote").onclick=async()=>{
  finally{if(epoch===version)$("saveNote").disabled=false}
 };
 function clearDashboard(){
+ if($("updatesSheet").open)$("updatesSheet").close();
+ $("openUpdates").hidden=true;$("dailyStudio").open=false;
  digestRead++;$("digest").onclick=null;
  if($("takeSheet").open)$("takeSheet").close();
  clearTake();
@@ -4842,7 +4834,7 @@ function clearPreview(){
  $("personalLinkForm").reset();$("personalLink").hidden=true;$("personalLink").open=false;$("unlinkPersonal").hidden=true;$("linkResult").textContent="";
  $("salesHistory").open=false;$("salesHistory").hidden=true;weekRequest++;weekOffset=0;displayedWeek="";workspaceRequest++;resetPayroll();for(const id of ["studioRows","salesHistory","decisionBody","decisionStatus","marketWatch","studioFinance","studioChannel","scheduleRows"])$(id).replaceChildren();
  $("notice").hidden=true;$("notice").replaceChildren();$("stopDaily").hidden=true;$("morningSchedule").hidden=false;
- agendaRequest++;selectedDay="";pose("ready");document.querySelector(".accountName").textContent="";for(const id of ["digest","coming","otherTasks","nextEvent","days","laterWeek"])$(id).replaceChildren();preparedBrief=null;$("briefBody").replaceChildren();$("todayTasks").replaceChildren();screen="";todayOffset=0;
+ agendaRequest++;selectedDay="";pose("ready");document.querySelector(".accountName").textContent="";for(const id of ["digest","nextEvent","days"])$(id).replaceChildren();preparedBrief=null;$("briefBody").replaceChildren();$("todayTasks").replaceChildren();screen="";todayOffset=0;
 }
 
 if(window.parent!==window){
@@ -5005,11 +4997,12 @@ async function loadAttention(focusId=null,dismiss=null){
    more.append(taskElement("summary",rest.length+" more from Cora"),...rest);box.append(more);
   }
   box.hidden=!box.childElementCount;
-  if(focusId){const target=chosen||box.firstElementChild;target?.focus();target?.scrollIntoView({block:"center"})}
+  if(focusId){openUpdates(box);const target=chosen||box.firstElementChild;target?.focus();target?.scrollIntoView({block:"center"})}
  }catch{
   if(!current())return;
   box.replaceChildren();box.hidden=!(dismiss||focusId);
   if(!box.hidden)box.append(taskButton("Couldn’t verify this update · Refresh",()=>void loadAttention(focusId),true));
+  if(focusId)openUpdates(box);
  }
 }
 
