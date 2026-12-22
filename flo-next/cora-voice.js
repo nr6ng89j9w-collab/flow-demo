@@ -5,12 +5,51 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
  const field = $("question"), panel = $("voicePanel"), open = $("voiceOpen");
  const portrait = document.querySelector("#chat .chat-bar .friend");
  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+ const stage=$("voiceStage"), face=$("voiceFace"), start=$("voiceStart"), mute=$("voiceMute");
+ face.append($("character").content.cloneNode(true));
+ const mouth=face.querySelector(".mouth"), smile=mouth.getAttribute("d");
+ function meter(amount) {
+  if (!stage.open || reduced.matches) return;
+  const level=Math.min(1,Math.max(0,amount));
+  stage.style.setProperty("--volume",level.toFixed(2));
+  if (stage.dataset.state==="speaking") {
+   // Narrow the smile and open the lips with the actual reply envelope.
+   const inset=level*19, y=50+level*11;
+   mouth.setAttribute("d",level<.035 ? smile :
+    `M${14+inset} ${y}a${36-inset} ${36-15*level} 0 0 0 ${72-2*inset} 0a${36-inset} ${36-34*level} 0 0 1 ${-72+2*inset} 0`);
+  }
+ }
+ function resetMeter(){
+  stage.style.removeProperty("--volume");
+  mouth.setAttribute("d",smile);
+ }
+ reduced.addEventListener("change",resetMeter);
+ function showCall(state,text) {
+  const muted=!!current.muted;
+  stage.dataset.state=state;
+  resetMeter();
+  const [label,hint,action]=({
+   listening:["Listening","Pause to send or tap Cora","Send now"],
+   waiting:["Thinking","",""],
+   speaking:["Speaking","Tap Cora to interrupt","Interrupt Cora"],
+   muted:["Mic off","Tap Cora to resume","Resume listening"],
+   processing:[text==="Starting microphone…"?"Connecting…":text==="Getting ready to listen…"?"":"Thinking","",""]
+  })[state];
+  if ($("callStatus").textContent!==label) $("callStatus").textContent=label;
+  $("callHint").textContent=hint;
+  face.disabled=!action;
+  face.setAttribute("aria-label",action||"Cora");
+  mute.setAttribute("aria-pressed",String(muted));
+  mute.setAttribute("aria-label",muted?"Unmute microphone":"Mute microphone");
+  if (!stage.open) stage.showModal();
+ }
  const Audio = window.AudioContext || window.webkitAudioContext;
  const supported = !!(window.isSecureContext && navigator.mediaDevices?.getUserMedia && Audio && window.AudioWorkletNode);
  const message = text => { $("voiceStatus").textContent = text; };
  let grant = null, current = null, replay = null;
  function update() {
   open.hidden = !(grant && $("send").disabled && !field.value);
+  start.hidden = open.hidden;
   $("send").hidden = !open.hidden;
   $("voicePick").hidden = !grant;
  }
@@ -20,14 +59,17 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
    else delete portrait.dataset.voice;
    if (state !== "speaking") portrait.style.removeProperty("--cora-aperture");
   }
-  panel.hidden = !state;
+  const free=current?.mode==="talk";
+  panel.hidden = !state || free;
   panel.dataset.state = state || "";
-  open.setAttribute("aria-expanded",String(!!state));
+  open.setAttribute("aria-expanded",String(!!state&&!free));
   $("voiceOptions").hidden = state !== "choice";
   $("voiceFinish").hidden = state !== "listening";
   $("voiceInterrupt").hidden = state !== "speaking" || current?.mode !== "talk";
   $("voiceEnd").textContent = state === "choice" || state === "note" ? "Close" : "Stop";
   message(text);
+  if (free) showCall(state,text);
+  else if(stage.open) { stage.close(); resetMeter(); }
  }
  function valid(s) {
   return current === s && s.identity === identity() && !document.hidden && !s.controller.signal.aborted;
@@ -58,7 +100,7 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
   paint(note ? "note" : null, note);
  }
  function choose() {
-  if (!panel.hidden) { stop(); return; }
+  if (current || !panel.hidden) { stop(); return; }
   if (!grant || !identity()) return;
   if (!supported) { stop("This browser can’t use voice. You can still type."); return; }
   if (navigator.onLine === false) { stop("Reconnect to use voice."); return; }
@@ -81,7 +123,7 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
   if (response.status === 401) { expired(); throw Error(); }
   if (!response.ok) {
    if (response.status === 403) { grant = null; update(); }
-   throw Error();
+   throw Error("http_"+response.status);
   }
   if (playback) {
    if (response.headers.get("content-type") !== "application/octet-stream") throw Error();
@@ -96,6 +138,7 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
  function listen(s) {
   if (!valid(s)) return;
   if (s.audio.state !== "running" || s.track.readyState !== "live") { stop("Microphone paused. Tap the mic to start again."); return; }
+  if(s.muted) { pause(s); return; }
   s.track.enabled = true;
   s.frames = [];
   s.loud = s.quiet = 0;
@@ -110,7 +153,8 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
    if (!valid(s) || node !== s.node) return;
    let power = 0;
    for (const f of frame) power += f*f;
-   const loud = Math.sqrt(power/frame.length) > 0.012;
+   const rms=Math.sqrt(power/frame.length), loud = rms > 0.012;
+   meter(rms*8);
    s.frames.push(frame);
    s.loud = loud ? s.loud+1 : 0;
    s.quiet = loud ? 0 : s.quiet+1;
@@ -122,6 +166,21 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
   $("voiceFinish").textContent = s.mode === "talk" ? "Send now" : "Done";
   paint("listening",s.mode === "talk" ? "Listening · Pause to send" : "Dictating · Tap Done to edit");
  }
+ function pause(s) {
+  disconnect(s);
+  s.frames=[];
+  paint("muted","Mic off");
+  s.timeout=setTimeout(()=>{if(valid(s))stop("Voice mode ended while muted.");},60000);
+ }
+ mute.onclick=()=>{
+  const s=current;
+  if(!s || !valid(s) || !stage.open)return;
+  s.muted=!s.muted;
+  mute.setAttribute("aria-pressed",String(s.muted));
+  mute.setAttribute("aria-label",s.muted?"Unmute microphone":"Mute microphone");
+  if(s.node)pause(s);
+  else if(stage.dataset.state==="muted"){clearTimeout(s.timeout);listen(s)}
+ };
  // Resample only the short captured clip, independent of the device sample rate.
  function encode(frames) {
   const out = new Int16Array(frames.length * 800);
@@ -175,6 +234,7 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
   const level=Math.min(1,Math.sqrt(sum/180)/5200);
   s.aperture=0.5*(s.aperture||0)+0.5*level;
   portrait.style.setProperty("--cora-aperture",s.aperture.toFixed(2));
+  meter(s.aperture);
   s.frame=requestAnimationFrame(()=>animate(s,player,pcm,started));
  }
  async function read(s,id) {
@@ -201,14 +261,21 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
    const started=s.audio.currentTime;
    player.start(started);
    animate(s,player,samples,started);
-  } catch { if (valid(s)) stop("Voice unavailable. The reply is in chat."); }
+  } catch (e) {
+   if (!valid(s)) return;
+   const note=({http_422:"This reply is text only.",http_403:"Voice access changed. Reopen chat.",
+    http_429:"Voice is busy. Try replay in a moment.",http_502:"Cora couldn’t connect to speech. Try replay."})[e?.message];
+   if(e?.message==="http_422"||e?.message==="http_403")replay=null;
+   stop((note||"Couldn’t play the audio. Try replay.")+" The reply is in chat.");
+  }
  }
- async function begin(mode) {
-  if (current || !grant || !identity() || document.hidden || panel.dataset.state !== "choice") return;
+ async function begin(mode,quick=false) {
+  if (current || !grant || !identity() || document.hidden || (!quick && panel.dataset.state !== "choice")) return;
+  if (!supported || navigator.onLine===false) { choose(); return; }
   if (mode !== "dictate" && (!ready() || field.value)) { stop("Finish your current message first."); return; }
   const s = current = {identity:identity(),mode,draft:field.value,refs:[],controller:new AbortController()};
-  paint("processing",mode === "replay" ? "Getting Cora’s voice…" : "Starting microphone…");
   try {
+   paint("processing",mode === "replay" ? "Getting Cora’s voice…" : "Starting microphone…");
    // Resume on the user's gesture so later playback needs no hidden audio element.
    s.audio = new Audio();
    const resume = s.audio.resume();
@@ -221,6 +288,7 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
     .then(stream=>{
      if (!valid(s)) { stream.getTracks().forEach(track=>track.stop()); return; }
      s.stream = stream;
+     if(s.muted)for(const track of stream.getAudioTracks())track.enabled=false;
     });
    await Promise.all([resume,capture,s.audio.audioWorklet.addModule("../flo-next/cora-mic.js?v=1")]);
    if (!valid(s)) return;
@@ -244,6 +312,15 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
   void read(s,id);
  }
  open.onclick = choose;
+ start.onclick=()=>begin("talk",true);
+ $("voiceHangup").onclick=()=>stop();
+ stage.oncancel=e=>{e.preventDefault();stop()};
+ stage.onclose=()=>{if(!stage.open && current?.mode==="talk")stop()};
+ face.onclick=()=>{
+  if(stage.dataset.state==="speaking")$("voiceInterrupt").click();
+  else if(stage.dataset.state==="listening" && current)void finish(current);
+  else if(stage.dataset.state==="muted")mute.click();
+ };
  $("voicePick").onclick = ()=>{ $("attachmentSheet").close(); choose(); };
  $("voiceDictate").onclick = ()=>begin("dictate");
  $("voiceTalk").onclick = ()=>begin("talk");
@@ -255,12 +332,12 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
   if (!s?.player || !valid(s)) return;
   s.player.stop();
  };
- const close = ()=>{ if (!panel.hidden) stop(); };
+ const close = ()=>{ if (current || !panel.hidden) stop(); };
  document.addEventListener("visibilitychange",()=>{if (document.hidden) close();});
  window.addEventListener("pagehide",close);
  window.addEventListener("offline",close);
  document.addEventListener("keydown",e=>{if (e.key === "Escape") close();});
- document.addEventListener("pointerdown",e=>{if (!panel.contains(e.target) && !open.contains(e.target)) close();},true);
+ document.addEventListener("pointerdown",e=>{if (!stage.contains(e.target) && !panel.contains(e.target) && !open.contains(e.target)) close();},true);
  field.addEventListener("input",close);
  field.addEventListener("focus",close);
  return {

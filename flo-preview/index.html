@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.22.11">
+<meta name="flo-release" content="2026.12.22.12">
 <meta name="theme-color" content="#072422">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./brand/cora-180.png">
@@ -564,7 +564,7 @@ main.privateBeta :is(#dailyStudio,#todayTasks,#exchange,#memoryOpen,#assignments
 main.privateBeta details:has(>#monitorSettings),main.privateBeta .prefs:has(>#updateControls){display:none!important}
 main.privateBeta #floNav button{width:33.33%}
 #gmailSetup button{width:100%}#gmailSetup a{color:inherit;text-decoration:underline}
-</style><link rel="icon" href="../flo-next/icons/cora-32.png"><link rel="stylesheet" href="../flo-next/cora.css?v=16">
+</style><link rel="icon" href="../flo-next/icons/cora-32.png"><link rel="stylesheet" href="../flo-next/cora.css?v=17">
 <link rel="preload" href="../flo-next/fonts/arima-700.ttf" as="font" type="font/ttf" crossorigin>
 <script defer src="../flo-next/cora-opening.js?v=1"></script>
 </head><body>
@@ -738,11 +738,11 @@ main.privateBeta #floNav button{width:33.33%}
    <button type="button" id="voiceTalk"><strong>Voice mode</strong><span>Pause to send</span></button>
   </div>
   <button type="button" id="voiceReplay" hidden>Replay last spoken reply</button>
-  <p>OpenAI transcribes up to 30 seconds per turn. Voice mode sends up to five turns to chat and reads replies aloud in Marin’s AI voice. Usage charges apply.</p>
+  <p id="voiceTerms">OpenAI transcribes up to 30 seconds per turn. Voice mode sends up to five turns to chat and reads replies aloud in Marin’s AI voice. Usage charges apply.</p>
   <p>Cora keeps sent text in chat and discards the audio. Use text for mail and approvals.</p>
  </div>
 </div>
-<div id="mediaTray" role="group" aria-label="Staged attachments" hidden></div><span id="attachmentAnnouncement" role="status" aria-atomic="true"></span><div id="mediaIssues" role="status" hidden></div><div id="quotedBar" hidden><div><strong>Replying to message</strong><span id="quotedText"></span></div><button type="button" class="quiet" id="cancelQuote" aria-label="Cancel reply">×</button></div><div class="composer"><button type="button" id="addMedia" aria-label="Add photos or files" title="Add photos or files" aria-haspopup="dialog"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><textarea enterkeyhint="send" id="question" maxlength="2000" rows="1" placeholder="Message Cora" aria-label="Message Cora"></textarea><button type="button" id="emojiToggle" aria-label="Insert emoji" aria-expanded="false" aria-controls="draftEmojiPicker" title="Insert emoji"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14.1c.9 1.6 2.2 2.4 4 2.4s3.1-.8 4-2.4"/><circle cx="9" cy="10" r=".45"/><circle cx="15" cy="10" r=".45"/></svg></button><button id="voiceOpen" type="button" hidden aria-label="Dictation and voice mode" aria-expanded="false" aria-controls="voicePanel"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg></button><button id="send" type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></div><div id="draftEmojiPicker" role="group" aria-label="Insert into message" hidden><div id="draftEmojiChoices"></div><button id="insertNewline" type="button">New line ↵</button></div></form>
+<div id="mediaTray" role="group" aria-label="Staged attachments" hidden></div><span id="attachmentAnnouncement" role="status" aria-atomic="true"></span><div id="mediaIssues" role="status" hidden></div><div id="quotedBar" hidden><div><strong>Replying to message</strong><span id="quotedText"></span></div><button type="button" class="quiet" id="cancelQuote" aria-label="Cancel reply">×</button></div><div class="composer"><button type="button" id="addMedia" aria-label="Add photos or files" title="Add photos or files" aria-haspopup="dialog"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><textarea enterkeyhint="send" id="question" maxlength="2000" rows="1" placeholder="Message Cora" aria-label="Message Cora"></textarea><button type="button" id="emojiToggle" aria-label="Insert emoji" aria-expanded="false" aria-controls="draftEmojiPicker" title="Insert emoji"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14.1c.9 1.6 2.2 2.4 4 2.4s3.1-.8 4-2.4"/><circle cx="9" cy="10" r=".45"/><circle cx="15" cy="10" r=".45"/></svg></button><button id="voiceOpen" type="button" hidden aria-label="Dictation and voice mode" aria-expanded="false" aria-controls="voicePanel"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg></button><button id="voiceStart" type="button" hidden aria-label="Start voice mode" aria-haspopup="dialog" aria-describedby="voiceTerms" title="Voice mode · Pause to send"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4.5-8v12M12 3v18m4.5-14v10m4.5-7v4"/></svg></button><button id="send" type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></div><div id="draftEmojiPicker" role="group" aria-label="Insert into message" hidden><div id="draftEmojiChoices"></div><button id="insertNewline" type="button">New line ↵</button></div></form>
 <details class="beta-info" id="morningPanel"><summary>Morning studio update</summary>
 <p class="hint">Daily briefs start tomorrow at 7 AM Central. You can turn alerts on separately.</p>
 <button class="quiet" id="morningTest">In 2 minutes</button>
@@ -765,13 +765,27 @@ main.privateBeta #floNav button{width:33.33%}
 <input id="libraryInput" hidden type="file" accept="image/*" multiple><input id="cameraInput" hidden type="file" accept="image/*" capture="environment"><input id="filesInput" hidden type="file" accept="application/pdf,.pdf,image/*,.heic,.heif" multiple>
 <dialog id="mediaPreview" aria-labelledby="mediaPreviewTitle"><div class="preview-bar"><strong id="mediaPreviewTitle"></strong><button id="closeMediaPreview" type="button" aria-label="Close preview">Done</button></div><div id="mediaPreviewBody"></div></dialog>
 <dialog id="messageActions" aria-label="Message actions"><p id="actionExcerpt"></p><div id="emojiChoices"></div><div class="action-row"><button type="button" id="previewMessageFile" hidden>Preview file</button><button type="button" id="replyAction"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6-6 6 6 6M5 12h8c4 0 6 2 7 5"/></svg>Reply</button><button type="button" id="copyAction"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg>Copy text</button><button type="button" id="reviseAction" hidden><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 16-1 4 4-1L20 7l-3-3Z"/></svg>Use as draft</button><button class="quiet" type="button" id="closeActions">Close</button></div><p id="actionStamp"></p><p class="copy-note" id="copyNote" role="status"></p></dialog>
+<dialog id="voiceStage" aria-label="Voice conversation with Cora">
+ <div class="callBrand">Cora</div>
+ <div class="callScene">
+  <button type="button" id="voiceFace" aria-label="Send now"></button>
+  <div class="callActivity"><span class="callLevels" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="callStatus" role="status" aria-live="polite"></span></div>
+  <div id="callHint"></div>
+ </div>
+ <div class="callControls">
+  <button type="button" id="voiceMute" aria-label="Mute microphone" aria-pressed="false">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/><path class="micSlash" d="M2 2l20 20"/></svg>
+  </button>
+  <button type="button" id="voiceHangup" aria-label="End voice mode" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19L19 5"/></svg></button>
+ </div>
+</dialog>
 <template id="character"><svg class="face" aria-hidden="true" viewBox="0 0 100 100" fill="#ff66c4" stroke="#fff" stroke-width=".8">
 <circle cx="50" cy="50" r="49.5"/><circle cx="50" cy="50" r="47.3" fill="none"/>
 <g class="coraEyes" fill="white" stroke="none"><circle cx="34" cy="38" r="4.6"/><circle cx="65" cy="38" r="4.6"/></g>
 <path class="mouth" d="M14 50a36 36 0 0 0 72 0" fill="none"/><circle class="oh" cx="50" cy="67" r="8" fill="none"/></svg></template>
 <script src="./chat-media.js?v=cora1"></script>
 <script src="../flo-next/cora-emotes.js?v=4"></script>
-<script src="../flo-next/cora-voice.js?v=2"></script>
+<script src="../flo-next/cora-voice.js?v=3"></script>
 <script>
 "use strict";
 const BASE="https://imtxvyqiahgrnfjdnbma.supabase.co", PUBLIC="sb_publishable_awP_kZNQyF04BXqGgpJYLQ_gk-vBFCo";
@@ -2575,7 +2589,7 @@ let composerShiftReturn=false,softReturn=null;
 const field=$("question");
 const voiceUI=typeof createCoraVoice==="function"?createCoraVoice({
  identity:()=>session&&!privateBeta&&screen==="ask"&&!$("chat").hidden?session.user.id+":"+epoch:null,
- ready:()=>historyReady&&!active&&!inFlight&&!outbox.length&&!floMedia.busy&&!floMedia.stage.length&&!selectedReply&&!memoryBusy&&!document.querySelector("dialog[open]"),
+ ready:()=>historyReady&&!active&&!inFlight&&!outbox.length&&!floMedia.busy&&!floMedia.stage.length&&!selectedReply&&!memoryBusy&&!document.querySelector("dialog[open]:not(#voiceStage)"),
  token:mediaToken,url:BASE+"/functions/v1/flo-next-user",key:PUBLIC,
  expired:()=>{retainClick();resetView();$("loginError").textContent="Your session expired. Please sign in again."},
  send:(id,question,voiceRefs)=>enqueueQuestion({id,question,voiceRefs,review:false,attachments:[]})

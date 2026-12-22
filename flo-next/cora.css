@@ -494,3 +494,82 @@ main #payrollImport h2{margin-top:4px}
 @media(max-height:690px){
  #chat:has(#voicePanel[data-state=choice]) #chatWelcome{display:none}
 }
+
+/* The waveform starts a conversation in one tap. Keep the mic menu for
+   dictation, consent details and explicit replay. */
+#chat #compose .composer:has(#voiceStart:not([hidden])){grid-template-columns:44px minmax(0,1fr) 44px 44px 44px}
+#chat #compose #voiceOpen{background:none;color:var(--pine)}
+#chat #compose #voiceOpen[aria-expanded=true]{background:#e2f2ed}
+#chat #compose #voiceStart{
+ display:grid;place-content:center;width:44px;height:44px;min-height:44px;border:0;margin:0;padding:0;
+ color:var(--pine);background:var(--pink);border-radius:50%
+}
+#voiceStart .chat-icon{width:24px;height:24px;stroke-width:2.35}
+@media(max-width:355px){
+ #chat #compose .composer:has(#voiceStart:not([hidden])){grid-template-columns:44px minmax(0,1fr) 32px 44px 44px}
+ #chat #compose .composer:has(#voiceStart:not([hidden])) #emojiToggle{width:32px}
+}
+
+/* Voice uses the existing Cora artwork, without a second visible portrait. */
+#voiceStage{
+ --volume:0;position:fixed;inset:0;margin:0;border:0;border-radius:0;
+ box-sizing:border-box;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;
+ padding:calc(env(safe-area-inset-top) + 22px) 16px calc(env(safe-area-inset-bottom) + clamp(24px,6dvh,66px));
+ background:radial-gradient(ellipse 75% 46% at 50% 45%,#0d4039,transparent),var(--pine);
+ color:white;text-align:center;overflow:auto;overscroll-behavior:contain;
+}
+#voiceStage[open]{display:grid;grid-template-rows:auto 1fr auto;justify-items:center}
+#voiceStage::backdrop{background:var(--pine)}
+#voiceStage .callBrand{font:700 1.95rem/1.3 var(--display);letter-spacing:-.04em}
+#voiceStage .callScene{display:flex;flex-direction:column;align-items:center;justify-content:center;padding-block:14px}
+#voiceStage button{
+ display:grid;place-items:center;position:relative;appearance:none;touch-action:manipulation;
+ width:60px;height:60px;border:0;border-radius:50%;padding:0;margin:0;opacity:1;
+ color:white;background:none;box-shadow:none;-webkit-tap-highlight-color:transparent;
+}
+#voiceStage button:focus-visible{outline:2px solid white;outline-offset:6px}
+#voiceStage #voiceFace{width:min(51vw,30dvh,244px);height:auto;aspect-ratio:1;cursor:pointer}
+#voiceStage #voiceFace:disabled{cursor:default}
+#voiceStage #voiceFace .face{display:block;width:100%;height:100%;pointer-events:none}
+#voiceStage .callActivity{
+ display:flex;justify-content:center;align-items:center;gap:10px;
+ min-height:28px;margin-top:clamp(20px,5dvh,44px);font-size:1.14rem;font-weight:600;letter-spacing:-.02em
+}
+#voiceStage #callHint{font-size:.91rem;margin-top:6px;min-height:1.55em;color:#e4d6ce}
+.callLevels{display:flex;align-items:center;gap:3px;height:24px;color:var(--pink)}
+.callLevels i{display:block;width:3px;height:5px;background:currentColor;border-radius:4px}
+.callLevels i:nth-child(even){height:11px}
+.callLevels i:nth-child(3){height:17px}
+#voiceStage[data-state=muted] .callLevels{display:none}
+#voiceStage .callControls{display:flex;gap:24px;justify-content:center}
+#voiceStage #voiceMute{background:#ffffff13;border:1px solid #ffffff52}
+#voiceStage #voiceMute[aria-pressed=true]{background:white;color:var(--pine)}
+#voiceMute[aria-pressed=false] .micSlash{display:none}
+#voiceStage #voiceHangup{background:var(--pink);color:var(--pine)}
+#voiceStage .callControls svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round}
+#voiceStage .callControls button:active{transform:scale(.96)}
+@media (prefers-reduced-motion:no-preference){
+ #voiceStage[open] .callScene{animation:callIn .32s cubic-bezier(.19,1,.32,1)}
+ #voiceStage #voiceFace .face{transition:transform .32s ease-out}
+ #voiceStage[data-state=listening] #voiceFace .face{transform:rotate(-6deg) scale(calc(1 + var(--volume) * .036));transition:transform .14s ease}
+ #voiceStage[data-state=speaking] #voiceFace .face{transform:scale(calc(1 + var(--volume) * .04));transition:none}
+ #voiceStage #voiceFace .coraEyes{animation:callBlink 5.4s ease-in-out infinite}
+ #voiceStage:is([data-state=processing],[data-state=waiting]) #voiceFace .coraEyes{animation:callLook 2.8s ease-in-out infinite}
+ #voiceStage[data-state=listening] #voiceFace .face{animation:callFloat 3.7s ease-in-out infinite}
+ #voiceStage:is([data-state=listening],[data-state=speaking]) .callLevels i{transform:scaleY(calc(.64 + var(--volume) * .8))}
+ #voiceStage:is([data-state=processing],[data-state=waiting]) .callLevels i{animation:callWait .9s ease-in-out infinite alternate}
+ .callLevels i:nth-child(2n){animation-delay:-.35s!important}
+ .callLevels i:nth-child(3){animation-delay:-.65s!important}
+}
+@keyframes callIn{from{opacity:0;transform:scale(.92)}}
+@keyframes callFloat{50%{translate:0 -5px}}
+@keyframes callBlink{0%,47%,51%,100%{transform:scaleY(1)}49%{transform:scaleY(.08)}}
+@keyframes callLook{0%,100%{transform:none}20%,47%{transform:translate(6px,-5px)}67%,83%{transform:translate(-4px,-5px)}}
+@keyframes callWait{from{transform:scaleY(.32);opacity:.55}to{transform:scaleY(1.12)}}
+@media(max-height:460px){
+ #voiceStage{padding-block:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-bottom))}
+ #voiceStage .callBrand{font-size:1.25rem}
+ #voiceStage .callActivity{margin-top:10px}
+ #voiceStage .callScene{padding-block:6px}
+ #voiceStage .callControls button{width:50px;height:50px}
+}
