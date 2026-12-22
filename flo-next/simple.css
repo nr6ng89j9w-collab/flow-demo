@@ -4,7 +4,7 @@
   --day-sky:radial-gradient(ellipse at 95% 25%,#07867357,transparent 49%),radial-gradient(ellipse at 8% 76%,#96245140,transparent 45%),#072422;
   background:var(--day-sky)
  }
- main:has(#studioView:not([hidden])) .coraWord {display:none}
+ main:has(:is(#studioView,#payrollView):not([hidden])) .coraWord {display:none}
  main:has(#studioView:not([hidden])) .flo-masthead{justify-content:flex-end}
  main:has(:is(#todayView,#studioView):not([hidden])) .flo-masthead{background:transparent}
  main:has(#todayView:not([hidden])) .flo-masthead #refreshPage:not(:disabled,:focus-visible,[style*="--pull"]){position:absolute;clip-path:inset(50%);pointer-events:none}
@@ -118,12 +118,8 @@ main #todayView .dayGrid #taskTile {
  #noteSheet button{background:#f2dacd;color:#072422;border:0;border-radius:30px;min-height:44px;padding:8px 20px}
  #noteSheet #saveNote{background:#ff66c4}
  /* Studio shortcuts point at the existing full reports. */
- main #studioView .studioTop{display:flex;align-items:center;justify-content:space-between;margin:4px auto 16px;max-width:600px}
- main #studioView .studioTop h1{margin:0}
- #bookPeriod{font-size:14px}
  #bookingTile,#studioLinks{grid-column:1/-1}
  #studioShortcuts{grid-template-rows:auto auto auto}
- main #studioView #studioShortcuts button.glassTile{justify-content:center;gap:6px}
  main #studioView #studioShortcuts strong{display:block;font:700 clamp(1.5rem,7.6vw,2.4rem)/1.1 var(--display);letter-spacing:-.05em;padding-top:.25em}
  main #studioView #studioShortcuts #bookingTotal strong{font-size:2.7rem}
  #bookingTotal{display:flex;align-items:baseline;gap:12px;font-size:14px;color:#b1f7e5}
@@ -135,12 +131,11 @@ main #todayView .dayGrid #taskTile {
  #bookingBars i.peak{background:linear-gradient(#fff1d5,#ffbd99)}
  #bookingBars i.zero{background:#8bc0b3}
  #studioShortcuts #studioLinks{padding-block:0}
- main #studioView #studioShortcuts #studioLinks button{min-height:74px;flex:1;display:flex;align-items:center;gap:13px;width:100%;font-size:16px;font-weight:590}
+ main #studioView #studioShortcuts #studioLinks button{flex:1;display:flex;align-items:center;gap:13px;width:100%;font-size:16px;font-weight:590}
  main #studioView #studioShortcuts #studioLinks button+button{border-top:1px solid #ffffff2d}
  #studioLinks span{flex:1}
  #studioLinks small,#salesPeriod,#payTile>span:last-child{font:430 13.5px/1.45 Inter,sans-serif;color:#e2eeea;display:block}
  #studioLinks button svg:first-child{color:#9df3df}
- #studioDetail{scroll-margin-top:12px}
  /* Keep all three routes reachable without covering message actions. */
  main #floNav,main.privateBeta #floNav{--tabs:3;margin:18px 2px max(12px,env(safe-area-inset-bottom));border-radius:44px;overflow:visible;padding:4px 0;background:linear-gradient(133deg,#ffffff13,#04292361);border:1px solid #e9fffa3b;box-shadow:inset 0 1px 1px #ffffff26,0 10px 32px #00191342}
  main.privateBeta #floNav{--tabs:2}
@@ -281,4 +276,130 @@ main #todayView .dayGrid #taskTile {
  #studioView #dailyStudio #discussBrief:disabled{opacity:1}
  #studioView #dailyStudio #discussBrief strong:not([hidden]){display:block;margin-top:10px}
  @media (min-width:680px) and (max-height:800px){main #todayView .hello{padding-block:8px}}
+}
+@media screen {
+ /* One header and one active panel, within the existing three-tab shell. */
+ main:has(:is(#studioView,#payrollView,#settingsView):not([hidden])) :is(.flo-header,.flo-masthead){background:transparent}
+ main:has(#settingsView:not([hidden])) .coraWord{display:none}
+ main:has(#settingsView:not([hidden])){background:radial-gradient(ellipse at 90% 35%,#0786734f,transparent 55%),radial-gradient(ellipse at 0 86%,#9d276038,transparent 53%),#072422}
+ main:has(:is(#studioView,#payrollView,#settingsView):not([hidden])) .flo-masthead{width:100%;max-width:646px;min-height:64px;margin:auto;gap:10px}
+ main #studioTop{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+ main :is(#studioTitle,#settingsTitle){color:#fffaf6;font:700 clamp(1.85rem,7vw,2.15rem)/1.25 var(--display);letter-spacing:-.045em;text-align:left;flex:1;margin:0;overflow-wrap:anywhere}
+ main #studioTitle:focus{outline:0}
+ main #studioBack:not([hidden])+#studioTitle,main #permissionsBack:not([hidden])+#settingsTitle{font-size:clamp(1.28rem,6vw,1.85rem)}
+ main #studioTop button,main .flo-masthead #permissionsBack{
+  display:grid;place-items:center;flex:none;width:44px;height:44px;box-shadow:none;margin:0;padding:0;
+  background:#ffffff0b;border:1px solid #ffffff36;border-radius:50%;color:var(--blush)
+ }
+ main #studioTop .lineIcon,main #permissionsBack .lineIcon{width:21px;height:21px}
+ main #studioTop button:disabled{opacity:.55}
+ main #studioView,main #settingsView{padding-block:6px 0;scroll-padding-block:10px 24px;scrollbar-width:none}
+ main #studioView>[data-studio],main #settingsView>div{max-width:600px;margin:0 auto;overflow-wrap:anywhere}
+ main #studioView>#studioShortcuts{min-height:0;margin:0 auto 8px;align-content:start;gap:clamp(10px,1.6dvh,16px)}
+ main #studioView #studioShortcuts button.glassTile{justify-content:start;gap:7px}
+ main #studioView #studioShortcuts #bookingTile{gap:5px}
+ main #studioView #studioShortcuts .tileHeading{gap:6px}
+ main #studioView #bookPeriod{margin-left:auto;color:#d2e9e3;font:500 clamp(.75rem,3.2vw,.88rem)/1.35 Inter,sans-serif;letter-spacing:-.02em;text-align:right}
+ #bookingTotal{gap:3px 10px;flex-wrap:wrap}
+ main #studioView #studioShortcuts #bookingTotal strong{padding:0;line-height:1.15;font-variant-numeric:tabular-nums}
+ main #studioView #bookingBars{--booking-height:clamp(34px,calc(21dvh - 112px),70px);align-items:end;gap:2%;margin-top:2px;width:100%}
+ #bookingBars span{min-width:0;color:#f5fcfa;letter-spacing:-.02em}
+ #bookingBars i{width:78%;margin:4px auto 6px;border-radius:6px 6px 3px 3px}
+ #bookingBars small{font:540 .75rem/1.25 Inter,sans-serif;color:#d2e9e3;font-variant-numeric:tabular-nums}
+ #bookingBars span:has(.peak) small{color:#ffddbf}
+ #moneyTile,#payTile{container-type:inline-size}
+ main #studioView #studioShortcuts :is(#moneyTile,#payTile) strong{padding-top:2px;line-height:1.15;font-size:clamp(1.42rem,20cqi,1.95rem)}
+ main #studioView #studioShortcuts #quickSales[data-amount]{font:650 clamp(.875rem,calc(166cqi / var(--digits)),1.875rem)/1.35 Inter,sans-serif;letter-spacing:-.05em}
+ main #studioView #salesPeriod,main #studioView #payTile>span:last-child{font-size:.81rem;line-height:1.35}
+ main #studioView #studioShortcuts #studioLinks button{min-height:clamp(56px,7.4dvh,72px);padding:7px 0;letter-spacing:-.025em}
+ main #studioView #studioShortcuts #studioLinks small{font-size:.8rem;line-height:1.45}
+ main #studioView #studioShortcuts #studioLinks button .lineIcon:last-child{width:16px}
+ main #studioView #studioShortcuts #studioLinks button:active,main #settingsHome .prefs :is(summary,button.quiet):active{opacity:.7}
+ main #studioView [data-studio] :is(h2,h3){background:none;border:0;font:700 1.4rem/1.25 var(--display);letter-spacing:-.025em;text-transform:none;padding:0;margin:6px 0 10px}
+ main #studioView [data-studio] :is(.weeklyCard,.flo-paper){margin-block:10px}
+ main #studioView [data-studio] :is(.weeklyCard,.flo-paper) :is(summary,button){min-height:44px;cursor:pointer;overflow-wrap:anywhere}
+ main #studioView [data-studio] :is(.weeklyCard,.flo-paper) summary{line-height:1.45;padding:10px 0}
+ main #studioView :is(#coverageSchedule,#askStudio){margin:12px 0;padding:12px 16px;width:100%;color:#fffaf6;background:#ffffff10;border:1px solid #ffffff40;border-radius:22px}
+ main #payrollView:not([hidden]){display:flex;flex-direction:column;padding-top:6px}
+ main #payrollView>*{flex:none}
+ main #payrollView #askPayroll{order:1;align-self:center;margin:10px auto;min-height:44px;color:#a6f5de}
+ main #studioView :is(#dailyStudio,#tracker,#weeklyStudio details,#coverageStudio,#salesHistory,#deviceSetup,.salesCard details)>summary{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;cursor:pointer;font-size:1rem;letter-spacing:-.015em;min-height:44px
+ }
+ main #studioView :is(#dailyStudio,#tracker,#weeklyStudio details,#coverageStudio,#salesHistory,#deviceSetup,.salesCard details)>summary::-webkit-details-marker,
+ main #settingsView .prefs>details>summary::-webkit-details-marker,main #settingsView .prefs>div>details>summary::-webkit-details-marker{display:none}
+ main #studioView :is(#dailyStudio,#tracker,#weeklyStudio details,#coverageStudio,#salesHistory,#deviceSetup,.salesCard details)>summary::after{
+  content:"";width:7px;height:7px;flex:none;border-right:1.6px solid;border-top:1.6px solid;margin-right:4px;transform:rotate(45deg);opacity:.8
+ }
+ main #studioView :is(#dailyStudio,#tracker,#weeklyStudio details,#coverageStudio,#salesHistory,#deviceSetup,.salesCard details)[open]>summary::after{transform:rotate(135deg)}
+ main #studioView #salesPeriod span{display:block}
+ main #studioView .capacityRow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:16px;margin:0 0 12px;border:1px solid #ffffff30;border-radius:20px;background:#ffffff10;color:#fffaf6}
+ main #studioView .capacityRow>strong+strong{color:#9fffe4;font-size:1.15rem}
+ main #studioView .capacityRow span{grid-column:1/-1;color:#e4f2ee;font-size:.9rem}
+ main #studioView .capacityRow progress{grid-column:1/-1;width:100%;height:6px;border:0;border-radius:10px;overflow:hidden;background:#ffffff25;appearance:none}
+ main #studioView .capacityRow progress::-webkit-progress-bar{background:transparent}
+ main #studioView .capacityRow progress::-webkit-progress-value{background:#8debd5;border-radius:10px}
+ main #studioView .capacityRow progress::-moz-progress-bar{background:#8debd5}
+ main #studioView .sources{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+ main #studioView .sources section{min-width:0;margin:2px 0 6px}
+ main #studioView #studioFinance .salesCard{margin-block:0}
+ main #studioView #exchange{padding:16px}
+ main #exchange :is(textarea,input){width:100%;min-width:0;max-width:100%;font:inherit;font-size:16px;padding:12px;border-radius:14px}
+ main #exchange :is(summary,p,label){line-height:1.5}
+ main #exchange .quiet{display:block;margin:2px 0;text-align:left}
+ main #exchange :is(summary,label){font-weight:600}
+ main #exchange #requestArea{border-top:1px solid var(--line);padding-top:14px}
+ main #exchange #reportQuestion{margin-top:8px}
+ /* Group common preferences into single rows with one visual affordance. */
+ main #settingsView #settingsHome{padding:0}
+ main #settingsView .profileLine{display:flex;align-items:center;gap:10px;color:#fae3d4;padding:0 2px 5px}
+ main #settingsView .profileLine .lineIcon{width:17px;height:17px}
+ main #settingsView .accountName{font:510 1rem/1.4 Inter,sans-serif;margin:0}
+ main #settingsView section.prefs{padding:13px 16px 3px;border-radius:23px;overflow:visible;margin:10px 0}
+ main #settingsView :is(#settingsHome,#permissionsPage)>.prefs>h2{font:680 .725rem/1.45 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--forest);margin:0 0 2px;padding:0;background:none}
+ main #settingsHome section.prefs>div{border:0;overflow:visible;padding:0;border-radius:0;margin:0;background:none}
+ main #settingsView section.prefs :is(#assistantControls,#accountControls,#updateControls){display:contents}
+ main #settingsView #settingsHome .prefs :is(#tonePanel,#attentionPanel,#morningPanel,#monitorPanel,#openingDeveloper,#memoryOpen,#recoverOld,#permissionsOpen,#askSettings){
+  width:100%;color:inherit;box-shadow:none;background:none;padding:0;margin:0;border:none;border-radius:0;border-bottom:1px solid var(--line)
+ }
+ main #settingsView #settingsHome .prefs :is(#permissionsOpen,#monitorPanel,#openingDeveloper),
+ main #settingsView #settingsHome .prefs #askSettings:has(+[hidden]){border-bottom:0}
+ main #settingsView #settingsHome .prefs :is(#tonePanel,#attentionPanel,#morningPanel,#monitorPanel,#openingDeveloper)[open]{padding-bottom:12px}
+ main #settingsView #settingsHome .prefs :is(#tonePanel,#attentionPanel,#morningPanel,#monitorPanel,#openingDeveloper)>summary,
+ main #settingsView #settingsHome .prefs :is(#memoryOpen,#recoverOld,#permissionsOpen,#askSettings){
+  display:flex;align-items:center;gap:12px;min-height:50px;padding:10px 0;text-align:left;
+  font:530 1rem/1.35 Inter,sans-serif;letter-spacing:-.022em;cursor:pointer;white-space:normal
+ }
+ main #settingsView #settingsHome .prefs :is(#tonePanel,#attentionPanel,#morningPanel,#monitorPanel,#openingDeveloper)>summary::before{display:none}
+ main #settingsView #settingsHome .prefs :is(#tonePanel,#attentionPanel,#morningPanel,#monitorPanel,#openingDeveloper)>summary::after,
+ main #settingsView #permissionsPage .prefs>div>details>summary::after,
+ main #settingsView #settingsHome .prefs :is(#memoryOpen,#recoverOld,#permissionsOpen,#askSettings)::after{
+  content:"";display:block;flex:none;width:7px;height:7px;border-right:1.6px solid currentColor;border-top:1.6px solid currentColor;margin-left:auto;margin-right:4px;transform:rotate(45deg);opacity:.75
+ }
+ main #settingsView #permissionsPage .prefs>div>details[open]>summary::after,
+ main #settingsView #settingsHome .prefs :is(#tonePanel,#attentionPanel,#morningPanel,#monitorPanel,#openingDeveloper)[open]>summary::after{transform:rotate(135deg)}
+ main #settingsView .prefs .lineIcon{color:var(--forest);width:19px;height:19px}
+ main #settingsView :is(#toneForm,#attentionFields,#morningPanel,#monitorPanel,#openingDeveloper){min-width:0}
+ main #settingsView #signOutRow{display:flex;align-items:center;justify-content:center;gap:16px}
+ main #settingsView #logout{display:flex;align-items:center;justify-content:center;gap:8px;border:none;box-shadow:none;background:none;padding:8px;color:#f1ddce;min-height:44px;margin:0}
+ main #settingsView #logout .lineIcon{width:17px;height:17px}
+ main #settingsView #installedBuild{display:block;text-align:center;font-size:.75rem;color:#b6cec9;margin-bottom:8px}
+ main #settingsView #permissionsPage .prefs>div{background:none;border:0}
+ main #settingsView #permissionsPage .prefs>div>details{border:0;padding:0}
+ main #settingsView #permissionsPage .prefs>div>details:not([hidden])~details{border-top:1px solid var(--line)}
+ main #settingsView #permissionsPage .prefs>div>details>summary{display:flex;align-items:center;gap:10px;font:530 1rem/1.35 Inter,sans-serif;letter-spacing:-.022em}
+ main #settingsView #permissionsPage .prefs>div>details>summary::before{display:none}
+ main #settingsView #permissionsPage .prefs>div>details>summary small{margin-left:auto;text-align:right;font:500 .8rem/1.4 Inter,sans-serif;letter-spacing:0;color:#cde8e3}
+ main #settingsView #permissionsPage .prefs>div>details>summary:has(small)::after{margin-left:0}
+ main #settingsView :is(.pref-detail,.push-pilot){min-width:0;overflow-wrap:anywhere}
+ main #settingsView #toneForm label{padding:6px 0;line-height:1.4}
+ main #settingsView #toneForm input,main #settingsView #attentionFields input{accent-color:#078673}
+ @media (max-height:740px){
+  main #studioView #studioShortcuts #studioLinks button{min-height:49px;padding-block:3px}
+  main #studioView #studioShortcuts button.glassTile{padding:10px 13px;gap:4px}
+  main #studioView #studioShortcuts #bookingTotal strong{font-size:2rem}
+  main #settingsView section.prefs{padding-block:9px 0;margin:8px 0}
+  main #settingsView #settingsHome .prefs :is(#tonePanel,#attentionPanel,#morningPanel,#monitorPanel,#openingDeveloper)>summary,
+  main #settingsView #settingsHome .prefs :is(#memoryOpen,#recoverOld,#permissionsOpen,#askSettings){min-height:46px}
+ }
 }

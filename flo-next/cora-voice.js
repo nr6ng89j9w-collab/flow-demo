@@ -138,6 +138,8 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
   if (typeof text !== "string" || !text.trim() || text.length > 2000) throw Error();
   return text.trim();
  }
+ // Fourteen 50 ms frames leave room for short pauses in hands-free mode.
+ const pauseFrames=14;
  function listen(s) {
   if (!valid(s)) return;
   if (s.audio.state !== "running" || s.track.readyState !== "live") { stop("Microphone paused. Tap the mic to start again."); return; }
@@ -164,7 +166,7 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
    if (s.loud >= 3) s.heard = true;
    if (!s.heard && s.frames.length >= 200) { stop("I didn’t hear you. Tap the mic to try again."); return; }
    // Worklet frames cover 50 ms each. Leave dictation entirely under user control.
-   if (s.frames.length >= 600 || (s.mode === "talk" && s.heard && s.quiet >= 17)) void finish(s);
+   if (s.frames.length >= 600 || (s.mode === "talk" && s.heard && s.quiet >= pauseFrames)) void finish(s);
   };
   s.timeout = setTimeout(()=>{ if (valid(s)) stop("Microphone timed out. Try again."); },32000);
   $("voiceFinish").textContent = s.mode === "talk" ? "Send now" : "Done";
@@ -206,7 +208,7 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
   try {
    // Retain a 300 ms tail for soft final consonants instead of uploading
    // the whole endpoint wait. Do not trim the user's editable dictation.
-   if(s.mode==="talk" && s.quiet>=17) s.frames.length-=s.quiet-6;
+   if(s.mode==="talk" && s.quiet>=pauseFrames) s.frames.length-=s.quiet-6;
    const data = encode(s.frames);
    s.frames = [];
    if (s.mode === "dictate") s.track.stop();

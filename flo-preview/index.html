@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.22.18">
+<meta name="flo-release" content="2026.12.22.19">
 <meta name="theme-color" content="#072422">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./brand/cora-180.png">
@@ -219,7 +219,7 @@ main.chat-open{--page-gutter:clamp(14px,4vw,20px);padding-inline:var(--page-gutt
 #settingsView .pref-row{padding:13px 14px;min-height:48px;font-size:15px}#settingsView small,#permissionsOpen span{font-size:13px;font-weight:500;color:var(--muted)}
 #settingsView summary small,#permissionsOpen span{float:right;margin-left:8px}#settingsView .pref-detail{padding:3px 0 14px}
 #settingsView .pref-detail input{width:100%;font-size:16px}#settingsView .pref-detail button,#permissionsBack{min-height:44px}
-#permissionsTitle:focus{outline:none}
+#settingsTitle:focus{outline:none}
 /* Ask Cora */
 #chat{--thread-muted:#70646c;--bubble-radius:1.25rem}
 /* Keep one document-positioned shell throughout focus and keyboard animation.
@@ -560,12 +560,12 @@ html:has(#welcomeFlo[data-opening]){overflow:hidden}
 #toneForm select,#toneForm button,.draft-card input,.draft-card select{width:100%;max-width:100%;min-width:0;font-size:1rem}
 #toneForm input[type=checkbox]{flex:0 0 18px;width:18px;height:18px;min-height:0;margin:0;accent-color:var(--pine)}
 #tonePanel,#toneForm,.draft-card details{min-width:0;overflow-wrap:anywhere}
-main.privateBeta :is(#dailyStudio,#todayTasks,#exchange,#memoryOpen,#assignmentsOpen,#updateControls,#monitorSettings,#routinePrefs,#betaInfo,#addMedia,#schoolTools,#mailAddressRow,#personalLink,[data-flo-tab="studio"],[data-flo-tab="payroll"]),
-main.privateBeta details:has(>#monitorSettings),main.privateBeta .prefs:has(>#updateControls){display:none!important}
+main.privateBeta :is(#dailyStudio,#todayTasks,#exchange,#memoryOpen,#updateControls,#monitorSettings,#routinePrefs,#betaInfo,#addMedia,#schoolTools,#mailAddressRow,#personalLink,[data-flo-tab="studio"],[data-flo-tab="payroll"]),
+main.privateBeta details:has(>#monitorSettings),main.privateBeta .prefs:has(>#updateControls,>#permissionControls){display:none!important}
 main.privateBeta #floNav button{width:33.33%}
 #gmailSetup button{width:100%}#gmailSetup a{color:inherit;text-decoration:underline}
 </style><link rel="icon" href="../flo-next/icons/cora-32.png"><link rel="stylesheet" href="../flo-next/cora.css?v=17">
-<link rel="stylesheet" href="../flo-next/simple.css?v=3">
+<link rel="stylesheet" href="../flo-next/simple.css?v=4">
 <link rel="preload" href="../flo-next/fonts/arima-700.ttf" as="font" type="font/ttf" crossorigin>
 <script defer src="../flo-next/cora-opening.js?v=1"></script>
 </head><body>
@@ -576,6 +576,13 @@ main.privateBeta #floNav button{width:33.33%}
 <main>
 <header class="flo-header"><div class="flo-masthead">
 <div class="coraWord"><span class="cora-wordmark">Cora</span></div>
+<div id="studioTop" hidden>
+ <button type="button" id="studioBack" aria-label="Back to Studio" hidden><svg class="lineIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+ <h1 id="studioTitle" tabindex="-1">Studio</h1>
+ <button type="button" id="refreshStudio" aria-label="Refresh Studio"><svg class="lineIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10A8 8 0 1 0 19 16M20 4v6h-6"/></svg></button>
+</div>
+<button type="button" id="permissionsBack" aria-label="Back to Settings" hidden><svg class="lineIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<h1 id="settingsTitle" tabindex="-1" hidden>Settings</h1>
 <span id="refreshNote" role="status"></span>
 <button type="button" id="refreshPage" class="quiet" aria-label="Refresh" hidden>
  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.1 6.5M20 5v6h-6"/></svg>
@@ -585,7 +592,7 @@ main.privateBeta #floNav button{width:33.33%}
  <svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M18.6 10a6.6 6.6 0 0 0-13.2 0c0 4.6-2.1 5-2.1 7.3h17.4c0-2.3-2.1-2.7-2.1-7.3ZM10 20a2.4 2.4 0 0 0 4 0M12 2v1"/></svg>
 </button>
 <button type="button" id="settingsButton" aria-label="Settings" class="flo-build" hidden>Settings</button>
-</div><div class="flo-utility"><button class="quiet" id="assignmentsOpen" hidden>Assignments</button><button class="quiet" id="memoryOpen" hidden>Memory</button><button class="quiet" id="logout" hidden>Sign out</button></div></header>
+</div><div class="flo-utility"><button class="quiet" id="memoryOpen" hidden><svg class="lineIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4q4-2 7 1 3-3 8-1v16q-5-2-8 0-3-2-8 0V4ZM12 5v15"/></svg>Memory</button><button class="quiet" id="logout" hidden><svg class="lineIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6M9 12h12m-5-5 5 5-5 5"/></svg>Sign out</button></div></header>
 <section id="login" class="panel" hidden>
 <div class="brandLock"><div class="coraWord"><span class="cora-wordmark">Cora</span></div><div id="loginFace"></div>Your day, handled.</div><div class="loginCard"><h1>Welcome back.</h1><button type="button" class="quiet" id="previousLogin" hidden>Return to previous app</button>
 <form id="loginForm" autocomplete="on">
@@ -641,33 +648,72 @@ main.privateBeta #floNav button{width:33.33%}
 <form id="personalLinkForm"><label for="originalEmail">Original app email</label><input id="originalEmail" type="email" required autocomplete="off"><label for="originalPass">Original app password</label><input id="originalPass" type="password" required autocomplete="off"><button id="submitPersonal">Link Home calendar</button></form></details>
 <p id="linkResult" role="status"></p><div id="scheduleRows"></div><button class="quiet" id="thisWeek">This week</button> <button class="quiet" id="unlinkPersonal" hidden>Disconnect Home calendar</button></section>
 <section id="studioView" class="work-view" hidden>
-<div class="studioTop"><h1>Studio</h1><span id="bookPeriod"></span></div>
-<div id="studioShortcuts">
- <button class="glassTile" id="bookingTile"><span class="tileHeading">Bookings <svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M5 19 19 5 M5 5h14v14"/></svg></span><span id="bookingTotal">Checking…</span><span id="bookingBars"></span></button>
+
+<div id="studioShortcuts" data-studio="home">
+ <button class="glassTile" id="bookingTile"><span class="tileHeading">Bookings <small id="bookPeriod"></small><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M5 19 19 5 M5 5h14v14"/></svg></span><span id="bookingTotal">Checking…</span><span id="bookingBars"></span></button>
  <button class="glassTile" id="moneyTile"><span class="tileHeading">Financials <svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M5 19 19 5 M5 5h14v14"/></svg></span><strong id="quickSales"></strong><span id="salesPeriod">View reports</span></button>
  <button class="glassTile" data-flo-tab="payroll" id="payTile"><span class="tileHeading">Payroll <svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M5 19 19 5 M5 5h14v14"/></svg></span><strong>Review</strong><span>On this device</span></button>
  <div class="glassTile" id="studioLinks">
   <button id="coverageLink"><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M2 20v-1a6 6 0 0 1 12 0v1 M12 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M16 4a4 4 0 0 1 0 7M17 14q5 1 5 6"/></svg><span>Instructor coverage<small id="coverageLine">Check the roster</small></span><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-  <button id="reportsLink"><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M6 3h8l5 5v13H6ZM14 3v6h5M9 13h6M9 17h4"/></svg><span>Reports<small>Today’s brief and class trends</small></span><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <button id="reportsLink"><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M6 3h8l5 5v13H6ZM14 3v6h5M9 13h6M9 17h4"/></svg><span>Reports<small>Brief, trends &amp; market</small></span><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
   <button id="reviewFreddy" type="button"><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M2 13l4-9h12l4 9v7H2zM2 13h6l2 3h4l2-3h6"/></svg><span>Freddy<small>Review findings</small></span><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
  </div>
 </div>
-<h2 id="studioDetail" tabindex="-1">Studio Health</h2><p class="hint">Arketa and ClassPass may overlap. Review each source separately.</p>
-<details id="coverageStudio" class="flo-paper" hidden></details>
-
-<div class="sources"><section><h2>Arketa</h2><div id="studioFinance" aria-live="polite"></div></section><section><h2>ClassPass</h2><div id="studioChannel" aria-live="polite"></div></section></div>
+<section data-studio="bookings" hidden>
+ <div id="studioRows" aria-live="polite"></div>
+ <button class="quiet" id="askStudio">Discuss bookings with Cora</button>
+</section>
+<section data-studio="financials" hidden>
+ <p class="hint">Arketa and ClassPass may overlap. Review each source separately.</p>
+ <div class="sources"><section><h2>Arketa</h2><div id="studioFinance" aria-live="polite"></div></section><section><h2>ClassPass</h2><div id="studioChannel" aria-live="polite"></div></section></div>
 <details class="flo-paper" id="salesHistory" hidden></details>
-<details class="flo-paper" id="tracker" hidden><summary>Track a change</summary><div id="decisionBody"></div><p id="decisionStatus" class="hint" role="status"></p></details>
-<details id="dailyStudio" class="weeklyCard"><summary>Today’s brief</summary><button class="quiet" id="briefHelp" hidden>Update settings</button><div id="weeklyToday" hidden></div><button id="discussBrief" disabled><div id="briefBody">Checking today’s update…</div><strong>Discuss with Cora →</strong></button></details>
+</section>
+<section data-studio="coverage" hidden>
+ <p class="hint" id="rosterStatus" role="status"></p>
+ <details id="coverageStudio" class="flo-paper" hidden></details>
+
+ <button class="quiet" id="coverageSchedule">View class schedule</button>
+</section>
+<section data-studio="reports" hidden>
+ <details id="dailyStudio" class="weeklyCard"><summary>Today’s brief</summary><button class="quiet" id="briefHelp" hidden>Update settings</button><div id="weeklyToday" hidden></div><button id="discussBrief" disabled><div id="briefBody">Checking today’s update…</div><strong>Discuss with Cora →</strong></button></details>
 <section id="weeklyStudio" class="weeklyCard" hidden></section><div id="marketWatch" class="flo-paper" hidden></div>
-<h2>Capacity</h2><div id="studioRows" aria-live="polite"></div>
+<details class="flo-paper" id="tracker" hidden><summary>Track a change</summary><div id="decisionBody"></div><p id="decisionStatus" class="hint" role="status"></p></details>
+</section>
+<section class="flo-paper" id="exchange" data-studio="freddy" hidden>
 
-
-<button class="quiet" id="askStudio">Discuss studio health</button> <button class="quiet" id="refreshStudio">Refresh studio health</button></section>
-<section id="payrollView" class="work-view" hidden=""><div class="flo-ask-heading"><h1>Payroll</h1></div><button class="quiet" id="askPayroll">Ask Cora about the payroll steps</button><div id="payrollAccessNote" class="flo-paper" hidden="">Payroll is available to the studio owner and development collaborator for local review.</div><div id="payrollWork" hidden=""><div id="payrollImport" class="flo-paper"><h2>1 · Import report</h2><p>Choose an Arketa payroll report to review instructor payments.</p><label for="payFile">Payroll report (.xlsx or .csv)</label><input id="payFile" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><button id="payOpenFile" type="button" disabled="">Open report</button><p id="payFileName" class="caption" role="status"></p><button type="button" id="paySample" class="flo-link" hidden="">Try a fictional sample</button><p class="caption">Your report stays on this device for this session. It is not uploaded or sent to AI.</p><p id="payImportStatus" role="status" class="caption"></p></div><div id="payMap" class="flo-paper" hidden=""><h2>Report opened, but needs setup</h2><p>Cora can read this file, but could not confidently identify the final instructor payments. No checks have been prepared.</p><p class="caption" id="payMapStatus" role="status"></p><button type="button" id="payChooseAnother" class="secondary">Choose another report</button><details id="payManualOptions" class="flo-details"><summary>Advanced import setup</summary><p>Only use this if you know which fields contain the final compensation totals.</p><label for="paySheet">Summary sheet</label><select id="paySheet"></select><label for="payHeaderRow">Header row number</label><input id="payHeaderRow" type="number" min="1" max="50" step="1" value="1"><div class="flo-quick-actions"><div><label for="payNameColumn">Instructor</label><select id="payNameColumn"></select></div><div><label for="payAmountColumn">Final pay amount</label><select id="payAmountColumn"></select></div></div><div class="flo-quick-actions"><div><label for="payStart">Period starts</label><input type="date" id="payStart"></div><div><label for="payEnd">Period ends</label><input type="date" id="payEnd"></div></div><label for="payExpected">Arketa's report total ($)</label><input id="payExpected" inputmode="decimal" placeholder="0.00" autocomplete="off"><label class="studio-toggle"><input id="payFinalConfirm" type="checkbox"><span>I selected final compensation totals, including adjustments, and excluded session detail.</span></label><button id="payReview" type="button">Review payroll</button></details></div><div id="payReviewPanel" hidden=""><div class="flo-brief"><div class="eyebrow" id="payReviewPeriod"></div><h2 class="pay-total" id="payReviewTotal"></h2><p id="payReviewCount"></p><p class="caption" id="payReconcile"></p></div><div class="flo-paper" id="payReviewRows"></div><div class="flo-paper" id="payReviewDates" hidden=""><h3>Pay period</h3><p id="payReviewRange" class="pay-period-range" hidden=""></p><div id="payReviewDateFields"><p class="caption">Confirm the dates from the report.</p><div class="pay-date-fields"><div><label for="payReviewStart">Starts</label><input type="date" id="payReviewStart"></div><div><label for="payReviewEnd">Ends</label><input type="date" id="payReviewEnd"></div></div></div></div><label class="studio-toggle"><input id="payApproveConfirm" type="checkbox"><span>I checked these amounts against the original report.</span></label><button type="button" id="payApprove" disabled="">Approve print proof</button><p class="caption">Pilot: unsigned, non-negotiable proof only. Actual check stock, tax treatment, payment history and remote printer are not verified.</p><button type="button" id="payStartOver" class="flo-link">Start over</button></div><div id="payApprovedPanel" class="flo-paper" hidden=""><h2>Ready to print</h2><p id="payApprovedText"></p><div id="payProofPreview" class="pay-proof-preview"></div><button id="payPrint" type="button">Share / print PDF</button><button id="paySavePDF" type="button" class="secondary">Save PDF</button><p class="caption">Choose Print in the iPhone share menu. If it isn't available, save the PDF to Files, open it, then tap Share → Print. Plain paper proof only; no payment is made.</p><button id="payBack" type="button" class="flo-link">Back to review</button></div><p id="payActionStatus" role="status" class="caption"></p></div></section><div id="payrollPrintProof" hidden></div>
-<section id="settingsView" hidden><div id="settingsHome"><h1>Settings</h1><div class="accountName"></div><section class="prefs"><h2>Assistant</h2><div id="assistantControls"></div>
-<details id="attentionPanel" class="flo-paper" hidden>
-<summary>Notifications</summary>
+<p class="hint">Review new findings before Cora uses them. Freddy can see the review status. Sharing a reply takes a separate confirmation.</p>
+<p id="exchangeStatus" role="status"></p>
+<details id="deviceSetup"><summary>Pair browser</summary>
+<p>In Dot, open <a href="https://nr6ng89j9w-collab.github.io/flow-demo/flo-next/freddy.html" rel="noreferrer" target="_blank">Freddy’s inbox</a>. Enter the code that browser shows. Pair only a browser you trust.</p>
+<label>Browser code<input type="text" id="exchangeCode" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="50"></label>
+<p class="hint">This replaces any previous browser for 30 days. The browser can see assigned requests, submit reports and check its own findings for replies.</p>
+<button id="pairFreddy" type="button">Pair browser</button></details>
+<button id="unpairFreddy" type="button" class="quiet" hidden>Revoke browser</button>
+<button id="salesToggle" class="quiet" hidden></button><button id="exchangeRefresh" type="button" class="quiet">Refresh reports</button>
+<div id="requestArea" hidden>
+<label>Question for Freddy<textarea rows="3" id="reportQuestion" maxlength="400" placeholder="What were last month’s introductory offer conversions?"></textarea></label>
+<p class="hint">Only this question goes to the paired browser. Ask for aggregate business information. Leave out personal details and credentials.</p>
+<button id="sendFreddy" type="button">Send request</button></div>
+<div id="exchangeRows"></div>
+</section>
+</section>
+<section id="payrollView" class="work-view" hidden=""><button class="quiet" id="askPayroll">Payroll help from Cora</button><div id="payrollAccessNote" class="flo-paper" hidden="">Payroll is available to the studio owner and development collaborator for local review.</div><div id="payrollWork" hidden=""><div id="payrollImport" class="flo-paper"><h2>1 · Import report</h2><p>Choose an Arketa payroll report to review instructor payments.</p><label for="payFile">Payroll report (.xlsx or .csv)</label><input id="payFile" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><button id="payOpenFile" type="button" disabled="">Open report</button><p id="payFileName" class="caption" role="status"></p><button type="button" id="paySample" class="flo-link" hidden="">Try a fictional sample</button><p class="caption">Your report stays on this device for this session. It is not uploaded or sent to AI.</p><p id="payImportStatus" role="status" class="caption"></p></div><div id="payMap" class="flo-paper" hidden=""><h2>Report opened, but needs setup</h2><p>Cora can read this file, but could not confidently identify the final instructor payments. No checks have been prepared.</p><p class="caption" id="payMapStatus" role="status"></p><button type="button" id="payChooseAnother" class="secondary">Choose another report</button><details id="payManualOptions" class="flo-details"><summary>Advanced import setup</summary><p>Only use this if you know which fields contain the final compensation totals.</p><label for="paySheet">Summary sheet</label><select id="paySheet"></select><label for="payHeaderRow">Header row number</label><input id="payHeaderRow" type="number" min="1" max="50" step="1" value="1"><div class="flo-quick-actions"><div><label for="payNameColumn">Instructor</label><select id="payNameColumn"></select></div><div><label for="payAmountColumn">Final pay amount</label><select id="payAmountColumn"></select></div></div><div class="flo-quick-actions"><div><label for="payStart">Period starts</label><input type="date" id="payStart"></div><div><label for="payEnd">Period ends</label><input type="date" id="payEnd"></div></div><label for="payExpected">Arketa's report total ($)</label><input id="payExpected" inputmode="decimal" placeholder="0.00" autocomplete="off"><label class="studio-toggle"><input id="payFinalConfirm" type="checkbox"><span>I selected final compensation totals, including adjustments, and excluded session detail.</span></label><button id="payReview" type="button">Review payroll</button></details></div><div id="payReviewPanel" hidden=""><div class="flo-brief"><div class="eyebrow" id="payReviewPeriod"></div><h2 class="pay-total" id="payReviewTotal"></h2><p id="payReviewCount"></p><p class="caption" id="payReconcile"></p></div><div class="flo-paper" id="payReviewRows"></div><div class="flo-paper" id="payReviewDates" hidden=""><h3>Pay period</h3><p id="payReviewRange" class="pay-period-range" hidden=""></p><div id="payReviewDateFields"><p class="caption">Confirm the dates from the report.</p><div class="pay-date-fields"><div><label for="payReviewStart">Starts</label><input type="date" id="payReviewStart"></div><div><label for="payReviewEnd">Ends</label><input type="date" id="payReviewEnd"></div></div></div></div><label class="studio-toggle"><input id="payApproveConfirm" type="checkbox"><span>I checked these amounts against the original report.</span></label><button type="button" id="payApprove" disabled="">Approve print proof</button><p class="caption">Pilot: unsigned, non-negotiable proof only. Actual check stock, tax treatment, payment history and remote printer are not verified.</p><button type="button" id="payStartOver" class="flo-link">Start over</button></div><div id="payApprovedPanel" class="flo-paper" hidden=""><h2>Ready to print</h2><p id="payApprovedText"></p><div id="payProofPreview" class="pay-proof-preview"></div><button id="payPrint" type="button">Share / print PDF</button><button id="paySavePDF" type="button" class="secondary">Save PDF</button><p class="caption">Choose Print in the iPhone share menu. If it isn't available, save the PDF to Files, open it, then tap Share → Print. Plain paper proof only; no payment is made.</p><button id="payBack" type="button" class="flo-link">Back to review</button></div><p id="payActionStatus" role="status" class="caption"></p></div></section><div id="payrollPrintProof" hidden></div>
+<section id="settingsView" hidden><div id="settingsHome">
+ <div class="profileLine"><svg class="lineIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg><span class="accountName"></span></div>
+ <section class="prefs"><h2>Personal</h2>
+ <details class="flo-paper" id="tonePanel" hidden><summary><svg class="lineIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9m4 0h5M3 17h3m4 0h11M16 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M10 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>Personality</summary>
+<form id="toneForm">
+<label for="toneChoice">Private chats</label>
+<select id="toneChoice"><option value="professional">Professional · no teasing</option><option value="light">Warm · light humor</option><option value="invited">Playful · more banter</option></select>
+<label><input id="toneDirect" type="checkbox"> Be direct about verified patterns</label>
+<label><input id="toneReferences" type="checkbox"> Use playful references I bring up</label>
+<p class="hint">Applies to your private chats. Playful can include mild language. Drafts stay professional. Clearing your choices turns teasing off.</p>
+<button type="submit" id="toneSave">Save my choices</button>
+<button type="button" class="quiet" id="toneClear">Clear my choices</button>
+<p role="status" id="toneStatus"></p></form></details>
+ <div id="assistantControls"></div>
+ <details id="attentionPanel" class="flo-paper" hidden>
+<summary><svg class="lineIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10a6 6 0 0 0-12 0c0 4-2 5-2 7h16c0-2-2-3-2-7ZM10 20q2 3 4 0M12 2v2"/></svg>Notifications</summary>
 <p class="hint">Choose what can interrupt you. Details stay inside Cora.</p>
 <button type="button" class="quiet" id="verifyAlerts">Set up or test this iPhone →</button>
 <form id="attentionForm">
@@ -689,39 +735,26 @@ main.privateBeta #floNav button{width:33.33%}
 <button type="button" class="quiet" id="alertRefresh">Refresh status</button>
 <button type="button" class="quiet" id="briefAlerts">Morning brief &amp; iCloud dates →</button>
 </details>
-<details class="flo-paper" id="tonePanel" hidden><summary>How Cora talks to me</summary>
-<form id="toneForm">
-<label for="toneChoice">Private chats</label>
-<select id="toneChoice"><option value="professional">Professional · no teasing</option><option value="light">Warm · light humor</option><option value="invited">Stronger banter · mild language</option></select>
-<label><input id="toneDirect" type="checkbox"> Be direct about verified patterns</label>
-<label><input id="toneReferences" type="checkbox"> Use playful references I bring up</label>
-<p class="hint">Only for your chats. Drafts stay professional. Clearing these choices keeps teasing off.</p>
-<button type="submit" id="toneSave">Save my choices</button>
-<button type="button" class="quiet" id="toneClear">Clear my choices</button>
-<p role="status" id="toneStatus"></p></form></details><details class="flo-paper" id="exchange">
-<summary><strong>Freddy</strong> · Business reports</summary>
-<p class="hint">Sales and membership counts go to Studio Health. Review new findings before Cora uses them. Freddy can see the review status. Sharing a reply takes a separate confirmation.</p>
-<p id="exchangeStatus" role="status"></p>
-<details id="deviceSetup"><summary>Pair browser</summary>
-<p>In Dot, open <a href="https://nr6ng89j9w-collab.github.io/flow-demo/flo-next/freddy.html" rel="noreferrer" target="_blank">Freddy’s inbox</a>. Enter the code that browser shows. Pair only a browser you trust.</p>
-<label>Browser code<input type="text" id="exchangeCode" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="50"></label>
-<p class="hint">This replaces any previous browser for 30 days. The browser can see assigned requests, submit reports and check its own findings for replies.</p>
-<button id="pairFreddy" type="button">Pair browser</button></details>
-<button id="unpairFreddy" type="button" class="quiet" hidden>Revoke browser</button>
-<button id="salesToggle" class="quiet" hidden></button><button id="exchangeRefresh" type="button" class="quiet">Refresh reports</button>
-<div id="requestArea" hidden>
-<label>Question for Freddy<textarea rows="3" id="reportQuestion" maxlength="400" placeholder="What were last month’s introductory offer conversions?"></textarea></label>
-<p class="hint">Only this question goes to the paired browser. Ask for aggregate business information. Leave out personal details and credentials.</p>
-<button id="sendFreddy" type="button">Send request</button></div>
-<div id="exchangeRows"></div>
-</details>
-<button class="quiet" id="askSettings">Ask Cora about settings</button></section><section class="prefs"><h2>Updates</h2><div id="updateControls"></div><details class="flo-paper"><summary>Weekly monitoring</summary><div id="monitorSettings"></div></details></section><section class="prefs"><h2>Account</h2><div id="accountControls"><button id="permissionsOpen" class="quiet">Permissions <span aria-hidden="true">›</span></button></div></section><section id="openingDeveloper" class="prefs" hidden><h2>Developer</h2><div><button class="quiet" id="replayOpening" type="button">Replay opening animation</button><small hidden id="motionOff">Reduce Motion is on.</small></div>
+
+ <div id="accountControls"><button id="permissionsOpen" class="quiet"><svg class="lineIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM9 12l2 2 4-5"/></svg>Connections &amp; permissions</button></div>
+ </section>
+ <section class="prefs"><h2>Studio</h2>
+ <div id="updateControls"></div>
+ <details id="monitorPanel" class="flo-paper"><summary><svg class="lineIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 16v-5m6 5V4m6 12V8"/></svg>Weekly monitoring</summary><div id="monitorSettings"></div></details></section>
+ <section class="prefs"><h2>Support</h2>
+ <button class="quiet" id="askSettings"><svg class="lineIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17a9 9 0 1 1 3 3l-5 1ZM9.5 9a2.5 2.5 0 1 1 4 2Q12 12 12 13M12 16v.2"/></svg>Ask Cora about settings</button>
+ <details id="openingDeveloper" hidden><summary><svg class="lineIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6 2 12l6 6M16 6l6 6-6 6M14 4l-4 16"/></svg>Developer tools</summary><div><button class="quiet" id="replayOpening" type="button">Replay opening animation</button><small hidden id="motionOff">Reduce Motion is on.</small></div>
 <details id="emoteGallery" hidden><summary>Emote Gallery</summary>
 <div id="emoteStage" aria-hidden="true"></div>
 <div class="emoteControls"><select id="emoteChoice" aria-label="Cora emote"></select>
 <button type="button" id="emoteReplay">Replay</button></div>
 <small id="emoteHint" role="status" hidden></small>
-</details></section><p>Collective Operations and Resource Assistant</p><small class="caption" aria-label="Installed build" id="installedBuild"></small><button class="quiet" id="returnOriginal" hidden>Return to previous app</button></div><div id="permissionsPage" hidden><button class="quiet" id="permissionsBack">‹ Settings</button><h1 tabindex="-1" id="permissionsTitle">Permissions</h1>
+</details></details>
+ </section>
+ <div id="signOutRow"></div>
+ <small class="caption" aria-label="Installed build" id="installedBuild"></small>
+ <button class="quiet" id="returnOriginal" hidden>Return to previous app</button>
+</div><div id="permissionsPage" hidden>
 <section class="prefs"><h2>Connections</h2><div><details id="icloudSetup"><summary>iCloud <small id="icloudBadge">Check connection</small></summary><div class="pref-detail"><strong id="calendarMode">Home calendar and Mail</strong>
 <p id="calendarHelp">Connect your Home calendar and iCloud Mail. You choose whether Cora can review recent inbox messages and suggest events.</p>
 <form id="icloudForm"><label for="appleAddress">Apple Account email</label><input type="email" id="appleAddress" required autocomplete="off">
@@ -736,7 +769,7 @@ main.privateBeta #floNav button{width:33.33%}
 <p id="googleSetupNote" hidden>Google setup is pending. Your existing connections are unchanged.</p>
 <button type="button" id="gmailAction" disabled>Connect Gmail</button>
 <p id="gmailResult" role="status"></p></div></details></div></section>
-<section class="prefs"><h2>Mail actions</h2><div><div class="pref-row"><strong>Save email drafts</strong><small>Unavailable</small></div><div class="pref-row"><strong>Send email</strong><small>Unavailable</small></div></div></section>
+<p class="hint" id="mailLimits">Mail access is read-only. Cora can’t send email or save drafts to your mailbox.</p>
 <section class="prefs"><h2>Assistant</h2><div id="permissionControls"><details id="routinePrefs"><summary>Memory auto-save <small id="routineBadge"></small></summary><div class="pref-detail" id="routineMount"><p id="routineLoading" class="hint" role="status"></p></div></details></div></section></div></section>
 <section id="chat" hidden><div class="chat-bar"><button id="backToday" class="quiet" hidden>‹ Today</button><div class="chat-contact"><button class="friend" aria-label="Focus message"></button><div><h1>Cora</h1><span>Personal assistant</span></div></div><button id="voiceStart" type="button" hidden aria-label="Start voice mode" aria-haspopup="dialog" aria-describedby="voiceTerms" title="Voice mode · Pause to send"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4.5-8v12M12 3v18m4.5-14v10m4.5-7v4"/></svg>Voice</button><button id="chatSettings" type="button" aria-label="Settings" title="Settings"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7m5 0h4M4 17h3m5 0h8"/><circle cx="13.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg></button></div>
 <div class="thread-viewport"><div id="chatWelcome"><button class="friend" aria-label="Focus message"></button><h2>What’s on your mind?</h2><div class="starter-choices"><button type="button" data-start="What’s on my calendar this week?">My week</button><button type="button" data-start="How is the studio doing today?">Studio update</button></div></div><div id="messages" role="log" aria-label="Conversation with Cora" aria-live="polite" aria-relevant="additions"></div><button id="latestMessage" type="button" aria-label="Go to latest message" hidden>↓ Latest</button></div>
@@ -761,9 +794,9 @@ main.privateBeta #floNav button{width:33.33%}
  </div>
 </div>
 <div id="mediaTray" role="group" aria-label="Staged attachments" hidden></div><span id="attachmentAnnouncement" role="status" aria-atomic="true"></span><div id="mediaIssues" role="status" hidden></div><div id="quotedBar" hidden><div><strong>Replying to message</strong><span id="quotedText"></span></div><button type="button" class="quiet" id="cancelQuote" aria-label="Cancel reply">×</button></div><div class="composer"><button type="button" id="addMedia" aria-label="Add photos or files" title="Add photos or files" aria-haspopup="dialog"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><textarea enterkeyhint="send" id="question" maxlength="2000" rows="1" placeholder="Message Cora" aria-label="Message Cora"></textarea><button type="button" id="emojiToggle" aria-label="Insert emoji" aria-expanded="false" aria-controls="draftEmojiPicker" title="Insert emoji"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14.1c.9 1.6 2.2 2.4 4 2.4s3.1-.8 4-2.4"/><circle cx="9" cy="10" r=".45"/><circle cx="15" cy="10" r=".45"/></svg></button><button id="voiceOpen" type="button" hidden aria-label="Dictate message" aria-describedby="voiceTerms" aria-expanded="false" aria-controls="voicePanel"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg></button><button id="send" type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></div><div id="draftEmojiPicker" role="group" aria-label="Insert into message" hidden><div id="draftEmojiChoices"></div><button id="insertNewline" type="button">New line ↵</button></div></form>
-<details class="beta-info" id="morningPanel"><summary>Morning studio update</summary>
+<details class="beta-info" id="morningPanel"><summary><svg class="lineIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M6 15a6 6 0 1 1 12 0M12 3v2M4 7l1 1m14 0 1-1M8 21h8"/></svg>Morning brief</summary>
 <p class="hint">Daily briefs start tomorrow at 7 AM Central. You can turn alerts on separately.</p>
-<button class="quiet" id="morningTest">In 2 minutes</button>
+<button class="quiet" id="morningTest">Try a brief in 2 minutes</button>
 <button class="quiet" id="morningSchedule">Enable daily brief</button>
 <button class="quiet" id="stopDaily" hidden>Stop daily briefs</button>
 <button class="quiet" id="morningCancel" hidden>Cancel update</button>
@@ -772,7 +805,7 @@ main.privateBeta #floNav button{width:33.33%}
 <strong>Brief and inbox alerts</strong>
 <p class="hint" id="alertInfo" role="status">Checking alert settings…</p>
 <button class="quiet" id="alertToggle" disabled>Enable alerts</button></details>
-<details class="beta-info" id="betaInfo"><summary>Notifications &amp; reminders</summary><div class="push-pilot"><p class="hint">Routine reminders use this verified iPhone. You can allow ordinary reminder requests once, or keep individual approvals.</p><div class="push-controls"><button type="button" class="quiet" id="pushPrepare">Set up</button><button type="button" class="quiet" id="pushEnable" disabled>Enable</button><button type="button" class="quiet" id="pushTest" disabled>Send test</button><button type="button" class="quiet" id="pushDisable" disabled>Turn off</button></div><div id="pushStatus" role="status" class="hint"></div><button type="button" class="quiet" id="remindersOpen">View reminders</button><div class="push-pilot"><strong>Routine reminders</strong><p class="hint">Allow Cora to schedule one-time reminders you explicitly request on this verified iPhone, up to 30 days ahead, until you turn permission off or your account or device authorization changes. No recurring reminders or other actions are authorized. Limits: 20 pending, five automatic reminders per hour and 20 per day.</p><div class="push-controls"><button type="button" class="quiet" id="autoEnable" disabled>Allow routine reminders</button><button type="button" class="quiet" id="autoDisable">Turn off</button></div><div class="hint" id="autoStatus" role="status">Check availability in notification settings.</div></div></div></details>
+<details class="beta-info" id="betaInfo"><summary>Device &amp; reminders</summary><div class="push-pilot"><p class="hint">Routine reminders use this verified iPhone. You can allow ordinary reminder requests once, or keep individual approvals.</p><div class="push-controls"><button type="button" class="quiet" id="pushPrepare">Set up</button><button type="button" class="quiet" id="pushEnable" disabled>Enable</button><button type="button" class="quiet" id="pushTest" disabled>Send test</button><button type="button" class="quiet" id="pushDisable" disabled>Turn off</button></div><div id="pushStatus" role="status" class="hint"></div><button type="button" class="quiet" id="remindersOpen">View reminders</button><div class="push-pilot"><strong>Routine reminders</strong><p class="hint">Allow Cora to schedule one-time reminders you explicitly request on this verified iPhone, up to 30 days ahead, until you turn permission off or your account or device authorization changes. No recurring reminders or other actions are authorized. Limits: 20 pending, five automatic reminders per hour and 20 per day.</p><div class="push-controls"><button type="button" class="quiet" id="autoEnable" disabled>Allow routine reminders</button><button type="button" class="quiet" id="autoDisable">Turn off</button></div><div class="hint" id="autoStatus" role="status">Check availability in notification settings.</div></div></div></details>
 </section><nav hidden class="nav" id="floNav" aria-label="Main navigation"><button data-flo-tab="today" class="active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v11H3z"></path><path d="M9 21v-8h6v8"></path></svg>Today</button><button id="startAsk" aria-label="Ask Cora" data-flo-tab="ask"><span><svg viewBox="0 0 24 24" class="lineIcon" aria-hidden="true"><path d="M20 11a8.5 8.5 0 0 1-9 8H8l-5 2 1.5-5A9 9 0 1 1 20 11Z M8 10h8M8 14h4"/></svg></span>Cora</button><button data-flo-tab="studio" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16V9m5 7V4m5 12v-6"></path></svg>Studio</button></nav></main>
 <dialog id="attachmentSheet" class="media-sheet" aria-labelledby="attachHeading"><div class="picker-surface">
 <div class="picker-head"><strong id="attachHeading">Add to message</strong><button type="button" id="cancelMedia" aria-label="Close attachment picker">×</button></div>
@@ -816,7 +849,7 @@ main.privateBeta #floNav button{width:33.33%}
 <path class="mouth" d="M14 50a36 36 0 0 0 72 0" fill="none"/><circle class="oh" cx="50" cy="67" r="8" fill="none"/></svg></template>
 <script src="./chat-media.js?v=cora1"></script>
 <script src="../flo-next/cora-emotes.js?v=4"></script>
-<script src="../flo-next/cora-voice.js?v=4"></script>
+<script src="../flo-next/cora-voice.js?v=5"></script>
 <script>
 "use strict";
 const BASE="https://imtxvyqiahgrnfjdnbma.supabase.co", PUBLIC="sb_publishable_awP_kZNQyF04BXqGgpJYLQ_gk-vBFCo";
@@ -1480,7 +1513,7 @@ function decisionCard(p,id){
  const actions=taskElement("div",undefined,"draft-actions");
  const confirmButton=taskButton("Confirm and track",()=>reply("confirm")),skip=taskButton("No thanks",()=>reply("dismiss"),true);
  actions.append(confirmButton,skip);
- card.append(taskElement("div","Studio Health · "+p.started,"draft-label"),taskElement("h3",p.change),taskElement("p","Goal — "+p.goal),
+ card.append(taskElement("div","Studio reports · "+p.started,"draft-label"),taskElement("h3",p.change),taskElement("p","Goal — "+p.goal),
   taskElement("p","I’ll compare seven days of net sales before and after, if reports are available. Tell me in chat if anything needs correcting.","draft-note"),actions,status);
  $("messages").append(card);pendingDecision=card;
  async function reply(choice){
@@ -1495,11 +1528,11 @@ function decisionCard(p,id){
     status.textContent="";confirmButton.disabled=skip.disabled=false;return;
    }
    closeProposal(id);pendingDecision=null;if(r.data.state==="saved"&&choice==="confirm")pose("completed");
-   card.replaceChildren(taskElement("p",r.data.state==="saved"?(choice==="confirm"?"Saved to Studio Health.":"Previously confirmed. Check Studio Health for current tracking."):r.data.state==="dismissed"?"Skipped. I didn’t track this change.":"Replaced by your newer draft."));
+   card.replaceChildren(taskElement("p",r.data.state==="saved"?(choice==="confirm"?"Saved to Studio reports.":"Previously confirmed. Check Studio reports for current tracking."):r.data.state==="dismissed"?"Skipped. I didn’t track this change.":"Replaced by your newer draft."));
    if(r.data.state==="saved"&&choice==="confirm")card.append(taskButton("Compare a class",openChangeTracker,true));
   }catch{
    if(e!==epoch||pendingDecision!==card)return;
-   status.textContent="Couldn’t verify this request. Check Studio Health for duplicates or a full tracker.";
+   status.textContent="Couldn’t verify this request. Check Studio reports for duplicates or a full tracker.";
    confirmButton.disabled=skip.disabled=false;
   }
  }
@@ -1833,7 +1866,7 @@ function resetView(){
 
  const previous=deviceId;deviceId=null;
  void forgetDevice(previous).catch(()=>{$("loginError").textContent="Couldn’t clear device storage. Clear Cora’s site data before sharing this device."});
- welcomeBusy(false);$("staySigned").checked=false;pendingDecision=null;$("memoryText").value="";$("memoryAdd").open=false;clearExchange();resetEarlier();floMedia.reset(false);clearTimeout(outboxTimer);outbox=[];restoringChat=true;clearPreview();selectReply(null);restoringChat=false;if($("messageActions").open)$("messageActions").close();resetMorning();memoryRoutineState=null;$("memoryRoutine").hidden=true;clearTimeout(reminderOpenTimer);reminderOpenTimer=null;pendingReminderOpen=null;notificationSeen.clear();clearReminderOpenURL();waitingReminderOpens.clear();clickInboxBusy=false;reminderView=null;resetPushPilot();assignmentView=null;$("assignmentsOpen").hidden=true;chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
+ welcomeBusy(false);$("staySigned").checked=false;pendingDecision=null;$("memoryText").value="";$("memoryAdd").open=false;clearExchange();resetEarlier();floMedia.reset(false);clearTimeout(outboxTimer);outbox=[];restoringChat=true;clearPreview();selectReply(null);restoringChat=false;if($("messageActions").open)$("messageActions").close();resetMorning();memoryRoutineState=null;$("memoryRoutine").hidden=true;clearTimeout(reminderOpenTimer);reminderOpenTimer=null;pendingReminderOpen=null;notificationSeen.clear();clearReminderOpenURL();waitingReminderOpens.clear();clickInboxBusy=false;reminderView=null;resetPushPilot();assignmentView=null;chatMemoryCard=null;memoryState=null;memoryBusy=false;memoryPending=null;$("memoryPanel").hidden=true;$("memoryOpen").hidden=true;$("memoryNotes").replaceChildren();$("memoryText").value="";$("memoryStatus").textContent="";$("memoryForm").hidden=true;epoch++;clearTimeout(timeoutId);session=null;active=null;history=[];historyRefs=[];historyReady=false;inFlight=false;rendered=null;missing=false;document.querySelector("main").classList.remove("chat-open");$("chat").hidden=true;$("logout").hidden=true;$("login").hidden=false;$("messages").replaceChildren();$("password").value="";$("question").value="";setBusy();}
 async function jsonRequest(path,body,token=null){
  const headers={apikey:PUBLIC,"Content-Type":"application/json"};
  if(path==="/functions/v1/flo-next-user"&&body?.action==="submit")
@@ -2004,15 +2037,9 @@ function clearExchange(){
  $("exchangeRows").replaceChildren();$("exchangeStatus").textContent="";
  $("reportQuestion").value=$("exchangeCode").value="";
  $("requestArea").hidden=$("unpairFreddy").hidden=true;
- $("exchange").open=$("deviceSetup").open=false;
+ $("deviceSetup").open=false;
  $("exchange").querySelectorAll("button").forEach(b=>b.disabled=false);
 }
-$("reviewFreddy").onclick=()=>{
- if(!session||privateBeta)return;
- view("settings");
- if($("exchange").open)void exchange();else $("exchange").open=true;
- $("exchange").scrollIntoView({block:"start"});
-};
 function freddyReply(card,r){
  if(r.shared){card.append(taskElement("strong","Shared with Freddy"),taskElement("p",r.shared,"exchangeText"));return}
  if(!r.replyOpen){card.append(taskElement("p","The original pairing has ended.","hint"));return}
@@ -2088,7 +2115,6 @@ async function exchange(action="list",body={}){
   if(current()){box.replaceChildren();status.textContent="Couldn’t confirm this update. Refresh reports before trying again.";}
  }finally{if(current()){exchangeBusy=false;$("exchange").querySelectorAll("button").forEach(b=>b.disabled=false)}}
 }
-$("exchange").ontoggle=()=>{if($("exchange").open)void exchange()};
 $("exchangeRefresh").onclick=()=>exchange();
 $("pairFreddy").onclick=()=>{
  const code=$("exchangeCode").value.toLowerCase().replace(/[\s-]/g,"");
@@ -2345,7 +2371,7 @@ async function enterFlo(next,mode){
  $("gmailAction").disabled=true;
  $("gmailBadge").textContent=$("gmailResult").textContent="";
  session=next;epoch++;
-  document.querySelector("main").classList.add("chat-open");$("login").hidden=true;$("chat").hidden=true;welcomeBusy(true);$("logout").hidden=false;$("memoryOpen").hidden=false;$("assignmentsOpen").hidden=false;$("messages").replaceChildren();history=[];historyRefs=[];historyReady=false;
+  document.querySelector("main").classList.add("chat-open");$("login").hidden=true;$("chat").hidden=true;welcomeBusy(true);$("logout").hidden=false;$("memoryOpen").hidden=false;$("messages").replaceChildren();history=[];historyRefs=[];historyReady=false;
   const id=recover();active=id?{id,question:null,notFound:0,stage:"checking"}:null;missing=false;rendered=null;restoreChat();
   const version=epoch;setBusy();inFlight=true;
   const restored=await syncRecent(true);
@@ -2647,8 +2673,11 @@ async function poll(inline=null){
    // endpoint remains authoritative for expiry and the three-attempt cap.
    if(Date.now()-active.started>480000){interruptCheck("This is taking longer than usual. Check for Cora’s reply.");return}
    missing=false;setBusy();
-   if(slowReply()){chatStatus("Still waiting. You can stop checking and come back later.","working");schedule(5000)}
-   else{chatStatus(d.state==="running"?"Cora is working…":"Sent · Waiting for Cora",d.state==="running"?"working":"queued");schedule(Date.now()-active.started<15000?550:1800)}
+   if(slowReply())chatStatus("Still waiting. You can stop checking and come back later.","working");
+   else chatStatus(d.state==="running"?"Cora is working…":"Sent · Waiting for Cora",d.state==="running"?"working":"queued");
+   // Keep active conversations responsive. Only recheck the same admitted turn.
+   const elapsed=Date.now()-active.started;
+   schedule(elapsed<15000?550:screen!=="ask"?5000:elapsed<30000?1100:elapsed<60000?2400:5000);
   }else interruptCheck("This request’s status is unavailable. Check again.");
  }catch{if(e===epoch&&active?.id===id)interruptCheck("Connection interrupted. Reconnect to check your message.")}
  finally{if(e===epoch){inFlight=false;if(!active){pumpSoon();if(pendingReminderOpen)scheduleReminderOpen()}}}
@@ -2704,7 +2733,6 @@ function enqueueQuestion(item,quote=null){
  // Sending deliberately returns to the live end, even after paging back.
  refreshLogDates();followLatest();saveChatState();pump();
 }
-$("assignmentsOpen").addEventListener("click",()=>{showAssignments()});
 $("check").onclick=()=>{
  if(!active||inFlight)return;
  if(["rejected","review","upload_failed"].includes(active.stage)){void transmit();return}
@@ -2720,7 +2748,7 @@ $("dismiss").onclick=()=>{
   findBubble(active.id,true)?.remove();
  }
  if(unsent)clearActive();else archiveActive();
- chatStatus(unsent?"Message discarded.":"Checking stopped. The request may still finish. Recover it in Settings → Assistant.");field.focus();pumpSoon();
+ chatStatus(unsent?"Message discarded.":"Checking stopped. The request may still finish. Recover it in Settings → Personal.");field.focus();pumpSoon();
 };
 $("recoverOld").onclick=()=>{
  if(active||!session||inFlight)return;
@@ -3238,7 +3266,7 @@ function mountTodayPortrait(button){
   return visible()&&screen==="today"&&onScreen&&!today.hidden&&
    (!kind||!quiet()||kind==="blink"||kind==="look"||busy&&kind==="thinking"&&today.dataset.pose!=="unavailable");
  }
- function reviewing(){return visible()&&screen==="settings"&&gallery.open&&!gallery.hidden&&!$("openingDeveloper").hidden}
+ function reviewing(){return visible()&&screen==="settings"&&gallery.open&&!gallery.hidden&&$("openingDeveloper").open&&!$("openingDeveloper").hidden}
  function privateReady(){
   if(!session||session.expires<=Date.now()||active||inFlight||outbox.length||pendingDecision||memoryPending||pendingReminderOpen||
      pushBusy||memoryBusy||gmailBusy||alertSaving||$("chat").dataset.pose==="unavailable"||document.querySelector("dialog[open]"))return false;
@@ -3540,10 +3568,11 @@ async function refreshTodayReminders(onResume=false){
  }
 }
 async function openChangeTracker(){
- if(screen!=="studio")view("studio");
- const e=epoch;
- await loadDecisions(workspaceRequest,e);
- if(e===epoch&&screen==="studio"){$("tracker").open=true;$("tracker").scrollIntoView()}
+ if(screen!=="studio")view("studio","reports");
+ else if(studioSection!=="reports")studioPage("reports");
+ const e=epoch,seq=workspaceRequest;
+ await decisionsReady;
+ if(e===epoch&&seq===workspaceRequest&&screen==="studio"&&studioSection==="reports"){$("tracker").open=true;$("tracker").scrollIntoView()}
 }
 function classTitle(t){return t.label+" · "+t.slot+" CT · "+t.capacity+" spots"}
 function outcomeText(t,today){
@@ -3647,7 +3676,7 @@ async function paintDigest(){
  const saved=hiddenPriorityState("takes"),button=$("digest");
  if(saved.ids.has(id))return;
  button.hidden=false;
- button.onclick=()=>showTake(take,()=>{view("studio");revealSection($("dailyStudio"))},()=>{
+ button.onclick=()=>showTake(take,()=>{view("studio","reports");revealSection($("dailyStudio"))},()=>{
   saved.hide(id);
   if(read===digestRead)button.hidden=true;
  });
@@ -3834,7 +3863,7 @@ for(const panel of [$("todayView"),$("scheduleView")]){
   if(ready)void refreshVisible();
  },{passive:true});
 }
-function view(name){
+function view(name,section="home"){
  if(!session||privateBeta&&["studio","payroll","memory"].includes(name))return;
  if(refreshing?.tab===name)return;
  if(name!=="ask"){chatPortrait.stop();voiceUI?.leave()}
@@ -3864,10 +3893,21 @@ function view(name){
    if(nav.scrollWidth>nav.clientWidth)nav.scrollLeft+=button.getBoundingClientRect().left-nav.getBoundingClientRect().left-(nav.clientWidth-button.clientWidth)/2;
   }else button.removeAttribute("aria-current");
  }
- if(["studio","settings"].includes(name))void weeklyReview();
+ $("studioTop").hidden=name!=="studio"&&name!=="payroll";
+ if(name==="payroll"){
+  $("studioBack").hidden=false;$("refreshStudio").hidden=true;
+  $("studioTitle").textContent="Payroll";$("studioTitle").focus({preventScroll:true});
+ }
+ $("permissionsBack").hidden=name!=="permissions";
+ $("settingsTitle").hidden=$("settingsView").hidden;
+ $("settingsTitle").textContent=name==="permissions"?"Permissions":"Settings";
+ if(name==="settings"){
+  $("settingsView").scrollTop=0;
+  if($("monitorPanel").open)void weeklyReview();
+ }
  if(name==="today"){void readToday();$("todayView").scrollTop=todayOffset;}
- if(name==="studio"){$("studioView").scrollTop=0;syncStudioTiles();void loadStudio()}
- if(name==="permissions"){void refreshPermissionStatus();$("permissionsTitle").focus();}
+ if(name==="studio"){void loadStudio();studioPage(section)}
+ if(name==="permissions"){void refreshPermissionStatus();$("settingsView").scrollTop=0;$("settingsTitle").focus();}
  if(name==="schedule")void loadWeek();
  if(name==="payroll"&&!payAllowed)void openPayroll();
  if(name==="ask"){
@@ -3962,7 +4002,7 @@ function showCoverage(data,today){
   if(!first)return;
   const text=first.detail+" · "+first.label+" · "+time(first.at);
   const action=taskButton(text,()=>showTake(text,()=>{
-   view("studio");$("coverageStudio").open=true;
+   view("studio","coverage");
   },()=>dismiss.click(),true),true);
   const dismiss=dismissButton(()=>{
    dismissedCoverage.add(first.key);
@@ -3972,8 +4012,8 @@ function showCoverage(data,today){
   dismiss.setAttribute("aria-label","Dismiss coverage alert");
   const row=taskElement("div",undefined,"priorityRow");row.append(action,dismiss);swipeAway(row,dismiss);box.append(row);
  }else{
-  box.append(taskElement("summary","Instructor coverage · "+(notices.length?notices.length+" to check":data.partial?"Partial roster":"Next seven days")));
-  box.open=notices.length>0;
+  box.append(taskElement("summary",notices.length?notices.length+" to check":data.partial?"Partial roster":"Next seven days"));
+  box.open=true;
   for(const n of notices)box.append(taskElement("strong",n.detail),taskElement("p",n.label+" · "+time(n.at)));
   if(!notices.length)box.append(taskElement("p",data.slots.length?"No issues found in verified sessions.":"No public group sessions verified."));
   if(data.partial)box.append(taskElement("p","Some times or assignments couldn’t be verified. Check the roster in Arketa.","hint"));
@@ -4191,15 +4231,20 @@ function metric(grid,label,value,ratio){
   const bar=document.createElement("progress");bar.value=ratio;bar.setAttribute("aria-label",label);summary.append(bar);
  }
  const source=(grid.closest("#studioChannel")?"ClassPass":"Arketa")+" · "+grid.previousElementSibling.textContent;
- cell.append(summary,taskElement("p",source),taskButton("Discuss with Cora",()=>discuss("Studio Health · "+source+" · "+label+" "+summary.querySelector("strong").textContent),true));grid.append(cell);
+ cell.append(summary,taskElement("p",source),taskButton("Discuss with Cora",()=>discuss("Studio reports · "+source+" · "+label+" "+summary.querySelector("strong").textContent),true));grid.append(cell);
 }
 function capacitySummary(box,rows,label){
  if(rows.some(x=>!Number.isFinite(x.booked)||!Number.isFinite(x.capacity))){orgText(box,"p",label+" · Capacity unavailable.");return}
  const filled=rows.reduce((n,row)=>n+row.booked,0),spots=rows.reduce((n,row)=>n+row.capacity,0);
  if(!spots){orgText(box,"p",label+" · No measured sessions.");return;}
- const grid=taskElement("div",undefined,"health-metrics");
- orgText(box,"p",label+" · "+filled+" of "+spots+" spots booked","hint");box.append(grid);
- metric(grid,"Booked",Math.round(100*filled/spots)+"%",filled/spots);metric(grid,"Open spots",spots-filled,1-filled/spots);
+ const row=taskElement("div",undefined,"capacityRow"),title=taskElement("strong",label);
+ const bar=document.createElement("progress");
+ bar.value=Math.min(1,filled/spots);bar.setAttribute("aria-label",label+" booked");
+ const places=filled+" of "+spots+" spots booked";
+ row.append(title,taskElement("strong",Math.round(100*filled/spots)+"%"),bar,
+  taskElement("span",places+(filled>spots?" · "+(filled-spots)+" over capacity":" · "+(spots-filled)+" open")));
+ row.dataset.brief=label+" · "+places;
+ box.append(row);
 }
 async function studioReport(action,id,seq){
  const e=epoch,box=$(id);box.textContent="Loading…";
@@ -4275,7 +4320,7 @@ function renderSales(data){
  taskElement("p","Freddy · Arketa Sales by Payment Type · Creation date, Central time. Excludes ClassPass payouts. Received "+new Date(r.received).toLocaleString()+".","hint"));
  if(r.provisional)details.append(taskElement("p","The final day was still in progress when Freddy checked."));
  card.append(details,taskButton("Ask Cora about sales",()=>discuss(context),true));
- if(gap>1||!data.paired)card.append(taskElement("p",!data.paired?"Reconnect Freddy in Settings for new reports.":data.enabled?"Waiting for the next report.":"Daily sales paused.","hint"));
+ if(gap>1||!data.paired)card.append(taskElement("p",!data.paired?"Reconnect Freddy in Studio for new reports.":data.enabled?"Waiting for the next report.":"Daily sales paused.","hint"));
  box.replaceChildren(card);
 }
 function renderMonths({months=[],backfill=false}){
@@ -4345,7 +4390,7 @@ async function loadDecisions(seq,e){
   }catch{
    if(valid()){
     panel.hidden=false;
-    status.textContent=action==="list"?"Tracker unavailable. Refresh Studio Health.":"Couldn’t confirm. Refresh and check for a duplicate before retrying.";
+    status.textContent=action==="list"?"Tracker unavailable. Refresh Studio reports.":"Couldn’t confirm. Refresh and check for a duplicate before retrying.";
    }
   }finally{busy=false}
  }
@@ -4417,7 +4462,9 @@ async function loadStudio(){
  const seq=++workspaceRequest,e=epoch,box=$("studioRows");
  clearCoverage($("coverageStudio"));
  box.textContent="Checking bookings…";paintBookings(null,"Checking…");
- void loadDecisions(seq,e);void loadMarket(seq,e);void refreshSales();void studioReport("classpass","studioChannel",seq);
+ $("rosterStatus").textContent="Checking instructor coverage…";
+ $("rosterStatus").hidden=false;
+ void refreshSales();
  try{
   const r=await api({action:"schedule"},"flo-next-workspace");
   if(e!==epoch||seq!==workspaceRequest)return;
@@ -4425,6 +4472,8 @@ async function loadStudio(){
   const data=r.data.schedule,tz={timeZone:"America/Chicago"};
   paintBookings(data);
   showCoverage(r.data.coverage,false);
+  $("rosterStatus").hidden=!$("coverageStudio").hidden;
+  $("rosterStatus").textContent="Coverage couldn’t be verified. Check the roster in Arketa.";
   const day=d=>new Intl.DateTimeFormat("en-CA",{...tz,year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
   const rows=data.records.filter(x=>day(new Date(x.start_time))===day(new Date()));
   box.replaceChildren();
@@ -4439,15 +4488,20 @@ async function loadStudio(){
    if(!data.records.length)orgText(sessions,"p","No sessions returned.");
    box.append(sessions);
    if(r.data.checkedAt)orgText(box,"p","Arketa · Updated "+new Date(r.data.checkedAt).toLocaleTimeString("en-US",{...tz,hour:"numeric",minute:"2-digit"})+" OKC","hint");
- }catch{if(e===epoch&&seq===workspaceRequest){paintBookings(null);box.textContent="Bookings couldn’t load. Tap Refresh to try again.";}}
+ }catch{if(e===epoch&&seq===workspaceRequest){paintBookings(null);$("rosterStatus").textContent="Coverage unavailable. Try refreshing Studio.";box.textContent="Bookings couldn’t load. Try refreshing Studio.";}}
 }
 $("askStudio").onclick=()=>{
- const summary=[...$("studioRows").querySelectorAll(":scope > p")].map(p=>p.textContent).join(" · ");
- discuss("Studio Health · Arketa bookings"+(summary?" · "+summary:""));
+ const summary=[...$("studioRows").querySelectorAll(":scope > p, :scope > .capacityRow")].map(p=>p.dataset.brief||p.textContent).join(" · ");
+ discuss("Studio reports · Arketa bookings"+(summary?" · "+summary:""));
 };
 $("askPayroll").onclick=()=>discuss("Payroll · Import an Arketa spreadsheet, review payments and totals, then prepare unsigned PDF proofs. The file and payroll figures stay on this device.");
 $("askSettings").onclick=()=>discuss("Cora settings · Saved memory, daily studio briefs, alerts and account permissions.");
-$("refreshStudio").onclick=()=>void loadStudio();
+$("refreshStudio").onclick=async()=>{
+ if(!session||privateBeta||screen!=="studio")return;
+ const button=$("refreshStudio");
+ button.disabled=true;
+ try{await loadStudio()}finally{button.disabled=false}
+};
 let taskRead=0;
 const priorityKey=t=>t.task_id+":"+t.revision;
 const unsavedDismissals=new Map();
@@ -4515,9 +4569,9 @@ function discuss(text){
 }
 $("discussBrief").onclick=()=>{if(preparedBrief)discuss("Today · Studio brief · "+preparedBrief.result.answer)};
 
-$("backToday").onclick=()=>view(askOrigin||"today");
+$("backToday").onclick=()=>view(askOrigin||"today",studioSection);
 $("chatSettings").onclick=()=>$("settingsButton").click();
-$("settingsButton").onclick=()=>view(["settings","memory","permissions"].includes(screen)?settingsOrigin:"settings");
+$("settingsButton").onclick=()=>view(["settings","memory","permissions"].includes(screen)?settingsOrigin:"settings",studioSection);
 // Keep shortcuts on the same access-controlled routes and approval flows.
 $("dateLink").onclick=$("openPlan").onclick=()=>{selectedDay=okcDay();weekOffset=0;view("schedule")};
 $("payTile").onclick=()=>view("payroll");
@@ -4563,10 +4617,38 @@ function clearTake(){
  for(const id of ["takeReview","takeDismiss","takeAdd","takeClose"])$(id).onclick=null;
 }
 $("takeSheet").onclose=()=>{if(!$("takeSheet").open)clearTake()};
-$("bookingTile").onclick=()=>revealSection($("studioRows"));
-$("moneyTile").onclick=()=>revealSection($("studioDetail"));
-$("reportsLink").onclick=()=>$("dailyStudio").scrollIntoView({block:"start"});
-$("coverageLink").onclick=()=>revealSection($("coverageStudio").hidden?$("studioRows"):$("coverageStudio"));
+let studioSection="home",decisionsReady=null;
+$("openingDeveloper").addEventListener("toggle",()=>{
+ if(!$("openingDeveloper").open)$("emoteGallery").open=false;
+});
+const studioTitles={home:"Studio",bookings:"Bookings",financials:"Financials",reports:"Reports",coverage:"Instructor coverage",freddy:"Freddy"};
+const studioLinks={bookings:"bookingTile",financials:"moneyTile",reports:"reportsLink",coverage:"coverageLink",freddy:"reviewFreddy"};
+function studioPage(name){
+ if(!session||privateBeta||screen!=="studio"||!Object.hasOwn(studioTitles,name))return;
+ const previous=studioSection;
+ studioSection=name;
+ for(const node of $("studioView").querySelectorAll("[data-studio]"))node.hidden=node.dataset.studio!==name;
+ $("studioTitle").textContent=studioTitles[name];
+ $("studioBack").hidden=name==="home";
+ $("refreshStudio").hidden=name!=="home";
+ $("studioView").scrollTop=0;
+ syncStudioTiles();
+ if(name==="reports"){
+  decisionsReady=loadDecisions(workspaceRequest,epoch);
+  void loadMarket(workspaceRequest,epoch);
+  void weeklyReview();
+ }else if(name==="financials")void studioReport("classpass","studioChannel",workspaceRequest);
+ else if(name==="freddy")void exchange();
+ if(name==="home"&&studioLinks[previous])$(studioLinks[previous]).focus({preventScroll:true});
+ else if(name!=="home")$("studioTitle").focus({preventScroll:true});
+}
+for(const [page,id] of Object.entries(studioLinks))$(id).onclick=()=>studioPage(page);
+$("studioBack").onclick=()=>{
+ if(screen==="payroll"){view("studio");$("payTile").focus({preventScroll:true})}
+ else studioPage("home");
+ };
+$("coverageSchedule").onclick=()=>studioPage("bookings");
+$("monitorPanel").ontoggle=()=>{if($("monitorPanel").open&&screen==="settings")void weeklyReview()};
 $("voiceBack").onclick=()=>$("voiceHangup").click();
 $("typeInChat").onclick=()=>{
  $("voiceHangup").click();
@@ -4656,6 +4738,10 @@ $("saveNote").onclick=async()=>{
  finally{if(epoch===version)$("saveNote").disabled=false}
 };
 function clearDashboard(){
+ studioSection="home";decisionsReady=null;settingsOrigin="today";askOrigin=null;
+ $("permissionsBack").hidden=$("settingsTitle").hidden=$("studioTop").hidden=true;
+ $("monitorPanel").open=$("openingDeveloper").open=false;
+ $("rosterStatus").textContent="";
  if($("updatesSheet").open)$("updatesSheet").close();
  $("openUpdates").hidden=true;$("dailyStudio").open=false;
  digestRead++;$("digest").onclick=null;
@@ -4676,34 +4762,38 @@ function paintBookings(data,message="Bookings unavailable"){
  if(!data)return;
  if(data.has_more!==false||data.invalid>0){total.textContent="Partial schedule · Review";return}
  const today=okcDay(),days=Array.from({length:7},(_,i)=>plusDays(today,i));
- const values=days.map(()=>0);
+ const values=days.map(()=>0);let classes=0;
  for(const row of data.records){
   if(!Number.isSafeInteger(row.booked)||row.booked<0||!Number.isFinite(Date.parse(row.start_time)))return;
   const i=days.indexOf(okcDate.format(new Date(row.start_time)));
-  if(i>=0)values[i]+=row.booked;
+  if(i>=0){values[i]+=row.booked;classes++}
  }
  const stamp=d=>weekDate(d,{month:"short",day:"numeric"});
  period.textContent=stamp(days[0])+" – "+stamp(days[6]);
- total.replaceChildren(taskElement("strong",values.reduce((a,b)=>a+b,0).toLocaleString("en-US")),"Upcoming classes");
+ total.replaceChildren(taskElement("strong",values.reduce((a,b)=>a+b,0).toLocaleString("en-US")),classes===0?" No upcoming classes":" across "+classes+(classes===1?" class":" classes"));
  const peak=Math.max(1,...values);
  for(const [i,value] of values.entries()){
   const col=taskElement("span"),bar=taskElement("i"),name=weekDate(days[i],{weekday:"short"});
-  bar.style.height=value?Math.max(6,70*value/peak)+"px":"2px";
+  bar.style.height=value?"max(5px, calc(var(--booking-height, 70px) * "+value/peak+"))":"2px";
   bar.className=value===peak?"peak":value?"":"zero";
   col.setAttribute("aria-label",name+" · "+value+" bookings");
-  col.append(bar,name);bars.append(col);
+  col.append(taskElement("small",value?String(value):"–"),bar,name);bars.append(col);
  }
 }
 function syncStudioTiles(){
  if(!session||privateBeta||screen!=="studio")return;
  const finance=$("studioFinance"),sales=finance.querySelector(".salesTotal");
- $("quickSales").textContent=sales?.textContent||"Reports";
- $("salesPeriod").textContent=sales?"Net · "+finance.querySelector(".salesCard .hint").textContent:"Arketa & ClassPass";
+ const value=$("quickSales");
+ value.textContent=sales?.textContent||"Reports";
+ value.toggleAttribute("data-amount",!!sales);
+ value.style.setProperty("--digits",String(value.textContent.length));
+ const period=finance.querySelector(".salesCard .hint");
+ $("salesPeriod").replaceChildren(...(sales&&period?["Arketa net",taskElement("span",period.textContent.replace(/^Arketa · /,""))]:["Arketa & ClassPass"]));
  const coverage=$("coverageStudio").querySelector("summary");
- $("coverageLine").textContent=coverage?coverage.textContent.replace(/^Instructor coverage · /,""):"View schedule";
+ $("coverageLine").textContent=coverage?coverage.textContent:$("rosterStatus").textContent.startsWith("Checking")?"Checking…":"Check coverage";
 }
 const tileObserver=new MutationObserver(syncStudioTiles);
-for(const id of ["studioFinance","coverageStudio"])tileObserver.observe($(id),{childList:true,subtree:true});
+for(const id of ["studioFinance","coverageStudio","rosterStatus"])tileObserver.observe($(id),{childList:true,subtree:true});
 
 function initContours(){
 function contour(id,mini){
@@ -4840,7 +4930,7 @@ function clearPreview(){
 if(window.parent!==window){
  for(const id of ["returnOriginal","previousLogin"]){$(id).hidden=false;$(id).onclick=()=>window.parent.postMessage("flo-return-to-original",location.origin);}
 }
-$("assistantControls").append($("memoryOpen"),$("assignmentsOpen"),$("recoverOld"));
+$("assistantControls").append($("memoryOpen"),$("recoverOld"));
 $("updateControls").append($("morningPanel"));
 $("permissionControls").append($("betaInfo"));
 $("routineMount").append($("memoryRoutine"));
@@ -5050,18 +5140,17 @@ async function refreshPermissionStatus(){
  }),readIcloudStatus(),readGmailStatus()]);
 }
 
-$("accountControls").append($("logout"),$("returnOriginal"));
-$("memoryOpen").textContent="Memory";
+$("signOutRow").append($("returnOriginal"),$("logout"));
 $("recoverOld").textContent="Recover previous request";
+$("recoverOld").prepend($("refreshStudio").querySelector("svg").cloneNode(true));
 $("recoverOld").addEventListener("click",()=>view("ask"),true);
 $("remindersOpen").addEventListener("click",()=>view("ask"),true);
 
 
 $("memoryOpen").addEventListener("click",()=>{
  if($("memoryPanel").hidden){view("ask");return;}
- $("settingsView").hidden=true;screen="memory";
+ $("settingsView").hidden=true;$("settingsTitle").hidden=true;screen="memory";
 });
 $("memoryBack").addEventListener("click",()=>{if($("memoryPanel").hidden)view("settings")});
-$("assignmentsOpen").addEventListener("click",()=>view("ask"),true);
 void restoreDevice();
 </script></body></html>
