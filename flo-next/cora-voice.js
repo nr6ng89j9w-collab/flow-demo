@@ -66,7 +66,10 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
   $("voiceOptions").hidden = state !== "choice";
   $("voiceFinish").hidden = state !== "listening";
   $("voiceInterrupt").hidden = state !== "speaking" || current?.mode !== "talk";
-  $("voiceEnd").textContent = state === "choice" || state === "note" ? "Close" : "Stop";
+  $("voiceEnd").textContent = state === "choice" || state === "note" ? "Close" : current?.mode==="dictate" ? "Cancel" : "Stop";
+  const dictating=current?.mode==="dictate" && state==="listening";
+  open.setAttribute("aria-label",dictating ? "Finish dictation" : "Dictate message");
+  open.disabled=!!current && !dictating;
   message(text);
   if (free) showCall(state,text);
   else if(stage.open) { stage.close(); resetMeter(); }
@@ -160,11 +163,12 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
    s.quiet = loud ? 0 : s.quiet+1;
    if (s.loud >= 3) s.heard = true;
    if (!s.heard && s.frames.length >= 200) { stop("I didn’t hear you. Tap the mic to try again."); return; }
-   if (s.frames.length >= 600 || (s.mode === "talk" && s.heard && s.quiet >= 24)) void finish(s);
+   // Worklet frames cover 50 ms each. Leave dictation entirely under user control.
+   if (s.frames.length >= 600 || (s.mode === "talk" && s.heard && s.quiet >= 17)) void finish(s);
   };
   s.timeout = setTimeout(()=>{ if (valid(s)) stop("Microphone timed out. Try again."); },32000);
   $("voiceFinish").textContent = s.mode === "talk" ? "Send now" : "Done";
-  paint("listening",s.mode === "talk" ? "Listening · Pause to send" : "Dictating · Tap Done to edit");
+  paint("listening",s.mode === "talk" ? "Listening · Pause to send" : "Dictating…");
  }
  function pause(s) {
   disconnect(s);
@@ -200,6 +204,9 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
   if (!s.heard || s.frames.length < 5) { stop("I didn’t catch that. Try again."); return; }
   paint("processing","Transcribing…");
   try {
+   // Retain a 300 ms tail for soft final consonants instead of uploading
+   // the whole endpoint wait. Do not trim the user's editable dictation.
+   if(s.mode==="talk" && s.quiet>=17) s.frames.length-=s.quiet-6;
    const data = encode(s.frames);
    s.frames = [];
    if (s.mode === "dictate") s.track.stop();
@@ -255,7 +262,7 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
     s.player = null;
     if (s.mode !== "talk" || s.refs.length >= 5) { stop(s.mode === "talk" ? "Five turns complete. Start again to keep talking." : ""); return; }
     paint("processing","Getting ready to listen…");
-    s.timeout = setTimeout(()=>listen(s),350);
+    s.timeout = setTimeout(()=>listen(s),200);
    };
    paint("speaking","Cora is speaking");
    const started=s.audio.currentTime;
@@ -311,7 +318,10 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
   replay = id;
   void read(s,id);
  }
- open.onclick = choose;
+ open.onclick = ()=>{
+  if(current?.mode==="dictate" && current.node) void finish(current);
+  else if(!current) void begin("dictate",true);
+ };
  start.onclick=()=>begin("talk",true);
  $("voiceHangup").onclick=()=>stop();
  stage.oncancel=e=>{e.preventDefault();stop()};

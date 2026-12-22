@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.22.12">
+<meta name="flo-release" content="2026.12.22.13">
 <meta name="theme-color" content="#072422">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./brand/cora-180.png">
@@ -742,7 +742,7 @@ main.privateBeta #floNav button{width:33.33%}
   <p>Cora keeps sent text in chat and discards the audio. Use text for mail and approvals.</p>
  </div>
 </div>
-<div id="mediaTray" role="group" aria-label="Staged attachments" hidden></div><span id="attachmentAnnouncement" role="status" aria-atomic="true"></span><div id="mediaIssues" role="status" hidden></div><div id="quotedBar" hidden><div><strong>Replying to message</strong><span id="quotedText"></span></div><button type="button" class="quiet" id="cancelQuote" aria-label="Cancel reply">×</button></div><div class="composer"><button type="button" id="addMedia" aria-label="Add photos or files" title="Add photos or files" aria-haspopup="dialog"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><textarea enterkeyhint="send" id="question" maxlength="2000" rows="1" placeholder="Message Cora" aria-label="Message Cora"></textarea><button type="button" id="emojiToggle" aria-label="Insert emoji" aria-expanded="false" aria-controls="draftEmojiPicker" title="Insert emoji"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14.1c.9 1.6 2.2 2.4 4 2.4s3.1-.8 4-2.4"/><circle cx="9" cy="10" r=".45"/><circle cx="15" cy="10" r=".45"/></svg></button><button id="voiceOpen" type="button" hidden aria-label="Dictation and voice mode" aria-expanded="false" aria-controls="voicePanel"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg></button><button id="voiceStart" type="button" hidden aria-label="Start voice mode" aria-haspopup="dialog" aria-describedby="voiceTerms" title="Voice mode · Pause to send"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4.5-8v12M12 3v18m4.5-14v10m4.5-7v4"/></svg></button><button id="send" type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></div><div id="draftEmojiPicker" role="group" aria-label="Insert into message" hidden><div id="draftEmojiChoices"></div><button id="insertNewline" type="button">New line ↵</button></div></form>
+<div id="mediaTray" role="group" aria-label="Staged attachments" hidden></div><span id="attachmentAnnouncement" role="status" aria-atomic="true"></span><div id="mediaIssues" role="status" hidden></div><div id="quotedBar" hidden><div><strong>Replying to message</strong><span id="quotedText"></span></div><button type="button" class="quiet" id="cancelQuote" aria-label="Cancel reply">×</button></div><div class="composer"><button type="button" id="addMedia" aria-label="Add photos or files" title="Add photos or files" aria-haspopup="dialog"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><textarea enterkeyhint="send" id="question" maxlength="2000" rows="1" placeholder="Message Cora" aria-label="Message Cora"></textarea><button type="button" id="emojiToggle" aria-label="Insert emoji" aria-expanded="false" aria-controls="draftEmojiPicker" title="Insert emoji"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14.1c.9 1.6 2.2 2.4 4 2.4s3.1-.8 4-2.4"/><circle cx="9" cy="10" r=".45"/><circle cx="15" cy="10" r=".45"/></svg></button><button id="voiceOpen" type="button" hidden aria-label="Dictate message" aria-describedby="voiceTerms" aria-expanded="false" aria-controls="voicePanel"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg></button><button id="voiceStart" type="button" hidden aria-label="Start voice mode" aria-haspopup="dialog" aria-describedby="voiceTerms" title="Voice mode · Pause to send"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4.5-8v12M12 3v18m4.5-14v10m4.5-7v4"/></svg></button><button id="send" type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></div><div id="draftEmojiPicker" role="group" aria-label="Insert into message" hidden><div id="draftEmojiChoices"></div><button id="insertNewline" type="button">New line ↵</button></div></form>
 <details class="beta-info" id="morningPanel"><summary>Morning studio update</summary>
 <p class="hint">Daily briefs start tomorrow at 7 AM Central. You can turn alerts on separately.</p>
 <button class="quiet" id="morningTest">In 2 minutes</button>
@@ -758,7 +758,7 @@ main.privateBeta #floNav button{width:33.33%}
 </section><nav hidden class="nav" id="floNav" aria-label="Main navigation"><button data-flo-tab="today" class="active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v11H3z"></path><path d="M9 21v-8h6v8"></path></svg>Today</button><button data-flo-tab="schedule" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M7 3v4M17 3v4M3 10h18M8 14h2m4 0h2m-8 3h2"></path></svg>Calendar</button><button data-flo-tab="ask" class="">Ask Cora</button><button data-flo-tab="studio" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16V9m5 7V4m5 12v-6"></path></svg>Studio</button><button data-flo-tab="payroll" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4m4 0h2"/></svg>Payroll</button></nav></main>
 <dialog id="attachmentSheet" class="media-sheet" aria-labelledby="attachHeading"><div class="picker-surface">
 <div class="picker-head"><strong id="attachHeading">Add to message</strong><button type="button" id="cancelMedia" aria-label="Close attachment picker">×</button></div>
-<button type="button" id="voicePick" hidden><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg>Dictation &amp; voice mode</button>
+<button type="button" id="voicePick" hidden><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg>Voice options</button>
 <button type="button" id="libraryPick"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.4"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg>Photo Library</button>
 <button type="button" id="cameraPick"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.5"/></svg>Take Photo</button>
 <button type="button" id="filesPick"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7V5h6l2.5 2H21v12H3z"/></svg>Choose File</button></div></dialog>
@@ -785,7 +785,7 @@ main.privateBeta #floNav button{width:33.33%}
 <path class="mouth" d="M14 50a36 36 0 0 0 72 0" fill="none"/><circle class="oh" cx="50" cy="67" r="8" fill="none"/></svg></template>
 <script src="./chat-media.js?v=cora1"></script>
 <script src="../flo-next/cora-emotes.js?v=4"></script>
-<script src="../flo-next/cora-voice.js?v=3"></script>
+<script src="../flo-next/cora-voice.js?v=4"></script>
 <script>
 "use strict";
 const BASE="https://imtxvyqiahgrnfjdnbma.supabase.co", PUBLIC="sb_publishable_awP_kZNQyF04BXqGgpJYLQ_gk-vBFCo";
@@ -2481,7 +2481,7 @@ async function transmit(){
   if(version!==epoch||active?.id!==id)return;
   if(r.status===202&&r.data?.turnId===id){
    floMedia.sent(active.attachments);floMedia.render(findBubble(id,true),id,q);
-   active.stage="waiting";chatStatus(r.data.jobState==="running"?"Cora is working…":"Sent · Waiting for Cora",r.data.jobState==="running"?"working":"queued");schedule(250);
+   active.stage="waiting";chatStatus(r.data.jobState==="running"?"Cora is working…":"Sent · Waiting for Cora",r.data.jobState==="running"?"working":"queued");schedule(id.startsWith("voice_")?0:250);
   }else if([400,403,409,429].includes(r.status)){
    active.stage="rejected";reviewRemaining();showHeld();
    if(r.status===403)chatStatus("This account doesn’t have permission to send.","interrupted");
@@ -2580,7 +2580,7 @@ async function poll(){
    if(Date.now()-active.started>480000){interruptCheck("This is taking longer than usual. Check for Cora’s reply.");return}
    missing=false;setBusy();
    if(slowReply()){chatStatus("Still waiting. You can stop checking and come back later.","working");schedule(5000)}
-   else{chatStatus(d.state==="running"?"Cora is working…":"Sent · Waiting for Cora",d.state==="running"?"working":"queued");schedule(1800)}
+   else{chatStatus(d.state==="running"?"Cora is working…":"Sent · Waiting for Cora",d.state==="running"?"working":"queued");schedule(id.startsWith("voice_")&&Date.now()-active.started<15000?550:1800)}
   }else interruptCheck("This request’s status is unavailable. Check again.");
  }catch{if(e===epoch&&active?.id===id)interruptCheck("Connection interrupted. Reconnect to check your message.")}
  finally{if(e===epoch){inFlight=false;if(!active){pumpSoon();if(pendingReminderOpen)scheduleReminderOpen()}}}
