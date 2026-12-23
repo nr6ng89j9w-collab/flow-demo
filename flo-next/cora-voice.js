@@ -98,6 +98,7 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
   $("callHint").textContent="";$("callHint").removeAttribute("data-caption");
   if (s) {
    cancelAnimationFrame(s.frame);
+   s.live?.cancel();
    s.controller.abort();
    disconnect(s);
    for (const track of s.stream?.getTracks() || []) track.stop();
@@ -151,16 +152,102 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
   const lead=await frame(false);
   return {lead,tail:frame(true).catch(()=>null),cancel:()=>void reader.cancel().catch(()=>{})};
  }
+ // Halo returns big-endian frame lengths and little-endian mono PCM. Audio
+ // can cross HTTP chunk boundaries. Require a final zero and clean EOF
+ // before starting a new recording, even after the speaker drains.
+ async function playLive(s,body){
+  const reader=body.getReader(),pending=new Map();
+  let next=0,finished=false,stopped=false,received=0,buffer=new Uint8Array(0);
+  const active=()=>!stopped&&valid(s)&&s.live===live;
+  const live=s.live={cancel(){
+   stopped=true;
+   void reader.cancel().catch(()=>{});
+   cancelAnimationFrame(s.frame);
+   for(const node of pending.keys()){node.onended=null;node.stop()}
+   pending.clear();
+   s.live=s.player=null;
+  }};
+  function drain(){
+   if(!active()||!finished||pending.size)return;
+   s.live=s.player=null;
+   cancelAnimationFrame(s.frame);
+   resumeAfterSpeech(s);
+  }
+  function schedule(bytes,last=false){
+   if(!active()||s.audio.state!=="running"||field.value)throw Error();
+   const samples=new Int16Array(bytes.buffer,bytes.byteOffset,bytes.byteLength/2);
+   const audio=s.audio.createBuffer(1,samples.length,24000);
+   const channel=audio.getChannelData(0);
+   for(let i=0;i<samples.length;i++)channel[i]=samples[i]/32768;
+   const node=s.audio.createBufferSource();
+   node.buffer=audio;
+   node.connect(s.audio.destination);
+   const at=Math.max(s.audio.currentTime+(next?0:0.06),next);
+   next=at+audio.duration;
+   const focus=()=>{
+    s.player=node;
+    cancelAnimationFrame(s.frame);
+    animate(s,node,samples,at);
+   };
+   pending.set(node,focus);
+   node.onended=()=>{
+    if(!active())return;
+    pending.delete(node);
+    if(pending.size)pending.values().next().value();
+    else {s.player=null;resetMeter();drain()}
+   };
+   if(pending.size===1)focus();
+   node.start(at);
+   if(!last&&!s.startedReply){
+    s.startedReply=true;
+    paint("speaking","Cora is speaking");
+    if(s.answeredAt)elapsed("speech",s.answeredAt);
+    elapsed("send to playback",s.sentAt);
+   }
+  }
+  try{
+   let terminal=false;
+   while(active()){
+    const {done,value}=await reader.read();
+    if(!active())return;
+    if(done){
+     if(!terminal||buffer.length||received<2400)throw Error();
+     schedule(new Uint8Array(7200),true);
+     finished=true;
+     drain();
+     return;
+    }
+    if(terminal||value.length+buffer.length>2161000)throw Error();
+    const joined=new Uint8Array(buffer.length+value.length);
+    joined.set(buffer);joined.set(value,buffer.length);buffer=joined;
+    while(buffer.length>=4){
+     const length=new DataView(buffer.buffer,buffer.byteOffset,4).getUint32(0);
+     if(length===0){
+      if(buffer.length!==4||!received)throw Error();
+      terminal=true;buffer=buffer.subarray(4);break;
+     }
+     if(length%2||length<2400||length+received>2160000)throw Error();
+     if(buffer.length<4+length)break;
+     schedule(buffer.subarray(4,4+length));
+     received+=length;buffer=buffer.subarray(4+length);
+    }
+   }
+  }catch{
+   if(!active())return;
+   live.cancel();
+   hold(s,true);
+  }
+ }
  async function remote(s, action, body) {
   const access = await token();
   if (!valid(s)) throw Error();
   const playback = action === "speak" || action === "reply";
   const response = await fetch(url + "?voice=" + action + "-v1", {
    method:"POST",body,headers:{apikey:key,Authorization:"Bearer " + access,
-    ...(action==="reply"?{Accept:"application/vnd.cora.pcm-pair"}:{}),
+    ...(action==="reply"?{Accept:"application/vnd.cora.halo-pcm"}:{}),
     "Content-Type":playback ? "application/json" : "application/octet-stream","X-Cora-Voice":grant},
    credentials:"omit",cache:"no-store",redirect:"error",
-   signal:AbortSignal.any([s.controller.signal,AbortSignal.timeout(35000)])
+   signal:AbortSignal.any([s.controller.signal,AbortSignal.timeout(action==="reply"?55000:35000)])
   });
   if (!valid(s)) throw Error();
   if (response.status === 401) { expired(); throw Error(); }
@@ -169,6 +256,7 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
    throw Error("http_"+response.status);
   }
   if (playback) {
+   if(action==="reply"&&response.headers.get("content-type")==="application/vnd.cora.halo-pcm"&&response.body)return {body:response.body};
    if(action==="reply"&&response.headers.get("content-type")==="application/vnd.cora.pcm-pair")return pair(response,s);
    if (response.headers.get("content-type") !== "application/octet-stream") throw Error();
    const bytes = await response.arrayBuffer();
@@ -373,6 +461,7 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
    s.prepared=null;
    if (!valid(s)) return;
    if (s.audio.state !== "running" || field.value) throw Error();
+   if(clip.body)return await playLive(s,clip.body);
    s.pair=clip.tail?clip:null;
    play(s,clip.lead||clip,!!clip.tail);
   } catch (e) {
@@ -498,7 +587,9 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
  $("voiceEnd").onclick = ()=>{ stop(); if (!open.hidden) open.focus({preventScroll:true}); };
  $("voiceInterrupt").onclick = ()=>{
   const s = current;
-  if (!s?.player || !valid(s)) return;
+  if (!s||!valid(s))return;
+  if(s.live&&s.startedReply){s.live.cancel();resumeAfterSpeech(s);return}
+  if(!s.player)return;
   s.pair?.cancel();
   s.pair=null;
   s.player.onended=null;
