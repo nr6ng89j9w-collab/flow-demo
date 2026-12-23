@@ -1,6 +1,6 @@
 // Audio is volatile. Only an editable draft or a normal, account-bound chat
 // turn can survive this session. No saved "mic on" flag or background resume.
-function createCoraVoice({identity,ready,send,token,url,key,expired}) {
+function createCoraVoice({identity,ready,send,track,token,url,key,expired}) {
  const $ = id => document.getElementById(id);
  const field = $("question"), panel = $("voicePanel"), open = $("voiceOpen");
  const portrait = document.querySelector("#chat .chat-bar .friend");
@@ -98,6 +98,7 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
   $("callHint").textContent="";$("callHint").removeAttribute("data-caption");
   if (s) {
    cancelAnimationFrame(s.frame);
+   closeLink(s);dropSound(s);
    s.controller.abort();
    disconnect(s);
    for (const track of s.stream?.getTracks() || []) track.stop();
@@ -203,10 +204,155 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
    performance.measure(name,{start:from,end:to});
   }catch{}
  }
+ // Only free voice opens this owner endpoint. The browser token goes in
+ // the first encrypted frame, never in a URL, protocol or log.
+ function closeLink(s){
+  const l=s.link;
+  s.link=null;
+  if(!l)return;
+  clearTimeout(l.timer);l.done(false);
+  l.ws.onclose=l.ws.onerror=l.ws.onmessage=l.ws.onopen=null;
+  try{l.ws.close()}catch{}
+ }
+ function dropSound(s){
+  cancelAnimationFrame(s.frame);
+  for(const source of s.sources||[]){
+   source.onended=null;
+   try{source.stop()}catch{}
+  }
+  s.sources?.clear();
+ }
+ function releaseTurn(s){
+  if(!valid(s)||!s.streamed?.received||!s.streamed.ended||s.sources.size)return;
+  clearTimeout(s.timeout);
+  s.streamed=null;
+  resumeAfterSpeech(s);
+ }
+ // Schedule each PCM block against the audio clock, including blocks
+ // received before the previous one finishes. Preserve a WebKit drain tail.
+ function playPart(s,bytes,last=false){
+  const t=s.streamed;
+  if(!t||t.ended||!bytes.byteLength||bytes.byteLength%2||(t.bytes+=bytes.byteLength)>1447200)throw Error();
+  if(last)t.ended=true;
+  if(t.cut){releaseTurn(s);return}
+  if(s.audio.state!=="running"||field.value)throw Error();
+  const pcm=new Int16Array(bytes);
+  const b=s.audio.createBuffer(1,pcm.length,24000),out=b.getChannelData(0);
+  for(let i=0;i<pcm.length;i++)out[i]=pcm[i]/32768;
+  const src=s.audio.createBufferSource();
+  src.buffer=b;src.connect(s.audio.destination);
+  const at=Math.max(s.audio.currentTime+(t.end?0:.045),t.end);
+  t.end=at+b.duration;
+  s.sources.add(src);
+  src.onended=()=>{s.sources.delete(src);src.disconnect();releaseTurn(s)};
+  if(!s.startedReply){
+   s.startedReply=true;
+   paint("speaking","Cora is speaking");
+   elapsed("send to playback",s.sentAt);
+   const draw=()=>{
+    if(!valid(s)||s.streamed!==t||t.cut||reduced.matches)return;
+    const now=s.audio.currentTime;
+    while(t.levels.length&&now>t.levels[0].end)t.levels.shift();
+    const level=t.levels[0]?.level||0;
+    meter(level);
+    portrait?.style.setProperty("--cora-aperture",level.toFixed(2));
+    s.frame=requestAnimationFrame(draw);
+   };
+   draw();
+  }
+  let power=0;
+  for(let i=0;i<out.length;i+=8)power+=out[i]*out[i];
+  t.levels.push({end:t.end,level:Math.min(1,Math.sqrt(power*8/out.length)*6)});
+  src.start(at);
+ }
+ function openLink(s){
+  if(s.link||s.buffered||s.mode!=="talk"||!track||!window.WebSocket)return;
+  if(url!=="https://imtxvyqiahgrnfjdnbma.supabase.co/functions/v1/flo-next-user")return;
+  let ws;
+  try{ws=new WebSocket("wss://imtxvyqiahgrnfjdnbma.supabase.co/functions/v1/flo-next-voice")}
+  catch{return}
+  const l=s.link={ws,ready:false,sent:0,committed:false};
+  l.connected=new Promise(resolve=>{l.done=resolve});
+  const live=()=>valid(s)&&s.link===l;
+  const fail=(denied=false)=>{
+   if(!live())return;
+   closeLink(s);
+   if(denied){stop("Voice access changed. Reopen chat.");return}
+   // No duplicate transcription or chat submission after transmission.
+   if(l.committed||l.sent>0)stop("Voice disconnected. Check chat before trying again.");
+   else s.buffered=true;
+  };
+  l.timer=setTimeout(()=>fail(),6500);
+  ws.binaryType="arraybuffer";
+  ws.onclose=e=>fail(e.code===4003);
+  ws.onerror=()=>{}; // close supplies the authorization status
+  ws.onopen=async()=>{
+   try{
+    const access=await token();
+    if(!live())return;
+    if(!access||!grant)return fail(true);
+    ws.send(JSON.stringify({type:"auth",token:access,grant}));
+   }catch{fail(true)}
+  };
+  ws.onmessage=({data})=>{
+   if(!live())return;
+   try{
+    if(data instanceof ArrayBuffer){
+     if(!l.committed||!s.streamed)throw Error();
+     playPart(s,data);return;
+    }
+    if(typeof data!=="string"||data.length>13000)throw Error();
+    const r=JSON.parse(data);
+    if(r.type==="denied")return fail(true);
+    if(r.type==="timeout")return fail();
+    if(r.type==="ready"&&!l.ready){
+     l.ready=true;clearTimeout(l.timer);l.done(true);flush(s);return;
+    }
+    if(!l.ready||!l.committed)throw Error();
+    if(r.type==="saved"){
+     if(!s.streamed||r.turnId!==s.streamed.id||!s.startedReply)throw Error();
+     l.committed=false;l.sent=0;
+     playPart(s,new ArrayBuffer(7200),true);return;
+    }
+    if(!ready()||field.value||s.pending||s.streamed||typeof r.question!=="string"||
+       !r.question.trim()||r.question.length>2000)throw Error();
+    s.transcribedAt=performance.now();
+    elapsed("transcription",s.sentAt,s.transcribedAt);
+    if(r.type==="handoff"){
+     closeLink(s);
+     submitSpeech(s,r.question);return;
+    }
+    if(r.type!=="admitted"||!r.turnId?.startsWith("voice_"+grant.replace(".","_")+"_")||
+       !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(r.turnId.split("_").at(-1))||
+       r.turnId.split("_").length!==4)throw Error();
+    s.pending=r.turnId;
+    s.streamed={id:r.turnId,bytes:0,end:0,levels:[]};
+    track(r.turnId,r.question);
+   }catch{fail()}
+  };
+ }
+ function flush(s){
+  const l=s.link;
+  if(!l?.ready||!s.heard||l.committed||!valid(s))return;
+  while(l.sent<s.frames.length){
+   if(l.ws.readyState!==1||l.ws.bufferedAmount>1500000)throw Error();
+   l.ws.send(encode([s.frames[l.sent++]],1200));
+  }
+ }
+ function submitSpeech(s,text){
+  if(!ready()||field.value||navigator.onLine===false){stop("Chat changed. Nothing was sent.");return}
+  const id="voice_"+grant.replace(".","_")+"_"+crypto.randomUUID();
+  s.pending=id;
+  paint("waiting","Waiting for Cora");
+  clearTimeout(s.timeout);
+  s.timeout=setTimeout(()=>{if(valid(s))stop("Voice paused. Check chat for the reply.");},60000);
+  send(id,text,s.refs.slice(-4));
+ }
  function listen(s) {
   if (!valid(s)) return;
   if (s.audio.state !== "running" || s.track.readyState !== "live") { stop("Microphone paused. Tap the mic to start again."); return; }
   if(s.muted) { pause(s); return; }
+  openLink(s);
   s.track.enabled = true;
   s.frames = [];
   s.loud = s.quiet = s.elapsed = 0;
@@ -238,6 +384,9 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
      s.timeout=setTimeout(()=>{if(valid(s))stop("Microphone timed out. Try again.");},32000);
     }
    }
+   if(s.heard&&s.link){
+    try{flush(s)}catch{stop("Voice disconnected. Try again.");return}
+   }
    if (s.mode==="talk" && s.frames.length===500) $("callHint").textContent="Sending in 5 seconds";
    if (!s.heard && s.elapsed >= 200) {
     if(s.mode==="talk")hold(s);
@@ -252,6 +401,7 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
   paint("listening",s.mode === "talk" ? "Listening · Pause to send" : "Dictating…");
  }
  function pause(s) {
+  closeLink(s);
   disconnect(s);
   s.frames=[];
   paint("muted","Mic off");
@@ -260,6 +410,7 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
  // Pause the call without granting another upload or replay. Listening
  // resumes only from the user's gesture and never across a changed grant.
  function hold(s,showReply=false) {
+  closeLink(s);
   disconnect(s);
   s.frames=[];
   if(!showReply)s.caption="";
@@ -277,14 +428,14 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
   else if(stage.dataset.state==="muted"){clearTimeout(s.timeout);listen(s)}
  };
  // Resample only the short captured clip, independent of the device sample rate.
- function encode(frames) {
-  const out = new Int16Array(frames.length * 800);
+ function encode(frames,size=800) {
+  const out = new Int16Array(frames.length * size);
   frames.forEach((samples,index)=>{
-   for (let i=0;i<800;i++) {
-    const start = Math.floor(i*samples.length/800), end = Math.floor((i+1)*samples.length/800);
+   for (let i=0;i<size;i++) {
+    const start = Math.floor(i*samples.length/size), end = Math.floor((i+1)*samples.length/size);
     let sum = 0;
     for (let j=start;j<end;j++) sum += samples[j];
-    out[index*800+i] = Math.round(Math.max(-1,Math.min(1,sum/(end-start)))*32767);
+    out[index*size+i] = Math.round(Math.max(-1,Math.min(1,sum/(end-start)))*32767);
    }
   });
   return out.buffer;
@@ -299,6 +450,21 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
    // Retain a 300 ms tail for soft final consonants instead of uploading
    // the whole endpoint wait. Do not trim the user's editable dictation.
    if(s.mode==="talk" && s.quiet>=pauseFrames) s.frames.length-=s.quiet-6;
+   if(s.link){
+    // The same turn may finish while the authenticated socket is warming.
+    const l=s.link;
+    await l.connected;
+    if(!valid(s))return;
+    if(s.link===l){
+     if(!ready()||field.value||l.committed)throw Error();
+     flush(s);
+     l.committed=true;
+     l.ws.send(JSON.stringify({type:"commit"}));
+     s.frames=[];
+     s.timeout=setTimeout(()=>{if(valid(s))stop("Voice paused. Check chat for the reply.");},60000);
+     return;
+    }
+   }
    const data = encode(s.frames);
    s.frames = [];
    if (s.mode === "dictate") s.track.stop();
@@ -317,12 +483,7 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
     field.focus({preventScroll:true});
     return;
    }
-   if (!ready() || field.value || navigator.onLine === false) { stop("Chat changed. Nothing was sent."); return; }
-   const id = "voice_"+grant.replace(".","_")+"_"+crypto.randomUUID();
-   s.pending = id;
-   paint("waiting","Waiting for Cora");
-   s.timeout = setTimeout(()=>{ if (valid(s)) stop("Voice paused. Check chat for the reply."); },60000);
-   send(id,text,s.refs.slice(-4));
+   submitSpeech(s,text);
   } catch { if (valid(s)) stop("Couldn’t transcribe that. Try again or type."); }
  }
  // Drive the existing face from the sound being played, never from the mic.
@@ -344,6 +505,7 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
  function caption(id,result) {
   const s=current;
   if(!s||!valid(s)||s.pending!==id||!speakable(result))return;
+  if(s.streamed)return;
   s.answeredAt=performance.now();
   elapsed("chat",s.transcribedAt,s.answeredAt);
   s.caption=result.answer.replaceAll("**","");
@@ -353,6 +515,7 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
   const s=current;
   if(!s||!valid(s)||s.pending!==id||!speakable(result))return false;
   try {
+   if(s.streamed)return false;
    const audio=await remote(s,"reply",JSON.stringify({turnId:id}));
    if(valid(s)&&s.pending===id)s.prepared=audio;
    return true;
@@ -431,7 +594,7 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
   if (current || !grant || !identity() || document.hidden || (!quick && panel.dataset.state !== "choice")) return;
   if (!supported || navigator.onLine===false) { choose(); return; }
   if (mode !== "dictate" && (!ready() || field.value)) { stop("Finish your current message first."); return; }
-  const s = current = {identity:identity(),mode,draft:field.value,refs:[],turns:0,controller:new AbortController()};
+  const s = current = {identity:identity(),mode,draft:field.value,sources:new Set(),refs:[],turns:0,controller:new AbortController()};
   try {
    paint("processing",mode === "replay" ? "Getting Cora’s voice…" : "Starting microphone…");
    // Resume on the user's gesture so later playback needs no hidden audio element.
@@ -467,6 +630,11 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
   s.turns++;
   s.refs=[...s.refs,id].slice(-4);
   replay = id;
+  if(s.streamed){
+   s.streamed.received=true;
+   s.timeout=setTimeout(()=>{if(valid(s))stop("Voice paused. Check chat for the reply.");},36000);
+   releaseTurn(s);return;
+  }
   void read(s,id);
  }
  open.onclick = ()=>{
@@ -498,7 +666,13 @@ function createCoraVoice({identity,ready,send,token,url,key,expired}) {
  $("voiceEnd").onclick = ()=>{ stop(); if (!open.hidden) open.focus({preventScroll:true}); };
  $("voiceInterrupt").onclick = ()=>{
   const s = current;
-  if (!s?.player || !valid(s)) return;
+  if(!s||!valid(s))return;
+  if(s.streamed){
+   s.streamed.cut=true;
+   dropSound(s);paint("processing","Getting ready to listen…");
+   releaseTurn(s);return;
+  }
+  if(!s.player)return;
   s.pair?.cancel();
   s.pair=null;
   s.player.onended=null;

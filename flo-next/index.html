@@ -2,8 +2,8 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.23.2">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co wss://imtxvyqiahgrnfjdnbma.supabase.co/functions/v1/flo-next-voice https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="flo-release" content="2026.12.23.3">
 <meta name="theme-color" content="#072422">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./brand/cora-180.png">
@@ -789,7 +789,7 @@ main.privateBeta #floNav button{width:33.33%}
    <button type="button" id="voiceTalk"><strong>Voice mode</strong><span>Pause to send</span></button>
   </div>
   <button type="button" id="voiceReplay" hidden>Replay last spoken reply</button>
-  <p id="voiceTerms">OpenAI transcribes up to 30 seconds per turn. Voice mode sends up to five turns to chat and reads replies aloud in Marin’s AI voice. Usage charges apply.</p>
+  <p id="voiceTerms">Voice mode streams speech to OpenAI and saves up to five turns in chat. Marin is an AI voice. Each turn allows 30 seconds of speech. Usage charges apply.</p>
   <p>Cora keeps sent text in chat and discards the audio. Use text for mail and approvals.</p>
  </div>
 </div>
@@ -849,7 +849,7 @@ main.privateBeta #floNav button{width:33.33%}
 <path class="mouth" d="M14 50a36 36 0 0 0 72 0" fill="none"/><circle class="oh" cx="50" cy="67" r="8" fill="none"/></svg></template>
 <script src="./chat-media.js?v=cora1"></script>
 <script src="../flo-next/cora-emotes.js?v=4"></script>
-<script src="../flo-next/cora-voice.js?v=10"></script>
+<script src="../flo-next/cora-voice.js?v=11"></script>
 <script>
 "use strict";
 const BASE="https://imtxvyqiahgrnfjdnbma.supabase.co", PUBLIC="sb_publishable_awP_kZNQyF04BXqGgpJYLQ_gk-vBFCo";
@@ -2694,6 +2694,15 @@ const voiceUI=typeof createCoraVoice==="function"?createCoraVoice({
  ready:()=>historyReady&&!active&&!inFlight&&!outbox.length&&!floMedia.busy&&!floMedia.stage.length&&!selectedReply&&!memoryBusy&&!document.querySelector("dialog[open]:not(#voiceStage)"),
  token:mediaToken,url:BASE+"/functions/v1/flo-next-user",key:PUBLIC,
  expired:()=>{retainClick();resetView();$("loginError").textContent="Your session expired. Please sign in again."},
+ // The server already admitted this spoken turn. Track status without a
+ // second submission. Only the normal verified result enters chat history.
+ track:(id,question)=>{
+  if(active||inFlight||outbox.length||!session||privateBeta||screen!=="ask"||document.hidden)throw Error();
+  active={id,question,attachments:[],stage:"waiting",started:Date.now(),notFound:0};
+  chatPortrait.sent(id,true);
+  bubble(question,true,id,new Date().toISOString());
+  refreshLogDates();followLatest();remember(id);saveChatState();setBusy();void poll();
+ },
  send:(id,question,voiceRefs)=>enqueueQuestion({id,question,voiceRefs,review:false,attachments:[]})
 }):null;
 function sendFromKeyboard(){if(field.value.trim()||floMedia.stage.length)$("compose").requestSubmit()}
