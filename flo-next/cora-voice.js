@@ -31,7 +31,7 @@ function createCoraVoice({identity,ready,send,track,token,url,key,expired}) {
   const [label,hint,action]=({
    listening:["Listening","Pause to send or tap Cora","Send now"],
    waiting:["Thinking","",""],
-   speaking:["Speaking","Tap Cora to interrupt","Interrupt Cora"],
+   speaking:["Speaking",muted?"Mic off":current.overlap?"Speak or tap to interrupt":"Tap to interrupt","Interrupt Cora"],
    resume:[text||"Mic off","Tap Cora to keep talking","Continue conversation"],
    muted:["Mic off","Tap Cora to resume","Resume listening"],
    processing:[text==="Starting microphone…"?"Connecting…":text==="Getting ready to listen…"?"":"Thinking","",""]
@@ -98,6 +98,7 @@ function createCoraVoice({identity,ready,send,track,token,url,key,expired}) {
   $("callHint").textContent="";$("callHint").removeAttribute("data-caption");
   if (s) {
    cancelAnimationFrame(s.frame);
+   clearTimeout(s.replyTimeout);
    closeLink(s);dropSound(s);
    s.controller.abort();
    disconnect(s);
@@ -224,9 +225,15 @@ function createCoraVoice({identity,ready,send,track,token,url,key,expired}) {
  }
  function releaseTurn(s){
   if(!valid(s)||!s.streamed?.received||!s.streamed.ended||s.sources.size)return;
-  clearTimeout(s.timeout);
+  clearTimeout(s.replyTimeout);
+  const cut=s.streamed.cut;
   s.streamed=null;
-  resumeAfterSpeech(s);
+  if(!cut||s.turns>=5)return resumeAfterSpeech(s);
+  if(s.muted){closeLink(s);return}
+  // The old audio has stopped locally. Only now can the next turn use
+  // the wire, with the preceding turn acknowledged and in history.
+  if(s.deferred){s.deferred=false;void sendCapture(s)}
+  else if(s.node)flush(s);
  }
  // Schedule each PCM block against the audio clock, including blocks
  // received before the previous one finishes. Preserve a WebKit drain tail.
@@ -245,8 +252,9 @@ function createCoraVoice({identity,ready,send,track,token,url,key,expired}) {
   t.end=at+b.duration;
   s.sources.add(src);
   src.onended=()=>{s.sources.delete(src);src.disconnect();releaseTurn(s)};
-  if(!s.startedReply){
-   s.startedReply=true;
+  monitorSpeech(s,out,at);
+  if(!t.started){
+   t.started=true;
    paint("speaking","Cora is speaking");
    elapsed("send to playback",s.sentAt);
    const draw=()=>{
@@ -310,7 +318,7 @@ function createCoraVoice({identity,ready,send,track,token,url,key,expired}) {
     }
     if(!l.ready||!l.committed)throw Error();
     if(r.type==="saved"){
-     if(!s.streamed||r.turnId!==s.streamed.id||!s.startedReply)throw Error();
+     if(!s.streamed||r.turnId!==s.streamed.id||!s.streamed.started)throw Error();
      l.committed=false;l.sent=0;
      playPart(s,new ArrayBuffer(7200),true);return;
     }
@@ -333,7 +341,7 @@ function createCoraVoice({identity,ready,send,track,token,url,key,expired}) {
  }
  function flush(s){
   const l=s.link;
-  if(!l?.ready||!s.heard||l.committed||!valid(s))return;
+  if(s.streamed||!l?.ready||!s.heard||l.committed||!valid(s))return;
   while(l.sent<s.frames.length){
    if(l.ws.readyState!==1||l.ws.bufferedAmount>1500000)throw Error();
    l.ws.send(encode([s.frames[l.sent++]],1200));
@@ -348,11 +356,44 @@ function createCoraVoice({identity,ready,send,track,token,url,key,expired}) {
   s.timeout=setTimeout(()=>{if(valid(s))stop("Voice paused. Check chat for the reply.");},60000);
   send(id,text,s.refs.slice(-4));
  }
- function listen(s) {
+ function captureNode(s){
+  if(s.node)return s.node;
+  s.node = new AudioWorkletNode(s.audio,"cora-capture",{channelCount:1,channelCountMode:"explicit"});
+  s.source.connect(s.node);
+  // An output keeps WebKit processing the node. The worklet emits silence.
+  s.node.connect(s.audio.destination);
+  const node = s.node;
+  node.onprocessorerror = () => { if (valid(s) && node === s.node) stop("Microphone interrupted."); };
+  return node;
+ }
+ function watchMic(s){
+  if(!s.overlap||s.muted||!valid(s)||s.node||s.track.readyState!=="live")return;
+  const detector=s.overlap;
+  detector.reset();
+  try{
+   const node=captureNode(s);
+   node.port.onmessage=({data})=>{
+    if(!valid(s)||s.muted||s.node!==node||s.overlap!==detector)return;
+    const lead=detector.input(data,s.audio.currentTime);
+    if(lead)interrupt(s,lead);
+   };
+   s.track.enabled=true;
+  }catch{
+   // Tap remains available on a device that cannot capture during playback.
+   disconnect(s);s.overlap=null;
+  }
+ }
+ function monitorSpeech(s,output,at){
+  if(s.mode!=="talk"||s.turns+(s.pending?1:0)>=5)return;
+  s.overlap??=coraInterruptionDetector();
+  s.overlap.output(output,at);
+  watchMic(s);
+ }
+ function listen(s,lead=[]) {
   if (!valid(s)) return;
   if (s.audio.state !== "running" || s.track.readyState !== "live") { stop("Microphone paused. Tap the mic to start again."); return; }
   if(s.muted) { pause(s); return; }
-  openLink(s);
+  if(!s.streamed)openLink(s);
   s.track.enabled = true;
   s.frames = [];
   s.loud = s.quiet = s.elapsed = 0;
@@ -360,13 +401,8 @@ function createCoraVoice({identity,ready,send,track,token,url,key,expired}) {
   s.peak=0;
   s.levels=[];
   s.startedReply=false;
-  s.node = new AudioWorkletNode(s.audio,"cora-capture",{channelCount:1,channelCountMode:"explicit"});
-  s.source.connect(s.node);
-  // An output keeps WebKit processing the node. The worklet emits silence.
-  s.node.connect(s.audio.destination);
-  const node = s.node;
-  node.onprocessorerror = () => { if (valid(s) && node === s.node) stop("Microphone interrupted."); };
-  node.port.onmessage = ({data:frame}) => {
+  const node=captureNode(s);
+  const consume=frame=>{
    if (!valid(s) || node !== s.node) return;
    let power = 0;
    for (const f of frame) power += f*f;
@@ -396,12 +432,15 @@ function createCoraVoice({identity,ready,send,track,token,url,key,expired}) {
    // Worklet frames cover 50 ms each. Leave dictation entirely under user control.
    if (s.frames.length >= 600 || (s.mode === "talk" && s.heard && (settled(s,rms)||s.quiet >= pauseFrames))) void finish(s);
   };
+  node.port.onmessage=({data})=>consume(data);
   s.timeout = setTimeout(()=>{ if (valid(s)) stop("Microphone timed out. Try again."); },32000);
   $("voiceFinish").textContent = s.mode === "talk" ? "Send now" : "Done";
   paint("listening",s.mode === "talk" ? "Listening · Pause to send" : "Dictating…");
+  for(const frame of lead)consume(frame);
  }
  function pause(s) {
-  closeLink(s);
+  if(!s.streamed)closeLink(s);
+  s.deferred=false;
   disconnect(s);
   s.frames=[];
   paint("muted","Mic off");
@@ -410,6 +449,8 @@ function createCoraVoice({identity,ready,send,track,token,url,key,expired}) {
  // Pause the call without granting another upload or replay. Listening
  // resumes only from the user's gesture and never across a changed grant.
  function hold(s,showReply=false) {
+  s.overlap=null;
+  if(s.streamed){stop("Voice paused. Check chat for the reply.");return}
   closeLink(s);
   disconnect(s);
   s.frames=[];
@@ -424,7 +465,13 @@ function createCoraVoice({identity,ready,send,track,token,url,key,expired}) {
   s.muted=!s.muted;
   mute.setAttribute("aria-pressed",String(s.muted));
   mute.setAttribute("aria-label",s.muted?"Unmute microphone":"Mute microphone");
-  if(s.node)pause(s);
+  if(s.overlap){
+   if(s.muted){disconnect(s);s.overlap.reset()}
+   else watchMic(s);
+   if(stage.dataset.state==="speaking")showCall("speaking");
+   return;
+  }
+  if(s.node||s.deferred)pause(s);
   else if(stage.dataset.state==="muted"){clearTimeout(s.timeout);listen(s)}
  };
  // Resample only the short captured clip, independent of the device sample rate.
@@ -441,11 +488,16 @@ function createCoraVoice({identity,ready,send,track,token,url,key,expired}) {
   return out.buffer;
  }
  async function finish(s) {
-  if (!valid(s) || !s.node) return;
+  if (!valid(s) || !s.node || s.overlap) return;
   s.sentAt=performance.now();
   disconnect(s);
   if (!s.heard || s.frames.length < 5) { stop("I didn’t catch that. Try again."); return; }
   paint("processing","Transcribing…");
+  if(s.streamed){s.deferred=true;return}
+  await sendCapture(s);
+ }
+ async function sendCapture(s) {
+  if(!valid(s)||s.muted||s.streamed)return;
   try {
    // Retain a 300 ms tail for soft final consonants instead of uploading
    // the whole endpoint wait. Do not trim the user's editable dictation.
@@ -461,7 +513,7 @@ function createCoraVoice({identity,ready,send,track,token,url,key,expired}) {
      l.committed=true;
      l.ws.send(JSON.stringify({type:"commit"}));
      s.frames=[];
-     s.timeout=setTimeout(()=>{if(valid(s))stop("Voice paused. Check chat for the reply.");},60000);
+     s.replyTimeout=setTimeout(()=>{if(valid(s))stop("Voice paused. Check chat for the reply.");},60000);
      return;
     }
    }
@@ -573,8 +625,9 @@ function createCoraVoice({identity,ready,send,track,token,url,key,expired}) {
      try { play(s,tail,false); } catch { hold(s,true); }
     }else resumeAfterSpeech(s);
    };
-   paint("speaking","Cora is speaking");
    const started=s.audio.currentTime;
+   monitorSpeech(s,channel,started);
+   paint("speaking","Cora is speaking");
    player.start(started);
    if(s.mode==="talk"&&!s.startedReply){
     s.startedReply=true;
@@ -583,12 +636,13 @@ function createCoraVoice({identity,ready,send,track,token,url,key,expired}) {
    }
    animate(s,player,samples,started);
  }
- function resumeAfterSpeech(s) {
+ function resumeAfterSpeech(s,lead=[]) {
+  s.overlap=null;
   if (s.mode !== "talk") { stop(); return; }
   if(s.turns>=5)return hold(s);
   s.caption="";
   paint("processing","Getting ready to listen…");
-  listen(s);
+  listen(s,lead);
  }
  async function begin(mode,quick=false) {
   if (current || !grant || !identity() || document.hidden || (!quick && panel.dataset.state !== "choice")) return;
@@ -622,7 +676,8 @@ function createCoraVoice({identity,ready,send,track,token,url,key,expired}) {
  function delivered(id,result) {
   const s = current;
   if (!s || !valid(s) || s.pending !== id) return;
-  clearTimeout(s.timeout);
+  if(s.streamed)clearTimeout(s.replyTimeout);
+  else clearTimeout(s.timeout);
   s.pending = null;
   if (!speakable(result)) {
    stop("Check Cora’s reply in chat."); return;
@@ -632,7 +687,7 @@ function createCoraVoice({identity,ready,send,track,token,url,key,expired}) {
   replay = id;
   if(s.streamed){
    s.streamed.received=true;
-   s.timeout=setTimeout(()=>{if(valid(s))stop("Voice paused. Check chat for the reply.");},36000);
+   s.replyTimeout=setTimeout(()=>{if(valid(s))stop("Voice paused. Check chat for the reply.");},36000);
    releaseTurn(s);return;
   }
   void read(s,id);
@@ -664,23 +719,31 @@ function createCoraVoice({identity,ready,send,track,token,url,key,expired}) {
  $("voiceReplay").onclick = ()=>begin("replay");
  $("voiceFinish").onclick = ()=>{ if (current) void finish(current); };
  $("voiceEnd").onclick = ()=>{ stop(); if (!open.hidden) open.focus({preventScroll:true}); };
- $("voiceInterrupt").onclick = ()=>{
-  const s = current;
-  if(!s||!valid(s))return;
+ function interrupt(s,lead=[]){
+  if(!s||!valid(s)||s.mode!=="talk")return;
   if(s.streamed){
+   if(s.streamed.cut)return;
    s.streamed.cut=true;
-   dropSound(s);paint("processing","Getting ready to listen…");
-   releaseTurn(s);return;
+   dropSound(s);
+   if(s.turns+(s.pending?1:0)>=5){
+    paint("processing","Finishing this turn…");
+    releaseTurn(s);return;
+   }
+   releaseTurn(s);
+  }else{
+   if(!s.player&&!s.pair)return;
+   s.pair?.cancel();
+   s.pair=null;
+   if(s.player){
+    s.player.onended=null;
+    s.player.stop();
+    s.player=null;
+   }
+   cancelAnimationFrame(s.frame);
   }
-  if(!s.player)return;
-  s.pair?.cancel();
-  s.pair=null;
-  s.player.onended=null;
-  s.player.stop();
-  s.player=null;
-  cancelAnimationFrame(s.frame);
-  resumeAfterSpeech(s);
- };
+  resumeAfterSpeech(s,lead);
+ }
+ $("voiceInterrupt").onclick=()=>interrupt(current);
  const close = ()=>{ if (current || !panel.hidden) stop(); };
  document.addEventListener("visibilitychange",()=>{if (document.hidden) close();});
  window.addEventListener("pagehide",close);
@@ -700,4 +763,66 @@ function createCoraVoice({identity,ready,send,track,token,url,key,expired}) {
   },
   failed(id){ if (current && current.pending === id) stop("Voice paused. Check chat to continue."); }
  };
+}
+
+// The mic's native echo cancellation is the first line of defense. Compare
+// what remains to the scheduled audio, allowing for device/speaker delay.
+// No audio leaves this detector until the user takes the floor.
+function coraInterruptionDetector(){
+ const reference=[],lead=[],levels=[];
+ // 4 kHz is enough for the short correlation test. Worklet frames are 50 ms.
+ function downsample(samples,n){
+  const a=new Float32Array(n);
+  for(let i=0,j=0;i<n;i++){
+   const start=j,end=Math.floor((i+1)*samples.length/n);
+   for(;j<end;j++)a[i]+=samples[j];
+   a[i]/=end-start;
+  }
+  return a;
+ }
+ function output(samples,start){
+  const data=downsample(samples,Math.ceil(samples.length/6));
+  reference.push({at:Math.round(start*4000),data});
+ }
+ function echo(frame,now){
+  const end=Math.round(now*4000),begin=end-2000;
+  while(reference.length&&reference[0].at+reference[0].data.length<begin)reference.shift();
+  const ref=new Float32Array(end-begin);
+  for(const {at,data} of reference){
+   if(at>=end)break;
+   if(at+data.length<=begin)continue;
+   ref.set(data.subarray(Math.max(0,begin-at),end-at),Math.max(0,at-begin));
+  }
+  const mic=downsample(frame,200);
+  let micPower=0,refPower=0;
+  for(let i=0;i<mic.length;i++){
+   micPower+=mic[i]*mic[i];refPower+=ref[i]*ref[i];
+  }
+  if(micPower<.005)return true;
+  for(let j=0;j<=ref.length-mic.length;j++){
+   if(refPower>.001){
+    let dot=0;
+    for(let i=0;i<mic.length;i++)dot+=mic[i]*ref[i+j];
+    if(dot*dot>.27*micPower*refPower)return true;
+   }
+   if(j+mic.length<ref.length)refPower+=ref[j+mic.length]**2-ref[j]**2;
+  }
+  return false;
+ }
+ function reset(){levels.length=lead.length=0}
+ function input(frame,now){
+  let power=0;
+  for(const x of frame)power+=x*x;
+  const rms=Math.sqrt(power/frame.length);
+  if(rms>=.012&&echo(frame,now)){reset();return null}
+  lead.push(frame);
+  if(lead.length>6)lead.shift();
+  if(rms<.018){levels.length=0;return null}
+  levels.push(rms);
+  if(levels.length>5)levels.shift();
+  // A click or a steady hum shouldn't end a reply. Keep the onset of a
+  // word even though it takes several frames to recognize speech.
+  return levels.length>=3&&Math.max(...levels)>1.12*Math.min(...levels)?lead.slice():null;
+ }
+ return {output,input,reset};
 }
