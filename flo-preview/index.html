@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co wss://imtxvyqiahgrnfjdnbma.supabase.co/functions/v1/flo-next-voice https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.23.4">
+<meta name="flo-release" content="2026.12.23.5">
 <meta name="theme-color" content="#072422">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./brand/cora-180.png">
@@ -566,6 +566,28 @@ main.privateBeta #floNav button{width:33.33%}
 #gmailSetup button{width:100%}#gmailSetup a{color:inherit;text-decoration:underline}
 </style><link rel="icon" href="../flo-next/icons/cora-32.png"><link rel="stylesheet" href="../flo-next/cora.css?v=17">
 <link rel="stylesheet" href="../flo-next/simple.css?v=6">
+<style>
+/* One current take in the same glass as Schedule. Urgent coverage keeps its
+   existing per-class controls and takes precedence over the general cue. */
+main #todayView .dayGrid:has(#openingCue):has(#coverageToday[hidden]){grid-template-rows:auto 1fr}
+main #todayView:has(#openingCue):has(#coverageToday[hidden]) .hello{padding-block:min(1.7dvh,14px) 6px}
+main #todayView .dayGrid:has(#openingCue):has(#coverageToday[hidden]) #taskTile{min-height:155px}
+main #todayView .dayGrid:has(#openingCue):has(#coverageToday[hidden]) #quickNote{min-height:122px}
+main #todayView .dayGrid #insight[data-reviewed]:has(#coverageToday[hidden]),
+main #todayView .dayGrid:has(#openingCue) #insight:has(#coverageToday[hidden]),
+main #todayView .dayGrid:has(#coverageToday:not([hidden])) #openingCue{display:none}
+main #todayView .dayGrid #openingCue{grid-column:1/-1;display:flex;flex-direction:row;align-items:flex-start;
+ padding:0;--glow:#45ecc92b;--rim:#baffef;border-radius:23px}
+main #todayView #openingCue button{margin:0;padding:0;border:none;background:none;color:inherit;font:inherit;
+ text-align:left;letter-spacing:inherit;box-shadow:none;border-radius:16px}
+main #todayView #openingCue button:first-child{display:grid;flex:1;gap:5px;padding:12px 0 12px 18px;min-width:0;
+ font:470 clamp(16px,4.35vw,19px)/1.32 Inter,sans-serif}
+main #todayView #openingCue .cueTitle{color:#acf3e1;font:680 13px/1.4 Inter,sans-serif;letter-spacing:0}
+main #todayView #openingCue .cueAction{font:650 14px/1.4 Inter,sans-serif;margin-top:2px;color:#fff2e8}
+main #todayView #openingCue button:last-child{display:grid;place-items:center;flex:0 0 48px;height:48px;
+ font:400 24px/1 Inter,sans-serif;color:#e4f8f4;margin:1px 2px 0 0}
+main #todayView #openingCue button:focus-visible{outline:2px solid white;outline-offset:-4px}
+</style>
 <link rel="preload" href="../flo-next/fonts/arima-700.ttf" as="font" type="font/ttf" crossorigin>
 <script defer src="../flo-next/cora-opening.js?v=1"></script>
 </head><body>
@@ -3680,6 +3702,82 @@ const takeOptions={
  members:["Cancellations outpaced new memberships last week. Check the reasons before changing the offer.","brief"],
  market:["Pilates on Western changed its group reformer drop-in price.","market"]
 };
+// Reuse the clock's decisions. Only a fixed local action can follow a read.
+// The receipt identifies the issue, not the ten-minute sweep or today's date.
+const openingChoices={
+ urgent_mail:["I flagged a studio email that looks time-sensitive.","Check updates","updates"],
+ tomorrow_coverage:["I spotted a gap or overlap in tomorrow’s staffing.","Check coverage","coverage"],
+ verify_schedule:["I’d check tomorrow’s schedule before promoting a class.","Check tomorrow","tomorrow"],
+ next_week_coverage:["Next week’s teaching schedule has a gap or overlap.","Check coverage","coverage"],
+ review_finding:["Freddy’s finding needs a look.","Review finding","freddy"],
+ review_reply:["A reply to Freddy needs your OK.","Review reply","freddy"],
+ light_slot:["Tomorrow’s TIME class looked light at my last check.","See bookings","bookings"],
+ still_light:["Tomorrow’s TIME class was still light at my last check.","See bookings","bookings"],
+ changed_time:["I’d check the open spots in tomorrow’s TIME class.","See bookings","bookings"],
+ retention_and_sales:["Cancellations outpaced joins and net sales fell last week. I’d start with retention.","Review trends","reports"],
+ retention:["Cancellations outpaced new memberships. I’d check why.","Review memberships","reports"],
+ recurring_light:["I spotted class times that repeatedly book light a day ahead.","See bookings","bookings"],
+ refund_gap:["Net sales are off pace. I’d start with refunds.","Check financials","financials"],
+ week_down:["Last week’s Arketa net sales fell from the week before.","Check financials","financials"],
+ month_down:["Last month’s Arketa net was below the prior three-month average.","Check financials","financials"],
+ pace_down:["Arketa net sales are over 10% behind last month’s pace.","Check financials","financials"]
+};
+const todayTab=$("floNav").querySelector('[data-flo-tab="today"]');
+let openingExpiry;
+function clearOpening(){
+ clearTimeout(openingExpiry);
+ $("openingCue")?.remove();
+ $("insight").removeAttribute("data-reviewed");
+ todayTab.removeAttribute("data-waiting");
+ todayTab.removeAttribute("aria-description");
+}
+function showOpening(rows){
+ clearOpening();
+ if(!session||privateBeta||document.hidden||!Array.isArray(rows)||rows.length>3)return;
+ const e=epoch,account=session.user.id,saved=hiddenPriorityState("opening");
+ let dismissedUntil=0;
+ for(const row of rows){
+  const {kind,ref,until,slot}=row||{},end=typeof until==="string"?Date.parse(until):0;
+  if(typeof kind!=="string"||!Object.hasOwn(openingChoices,kind)||typeof ref!=="string"||
+    !/^[a-f0-9]{24}$/.test(ref)||!(end>Date.now()&&end<=Date.now()+11*60000))continue;
+  let [message,action,to]=openingChoices[kind];
+  if(message.includes("TIME")){
+   if(typeof slot!=="string"||!/^([01]\d|2[0-3]):[0-5]\d$/.test(slot))continue;
+   message=message.replace("TIME",clockLabel(slot)+" CT");
+  }
+  if(saved.ids.has(ref)){dismissedUntil=Math.max(dismissedUntil,end);continue}
+  openingExpiry=setTimeout(clearOpening,end-Date.now()+1);
+  // A warm return to chat, voice or a form must not steal focus or move it.
+  if(screen!=="today"){
+   todayTab.setAttribute("data-waiting","");
+   todayTab.setAttribute("aria-description","Cora has a priority on Today.");
+   return;
+  }
+  const card=taskElement("section",undefined,"glassTile");
+  card.id="openingCue";
+  const current=()=>card.isConnected&&session?.user.id===account&&epoch===e&&!privateBeta&&
+    screen==="today"&&!document.hidden&&end>Date.now();
+  const open=taskElement("button");open.type="button";
+  open.append(taskElement("span","Cora’s take","cueTitle"),taskElement("span",message),taskElement("span",action+" ↗","cueAction"));
+  open.onclick=()=>{if(current())appPanels[to][1]()};
+  const dismiss=taskElement("button","×");dismiss.type="button";
+  dismiss.setAttribute("aria-label","Dismiss Cora’s take");
+  dismiss.onclick=()=>{
+   if(!current())return;
+   // Don't immediately replace a dismissed take with the same brief summary.
+   saved.hide(ref);card.remove();
+   $("insight").setAttribute("data-reviewed","");
+   $("openPlan").focus({preventScroll:true});
+  };
+  card.append(open,dismiss);
+  $("todayView").querySelector(".dayGrid").prepend(card);
+  return;
+ }
+ if(screen==="today"&&dismissedUntil>Date.now()){
+  $("insight").setAttribute("data-reviewed","");
+  openingExpiry=setTimeout(clearOpening,dismissedUntil-Date.now()+1);
+ }
+}
 function clearPriority(){
  ++pickRead;clearTimeout(pickExpiry);backgroundPick=null;
 }
@@ -3688,13 +3786,15 @@ function currentPriority(){
  return p&&session&&!privateBeta&&p.epoch===epoch&&p.account===session.user.id&&p.end>Date.now()?p:null;
 }
 async function readPriority(){
- const seq=++pickRead,e=epoch,account=session.user.id;
+ const seq=++pickRead,e=epoch,account=session.user.id,where=screen;
  let data;
  try{
   const r=await api({},"priority");
   if(r.ok)data=r.data;
  }catch{}
- if(seq!==pickRead||e!==epoch||session?.user.id!==account||screen!=="today"||privateBeta||document.hidden)return;
+ if(seq!==pickRead||e!==epoch||session?.user.id!==account||screen!==where||privateBeta||document.hidden)return;
+ showOpening(data?.opening);
+ if(where!=="today")return;
  const wasTask=["overdue","due"].includes(backgroundPick?.kind);
  clearPriority();
  const end=Date.parse(data?.until);
@@ -3843,7 +3943,16 @@ async function weeklyReview(action="list"){
   root.hidden=false;root.replaceChildren(taskButton("Weekly review unavailable · Retry",()=>weeklyReview(),true));
  }
 }
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&session&&screen==="today")void weeklyReview()});
+function leaveOpening(){++pickRead;clearOpening()}
+window.addEventListener("pagehide",leaveOpening);
+window.addEventListener("pageshow",event=>{
+ if(event.persisted&&session&&!privateBeta&&!document.hidden)void readPriority();
+});
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden)leaveOpening();
+ else if(session&&screen==="today")void weeklyReview();
+ else if(session&&!privateBeta&&!studioHome())void readPriority();
+});
 setInterval(()=>{if(session&&!document.hidden&&screen==="today"&&!$("weeklyToday").contains(document.activeElement))void weeklyReview()},15*60000);
 
 function showBrief(ready,status){
@@ -3872,7 +3981,7 @@ function guideToday(){
  const minutes=t=>Number(t.slice(0,2))*60+Number(t.slice(3));
  const next=$("nextEvent").querySelector("[data-start]");
  const gap=next?minutes(next.dataset.start)-minutes(now):Infinity;
- const target=issue?"insight":gap>=0&&gap<=30?"dayPlan":due?"taskTile":!$("digest").hidden?"insight":"";
+ const target=issue?"insight":$("openingCue")?"":gap>=0&&gap<=30?"dayPlan":due?"taskTile":!$("digest").hidden&&!$("insight").hasAttribute("data-reviewed")?"insight":"";
  for(const key of ["dayPlan","taskTile","insight"]){
   const card=$(key);
   if(card.hasAttribute("data-focus")!==(target===key))card.toggleAttribute("data-focus",target===key);
@@ -3956,6 +4065,7 @@ function view(name,section="home"){
  if(!session||privateBeta&&["studio","payroll","memory"].includes(name))return;
  if(refreshing?.tab===name)return;
  if(name!=="ask"){clearPanel();chatPortrait.stop();voiceUI?.leave()}
+ if(name!==screen)leaveOpening();
  if(name!=="today"){alertRead++;$("attentionToday").hidden=true;$("attentionToday").replaceChildren()}
  if(name==="settings"&&screen!=="settings")void toneSettings("read");
  $("attentionPanel").hidden=!!privateBeta;
@@ -5039,7 +5149,7 @@ $("saveNote").onclick=async()=>{
 };
 function clearDashboard(){
  resetStudioCue();delete $("studioFinance").dataset.cueUntil;
- clearPriority();repaintPriority=null;clearPanel();todayPick=null;studioDestination="brief";
+ clearOpening();clearPriority();repaintPriority=null;clearPanel();todayPick=null;studioDestination="brief";
  for(const key of ["dayPlan","taskTile","insight"])$(key).removeAttribute("data-focus");
  studioSection="home";decisionsReady=null;settingsOrigin="today";askOrigin=null;
  $("permissionsBack").hidden=$("settingsTitle").hidden=$("studioTop").hidden=true;
@@ -5126,6 +5236,7 @@ async function studioPriority(){
  try{
   const r=await api({},"priority");
   if(!valid()||!r.ok)return;
+  showOpening(r.data?.opening);
   const {kind,ref,until}=r.data||{},end=Date.parse(until);
   if(typeof kind!=="string"||!Object.hasOwn(takeOptions,kind)||typeof ref!=="string"||
     !/^[0-9.-]{1,32}$/.test(ref)||!(end>Date.now()&&end<=Date.now()+21*60000))return;
@@ -5433,6 +5544,7 @@ async function loadAttention(focusId=null,dismiss=null){
   if(!current())return;
   if(!r.ok||!Array.isArray(r.data?.items))throw Error();
   box.replaceChildren();
+  if(dismiss)void readPriority();
   const rows=r.data.items.filter(x=>taskUUID.test(x?.id)&&Number.isFinite(Date.parse(x.created))&&x.info).slice(0,12);
   const cards=rows.map(x=>attentionCard(x,r.data.tone)).filter(Boolean);
   const chosen=cards.find(card=>card.dataset.notice===focusId);
