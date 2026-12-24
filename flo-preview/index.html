@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://imtxvyqiahgrnfjdnbma.supabase.co wss://imtxvyqiahgrnfjdnbma.supabase.co/functions/v1/flo-next-voice https://smogvhihlxcdnmhbttqx.supabase.co/auth/v1/token; manifest-src 'self'; img-src 'self' blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="flo-release" content="2026.12.23.5">
+<meta name="flo-release" content="2026.12.23.6">
 <meta name="theme-color" content="#072422">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./brand/cora-180.png">
@@ -3704,6 +3704,14 @@ const takeOptions={
 };
 // Reuse the clock's decisions. Only a fixed local action can follow a read.
 // The receipt identifies the issue, not the ten-minute sweep or today's date.
+// The server renders the selected observations from the current figures.
+ // No model wording, arbitrary destination or action enters this card.
+const reviewActions={
+ bookings:["Check bookings","bookings"],movement:["Check bookings","bookings"],light:["Check open spots","bookings"],
+ coverage:["Review coverage","coverage"],patterns:["Check booking trends","reports"],
+ pace:["Compare sales","financials"],weekly:["Compare sales","financials"],refunds:["Review refunds","financials"],
+ members:["Review memberships","reports"],records:["Review memberships","reports"]
+};
 const openingChoices={
  urgent_mail:["I flagged a studio email that looks time-sensitive.","Check updates","updates"],
  tomorrow_coverage:["I spotted a gap or overlap in tomorrow’s staffing.","Check coverage","coverage"],
@@ -3738,9 +3746,16 @@ function showOpening(rows){
  let dismissedUntil=0;
  for(const row of rows){
   const {kind,ref,until,slot}=row||{},end=typeof until==="string"?Date.parse(until):0;
-  if(typeof kind!=="string"||!Object.hasOwn(openingChoices,kind)||typeof ref!=="string"||
+  if(typeof kind!=="string"||!(kind==="judgment"||Object.hasOwn(openingChoices,kind))||typeof ref!=="string"||
     !/^[a-f0-9]{24}$/.test(ref)||!(end>Date.now()&&end<=Date.now()+11*60000))continue;
-  let [message,action,to]=openingChoices[kind];
+  let message,action,to;
+  if(kind==="judgment"){
+   if(typeof row.lead!=="string"||!Object.hasOwn(reviewActions,row.lead)||
+     typeof row.observation!=="string"||!row.observation.trim()||row.observation.length>360||
+     /[<>\x00-\x1f]/.test(row.observation))continue;
+   message=row.observation;
+   [action,to]=reviewActions[row.lead];
+  }else [message,action,to]=openingChoices[kind];
   if(message.includes("TIME")){
    if(typeof slot!=="string"||!/^([01]\d|2[0-3]):[0-5]\d$/.test(slot))continue;
    message=message.replace("TIME",clockLabel(slot)+" CT");
